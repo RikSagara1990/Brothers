@@ -1,0 +1,372 @@
+using System;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+using Random = UnityEngine.Random;
+
+namespace GoldenBoy.Extension
+{
+    public static class Extensions
+    {
+        [Serializable]
+        public class MinMaxInt
+        {
+            public int Min;
+            public int Max;
+
+            private MinMaxInt() { }
+
+            public MinMaxInt(int val)
+            {
+                Min = val;
+                Max = val;
+            }
+
+            public MinMaxInt(int min, int max)
+            {
+                Min = min;
+                Max = max;
+            }
+
+            public int LerpValue(float t)
+            {
+                return Mathf.RoundToInt(Mathf.Lerp(Min, Max, t));
+            }
+
+            public int GetRandom()
+            {
+                return Random.Range(Min, Max + 1);
+            }
+
+            public static bool TryParse(string s, out MinMaxInt range)
+            {
+                char separator = '-';
+                string[] split = s.Split(separator);
+
+                if (split.Length == 0)
+                {
+                    range = default;
+                    return false;
+                }
+
+                if (split.Length == 1)
+                {
+                    bool success = int.TryParse(split[0], out int i);
+                    if (!success)
+                    {
+                        range = default;
+                        return false;
+                    }
+
+                    range = new MinMaxInt(i);
+                    return true;
+                }
+
+                if (split.Length == 2)
+                {
+                    bool success = int.TryParse(split[0], out int min);
+                    if (!success)
+                    {
+                        range = default;
+                        return false;
+                    }
+
+                    success = int.TryParse(split[1], out int max);
+                    if (!success)
+                    {
+                        range = default;
+                        return false;
+                    }
+
+                    range = new MinMaxInt(min, max);
+                    return true;
+                }
+
+                range = default;
+                return false;
+            }
+        }
+
+        [Serializable]
+        public class SerializedDictionary<TKey, TValue> : Dictionary<TKey, TValue>, ISerializationCallbackReceiver
+        {
+            [SerializeField]
+            private List<TKey> keys = new();
+            [SerializeField]
+            private List<TValue> values = new();
+
+            public void OnBeforeSerialize()
+            {
+                keys.Clear();
+                values.Clear();
+
+                foreach (KeyValuePair<TKey, TValue> pair in this)
+                {
+                    keys.Add(pair.Key);
+                    values.Add(pair.Value);
+                }
+            }
+
+            public void OnAfterDeserialize()
+            {
+                this.Clear();
+
+                if (keys.Count != values.Count)
+                {
+                    Debug.LogError("Keys count not equlas to values count");
+                    return;
+                }
+
+                for (int i = 0; i < keys.Count; i++)
+                {
+                    this.Add(keys[i], values[i]);
+                }
+            }
+        }
+
+        // To override default behavior with week starting from Sunday
+        public static int DayOfWeekToInt(DayOfWeek dayOfWeek)
+        {
+            switch (dayOfWeek)
+            {
+                case DayOfWeek.Monday:
+                    return 0;
+                case DayOfWeek.Tuesday:
+                    return 1;
+                case DayOfWeek.Wednesday:
+                    return 2;
+                case DayOfWeek.Thursday:
+                    return 3;
+                case DayOfWeek.Friday:
+                    return 4;
+                case DayOfWeek.Saturday:
+                    return 5;
+                case DayOfWeek.Sunday:
+                    return 6;
+                default:
+                    return 0;
+            }
+        }
+
+        public static void SetOnClick(this Button button, UnityAction action)
+        {
+            button.ClearOnClick();
+            button.onClick.AddListener(action);
+        }
+
+        public static void ClearOnClick(this Button button)
+        {
+            button.onClick.RemoveAllListeners();
+        }
+
+        public static void SetOnSelected(this Selectable selectable, UnityAction<BaseEventData> action)
+        {
+            EventTrigger eventTrigger = selectable.GetComponent<EventTrigger>();
+            if (!eventTrigger)
+                eventTrigger = selectable.gameObject.AddComponent<EventTrigger>();
+            EventTrigger.Entry entry = new EventTrigger.Entry();
+            entry.eventID = EventTriggerType.Select;
+            entry.callback.AddListener(action);
+            eventTrigger.triggers.RemoveAll(x => x.eventID == EventTriggerType.Select);
+            eventTrigger.triggers.Add(entry);
+        }
+
+        public static void SetOnDeselected(this Selectable selectable, UnityAction<BaseEventData> action)
+        {
+            EventTrigger eventTrigger = selectable.GetComponent<EventTrigger>();
+            if (!eventTrigger)
+                eventTrigger = selectable.gameObject.AddComponent<EventTrigger>();
+            EventTrigger.Entry entry = new EventTrigger.Entry();
+            entry.eventID = EventTriggerType.Deselect;
+            entry.callback.AddListener(action);
+            eventTrigger.triggers.RemoveAll(x => x.eventID == EventTriggerType.Deselect);
+            eventTrigger.triggers.Add(entry);
+        }
+
+
+        public static void SetOnHovered(this Selectable selectable, UnityAction<BaseEventData> action)
+        {
+            EventTrigger eventTrigger = selectable.GetComponent<EventTrigger>();
+            if (!eventTrigger)
+                eventTrigger = selectable.gameObject.AddComponent<EventTrigger>();
+            EventTrigger.Entry entry = new EventTrigger.Entry();
+            entry.eventID = EventTriggerType.PointerEnter;
+            entry.callback.AddListener(action);
+            eventTrigger.triggers.RemoveAll(x => x.eventID == EventTriggerType.PointerEnter);
+            eventTrigger.triggers.Add(entry);
+        }
+
+        public static void SetOnUnhovered(this Selectable selectable, UnityAction<BaseEventData> action)
+        {
+            EventTrigger eventTrigger = selectable.GetComponent<EventTrigger>();
+            if (!eventTrigger)
+                eventTrigger = selectable.gameObject.AddComponent<EventTrigger>();
+            EventTrigger.Entry entry = new EventTrigger.Entry();
+            entry.eventID = EventTriggerType.PointerExit;
+            entry.callback.AddListener(action);
+            eventTrigger.triggers.RemoveAll(x => x.eventID == EventTriggerType.PointerExit);
+            eventTrigger.triggers.Add(entry);
+        }
+
+        public static void SetOnValueChanged(this Slider slider, UnityAction<float> action)
+        {
+            slider.onValueChanged.RemoveAllListeners();
+            slider.onValueChanged.AddListener(action);
+        }
+
+        public static int GetTimeInSeconds(string timeInStr)
+        {
+            if (string.IsNullOrEmpty(timeInStr))
+                return 0;
+
+            int totalSeconds = 0;
+
+            string[] timeParts = timeInStr.Split(',', System.StringSplitOptions.RemoveEmptyEntries);
+
+            foreach (string part in timeParts)
+            {
+                string trimmedPart = part.Trim();
+                if (string.IsNullOrEmpty(trimmedPart))
+                    continue;
+
+                int openBracketIndex = trimmedPart.IndexOf('(');
+                int closeBracketIndex = trimmedPart.IndexOf(')');
+
+                if (openBracketIndex == -1 || closeBracketIndex == -1 || closeBracketIndex <= openBracketIndex)
+                    continue;
+
+                string timeType = trimmedPart.Substring(0, openBracketIndex).Trim().ToLower();
+                string valueStr = trimmedPart.Substring(openBracketIndex + 1, closeBracketIndex - openBracketIndex - 1).Trim();
+
+                if (!int.TryParse(valueStr, out int value) || value < 0)
+                    continue;
+
+                totalSeconds += timeType switch
+                {
+                    "seconds" => value,
+                    "minutes" => value * 60,
+                    "hours" => value * 3600,
+                    "days" => value * 86400,
+                    _ => 0
+                };
+            }
+
+            return totalSeconds;
+        }
+
+        public static Dictionary<TEnum, int> StringToDictionaryEnumCount<TEnum>(string inputString) where TEnum : struct, Enum
+        {
+            var result = new Dictionary<TEnum, int>();
+
+            if (string.IsNullOrWhiteSpace(inputString))
+                return result;
+
+            var entries = inputString.Split(',', StringSplitOptions.RemoveEmptyEntries);
+
+            foreach (var entry in entries)
+            {
+                if (TryStringToEnumCount<TEnum>(entry, out TEnum enumType, out int count))
+                {
+                    result[enumType] = result.TryGetValue(enumType, out int currentValue) ? currentValue + count : count;
+                }
+            }
+
+            return result;
+        }
+
+        public static bool TryStringToEnumCount<TEnum>(string enumCountStr, out TEnum enumType, out int count) where TEnum : struct, Enum
+        {
+            enumType = default;
+            count = 0;
+            var cleanEntry = enumCountStr.Trim();
+            var match = Regex.Match(cleanEntry, @"^([a-zA-Z_][a-zA-Z0-9_]*)\((\d+)\)$");
+
+            if (!match.Success)
+                return false;
+
+            var enumName = match.Groups[1].Value.Trim();
+            var countStr = match.Groups[2].Value;
+
+            if (!int.TryParse(countStr, out int amount) || amount < 0)
+                return false;
+
+            return Enum.TryParse<TEnum>(enumName, true, out enumType) && int.TryParse(countStr, out count);
+        }
+
+        public static T ParseEnum<T>(string value) where T : struct, Enum
+        {
+            if (string.IsNullOrEmpty(value))
+                throw new ArgumentException("Value cannot be null or empty", nameof(value));
+
+            if (Enum.TryParse<T>(value, true, out T result))
+                return result;
+
+            throw new ArgumentException($"Value '{value}' is not a valid {typeof(T).Name}");
+        }
+
+        public static string ToCompactString(this int number)
+        {
+            if (number >= 1000000)
+                return (number / 1000000f).ToString("0.##") + "m";
+            else if (number >= 1000)
+                return (number / 1000f).ToString("0.##") + "k";
+            else
+                return number.ToString();
+        }
+
+        public static string ToTimeString(this int seconds)
+        {
+            if (seconds < 0)
+                return "00:00:00";
+
+            int hours = seconds / 3600;
+            int minutes = (seconds % 3600) / 60;
+            int remainingSeconds = seconds % 60;
+
+            return $"{hours:D2}:{minutes:D2}:{remainingSeconds:D2}";
+        }
+
+        public static class EditorMethodsWrapper
+        {
+            public static T CreateObjectInstance<T>(string assetName, string pathFromResources) where T : ScriptableObject
+            {
+#if UNITY_EDITOR
+                try
+                {
+                    string targetPath = $"Assets/Resources/{pathFromResources}/{assetName}.asset";
+
+                    string directory = System.IO.Path.GetDirectoryName(targetPath);
+                    if (!System.IO.Directory.Exists(directory))
+                    {
+                        System.IO.Directory.CreateDirectory(directory);
+                    }
+
+                    T existingAsset = UnityEditor.AssetDatabase.LoadAssetAtPath<T>(targetPath);
+                    if (existingAsset != null)
+                    {
+                        return existingAsset;
+                    }
+
+                    T newAsset = ScriptableObject.CreateInstance<T>();
+                    UnityEditor.AssetDatabase.CreateAsset(newAsset, targetPath);
+                    UnityEditor.AssetDatabase.SaveAssets();
+                    UnityEditor.AssetDatabase.Refresh();
+
+                    return UnityEditor.AssetDatabase.LoadAssetAtPath<T>(targetPath);
+
+                }
+                catch (System.Exception e)
+                {
+                    Debug.LogError($"Error creating asset: {e.Message}");
+                    return null;
+                }
+#else
+        return null;
+#endif
+            }
+        }
+    }
+}

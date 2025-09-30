@@ -1,0 +1,68 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+public class SpawnRecourceManager : MonoBehaviour
+{
+    [SerializeField] private List<ResourceObject> _resourceObjectPool = new();
+
+    private void OnEnable()
+    {
+        DisableAllPool();
+        SetResourcesForTest();
+    }
+
+    private void DisableAllPool()
+    {
+        foreach (ResourceObject resourceObject in _resourceObjectPool)
+        {
+            resourceObject.gameObject.SetActive(false);
+        }
+    }
+
+    private void SetResourcesForTest()
+    {
+        Dictionary<ResourceSpawnModel, int> resourceSpawnModelsCount = new();
+        foreach (ResourceSpawnModel resourceSpawnModel in GameModelManager.GetAllModels<ResourceSpawnModel>())
+        {
+            resourceSpawnModelsCount.Add(resourceSpawnModel, 1);
+        }
+        StartCoroutine(SpawnRecources(resourceSpawnModelsCount));
+    }
+
+    private IEnumerator SpawnRecources(Dictionary<ResourceSpawnModel, int> resourceModelsCount)
+    {
+        yield return new WaitWhile(() => !ManagerTerrainGrid.IsInizialized);
+        foreach (KeyValuePair<ResourceSpawnModel, int> resourceModelCount in resourceModelsCount)
+        {
+            for (int i = 0; i < resourceModelCount.Value; i++)
+            {
+                ResourceObject resourceObject = GetRandomDisableResourceObject(resourceModelCount.Key.Type);
+                resourceObject.Initialize(resourceModelCount.Key);
+            }
+        }
+    }
+
+    private ResourceObject GetRandomDisableResourceObject(ResourcesEnum type)
+    {
+        if (_resourceObjectPool == null || _resourceObjectPool.Count == 0)
+        {
+            Debug.LogWarning("Resource object pool is empty or null");
+            return null;
+        }
+
+        var disabledObjectsOfType = _resourceObjectPool
+            .Where(obj => !obj.gameObject.activeInHierarchy && obj.Type == type)
+            .ToList();
+
+        if (disabledObjectsOfType.Count == 0)
+        {
+            Debug.LogWarning($"No disabled resource objects of type {type} available in pool");
+            return null;
+        }
+
+        ResourceObject resourceObject = disabledObjectsOfType[Random.Range(0, disabledObjectsOfType.Count)];
+        return resourceObject;
+    }
+}
