@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Zenject;
 
-public class ObjectPanelPool : MonoBehaviour
+public class ManagerPanelPool : MonoBehaviour
 {
     [SerializeField] private TimerWindow _timerWindowPrefab;
     [SerializeField] List<TimerWindow> ResourcePanelPool = new();
