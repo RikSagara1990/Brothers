@@ -22,11 +22,13 @@ public class InputManager : MonoBehaviour
     private Vector2 _pressStartPosition;
     private SquadViewController _selectedSquad;
     private ManagerTerrainGrid _managerTerrainGrid;
+    private CameraManager _cameraManager;
 
     [Inject]
-    public void Construct(ManagerTerrainGrid managerTerrainGrid)
+    public void Construct(ManagerTerrainGrid managerTerrainGrid, CameraManager cameraManager)
     {
         _managerTerrainGrid = managerTerrainGrid;
+        _cameraManager = cameraManager;
     }
 
     void Awake()
@@ -113,7 +115,7 @@ public class InputManager : MonoBehaviour
             _pressStartPosition = inputPos;
 
         if (!isPressed)
-            HandleEdgeScrolling(inputPos);
+            _cameraManager.HandleEdgeScrolling(inputPos);
 
         if (!isPressed)
         {
@@ -121,29 +123,9 @@ public class InputManager : MonoBehaviour
             _wasPressedLastFrame = false;
             return;
         }
+
         HandleDragScrolling(inputPos);
         _wasPressedLastFrame = isPressed;
-    }
-
-    private void HandleEdgeScrolling(Vector2 inputPos)
-    {
-        Vector3 cameraPos = _camera.transform.position;
-
-        if (inputPos.x < _ScreenMoveOffset && inputPos.x > 0)
-            cameraPos.x -= _cameraScrollSpeed * Time.deltaTime;
-        else if (inputPos.x > Screen.width - _ScreenMoveOffset && inputPos.x < Screen.width)
-            cameraPos.x += _cameraScrollSpeed * Time.deltaTime;
-
-        if (inputPos.y < _ScreenMoveOffset && inputPos.y > 0)
-            cameraPos.z -= _cameraScrollSpeed * Time.deltaTime;
-        else if (inputPos.y > Screen.height - _ScreenMoveOffset && inputPos.y < Screen.height)
-            cameraPos.z += _cameraScrollSpeed * Time.deltaTime;
-
-        if (cameraPos != _camera.transform.position)
-        {
-            _camera.transform.position = cameraPos;
-            MovedCamera?.Invoke();
-        }
     }
 
     private void HandleDragScrolling(Vector2 currentInputPos)
@@ -158,7 +140,7 @@ public class InputManager : MonoBehaviour
             else
             {
                 Vector2 delta = currentInputPos - _lastTouchPosition;
-                MoveCamera(delta);
+                _cameraManager.HandleDragScrolling(delta);
                 _lastTouchPosition = currentInputPos;
             }
         }
@@ -167,49 +149,4 @@ public class InputManager : MonoBehaviour
             _isDragging = false;
         }
     }
-
-    private void MoveCamera(Vector2 delta)
-    {
-        Vector3 movement = new Vector3(-delta.x, 0, -delta.y) * _cameraScrollSpeed * Time.deltaTime;
-        _camera.transform.position += movement;
-        MovedCamera?.Invoke();
-    }
-
-    private Bounds GetCameraVisibleBounds()
-    {
-        Vector3 cameraCenter = _camera.ViewportToWorldPoint(new Vector3(0.5f, 0.5f, _camera.nearClipPlane));
-        float height = 2f * _camera.orthographicSize;
-        Vector3 cameraWorldSize = new Vector3(height * _camera.aspect, height);
-        return new Bounds(cameraCenter, cameraWorldSize);
-    }
-
-#if UNITY_EDITOR
-    void OnDrawGizmos()
-    {
-        if (!_camera)
-            return;
-
-        Vector3 cameraCenter = _camera.transform.position;
-        float height = 2f * _camera.orthographicSize;
-        float width = height * _camera.aspect;
-        Vector3 cameraWorldSize = new Vector3(width, height, 0);
-
-        Gizmos.color = Color.yellow;
-        Gizmos.DrawWireCube(cameraCenter, cameraWorldSize);
-
-        Gizmos.color = Color.red;
-
-        Gizmos.DrawLine(new Vector3(_ScreenMoveOffset, 0, 0), new Vector3(_ScreenMoveOffset, Screen.height, 0));
-        Gizmos.DrawLine(new Vector3(Screen.width - _ScreenMoveOffset, 0, 0), new Vector3(Screen.width - _ScreenMoveOffset, Screen.height, 0));
-
-        Gizmos.DrawLine(new Vector3(0, _ScreenMoveOffset, 0), new Vector3(Screen.width, _ScreenMoveOffset, 0));
-        Gizmos.DrawLine(new Vector3(0, Screen.height - _ScreenMoveOffset, 0), new Vector3(Screen.width, Screen.height - _ScreenMoveOffset, 0));
-
-        Gizmos.color = Color.blue;
-        Gizmos.DrawSphere(new Vector3(_ScreenMoveOffset, _ScreenMoveOffset, 0), 5f);
-        Gizmos.DrawSphere(new Vector3(Screen.width - _ScreenMoveOffset, _ScreenMoveOffset, 0), 5f);
-        Gizmos.DrawSphere(new Vector3(_ScreenMoveOffset, Screen.height - _ScreenMoveOffset, 0), 5f);
-        Gizmos.DrawSphere(new Vector3(Screen.width - _ScreenMoveOffset, Screen.height - _ScreenMoveOffset, 0), 5f);
-    }
-#endif
 }

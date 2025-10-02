@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using static GoldenBoy.Extension.Extensions;
 
 public class BuildingController : ObjectState
 {
@@ -11,9 +12,14 @@ public class BuildingController : ObjectState
     public int GetCurrentLevel => _currentLevel;
     public bool IsInitialized => _initialized;
 
-    private int _currentLevel = -1;
+    private int _currentLevel = 0;
     private bool _initialized;
     private WorkerController _currentWorker;
+    public BuildingType BuildingType => _buildingModel.GetBuildingType;
+    public Sprite GetMainSprite => _buildingView.GetMainSpriteForLv(_currentLevel);
+    public string UID => _buildingModel.UID;
+    public SerializedDictionary<ResourcesEnum, int> Cost => _buildingModel.GetBaseCost;
+    public int BuildingTimeByMinutes => _buildingModel.GetBaseBuildingTimeByMinutes;
 
     public void StartConstruction(int Level)
     {
@@ -61,4 +67,9 @@ public class BuildingController : ObjectState
         SetLevel(_buildingModel.GetBaseLevel, false);
         _initialized = true;
     }
+
+    // private SerializedDictionary<ResourcesEnum, int> GetCost()
+    // {
+        
+    // }
 }

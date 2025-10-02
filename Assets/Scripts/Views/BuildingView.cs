@@ -3,14 +3,14 @@ using UnityEngine;
 
 public class BuildingView : MonoBehaviour
 {
-    #region customClass
+    #region CustomClass
     [System.Serializable]
     public class PrefabForLv
     {
-        public MeshRenderer meshRenderer;
+        public SpriteRenderer SpriteRenderer;
         public int Level;
-        public bool onlySetCurrentPrefab;
-        public bool meshForDust;
+        public bool MainPrefab;
+        public bool MeshForDust;
     }
     #endregion
 
@@ -19,40 +19,53 @@ public class BuildingView : MonoBehaviour
     [SerializeField]
     private ParticleSystem _dustEffect, _buildEffect;
 
-    private MeshRenderer _currentMeshForDust;
+    private SpriteRenderer _currentSpriteForDust;
 
     public void SetView(int Level, bool PlayAnimation)
     {
         StopDust();
         bool showAnotherViews = true;
-        _currentMeshForDust = null;
+        _currentSpriteForDust = null;
         for (int i = _viewsForLevel.Count - 1; i > -1; i--)
         {
             if (_viewsForLevel[i].Level > Level)
             {
-                if (_viewsForLevel[i].meshRenderer.gameObject.activeSelf)
-                    _viewsForLevel[i].meshRenderer.gameObject.SetActive(false);
+                if (_viewsForLevel[i].SpriteRenderer.gameObject.activeSelf)
+                    _viewsForLevel[i].SpriteRenderer.gameObject.SetActive(false);
             }
             else
             {
-                if (!_currentMeshForDust && _viewsForLevel[i].meshForDust)
-                    _currentMeshForDust = _viewsForLevel[i].meshRenderer;
+                if (!_currentSpriteForDust && _viewsForLevel[i].MeshForDust)
+                    _currentSpriteForDust = _viewsForLevel[i].SpriteRenderer;
 
-                if (_viewsForLevel[i].meshRenderer.gameObject.activeSelf != showAnotherViews)
+                if (_viewsForLevel[i].SpriteRenderer.gameObject.activeSelf != showAnotherViews)
 
-                    _viewsForLevel[i].meshRenderer.gameObject.SetActive(showAnotherViews);
+                    _viewsForLevel[i].SpriteRenderer.gameObject.SetActive(showAnotherViews);
 
 
                 if (showAnotherViews == true)
-                    showAnotherViews = !_viewsForLevel[i].onlySetCurrentPrefab;
+                    showAnotherViews = !_viewsForLevel[i].MainPrefab;
             }
         }
 
         if (!PlayAnimation)
             return;
 
-        _buildEffect.transform.position = _currentMeshForDust.transform.position;
+        _buildEffect.transform.position = _currentSpriteForDust.transform.position;
         _buildEffect.Play();
+    }
+
+    public Sprite GetMainSpriteForLv(int level)
+    {
+        for (int i = _viewsForLevel.Count - 1; i > -1; i--)
+        {
+            if (_viewsForLevel[i].Level > level || !_viewsForLevel[i].MainPrefab)
+                continue;
+            else
+                return _viewsForLevel[i].SpriteRenderer.sprite;
+        }
+
+        return null;
     }
 
     public void HideView()
@@ -63,7 +76,7 @@ public class BuildingView : MonoBehaviour
     public void ShowDust()
     {
         var shapeModule = _dustEffect.shape;
-        shapeModule.meshRenderer = _currentMeshForDust;
+        // /shapeModule.meshRenderer = _currentSpriteForDust;
         _dustEffect.Play();
     }
 

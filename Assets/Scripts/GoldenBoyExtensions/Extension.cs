@@ -125,6 +125,17 @@ namespace GoldenBoy.Extension
                     this.Add(keys[i], values[i]);
                 }
             }
+
+            public KeyValuePair<TKey, TValue> this[int index]
+            {
+                get
+                {
+                    if (index < 0 || index >= keys.Count)
+                        throw new ArgumentOutOfRangeException(nameof(index));
+
+                    return new KeyValuePair<TKey, TValue>(keys[index], values[index]);
+                }
+            }
         }
 
         // To override default behavior with week starting from Sunday
@@ -327,6 +338,53 @@ namespace GoldenBoy.Extension
             int remainingSeconds = seconds % 60;
 
             return $"{hours:D2}:{minutes:D2}:{remainingSeconds:D2}";
+        }
+
+        public static List<T> AdjustObjectCount<T>(List<T> objects, int desiredCount, T prefab = null, Transform parent = null) where T : Component
+        {
+            if (objects == null)
+                objects = new List<T>();
+
+            if (parent == null && objects.Count > 0)
+                parent = objects[0].transform.parent;
+
+            int currentCount = objects.Count;
+
+            if (currentCount > desiredCount)
+            {
+                for (int i = desiredCount; i < currentCount; i++)
+                {
+                    if (objects[i] != null)
+                        objects[i].gameObject.SetActive(false);
+                }
+            }
+            else if (currentCount < desiredCount)
+            {
+                T objectPrefab = prefab;
+                if (objectPrefab == null && objects.Count > 0)
+                    objectPrefab = objects[0];
+
+                if (objectPrefab == null)
+                {
+                    Debug.LogError("Cannot create new objects - no prefab provided and no existing objects to copy!");
+                    return objects;
+                }
+
+                for (int i = currentCount; i < desiredCount; i++)
+                {
+                    T newObj = UnityEngine.Object.Instantiate(objectPrefab, parent);
+                    newObj.gameObject.SetActive(true);
+                    objects.Add(newObj);
+                }
+            }
+
+            for (int i = 0; i < desiredCount && i < objects.Count; i++)
+            {
+                if (objects[i] != null)
+                    objects[i].gameObject.SetActive(true);
+            }
+
+            return objects;
         }
 
         public static class EditorMethodsWrapper

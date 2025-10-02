@@ -97,4 +97,16 @@ public class PlayerData
             return _buildings[0].transform.position;
         return _characterPool.GetStartPosition();
     }
+
+    public List<BuildingController> GetUnbuiltBuildings(BuildingType type)
+    {
+        List<BuildingController> _buildings = new();
+
+        foreach (BuildingController buildingController in _buildings)
+        {
+            if (buildingController.GetCurrentLevel == 0 && buildingController.BuildingType == type)
+                _buildings.Add(buildingController);
+        }
+        return _buildings;
+    }
 }

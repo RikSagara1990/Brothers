@@ -1,0 +1,83 @@
+using System;
+using UnityEngine;
+
+public class CameraManager : MonoBehaviour
+{
+    [SerializeField] private Camera _camera;
+    [SerializeField] private float _cameraScrollSpeed = 10f;
+    [SerializeField] private float _screenMoveOffset = 100f;
+
+    public event Action MovedCamera;
+
+    public Camera Camera => _camera;
+
+    void Awake()
+    {
+        if (!_camera)
+            _camera = Camera.main;
+    }
+
+    public void HandleEdgeScrolling(Vector2 inputPos)
+    {
+        Vector3 cameraPos = _camera.transform.position;
+
+        if (inputPos.x < _screenMoveOffset && inputPos.x > 0)
+            cameraPos.x -= _cameraScrollSpeed * Time.deltaTime;
+        else if (inputPos.x > Screen.width - _screenMoveOffset && inputPos.x < Screen.width)
+            cameraPos.x += _cameraScrollSpeed * Time.deltaTime;
+
+        if (inputPos.y < _screenMoveOffset && inputPos.y > 0)
+            cameraPos.z -= _cameraScrollSpeed * Time.deltaTime;
+        else if (inputPos.y > Screen.height - _screenMoveOffset && inputPos.y < Screen.height)
+            cameraPos.z += _cameraScrollSpeed * Time.deltaTime;
+
+        if (cameraPos != _camera.transform.position)
+        {
+            _camera.transform.position = cameraPos;
+            MovedCamera?.Invoke();
+        }
+    }
+
+    public void HandleDragScrolling(Vector2 delta)
+    {
+        Vector3 movement = new Vector3(-delta.x, 0, -delta.y) * _cameraScrollSpeed * Time.deltaTime;
+        _camera.transform.position += movement;
+        MovedCamera?.Invoke();
+    }
+
+    public Bounds GetCameraVisibleBounds()
+    {
+        Vector3 cameraCenter = _camera.ViewportToWorldPoint(new Vector3(0.5f, 0.5f, _camera.nearClipPlane));
+        float height = 2f * _camera.orthographicSize;
+        Vector3 cameraWorldSize = new Vector3(height * _camera.aspect, height);
+        return new Bounds(cameraCenter, cameraWorldSize);
+    }
+
+#if UNITY_EDITOR
+    void OnDrawGizmos()
+    {
+        if (!_camera)
+            return;
+
+        Vector3 cameraCenter = _camera.transform.position;
+        float height = 2f * _camera.orthographicSize;
+        float width = height * _camera.aspect;
+        Vector3 cameraWorldSize = new Vector3(width, height, 0);
+
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireCube(cameraCenter, cameraWorldSize);
+
+        Gizmos.color = Color.red;
+        Gizmos.DrawLine(new Vector3(_screenMoveOffset, 0, 0), new Vector3(_screenMoveOffset, Screen.height, 0));
+        Gizmos.DrawLine(new Vector3(Screen.width - _screenMoveOffset, 0, 0), new Vector3(Screen.width - _screenMoveOffset, Screen.height, 0));
+        Gizmos.DrawLine(new Vector3(0, _screenMoveOffset, 0), new Vector3(Screen.width, _screenMoveOffset, 0));
+        Gizmos.DrawLine(new Vector3(0, Screen.height - _screenMoveOffset, 0), new Vector3(Screen.width, Screen.height - _screenMoveOffset, 0));
+
+        Gizmos.color = Color.blue;
+        Gizmos.DrawSphere(new Vector3(_screenMoveOffset, _screenMoveOffset, 0), 5f);
+        Gizmos.DrawSphere(new Vector3(Screen.width - _screenMoveOffset, _screenMoveOffset, 0), 5f);
+        Gizmos.DrawSphere(new Vector3(_screenMoveOffset, Screen.height - _screenMoveOffset, 0), 5f);
+        Gizmos.DrawSphere(new Vector3(Screen.width - _screenMoveOffset, Screen.height - _screenMoveOffset, 0), 5f);
+    }
+#endif
+}
