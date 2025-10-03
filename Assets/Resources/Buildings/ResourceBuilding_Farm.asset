@@ -14,10 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuildingModel
   _uid: ResourceBuilding_Farm
   _baseLevel: 0
-  _cost:
+  _baseCost:
     keys: 0000000002000000
     values: e803000020030000
   _constructionTime: 600
   _productionCost: 3600
   _production: food(200)
   _profession: 2
+  _type: 0

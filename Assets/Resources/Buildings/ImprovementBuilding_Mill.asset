@@ -14,10 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuildingModel
   _uid: ImprovementBuilding_Mill
   _baseLevel: 0
-  _cost:
+  _baseCost:
     keys: 0000000002000000
     values: 88130000a00f0000
   _constructionTime: 5400
   _productionCost: 0
   _production: ResourceBuilding_Farm.Production(1.080)
   _profession: 2
+  _type: 2

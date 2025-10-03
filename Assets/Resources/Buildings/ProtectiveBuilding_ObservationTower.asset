@@ -14,10 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuildingModel
   _uid: ProtectiveBuilding_ObservationTower
   _baseLevel: 0
-  _cost:
+  _baseCost:
     keys: 0000000002000000
     values: b80b0000c4090000
   _constructionTime: 3600
   _productionCost: 21600
   _production: missions(6)
   _profession: 0
+  _type: 1

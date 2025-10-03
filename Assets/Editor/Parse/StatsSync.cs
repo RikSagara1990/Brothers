@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using GoldenBoy.Extension;
 using UnityEngine;
 using TinyJson;
@@ -18,9 +17,10 @@ public class StatsSync
         public string resultMessage;
     }
 
-    public string tableUrl = "1ImRB0Bj6SqxPShnchSyRqv5KXQQ24pqBQ6ec0hKUid8";
+    public string balanceTableUrl = "10MK3UD2IXwXePLTpNcZ5ttR9xz6WFIyMB4H9bYagLlk";
+    public string localizeTableUrl = "1_OGEStOIl26H7z913nRw9oqSXhwBekr7e66eM5ZnPO8";
 
-    public static void Download(string tableUrl = null)
+    public static void Download(DownloadState tableType)
     {
         if (instance == null)
             instance = new();
@@ -28,18 +28,16 @@ public class StatsSync
         if (instance.loading)
             return;
 
+        instance.m_downloadState = tableType;
         if (instance.m_downloadState == DownloadState.None)
-        {
-            instance.OnEnable();
-            instance.m_downloadState = DownloadState.ConsumerTable;
-            if (!string.IsNullOrEmpty(tableUrl))
-                instance.tableUrl = tableUrl;
-            Debug.Log("Get Table");
-            instance.GetData();
-        }
+            instance.m_downloadState = DownloadState.Balance;
+
+        instance.OnEnable();
+        Debug.Log($"Get {instance.m_downloadState} Table");
+        instance.GetData();
     }
 
-    private enum DownloadState { ConsumerTable, None }
+    public enum DownloadState { Balance, Localize, None }
 
     private DownloadState m_downloadState = DownloadState.None;
 
@@ -97,7 +95,11 @@ public class StatsSync
         lastLoadingResult = new LoadingResult();
 
         //CloudConnector.Instance.SpreadsheetId = tableUrl;
-        CloudConnectorEditor.SpreadsheetId = tableUrl;
+        if (m_downloadState == DownloadState.Localize)
+            CloudConnectorEditor.SpreadsheetId = localizeTableUrl;
+        else
+            CloudConnectorEditor.SpreadsheetId = balanceTableUrl;
+
         CloudConnectorCore.GetAllTables(false);
     }
 
@@ -107,7 +109,13 @@ public class StatsSync
         {
             if (query == CloudConnectorCore.QueryType.getAllTables)
             {
-                ProcessingReceivedData.ProcessingData(objTypeNames, jsonData);
+                if (m_downloadState == DownloadState.Balance)
+                    ProcessingReceivedData.ProcessingData(objTypeNames, jsonData);
+                else if (m_downloadState == DownloadState.Localize)
+                {
+                    LocalizeManager localizeManager = new();
+                    localizeManager.ProcessingLocalizeData(objTypeNames, jsonData);
+                }
                 // Parse sheets
                 // for (int i = 0; i < objTypeNames.Count; i++)
                 // {
@@ -161,14 +169,11 @@ public class StatsSync
     {
         loading = false;
 
-        if (m_downloadState == DownloadState.ConsumerTable)
-        {
-            OnDisable();
-            m_downloadState = DownloadState.None;
-            loading = false;
-            Debug.Log("All data received!");
-            //UnityEditor.EditorUtility.SetDirty(this);
-        }
+        OnDisable();
+        m_downloadState = DownloadState.None;
+        loading = false;
+        Debug.Log("All data received!");
+        //UnityEditor.EditorUtility.SetDirty(this);
     }
 
     private string ApplyVariables(string jsonData)

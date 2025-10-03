@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GoldenBoy.FileLogger;
 using Zenject;
 public class PlayerData
 {
@@ -8,16 +9,12 @@ public class PlayerData
     private List<WorkerController> _workers = new();
     private List<BuildingController> _buildings = new();
     private LocalPlayerViewCharacterPool _characterPool;
-    private Logger _logger;
-
-    public PlayerData()
-    {
-        //_logger = new Logger(this, false);
-    }
+    private FileLogger _logger;
 
     [Inject]
-    public void Construct(LocalPlayerViewCharacterPool characterPool)
+    public void Construct(FileLogger fileLogger, LocalPlayerViewCharacterPool characterPool)
     {
+        _logger = fileLogger;
         _characterPool = characterPool;
         GetDefaultCharacter();
     }

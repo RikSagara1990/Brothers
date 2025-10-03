@@ -14,10 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuildingModel
   _uid: ResourceBuilding_CopperMine
   _baseLevel: 0
-  _cost:
+  _baseCost:
     keys: 0000000002000000
     values: dc050000e8030000
   _constructionTime: 600
   _productionCost: 3600
   _production: copper(250)
   _profession: 3
+  _type: 0

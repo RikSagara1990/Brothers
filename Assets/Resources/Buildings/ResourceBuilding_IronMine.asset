@@ -14,10 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuildingModel
   _uid: ResourceBuilding_IronMine
   _baseLevel: 0
-  _cost:
+  _baseCost:
     keys: 000000000200000001000000
     values: b80b0000d0070000e8030000
   _constructionTime: 600
   _productionCost: 3600
   _production: iron(15)
   _profession: 3
+  _type: 0

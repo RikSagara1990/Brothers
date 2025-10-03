@@ -1,4 +1,4 @@
-using GBExtension;
+using GoldenBoy.FileLogger;
 using Zenject;
 
 public class ProjectContextInstaller : MonoInstaller

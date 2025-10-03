@@ -14,10 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuildingModel
   _uid: MilitaryBuilding_ArcheryYard
   _baseLevel: 0
-  _cost:
+  _baseCost:
     keys: 0000000001000000
     values: c4090000dc050000
   _constructionTime: 1500
   _productionCost: 1500
   _production: Archers(10)
   _profession: 4
+  _type: 1

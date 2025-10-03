@@ -5,7 +5,7 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 
-namespace GBExtension
+namespace GoldenBoy.FileLogger
 {
     public class FileLogger : IDisposable
     {

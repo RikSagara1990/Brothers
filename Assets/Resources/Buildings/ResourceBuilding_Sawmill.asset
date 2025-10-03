@@ -14,10 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuildingModel
   _uid: ResourceBuilding_Sawmill
   _baseLevel: 0
-  _cost:
+  _baseCost:
     keys: 0000000002000000
     values: dc05000020030000
   _constructionTime: 600
   _productionCost: 3600
   _production: wood(300)
   _profession: 1
+  _type: 0

@@ -14,10 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuildingModel
   _uid: ResourceBuilding_GoldenMine
   _baseLevel: 0
-  _cost:
+  _baseCost:
     keys: 00000000020000000100000003000000
     values: 88130000b80b0000d0070000f4010000
   _constructionTime: 600
   _productionCost: 3600
   _production: gold(0.5)
   _profession: 3
+  _type: 0

@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1ebdc495a05a3d408b235fb9ae06897, type: 3}
+  m_Name: English
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizeDatabase
+  m_localizeTextsDict:
+    keys:
+    - ResourceBuilding_IronMine_Name
+    - ResourceBuilding_GoldenMine_Name
+    - ResourceBuilding_CopperMine_Name
+    - ResourceBuilding_Sawmill_Name
+    - ResourceBuilding_Farm_Name
+    - ResourceBuilding_AnimalFarm_Name
+    - MilitaryBuilding_WarriorYard_Name
+    - MilitaryBuilding_ArcheryYard_Name
+    - MilitaryBuilding_RetinueYard_Name
+    - ProtectiveBuilding_Wall_Name
+    - ProtectiveBuilding_Tower_Name
+    - ProtectiveBuilding_Barn_Name
+    - MedicalBuilding_Hospital_Name
+    - ShopBuilding_TradingYard_Name
+    - ShopBuilding_Church_Name
+    - ImprovementBuilding_Town_Name
+    - ImprovementBuilding_University_Name
+    - ImprovementBuilding_Mill_Name
+    - ResourceBuilding_IronMine_Description
+    - ResourceBuilding_GoldenMine_Description
+    - ResourceBuilding_CopperMine_Description
+    - ResourceBuilding_Sawmill_Description
+    - ResourceBuilding_Farm_Description
+    - ResourceBuilding_AnimalFarm_Description
+    - MilitaryBuilding_WarriorYard_Description
+    - MilitaryBuilding_ArcheryYard_Description
+    - MilitaryBuilding_RetinueYard_Description
+    - ProtectiveBuilding_Wall_Description
+    - ProtectiveBuilding_Tower_Description
+    - ProtectiveBuilding_Barn_Description
+    - MedicalBuilding_Hospital_Description
+    - ShopBuilding_TradingYard_Description
+    - ShopBuilding_Church_Description
+    - ImprovementBuilding_Town_Description
+    - ImprovementBuilding_University_Description
+    - ImprovementBuilding_Mill_Description
+    - ProtectiveBuilding_ObservationTower_Description
+    values:
+    - Iron Mine
+    - Gold Mine
+    - Copper Mine
+    - Sawmill
+    - Farm
+    - Cattle Yard
+    - Military Yard
+    - Hunting Lodge
+    - Druzhina Homestead
+    - Fortress Wall
+    - Watchtowers
+    - Granary
+    - Healer's Hut
+    - Trade Yard
+    - Church
+    - Grad
+    - Veche Square
+    - Windmill
+    - Observation Tower
+    - Produces gold for settlement development
+    - Produces copper for construction
+    - Harvests timber for buildings
+    - Grows food for residents
+    - Raises livestock for sustenance
+    - Trains warriors for protection
+    - Trains archers for defense
+    - Trains retinue fighters
+    - Protects settlement from attacks
+    - Increases defensive capability
+    - Stores resources from plunder
+    - Heals wounded units
+    - Provides access to trade
+    - Provides improvements for faith
+    - Center of settlement development
+    - Accelerates building construction
+    - Increases farm production
+    - Unlocks new missions

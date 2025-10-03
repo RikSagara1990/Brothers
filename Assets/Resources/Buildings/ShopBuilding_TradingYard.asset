@@ -14,10 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuildingModel
   _uid: ShopBuilding_TradingYard
   _baseLevel: 0
-  _cost:
+  _baseCost:
     keys: 0000000002000000
     values: 70170000a00f0000
   _constructionTime: 1200
   _productionCost: 0
   _production: openResourceShop,openLootShop
   _profession: 0
+  _type: 2

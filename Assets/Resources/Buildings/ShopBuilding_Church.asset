@@ -14,10 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuildingModel
   _uid: ShopBuilding_Church
   _baseLevel: 0
-  _cost:
+  _baseCost:
     keys: 0000000002000000
     values: 581b000088130000
   _constructionTime: 3600
   _productionCost: 0
   _production: openBuffShop
   _profession: 0
+  _type: 2
