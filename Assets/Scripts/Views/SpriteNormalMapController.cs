@@ -5,14 +5,14 @@ public class SpriteNormalMapController : MonoBehaviour
 {
     [SerializeField] private Texture2D _normalMap;
     [SerializeField] private SpriteRenderer _spriteRenderer;
-    
+
     private static readonly int BaseMap = Shader.PropertyToID("_BaseMap");
     private static readonly int BumpMap = Shader.PropertyToID("_BumpMap");
     private MaterialPropertyBlock _propertyBlock;
 
     void Awake()
     {
-        _propertyBlock = new MaterialPropertyBlock();
+        EnsurePropertyBlockInitialized();
         if (_spriteRenderer == null)
             _spriteRenderer = GetComponent<SpriteRenderer>();
     }
@@ -24,23 +24,20 @@ public class SpriteNormalMapController : MonoBehaviour
 
     void OnValidate()
     {
-        // Вызывается при изменении значений в инспекторе
         if (_spriteRenderer == null)
             _spriteRenderer = GetComponent<SpriteRenderer>();
-        
+
         ApplyNormalMap();
     }
 
     void OnEnable()
     {
-        // Вызывается при включении объекта или компонента
         ApplyNormalMap();
     }
 
     void Update()
     {
 #if UNITY_EDITOR
-        // В редакторе периодически обновляем (на случай изменений вне этого компонента)
         if (!Application.isPlaying)
         {
             ApplyNormalMap();
@@ -50,7 +47,9 @@ public class SpriteNormalMapController : MonoBehaviour
 
     public void ApplyNormalMap()
     {
-        if (_spriteRenderer == null || _normalMap == null) 
+        EnsurePropertyBlockInitialized();
+
+        if (_spriteRenderer == null || _normalMap == null)
         {
             ClearPropertyBlock();
             return;
@@ -69,6 +68,8 @@ public class SpriteNormalMapController : MonoBehaviour
 
     private void ClearPropertyBlock()
     {
+        EnsurePropertyBlockInitialized();
+
         if (_spriteRenderer != null)
         {
             _spriteRenderer.GetPropertyBlock(_propertyBlock);
@@ -77,15 +78,21 @@ public class SpriteNormalMapController : MonoBehaviour
         }
     }
 
+    private void EnsurePropertyBlockInitialized()
+    {
+        if (_propertyBlock == null)
+        {
+            _propertyBlock = new MaterialPropertyBlock();
+        }
+    }
+
     void OnDisable()
     {
-        // Очищаем PropertyBlock при выключении компонента
         ClearPropertyBlock();
     }
 
     void OnDestroy()
     {
-        // Очищаем PropertyBlock при уничтожении компонента
         ClearPropertyBlock();
     }
 }
