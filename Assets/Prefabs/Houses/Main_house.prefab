@@ -247,7 +247,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0.3420201, y: -0, z: -0, w: 0.9396927}
   m_LocalPosition: {x: 4.1, y: 1.7, z: 1.4}
-  m_LocalScale: {x: 5.1, y: 5.1, z: 5.1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 4644203818865352601}
@@ -352,7 +352,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0.3420201, y: -0, z: -0, w: 0.9396927}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 5.1, y: 5.1, z: 5.1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 3956918420656649487}
@@ -427,7 +427,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c3c8434e89c7381459fa17624be61c4d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpriteNormalMapController
-  _normalMap: {fileID: 2800000, guid: 921b381725be6384ab6fff33acd540cc, type: 3}
+  _normalMap: {fileID: 2800000, guid: 53147393b920cc348b66c7d5f94cce35, type: 3}
   _spriteRenderer: {fileID: 2658217753615488095}
 --- !u!1 &3716807616101608937
 GameObject:
