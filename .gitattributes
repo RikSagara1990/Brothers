@@ -48,3 +48,5 @@
 Assets/Terrain/** filter=lfs diff=lfs merge=lfs -text
 *.terrain filter=lfs diff=lfs merge=lfs -text
 *.terrain.asset binary
+#Grid
+Assets/Resources/AStar/TerrainGrids/** filter=lfs diff=lfs merge=lfs -text
