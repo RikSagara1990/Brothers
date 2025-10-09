@@ -1,7 +1,5 @@
-using System;
 using System.Collections.Generic;
 using GoldenBoy.Extension;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Zenject;
@@ -10,72 +8,36 @@ using static GoldenBoy.Extension.Extensions;
 public class BuilldingPanel : MonoBehaviour
 {
     #region CustomClass
-    [Serializable]
-    public class BuildingButton : Button
+    public class BuildingTypeButton
     {
         public Button Button;
-        public Image Icon;
-        public TextMeshProUGUI Name;
-        public TextMeshProUGUI Description;
-        public List<ImageWithText> Resources;
-        public TextMeshProUGUI Time;
-
-        public void Initialize(BuildingController buildingController, UIManager uiManager, BuilldingPanel builldingPanel)
-        {
-            Icon.sprite = buildingController.GetMainSprite;
-            bool isHaveBuilding = buildingController.GetCurrentLevel > 0;
-            if (isHaveBuilding)
-                Name.text = buildingController.UID;
-            else
-                Name.text = $"{buildingController.UID} Lv{buildingController.GetCurrentLevel + 1}" ;
-            Description.text = "";
-            SerializedDictionary<ResourcesEnum, int> cost = buildingController.Cost;
-            for (int i = 0; i < Resources.Count; i++)
-            {
-                bool active = i < cost.Count;
-                Resources[i].SetActive(active);
-                if (active)
-                {
-                    Resources[i].Image.sprite = uiManager.GetResourceSprite(cost[i].Key);
-                    Resources[i].Text.text = cost[i].Value.ToCompactString();
-                }
-            }
-            Time.text = buildingController.BuildingTimeByMinutes.ToCompactString();
-
-            this.SetOnClick(() => builldingPanel.ShowConfirmationPanel(buildingController));
-        }
-    }
-
-    [Serializable]
-    public class BuildingTypeButton : Button
-    {
         public BuildingType BuildingType;
         public Image Icon;
 
         public void Initialize(BuilldingPanel builldingPanel)
         {
-            this.SetOnClick(() => builldingPanel.Show(this.BuildingType));
+            Button.SetOnClick(() => builldingPanel.Show(BuildingType));
         }
     }
     #endregion
     [SerializeField] GameObject __buildingButtonsPanel;
-    [SerializeField] List<BuildingButton> _buildingButtons = new();
+    [SerializeField] List<CostWithImageButton> _buildingButtons = new();
     [SerializeField] Scrollbar _scrollbar;
     [SerializeField] Button _closeButton;
     [SerializeField] List<BuildingTypeButton> _buildingTypeButtons = new();
     [SerializeField] GameObject _confirmationPanel;
     [SerializeField] Button __confirmationPanelAcceptButton, __confirmationPanelCancelButton;
 
-    private PlayerData _playerData;
+    private BuildingViewManager _buildingViewManager;
     private TaskManager _taskManager;
     private UIManager _uiManager;
 
     private bool _isInitialized;
 
     [Inject]
-    public void Construct(PlayerData playerData, TaskManager taskManager, UIManager uiManager)
+    public void Construct(BuildingViewManager buildingViewManager, TaskManager taskManager, UIManager uiManager)
     {
-        _playerData = playerData;
+        _buildingViewManager = buildingViewManager;
         _taskManager = taskManager;
         _uiManager = uiManager;
     }
@@ -85,9 +47,13 @@ public class BuilldingPanel : MonoBehaviour
         Initialize();
         gameObject.SetActive(true);
         _confirmationPanel.SetActive(false);
-        List<BuildingController> buildingControllers = _playerData.GetUnbuiltBuildings(buildingType);
+        List<BuildingController> buildingControllers = _buildingViewManager.GetUnbuiltBuildings(buildingType);
         ShowTypeButton(buildingType);
-        List<BuildingButton> buildingButtons = Extensions.AdjustObjectCount(_buildingButtons, buildingControllers.Count);
+        List<CostWithImageButton> buildingButtons = Extensions.SetObjectCount(_buildingButtons, buildingControllers.Count);
+        for (int i = 0; i < buildingButtons.Count; i++)
+        {
+            buildingButtons[i].Initialize(buildingControllers[i], _uiManager, ()=> ShowConfirmationPanel(buildingControllers[i]));
+        }
     }
 
     private void Initialize()
@@ -97,6 +63,8 @@ public class BuilldingPanel : MonoBehaviour
 
         foreach (BuildingTypeButton buildingTypeButton in _buildingTypeButtons)
             buildingTypeButton.Initialize(this);
+
+        _closeButton.SetOnClick(Close);
     }
 
 
@@ -115,6 +83,30 @@ public class BuilldingPanel : MonoBehaviour
     {
         __buildingButtonsPanel.SetActive(false);
         _confirmationPanel.SetActive(true);
+        buildingController.ShowPreview();
+        __confirmationPanelAcceptButton.SetOnClick(() =>
+        {
+            HideConfirmationPanel();
+            buildingController.HidePriview();
+            buildingController.StartUpdate();
+            Close();
+        });
 
+        __confirmationPanelCancelButton.SetOnClick(() =>
+        {
+            buildingController.HidePriview();
+            HideConfirmationPanel();
+            __buildingButtonsPanel.SetActive(true);
+        });
+    }
+
+    private void HideConfirmationPanel()
+    {
+        _confirmationPanel.SetActive(false);
+    }
+
+    private void Close()
+    {
+        gameObject.SetActive(false);
     }
 }

@@ -39,13 +39,13 @@ public class TerrainGrid : ScriptableObject
     public bool CalculateNodeCorners => _calculateNodeCorners;
     public List<Vector2Int> PossibleDirectionsForWorldWalking => _possibleDirectionsForWorldWalking;
 
-    public void CalculateGrid(Terrain terrain, Vector2 nodeSize, float WalkingAngle, bool CalculateNodeCorners)
+    public void CalculateGrid(Terrain terrain, Vector2 nodeSize, float walkingAngle, bool calculateNodeCorners, bool calculateStaticOccupations)
     {
 #if UNITY_EDITOR
         TerrainLayerTypes.ForceInit();
         _nodeSize = nodeSize;
-        _walkingAngle = WalkingAngle;
-        _calculateNodeCorners = CalculateNodeCorners;
+        _walkingAngle = walkingAngle;
+        _calculateNodeCorners = calculateNodeCorners;
 
         TerrainData terrainData = terrain.terrainData;
         Vector3 terrainSize = terrainData.size;
@@ -59,6 +59,22 @@ public class TerrainGrid : ScriptableObject
 
         _minTerrainPos = new Vector2(terrainPos.x, terrainPos.z);
         _maxTerrainPos = new Vector2(terrainPos.x + terrainSize.x, terrainPos.z + terrainSize.z);
+
+        List<Vector2Int> occupationPositions = new();
+        if (calculateStaticOccupations)
+        {
+            List<CustomOccupieNode> allCustomOccupieNodes = ManagerTerrainGrid.FindAllCustomOccupieNodes();
+            foreach (CustomOccupieNode customOccupieNode in allCustomOccupieNodes)
+            {
+                Vector3 parentPos = customOccupieNode.GetParentPosition();
+                Vector2 positionInNodeSize = new Vector2(parentPos.x / nodeSize.x, parentPos.z / nodeSize.y);
+                Vector2Int parentGridPos = new Vector2Int(Mathf.RoundToInt(positionInNodeSize.x), Mathf.RoundToInt(positionInNodeSize.y));
+                foreach (Vector2Int LocalOccupiedPosition in customOccupieNode.GetLocalOccupiedGridPositios())
+                {
+                    occupationPositions.Add(LocalOccupiedPosition + parentGridPos);
+                }
+            }
+        }
 
         Vector2Int gridSize = new Vector2Int(Mathf.RoundToInt(terrainSize.x / _nodeSize.x), Mathf.RoundToInt(terrainSize.z / _nodeSize.y));
         _grid = new SerializedDictionary<Vector2Int, TerrainNode>();
@@ -90,6 +106,12 @@ public class TerrainGrid : ScriptableObject
                     WorldPosition = worldPosition,
                     TerrainNodeType = nodeType,
                 };
+
+                if (calculateStaticOccupations)
+                {
+                    if (occupationPositions.Contains(terrainNode.GridPosition))
+                        continue; //or you can take TerrainNodeType.IsWalkable = false
+                }
 
                 _grid.Add(terrainNode.GridPosition, terrainNode);
                 nodesByGridPosition.Add(terrainNode.GridPosition, terrainNode);
@@ -182,6 +204,12 @@ public class TerrainGrid : ScriptableObject
     public SerializedDictionary<Vector2Int, TerrainNode> GetTerrainNode()
     {
         return _grid;
+    }
+
+    public TerrainNode GetTerrainNode(Vector2Int gridPosition)
+    {
+        _grid.TryGetValue(gridPosition, out TerrainNode terrainNode);
+        return terrainNode;
     }
 
     public void DeleteNode(Vector2Int gridPos)

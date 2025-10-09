@@ -53,6 +53,20 @@ public class CameraManager : MonoBehaviour
         return new Bounds(cameraCenter, cameraWorldSize);
     }
 
+    public void ShowPosition(Vector3 worldPosition)
+    {
+        if (_camera == null)
+            return;
+
+        Vector3 cameraPos = _camera.transform.position;
+
+        cameraPos.x = worldPosition.x;
+        cameraPos.z = worldPosition.z;
+
+        _camera.transform.position = cameraPos;
+        MovedCamera?.Invoke();
+    }
+
 #if UNITY_EDITOR
     void OnDrawGizmos()
     {

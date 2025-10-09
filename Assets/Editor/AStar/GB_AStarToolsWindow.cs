@@ -11,8 +11,10 @@ public class GB_AStarToolsWindow : EditorWindow
     private Vector2 _nodeSize = new Vector2(3, 3);
     private float _walkingAngle = 30f;
     private bool _calculateNodeCorner;
+    private bool _showOccupie;
+    private bool _calculateStaticOccupations;
 
-    [MenuItem("GoldenBoy/A*")]
+    [MenuItem("GoldenBoy/Grid/A*")]
     private static void CreateWindow()
     {
         GB_AStarToolsWindow window = GetWindow<GB_AStarToolsWindow>();
@@ -54,6 +56,7 @@ public class GB_AStarToolsWindow : EditorWindow
                 _nodeSize = EditorGUILayout.Vector2Field("Node size :", value: _nodeSize);
                 _walkingAngle = EditorGUILayout.FloatField("Walking angle :", value: _walkingAngle);
                 _calculateNodeCorner = EditorGUILayout.Toggle("Calculate node corners :", value: _calculateNodeCorner);
+                _calculateStaticOccupations = EditorGUILayout.Toggle("Calculate Static Occupations :", value: _calculateStaticOccupations);
                 if (GUILayout.Button("Create Terrain Grid"))
                 {
                     CreateGrid();
@@ -74,13 +77,14 @@ public class GB_AStarToolsWindow : EditorWindow
             _nodeSize = EditorGUILayout.Vector2Field("Node size :", value: _nodeSize);
             _walkingAngle = EditorGUILayout.FloatField("Walking angle :", value: _walkingAngle);
             _calculateNodeCorner = EditorGUILayout.Toggle("Calculate node corners :", value: _calculateNodeCorner);
+            _calculateStaticOccupations = EditorGUILayout.Toggle("Calculate Static Occupations :", value: _calculateStaticOccupations);
 
             if (GUILayout.Button("Update Grid"))
             {
                 if (_currentManagerTerrainGrid.IsShowGrid)
                     _currentManagerTerrainGrid.HideGrid();
 
-                _currentTerainGrid.CalculateGrid(Terrain.activeTerrain, _nodeSize, _walkingAngle, _calculateNodeCorner);
+                _currentTerainGrid.CalculateGrid(Terrain.activeTerrain, _nodeSize, _walkingAngle, _calculateNodeCorner, _calculateStaticOccupations);
                 ShowGrid();
             }
 
@@ -93,12 +97,15 @@ public class GB_AStarToolsWindow : EditorWindow
                 }
                 else
                 {
+                    _showOccupie = EditorGUILayout.Toggle("Show Occupie:", value: _showOccupie);
                     if (GUILayout.Button("Show Grid"))
                     {
-                        ShowGrid();
+                        ShowGrid(_showOccupie);
                     }
 
                 }
+                if (GUILayout.Button("Clear nodeViewPool"))
+                    _currentManagerTerrainGrid.ClearNodeViewPool();
             }
             else
             {
@@ -109,7 +116,7 @@ public class GB_AStarToolsWindow : EditorWindow
         }
     }
 
-    private void ShowGrid()
+    public void ShowGrid(bool showOccupie = false)
     {
         SceneView sceneView = SceneView.lastActiveSceneView;
         if (sceneView == null)
@@ -125,39 +132,62 @@ public class GB_AStarToolsWindow : EditorWindow
             return;
         }
 
-        Camera sceneCamera = sceneView.camera;
-
-        CalculateVisibleTerrainBounds(sceneCamera, terrain, out Bounds visibleBounds);
-        _currentManagerTerrainGrid.ShowGrid(visibleBounds);
+        CalculateVisibleTerrainBounds(sceneView, terrain, out Bounds visibleBounds);
+        _currentManagerTerrainGrid.ShowGrid(visibleBounds, showOccupie);
     }
 
-    private void CalculateVisibleTerrainBounds(Camera camera, Terrain terrain, out Bounds bounds)
+    private void CalculateVisibleTerrainBounds(SceneView sceneView, Terrain terrain, out Bounds bounds)
     {
         bounds = new Bounds();
-        bool firstHit = true;
+        var terrainData = terrain.terrainData;
+        if (terrainData == null) return;
 
-        for (float x = 0; x <= 1; x += 0.1f)
+        Camera cam = sceneView.camera;
+        Vector3 terrainPos = terrain.transform.position;
+        Vector3 terrainSize = terrainData.size;
+
+        Vector3[] worldCorners = new Vector3[4];
+
+        worldCorners[0] = GetWorldPointOnTerrain(cam, new Vector3(0, 0, cam.farClipPlane), terrain);
+        worldCorners[1] = GetWorldPointOnTerrain(cam, new Vector3(1, 0, cam.farClipPlane), terrain);
+        worldCorners[2] = GetWorldPointOnTerrain(cam, new Vector3(0, 1, cam.farClipPlane), terrain);
+        worldCorners[3] = GetWorldPointOnTerrain(cam, new Vector3(1, 1, cam.farClipPlane), terrain);
+
+        float minX = float.MaxValue;
+        float maxX = float.MinValue;
+        float minZ = float.MaxValue;
+        float maxZ = float.MinValue;
+
+        foreach (Vector3 corner in worldCorners)
         {
-            for (float y = 0; y <= 1; y += 0.1f)
-            {
-                Ray ray = camera.ViewportPointToRay(new Vector3(x, y, 0));
-                RaycastHit hit;
-
-                if (Physics.Raycast(ray, out hit, Mathf.Infinity) &&
-                    hit.collider.gameObject == terrain.gameObject)
-                {
-                    if (firstHit)
-                    {
-                        bounds = new Bounds(hit.point, Vector3.zero);
-                        firstHit = false;
-                    }
-                    else
-                    {
-                        bounds.Encapsulate(hit.point);
-                    }
-                }
-            }
+            if (corner.x < minX) minX = corner.x;
+            if (corner.x > maxX) maxX = corner.x;
+            if (corner.z < minZ) minZ = corner.z;
+            if (corner.z > maxZ) maxZ = corner.z;
         }
+
+        minX = Mathf.Clamp(minX, terrainPos.x, terrainPos.x + terrainSize.x);
+        maxX = Mathf.Clamp(maxX, terrainPos.x, terrainPos.x + terrainSize.x);
+        minZ = Mathf.Clamp(minZ, terrainPos.z, terrainPos.z + terrainSize.z);
+        maxZ = Mathf.Clamp(maxZ, terrainPos.z, terrainPos.z + terrainSize.z);
+
+        Vector3 center = new Vector3((minX + maxX) * 0.5f, terrainPos.y, (minZ + maxZ) * 0.5f);
+        Vector3 size = new Vector3(maxX - minX, 0.1f, maxZ - minZ);
+
+        bounds = new Bounds(center, size);
+    }
+
+    private Vector3 GetWorldPointOnTerrain(Camera cam, Vector3 viewportPoint, Terrain terrain)
+    {
+        Ray ray = cam.ViewportPointToRay(viewportPoint);
+        Plane terrainPlane = new Plane(Vector3.up, terrain.transform.position);
+
+        if (terrainPlane.Raycast(ray, out float distance))
+        {
+            return ray.GetPoint(distance);
+        }
+
+        return ray.GetPoint(cam.farClipPlane);
     }
 
     private void CreateGrid()
@@ -179,7 +209,7 @@ public class GB_AStarToolsWindow : EditorWindow
             System.IO.Directory.CreateDirectory($"Assets/Resources/{TerrainGrid.PathToResources}");
 
         _currentTerainGrid = Extensions.EditorMethodsWrapper.CreateObjectInstance<TerrainGrid>(activeScene.name, TerrainGrid.PathToResources);
-        _currentTerainGrid.CalculateGrid(Terrain.activeTerrain, _nodeSize, _walkingAngle, _calculateNodeCorner);
+        _currentTerainGrid.CalculateGrid(Terrain.activeTerrain, _nodeSize, _walkingAngle, _calculateNodeCorner, _calculateStaticOccupations);
     }
 
     private void CreateManager()
@@ -222,6 +252,14 @@ public class GB_AStarToolsWindow : EditorWindow
                 _currentManagerTerrainGrid = manager;
                 return;
             }
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (_currentManagerTerrainGrid)
+        {
+            _currentManagerTerrainGrid.ClearNodeViewPool();
         }
     }
 }

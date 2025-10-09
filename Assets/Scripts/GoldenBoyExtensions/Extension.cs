@@ -387,6 +387,39 @@ namespace GoldenBoy.Extension
             return objects;
         }
 
+        public static List<T> SetObjectCount<T>(List<T> objects, int desiredCount) where T : ISetActiveObject
+        {
+            List<T> activeObjects = new();
+            for (int i = 0; i < objects.Count; i++)
+            {
+                objects[i].SetActive(i < desiredCount);
+                if (i < desiredCount)
+                {
+                    activeObjects.Add(objects[i]);
+                    objects[i].SetActive(true);
+                }
+                else
+                {
+                    objects[i].SetActive(false);
+                }
+            }
+            return activeObjects;
+        }
+
+        public static List<T> GetComponentsInChildrenOnly<T>(this Transform parent) where T : Component
+        {
+            List<T> components = new List<T>();
+
+            for (int i = 0; i < parent.childCount; i++)
+            {
+                Transform child = parent.GetChild(i);
+                T[] childComponents = child.GetComponentsInChildren<T>(true);
+                components.AddRange(childComponents);
+            }
+
+            return components;
+        }
+
         public static class EditorMethodsWrapper
         {
             public static T CreateObjectInstance<T>(string assetName, string pathFromResources) where T : ScriptableObject

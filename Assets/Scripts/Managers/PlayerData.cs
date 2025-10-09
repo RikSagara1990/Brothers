@@ -1,20 +1,16 @@
 using System;
 using System.Collections.Generic;
-using GoldenBoy.FileLogger;
 using Zenject;
 public class PlayerData
 {
     public event Action<ResourcesEnum, int> AddResourcesEvent, RemoveResourcesEvent;
     private Dictionary<ResourcesEnum, int> _currentResources = new();
     private List<WorkerController> _workers = new();
-    private List<BuildingController> _buildings = new();
     private LocalPlayerViewCharacterPool _characterPool;
-    private FileLogger _logger;
 
     [Inject]
-    public void Construct(FileLogger fileLogger, LocalPlayerViewCharacterPool characterPool)
+    public void Construct(LocalPlayerViewCharacterPool characterPool)
     {
-        _logger = fileLogger;
         _characterPool = characterPool;
         GetDefaultCharacter();
     }
@@ -78,7 +74,7 @@ public class PlayerData
         _workers.Add(workerController);
     }
 
-    public WorkerController GetFreeWorker()
+    public WorkerController GetFreeWorker(Profession profession = Profession.None)
     {
         foreach (WorkerController worker in _workers)
         {
@@ -86,24 +82,5 @@ public class PlayerData
                 return worker;
         }
         return null;
-    }
-
-    public UnityEngine.Vector3 GetMainBuildPosition()
-    {
-        if (_buildings.Count > 0)
-            return _buildings[0].transform.position;
-        return _characterPool.GetStartPosition();
-    }
-
-    public List<BuildingController> GetUnbuiltBuildings(BuildingType type)
-    {
-        List<BuildingController> _buildings = new();
-
-        foreach (BuildingController buildingController in _buildings)
-        {
-            if (buildingController.GetCurrentLevel == 0 && buildingController.BuildingType == type)
-                _buildings.Add(buildingController);
-        }
-        return _buildings;
     }
 }

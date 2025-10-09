@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GoldenBoy.FileLogger;
 using UnityEngine;
 using static GoldenBoy.Extension.Extensions;
 using Debug = UnityEngine.Debug;
@@ -84,19 +85,20 @@ public class ManagerTerrainGrid : MonoBehaviour
     private const int MaxNodeViewCountOnScene = 1000;
 
     public static ManagerTerrainGrid Instance;
-    public Material DefaultNodeMaterial;
     public bool IsShowGrid = false;
     public static bool IsInizialized => _isInizialized;
     [SerializeField] private NodeView _nodeViewPrefab;
     [SerializeField] private List<NodeView> _nodeViewPool = new();
     [SerializeField] private TerrainGrid _currentTerrainGrid;
+    [SerializeField] private Material _defaultNodeMaterial;
+    [SerializeField] private Material _occupiedNodeMaterial;
     private Dictionary<Vector2Int, RuntimeNodeData> _runtimeNodes = new();
     private static bool _isInizialized = false;
     private Logger _logger;
     private List<Vector2Int> _possibleDirectionsForWorldWalking => _currentTerrainGrid.PossibleDirectionsForWorldWalking;
     private bool IsViewPrefabsEqualMaxCount() => _nodeViewPool.Count >= MaxNodeViewCountOnScene;
 
-    private readonly Dictionary<RuntimeNodeData, NodeView> _shownTiles = new();
+    private readonly Dictionary<Vector2Int, NodeView> _shownTiles = new();
 
     public NodeView GetNodeViewFromPool()
     {
@@ -114,53 +116,124 @@ public class ManagerTerrainGrid : MonoBehaviour
         return newNodeView;
     }
 
-    public void ShowGrid(Bounds bound)
+    public void ClearNodeViewPool()
     {
-        if (IsShowGrid || !_currentTerrainGrid) return;
+        while (_nodeViewPool.Count > 0)
+        {
+            NodeView nodeView = _nodeViewPool[0];
+            _nodeViewPool.Remove(nodeView);
+            DestroyImmediate(nodeView.gameObject);
+        }
+        _shownTiles.Clear();
+        IsShowGrid = false;
+    }
+
+    public static List<CustomOccupieNode> FindAllCustomOccupieNodes()
+    {
+        CustomOccupieNode[] allNodes = FindObjectsByType<CustomOccupieNode>(
+            FindObjectsInactive.Exclude,
+            FindObjectsSortMode.None
+        );
+        return new List<CustomOccupieNode>(allNodes);
+    }
+
+    public void ShowGrid(Bounds bound, bool showOccupieGrid = false)
+    {
+#if UNITY_EDITOR
+        if (!_currentTerrainGrid) return;
         SerializedDictionary<Vector2Int, TerrainGrid.TerrainNode> grid = _currentTerrainGrid.GetTerrainNode();
         if (grid == null || grid.Count == 0)
         {
-            Debug.LogError("Missing current grid!");
+            FileLogger.LogError("Missing current grid!");
             return;
         }
 
         HideGrid();
         Vector2Int minVector = Vector3ToGridPos(bound.min);
         Vector2Int maxVector = Vector3ToGridPos(bound.max);
+        int activeNodeCount = 0;
         for (int x = minVector.x; x <= maxVector.x; x++)
         {
             for (int y = minVector.y; y < maxVector.y; y++)
             {
-                if (IsViewPrefabsEqualMaxCount())
+                if (_shownTiles.Count >= MaxNodeViewCountOnScene)
                 {
+                    FileLogger.LogError("Too many nodes on the grid! The remaining nodes will not be displayed.");
                     IsShowGrid = true;
-                    break;
+                    ShowOccipieGridInBound(bound);
+                    return;
                 }
 
-                if (grid.TryGetValue(new Vector2Int(x, y), out TerrainGrid.TerrainNode terrainNode))
+                Vector2Int gridPos = new Vector2Int(x, y);
+                if (grid.TryGetValue(gridPos, out TerrainGrid.TerrainNode terrainNode))
                 {
                     NodeView nodeView = GetNodeViewFromPool();
                     nodeView.Initialize(_currentTerrainGrid, terrainNode);
+                    _shownTiles.Add(gridPos, nodeView);
+                    nodeView.ColorBorder(terrainNode.TerrainNodeType.IsWalkable ? _defaultNodeMaterial : _occupiedNodeMaterial);
+                    activeNodeCount++;
                 }
             }
         }
-
         IsShowGrid = true;
+
+        if (showOccupieGrid)
+            ShowOccipieGridInBound(bound);
+#endif
+    }
+
+    public void ShowOccipieGridInBound(Bounds bound)
+    {
+        List<CustomOccupieNode> allCustomOccupieNodes = FindAllCustomOccupieNodes();
+        foreach (CustomOccupieNode customOccupieNodes in allCustomOccupieNodes)
+        {
+            Vector3 position = customOccupieNodes.GetParentPosition();
+            Vector3 positionWithOutHight = new Vector3(position.x, bound.center.y, position.z);
+            if (bound.Contains(positionWithOutHight))
+                SetActiveOccupiedNodeObject(customOccupieNodes, true);
+        }
+    }
+
+    public void SetActiveOccupiedNodeObject(IOccupiedNodeObject occupiedNodeObject, bool active)
+    {
+        if (!IsShowGrid && !_isInizialized)
+            FileLogger.LogError($"Can't set OccupiedNodeObject {occupiedNodeObject} on grid because here is not any Show tile or grid is not inizialized!");
+
+        List<Vector2Int> occupiePositions = new();
+        Vector2Int parentGridPos = Vector3ToGridPos(occupiedNodeObject.GetParentPosition());
+        foreach (Vector2Int LocalOccupiedPosition in occupiedNodeObject.GetLocalOccupiedGridPositios())
+        {
+            occupiePositions.Add(LocalOccupiedPosition + parentGridPos);
+        }
+
+        foreach (Vector2Int occupiePosition in occupiePositions)
+        {
+            if (_isInizialized)
+            {
+                RuntimeNodeData runtimeNodeData = TryGetNodeAtPosition(occupiePosition);
+                if (runtimeNodeData != null)
+                    runtimeNodeData.ObjectOnNode = active ? occupiedNodeObject : null;
+            }
+
+            if (IsShowGrid)
+            {
+                if (_shownTiles.TryGetValue(occupiePosition, out NodeView nodeView))
+                    nodeView.ColorBorder(active && occupiedNodeObject.IsNodeBlocking() ? _occupiedNodeMaterial : _defaultNodeMaterial);
+            }
+        }
     }
 
     public void HideGrid()
     {
-        _shownTiles.Clear();
-        foreach (NodeView nodeView in _nodeViewPool)
-            nodeView.SetActive(false);
+        foreach (KeyValuePair<Vector2Int, NodeView> nodeView in _shownTiles)
+            nodeView.Value.SetActive(false);
 
+        _shownTiles.Clear();
         IsShowGrid = false;
     }
 
     private void Awake()
     {
-        //m_logger = new Logger(this, false);
-
         if (Instance == null)
             Instance = this;
         else if (Instance != this)
@@ -211,6 +284,11 @@ public class ManagerTerrainGrid : MonoBehaviour
         }
 
         _isInizialized = true;
+    }
+
+    public TerrainGrid.TerrainNode GetTerrainNode(Vector2Int gridPosition)
+    {
+        return _currentTerrainGrid.GetTerrainNode(gridPosition);
     }
 
     public Vector2Int Vector3ToGridPos(Vector3 position)
@@ -533,54 +611,55 @@ public class ManagerTerrainGrid : MonoBehaviour
                     if (!node.IsWalkable || node.IsOccupiedByMask(mask))
                         continue;
 
-                    ColorNodeBorder(node);
+                    ColorNodeBorder(gridPos);
                 }
             }
         }
     }
 
-    public void ShowNode(RuntimeNodeData node)
+    public void ShowNode(Vector2Int gridPosition)
     {
         NodeView nodeView;
-        if (_shownTiles.ContainsKey(node))
-            nodeView = _shownTiles[node];
-        else
+        if (_shownTiles.ContainsKey(gridPosition))
+            return;
+
+        TerrainGrid.TerrainNode terrainNode = _currentTerrainGrid.GetTerrainNode(gridPosition);
+        if (terrainNode == null)
         {
-            nodeView = Instance.GetNodeViewFromPool();
-            _shownTiles.Add(node, nodeView);
+            FileLogger.LogError($"Not found node with position: {gridPosition}");
+            return;
         }
 
-        nodeView.transform.position = node.TerrainNode.WorldPosition + new Vector3(0, 0.001F, 0);
-        nodeView.gameObject.SetActive(true);
+        nodeView = Instance.GetNodeViewFromPool();
+        nodeView.Initialize(_currentTerrainGrid, terrainNode);
+        _shownTiles.Add(gridPosition, nodeView);
     }
 
-    public void HideNode(RuntimeNodeData node)
+    public void HideNode(Vector2Int gridPosition)
     {
-        if (!_shownTiles.ContainsKey(node))
+        if (!_shownTiles.ContainsKey(gridPosition))
             return;
 
-        _shownTiles[node].SetActive(false);
-        _shownTiles.Remove(node);
+        _shownTiles[gridPosition].SetActive(false);
+        _shownTiles.Remove(gridPosition);
     }
 
-    public void ColorNodeBorders(List<RuntimeNodeData> path, Material mat = null)
+    public void ColorNodeBorders(List<Vector2Int> gridPositions, Material mat = null)
     {
-        for (int i = 0; i < path.Count; i++)
-            ColorNodeBorder(path[i], mat);
+        for (int i = 0; i < gridPositions.Count; i++)
+            ColorNodeBorder(gridPositions[i], mat);
     }
 
-    public void ColorNodeBorder(RuntimeNodeData node, Material mat = null)
+    public void ColorNodeBorder(Vector2Int gridPosition, Material mat = null)
     {
-        if (node == null)
-            return;
-        if (!_shownTiles.ContainsKey(node))
-            ShowNode(node);
-        NodeView nodeView = _shownTiles[node];
+        if (!_shownTiles.ContainsKey(gridPosition))
+            ShowNode(gridPosition);
+        NodeView nodeView = _shownTiles[gridPosition];
 
         if (mat)
             nodeView.ColorBorder(mat);
         else
-            nodeView.ColorBorder(DefaultNodeMaterial);
+            nodeView.ColorBorder(_defaultNodeMaterial);
     }
 
     public void SetTerrainGrid(TerrainGrid terrainGrid)
@@ -592,5 +671,10 @@ public class ManagerTerrainGrid : MonoBehaviour
     {
         if (_currentTerrainGrid)
             _currentTerrainGrid.DeleteNode(vector2Int);
+    }
+
+    public Material GetOccupiedMaterial()
+    {
+        return _occupiedNodeMaterial;
     }
 }

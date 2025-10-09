@@ -9,12 +9,14 @@ public class LocalizeText : MonoBehaviour
     [SerializeField] private TextMeshProUGUI textMeshPro;
 
     private LocalizeManager _localizeManager;
-    
-    
+    private bool _isInjected = false;
+
+
     [Inject]
     public void Construct(LocalizeManager localizeManager)
     {
         _localizeManager = localizeManager;
+        _isInjected = true;
     }
 
     private void OnEnable()
@@ -22,7 +24,7 @@ public class LocalizeText : MonoBehaviour
         if (textMeshPro == null)
             textMeshPro = GetComponent<TextMeshProUGUI>();
 
-        if (_localizeManager != null)
+        if (_isInjected && _localizeManager != null)
             _localizeManager.m_updateLocalize += UpdateLocalizeText;
 
         UpdateLocalizeText();
@@ -30,29 +32,33 @@ public class LocalizeText : MonoBehaviour
 
     private void OnDisable()
     {
-        if (_localizeManager != null)
+        if (_isInjected && _localizeManager != null)
             _localizeManager.m_updateLocalize -= UpdateLocalizeText;
     }
 
     private void UpdateLocalizeText()
     {
+        if (!_isInjected || _localizeManager == null || textMeshPro == null)
+            return;
+
         if (textUid.Contains("#"))
             textMeshPro.text = Regex.Replace(textUid, @"#\w+", match =>
             {
-                string uid = match.Value.TrimStart('#'); 
+                string uid = match.Value.TrimStart('#');
                 return _localizeManager.GetLocalizeText(uid);
             });
         else
             textMeshPro.text = _localizeManager.GetLocalizeText(textUid);
     }
-    
+
     /// <summary>
     /// can take text with textUid start from # - #hello #world !
     /// </summary>
     /// <param name="textWithUid"></param>
-    public void SetUid(string textWithUid) 
+    public void SetUid(string textWithUid)
     {
         textUid = textWithUid;
-        UpdateLocalizeText();
+        if (_isInjected)
+            UpdateLocalizeText();
     }
 }

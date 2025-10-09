@@ -28,3 +28,8 @@ public interface ITimerPanelObject : IPanelObject
     public void GetUpdateValue(out float progress, out string remainingTime);
     public void GetInitializeValue(out Sprite icon, out string countStr);
 }
+
+public interface ISetActiveObject
+{
+    public void SetActive(bool Active);
+}

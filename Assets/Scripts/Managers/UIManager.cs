@@ -8,6 +8,7 @@ public class UIManager : MonoBehaviour
     [SerializeField] private Sprite _ironIcon;
     [SerializeField] private Sprite _goldIcon;
     public ManagerPanelPool ObjectPanelPool;
+    public BuilldingPanel BuilldingPanel;
 
     public Sprite GetResourceSprite(ResourcesEnum type)
     {

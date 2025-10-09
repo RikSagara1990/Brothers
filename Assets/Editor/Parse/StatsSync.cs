@@ -94,7 +94,6 @@ public class StatsSync
 
         lastLoadingResult = new LoadingResult();
 
-        //CloudConnector.Instance.SpreadsheetId = tableUrl;
         if (m_downloadState == DownloadState.Localize)
             CloudConnectorEditor.SpreadsheetId = localizeTableUrl;
         else
@@ -116,37 +115,6 @@ public class StatsSync
                     LocalizeManager localizeManager = new();
                     localizeManager.ProcessingLocalizeData(objTypeNames, jsonData);
                 }
-                // Parse sheets
-                // for (int i = 0; i < objTypeNames.Count; i++)
-                // {
-                //     string[] skipParse =
-                //     {
-                //         "DLC",
-                //         "Titles", "Wiki" // locales
-                //     };
-                //     if (skipParse.Contains(objTypeNames[i]) || objTypeNames[i].StartsWith("~"))
-                //         continue;
-
-                //     UpdateVariables(jsonData[i]);
-                //     jsonData[i] = ApplyVariables(jsonData[i]);
-                //     string data = jsonData[i].Replace("\\n", "\n");
-                //     List<Dictionary<string, object>> tableRaw = data.FromJson<List<Dictionary<string, object>>>();
-                //     List<Dictionary<string, object>> table = new List<Dictionary<string, object>>();
-
-                //     if (tableRaw.Count == 0)
-                //         Debug.LogError($"Parse error: {objTypeNames[i]} sheet is empty!");
-
-                //     if (objTypeNames[i] == "Text")
-                //     {
-                //         CharacterLocalizeTexts characterLocalizeTexts =
-                //             Resources.Load<CharacterLocalizeTexts>("CharacterLocalizeTexts/CharacterLocalizeTexts");
-                //         characterLocalizeTexts.ParseData(tableRaw);
-                //         continue;
-                //     }
-
-                //     if (table.Count == 0)
-                //         continue;
-                // }
             }
 
             OnDataParsed();
@@ -173,7 +141,6 @@ public class StatsSync
         m_downloadState = DownloadState.None;
         loading = false;
         Debug.Log("All data received!");
-        //UnityEditor.EditorUtility.SetDirty(this);
     }
 
     private string ApplyVariables(string jsonData)
@@ -188,19 +155,6 @@ public class StatsSync
             if (!(row["UID"] is string))
                 continue;
             string uid = (string)row["UID"];
-
-            // GameSettings.VariablesForItem variables = gameSettings.variablesForItems.Find(x => x.UID == uid);
-            // if (variables == null)
-            //     continue;
-            // for (int i = 0; i < variables.keys.Count && i < variables.values.Count; i++)
-            // {
-            //     string variableKey = variables.keys[i];
-            //     string variableValue = variables.values[i];
-            //
-            //     List<string> keys = new List<string>(row.Keys);
-            //     foreach (string dictKey in keys.Where(dictKey => row[dictKey] is string))
-            //         row[dictKey] = ((string)row[dictKey]).Replace("{" + variableKey + "}", variableValue);
-            // }
         }
         return dict.ToJson();
     }
@@ -221,18 +175,6 @@ public class StatsSync
             string uid = (string)row["UID"];
             string[] powers = ((string)row["Variables"]).Replace(" ", string.Empty).Split(',');
 
-            // GameSettings.VariablesForItem variable = gameSettings.variablesForItems.Find(x => x.UID == uid);
-            // if (variable == null)
-            // {
-            //     variable = new GameSettings.VariablesForItem {UID = uid};
-            //     gameSettings.variablesForItems.Add(variable);
-            // }
-            // else
-            // {
-            //     variable.keys.Clear();
-            //     variable.values.Clear();
-            // }
-
             foreach (string power in powers)
             {
                 if (power == "")
@@ -244,11 +186,7 @@ public class StatsSync
                 }
                 string key = power.Substring(0, power.IndexOf("=", System.StringComparison.Ordinal));
                 string value = power.Substring(power.IndexOf("=", System.StringComparison.Ordinal) + 1);
-                // variable.keys.Add(key);
-                // variable.values.Add(value);
             }
-            // if (variable.keys.Count == 0)
-            //     gameSettings.variablesForItems.Remove(variable);
         }
 
     }

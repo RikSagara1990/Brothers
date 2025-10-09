@@ -1,10 +1,20 @@
 using GoldenBoy.Extension;
 using UnityEngine;
 using UnityEngine.UI;
+using Zenject;
 
 public class ControlPanel : MonoBehaviour
 {
     [SerializeField] private Button _buildingButton;
+    private UIManager _uiManager;
+
+    private bool _isInitialized;
+
+    [Inject]
+    public void Construct(UIManager uiManager)
+    {
+        _uiManager = uiManager;
+    }
 
     private bool _initialized;
 
@@ -16,6 +26,6 @@ public class ControlPanel : MonoBehaviour
 
     private void Initialized()
     {
-        //_buildingButton.SetOnClick(ev =>)
+        _buildingButton.SetOnClick(() => _uiManager.BuilldingPanel.Show());
     }
 }

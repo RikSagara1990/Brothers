@@ -9,7 +9,6 @@ using UnityEngine;
 using Zenject;
 using static GoldenBoy.Extension.Extensions;
 
-[System.Serializable]
 public class LocalizeManager
 {
     public Action m_updateLocalize;
@@ -17,20 +16,17 @@ public class LocalizeManager
     [SerializeField] private LocalizeConfig _localizeConfig;
     private List<SystemLanguage> _availableLanguages => _localizeConfig.AvailableLanguages;
     private SystemLanguage _currentLanguage;
-    private FileLogger _logger;
 
     public LocalizeManager()
     {
 #if UNITY_EDITOR
-        _logger = new();
         LoadConfig();
 #endif
     }
 
     [Inject]
-    private LocalizeManager(FileLogger fileLogger, LocalizeConfig localizeConfig)
+    private LocalizeManager(LocalizeConfig localizeConfig)
     {
-        _logger = fileLogger;
         if (localizeConfig == null)
             LoadConfig();
         else
@@ -87,11 +83,11 @@ public class LocalizeManager
     private void LoadLocalizeDatabase(SystemLanguage language)
     {
         string path = $"{LocalizeDatabase.PathToResources}/{language}";
-        _logger.Log($"Loading {language} Localize DataBase with path: {path}");
+        FileLogger.Log($"Loading {language} Localize DataBase with path: {path}");
         m_localizeDatabase = Resources.Load<LocalizeDatabase>(path);
         if (m_localizeDatabase == null)
         {
-            _logger.LogError($"Can't load Localize DataBase with {path}");
+            FileLogger.LogError($"Can't load Localize DataBase with {path}");
             return;
         }
         m_updateLocalize?.Invoke();

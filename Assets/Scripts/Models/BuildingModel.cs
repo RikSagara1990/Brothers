@@ -9,6 +9,8 @@ public class BuildingModel : ScriptableObject, IUidObject
 {
     public const string PathToResources = "Buildings";
     [SerializeField] private string _uid;
+    [SerializeField] private string _uidName;
+    [SerializeField] private string _uidDescription;
     [SerializeField] private int _baseLevel = 0;
     [SerializeField] private SerializedDictionary<ResourcesEnum, int> _baseCost;
     [SerializeField][Tooltip("By minutes")] private int _constructionTime;
@@ -22,6 +24,8 @@ public class BuildingModel : ScriptableObject, IUidObject
     public BuildingType GetBuildingType => _type;
     public SerializedDictionary<ResourcesEnum, int> GetBaseCost => _baseCost;
     public int GetBaseBuildingTimeByMinutes => _constructionTime;
+    public string GetName => _uidName;
+    public string GetDescription => _uidDescription;
 
     public static void ParseData(List<Dictionary<string, object>> data)
     {
@@ -39,6 +43,8 @@ public class BuildingModel : ScriptableObject, IUidObject
             try
             {
                 buildingModel._uid = uid;
+                buildingModel._uidName = (string)row["LUidName"];
+                buildingModel._uidDescription = (string)row["LUidDescription"];
                 Dictionary<ResourcesEnum, int> cost = StringToDictionaryEnumCount<ResourcesEnum>((string)row["Cost"]);
                 buildingModel._baseCost = new();
                 foreach (KeyValuePair<ResourcesEnum, int> resource in cost)

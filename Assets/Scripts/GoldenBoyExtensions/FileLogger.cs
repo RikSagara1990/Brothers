@@ -7,21 +7,29 @@ using UnityEngine;
 
 namespace GoldenBoy.FileLogger
 {
-    public class FileLogger : IDisposable
+    public static class FileLogger
     {
-        private readonly string m_logPath;
-        private CancellationTokenSource m_cts;
-        private readonly ConcurrentQueue<string> m_logQueue = new ConcurrentQueue<string>();
+        private static string m_logPath;
+        private static CancellationTokenSource m_cts;
+        private static readonly ConcurrentQueue<string> m_logQueue = new ConcurrentQueue<string>();
+        private static bool _isInitialized = false;
 
-        public FileLogger()
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void Initialize()
         {
+            if (!Application.isPlaying) return;
+            
             m_logPath = Path.Combine(Application.persistentDataPath, "game_logs.html");
             File.WriteAllText(m_logPath, "=== Game Log Started ===\n");
             m_cts = new CancellationTokenSource();
             RunLogger(m_cts.Token).Forget();
+            
+            _isInitialized = true;
+            
+            Application.quitting += Dispose;
         }
 
-        private async UniTaskVoid RunLogger(CancellationToken token)
+        private static async UniTaskVoid RunLogger(CancellationToken token)
         {
             while (!token.IsCancellationRequested)
             {
@@ -29,18 +37,25 @@ namespace GoldenBoy.FileLogger
 
                 if (m_logQueue.TryDequeue(out string log))
                 {
-                    await File.AppendAllTextAsync(m_logPath, log, token);
+                    try
+                    {
+                        await File.AppendAllTextAsync(m_logPath, log, token);
+                    }
+                    catch (Exception e)
+                    {
+                        Debug.LogError($"FileLogger error: {e}");
+                    }
                 }
             }
         }
         
-        private string LogToHtmlCode(string message, LogType logType)
+        private static string LogToHtmlCode(string message, LogType logType)
         {
             string color = GetColorStrByType(logType);
             return $"<p style='color:{color}'>[{DateTime.Now}] {logType.ToString()}: {message}</p>\n";
         }
 
-        private string GetColorStrByType(LogType logType)
+        private static string GetColorStrByType(LogType logType)
         {
             switch (logType)
             {
@@ -53,40 +68,64 @@ namespace GoldenBoy.FileLogger
             }
         }
 
-        public void Log(string message)
+        public static void Log(string message)
         {
             Debug.Log(message);
-            string htmlCode = LogToHtmlCode(message, LogType.Log);
-            m_logQueue.Enqueue(htmlCode);
+            
+            if (_isInitialized)
+            {
+                string htmlCode = LogToHtmlCode(message, LogType.Log);
+                m_logQueue.Enqueue(htmlCode);
+            }
         }
 
-        public void LogWarning(string warning)
+        public static void LogWarning(string warning)
         {
             Debug.LogWarning(warning);
-            string htmlCode = LogToHtmlCode(warning, LogType.Warning);
-            m_logQueue.Enqueue(htmlCode);
+            
+            if (_isInitialized)
+            {
+                string htmlCode = LogToHtmlCode(warning, LogType.Warning);
+                m_logQueue.Enqueue(htmlCode);
+            }
         }
 
-        public void LogError(string error)
+        public static void LogError(string error)
         {
             Debug.LogError(error);
-            string htmlCode = LogToHtmlCode(error, LogType.Error);
-            m_logQueue.Enqueue(htmlCode);
-        }
-        
-        public async UniTask Flush()
-        {
-            while (m_logQueue.TryDequeue(out var log))
+            
+            if (_isInitialized)
             {
-                await File.AppendAllTextAsync(m_logPath, log);
+                string htmlCode = LogToHtmlCode(error, LogType.Error);
+                m_logQueue.Enqueue(htmlCode);
             }
         }
         
-        public void Dispose()
+        public static async UniTask Flush()
         {
-            m_cts.Cancel();
-            m_cts.Dispose();
+            if (!_isInitialized) return;
+            
+            while (m_logQueue.TryDequeue(out var log))
+            {
+                try
+                {
+                    await File.AppendAllTextAsync(m_logPath, log);
+                }
+                catch (Exception e)
+                {
+                    Debug.LogError($"FileLogger flush error: {e}");
+                }
+            }
+        }
+        
+        public static void Dispose()
+        {
+            if (!_isInitialized) return;
+            
+            m_cts?.Cancel();
+            m_cts?.Dispose();
             Flush().Forget();
+            _isInitialized = false;
         }
     }
 }

@@ -27,6 +27,8 @@ public class NodeView : MonoBehaviour
         gameObject.name = terrainNode.GridPosition.ToString();
     }
 
+    public Vector2Int GetGridPosition => _gridPosition;
+
 #if UNITY_EDITOR
     public void DeleteNode()
     {
@@ -36,7 +38,7 @@ public class NodeView : MonoBehaviour
         ManagerTerrainGrid managerTerrainGrid = transform.parent.GetComponent<ManagerTerrainGrid>();
         if (managerTerrainGrid)
             managerTerrainGrid.DeleteTerainNode(_gridPosition);
-            
+
         SetActive(false);
     }
 #endif
