@@ -87,6 +87,7 @@ public class ManagerTerrainGrid : MonoBehaviour
     public static ManagerTerrainGrid Instance;
     public bool IsShowGrid = false;
     public static bool IsInizialized => _isInizialized;
+    public Vector2 NodeSize => _currentTerrainGrid.NodeSize;
     [SerializeField] private NodeView _nodeViewPrefab;
     [SerializeField] private List<NodeView> _nodeViewPool = new();
     [SerializeField] private TerrainGrid _currentTerrainGrid;
@@ -222,6 +223,27 @@ public class ManagerTerrainGrid : MonoBehaviour
             }
         }
     }
+
+    public void SetActiveGridZone(GridZone gridZone, bool active)
+    {
+        List<Vector2Int> boxCells = gridZone.GetBorderCells(this);
+        foreach (Vector2Int occupiePosition in boxCells)
+        {
+            // if (_isInizialized)
+            // {
+            //     RuntimeNodeData runtimeNodeData = TryGetNodeAtPosition(occupiePosition);
+            //     if (runtimeNodeData != null)
+            //         runtimeNodeData.ObjectOnNode = active ? occupiedNodeObject : null;
+            // }
+
+            if (IsShowGrid)
+            {
+                if (_shownTiles.TryGetValue(occupiePosition, out NodeView nodeView))
+                    nodeView.ColorBorder(_occupiedNodeMaterial);
+            }
+        }
+    }
+    
 
     public void HideGrid()
     {
