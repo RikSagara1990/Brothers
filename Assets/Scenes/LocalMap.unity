@@ -11394,6 +11394,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2100000, guid: 858942b646e3bf9428e94665d7dca8a0, type: 2}
     - target: {fileID: 5824511654927490546, guid: dc9eb020bae60e64f83deb5ef530fed8, type: 3}
+      propertyPath: _interactNodeMaterial
+      value: 
+      objectReference: {fileID: 2100000, guid: 3ead94609ca83294cb32ca24aab8eb36, type: 2}
+    - target: {fileID: 5824511654927490546, guid: dc9eb020bae60e64f83deb5ef530fed8, type: 3}
       propertyPath: _occupiedNodeMaterial
       value: 
       objectReference: {fileID: 2100000, guid: f59292f61df2efc4498152d3ec19244c, type: 2}
@@ -13237,6 +13241,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7b77dfb58e4299047ad96f4c58992ce1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ResourceObject
+  _localOccupiedGridPositions: []
   _type: 0
   _workerPosition: {fileID: 0}
 --- !u!1001 &1436296412
@@ -13346,21 +13351,17 @@ PrefabInstance:
       propertyPath: m_Name
       value: Birch
       objectReference: {fileID: 0}
-    - target: {fileID: 3726204314438171695, guid: 6001e9d432555d6409e9372089ca6398, type: 3}
-      propertyPath: m_StaticEditorFlags
-      value: 2147483647
-      objectReference: {fileID: 0}
     - target: {fileID: 6682862933999283454, guid: 6001e9d432555d6409e9372089ca6398, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 214.9
+      value: 209.08
       objectReference: {fileID: 0}
     - target: {fileID: 6682862933999283454, guid: 6001e9d432555d6409e9372089ca6398, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 603.4
+      value: 598.15
       objectReference: {fileID: 0}
     - target: {fileID: 6682862933999283454, guid: 6001e9d432555d6409e9372089ca6398, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -782.4
+      value: -776.46
       objectReference: {fileID: 0}
     - target: {fileID: 6682862933999283454, guid: 6001e9d432555d6409e9372089ca6398, type: 3}
       propertyPath: m_LocalRotation.w
@@ -13389,10 +13390,6 @@ PrefabInstance:
     - target: {fileID: 6682862933999283454, guid: 6001e9d432555d6409e9372089ca6398, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6704393772504430871, guid: 6001e9d432555d6409e9372089ca6398, type: 3}
-      propertyPath: m_StaticEditorFlags
-      value: 2147483647
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -20148,7 +20145,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5393706188509185210, guid: 1feec48a1fe5edb4a8b0843131d91f5f, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 224.6
+      value: 204.96002
       objectReference: {fileID: 0}
     - target: {fileID: 5393706188509185210, guid: 1feec48a1fe5edb4a8b0843131d91f5f, type: 3}
       propertyPath: m_LocalPosition.y
@@ -20156,7 +20153,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5393706188509185210, guid: 1feec48a1fe5edb4a8b0843131d91f5f, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -788.3
+      value: -789.11
       objectReference: {fileID: 0}
     - target: {fileID: 5393706188509185210, guid: 1feec48a1fe5edb4a8b0843131d91f5f, type: 3}
       propertyPath: m_LocalRotation.w

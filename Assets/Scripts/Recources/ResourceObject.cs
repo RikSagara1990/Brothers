@@ -3,7 +3,7 @@ using GoldenBoy.Extension;
 using UnityEngine;
 using Zenject;
 
-public class ResourceObject : MonoBehaviour, ITerrainNodeObject, IInteractableObject, ITimerPanelObject
+public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPanelObject
 {
     [SerializeField] ResourcesEnum _type;
     [SerializeField] Transform _workerPosition;
@@ -104,14 +104,19 @@ public class ResourceObject : MonoBehaviour, ITerrainNodeObject, IInteractableOb
 
     #endregion
 
-    #region ITerrainNodeObject
+    #region CustomOccupieNode
 
-    public bool IsInteractable()
+    public override bool IsInteractable()
     {
         return _resourceTask == null;
     }
 
-    public bool IsNodeBlocking()
+    public override bool IsNodeBlocking()
+    {
+        return false;
+    }
+
+    public override bool IsStaticObject()
     {
         return false;
     }

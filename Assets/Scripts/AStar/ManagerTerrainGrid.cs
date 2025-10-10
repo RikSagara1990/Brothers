@@ -93,6 +93,7 @@ public class ManagerTerrainGrid : MonoBehaviour
     [SerializeField] private TerrainGrid _currentTerrainGrid;
     [SerializeField] private Material _defaultNodeMaterial;
     [SerializeField] private Material _occupiedNodeMaterial;
+    [SerializeField] private Material _interactNodeMaterial;
     private Dictionary<Vector2Int, RuntimeNodeData> _runtimeNodes = new();
     private static bool _isInizialized = false;
     private Logger _logger;
@@ -124,6 +125,11 @@ public class ManagerTerrainGrid : MonoBehaviour
             NodeView nodeView = _nodeViewPool[0];
             _nodeViewPool.Remove(nodeView);
             DestroyImmediate(nodeView.gameObject);
+        }
+
+        while (transform.childCount > 0)
+        {
+            DestroyImmediate(transform.GetChild(0).gameObject);
         }
         _shownTiles.Clear();
         IsShowGrid = false;
@@ -219,9 +225,18 @@ public class ManagerTerrainGrid : MonoBehaviour
             if (IsShowGrid)
             {
                 if (_shownTiles.TryGetValue(occupiePosition, out NodeView nodeView))
-                    nodeView.ColorBorder(active && occupiedNodeObject.IsNodeBlocking() ? _occupiedNodeMaterial : _defaultNodeMaterial);
+                    nodeView.ColorBorder(active ? GetMaterial(occupiedNodeObject) : _defaultNodeMaterial);
             }
         }
+    }
+
+    private Material GetMaterial(IOccupiedNodeObject occupiedNodeObject)
+    {
+        if (occupiedNodeObject.IsNodeBlocking())
+            return _occupiedNodeMaterial;
+        if (occupiedNodeObject.IsInteractable())
+            return _interactNodeMaterial;
+        return _defaultNodeMaterial;
     }
 
     public void SetActiveGridZone(GridZone gridZone, bool active)

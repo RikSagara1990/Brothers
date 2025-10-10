@@ -15,17 +15,17 @@ public class CustomOccupieNode : MonoBehaviour, IOccupiedNodeObject
         return gameObject.transform.position;
     }
 
-    public bool IsInteractable()
+    public virtual bool IsInteractable()
     {
         return false;
     }
 
-    public bool IsNodeBlocking()
+    public virtual bool IsNodeBlocking()
     {
         return true;
     }
 
-    public bool IsStaticObject()
+    public virtual bool IsStaticObject()
     {
         return gameObject.isStatic;
     }
