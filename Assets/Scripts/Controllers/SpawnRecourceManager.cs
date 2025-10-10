@@ -6,11 +6,12 @@ using UnityEngine;
 public class SpawnRecourceManager : MonoBehaviour
 {
     [SerializeField] private List<ResourceObject> _resourceObjectPool = new();
+    [SerializeField] private float _spawnTime = 60f;
+    private float _currentTimeToSpawn;
 
     private void OnEnable()
     {
         DisableAllPool();
-        SetResourcesForTest();
     }
 
     private void DisableAllPool()
@@ -39,7 +40,8 @@ public class SpawnRecourceManager : MonoBehaviour
             for (int i = 0; i < resourceModelCount.Value; i++)
             {
                 ResourceObject resourceObject = GetRandomDisableResourceObject(resourceModelCount.Key.Type);
-                resourceObject.Initialize(resourceModelCount.Key);
+                if (resourceObject != null)
+                    resourceObject.Initialize(resourceModelCount.Key);
             }
         }
     }
@@ -64,5 +66,18 @@ public class SpawnRecourceManager : MonoBehaviour
 
         ResourceObject resourceObject = disabledObjectsOfType[Random.Range(0, disabledObjectsOfType.Count)];
         return resourceObject;
+    }
+
+    private void Update()
+    {
+        if (_currentTimeToSpawn <= 0)
+        {
+            SetResourcesForTest();
+            _currentTimeToSpawn = _spawnTime;
+        }
+        else
+        {
+            _currentTimeToSpawn -= Time.deltaTime;
+        }
     }
 }

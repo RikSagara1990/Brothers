@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using Zenject;
 using static GoldenBoy.Extension.Extensions;
@@ -25,12 +26,14 @@ public class BuildingController : ObjectState
     private bool _initialized;
     private WorkerController _currentWorker;
     private GameSettings _gameSettings;
+    private PlayerData _playerData;
 
     [Inject]
-    public void Construct(CameraManager cameraManager, GameSettings gameSettings)
+    public void Construct(CameraManager cameraManager, GameSettings gameSettings, PlayerData playerData)
     {
         _cameraManager = cameraManager;
         _gameSettings = gameSettings;
+        _playerData = playerData;
     }
 
     public void StartConstruction(int Level)
@@ -71,28 +74,28 @@ public class BuildingController : ObjectState
 
     private void OnEnable()
     {
-        Initialize();
+        StartCoroutine(Initialize());
     }
 
-    private void Initialize()
+    private IEnumerator Initialize()
     {
         if (!_buildingModel)
         {
             Debug.LogError("Missing BuildingModel!");
-            return;
+            gameObject.SetActive(false);
+            yield break;
         }
         if (!_buildingView)
         {
             Debug.LogError("Missing BuildingView!");
-            return;
+              gameObject.SetActive(false);
+            yield break;
         }
 
+        yield return new WaitWhile(() => !ManagerTerrainGrid.IsInizialized);
+
         SetLevel(_buildingModel.GetBaseLevel, false);
+        _playerData.SetBulding(this);
         _initialized = true;
     }
-
-    // private SerializedDictionary<ResourcesEnum, int> GetCost()
-    // {
-
-    // }
 }

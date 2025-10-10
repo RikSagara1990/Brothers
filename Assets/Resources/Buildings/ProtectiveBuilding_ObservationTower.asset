@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: ProtectiveBuilding_ObservationTower
   m_EditorClassIdentifier: Assembly-CSharp::BuildingModel
   _uid: ProtectiveBuilding_ObservationTower
+  _uidName: ProtectiveBuilding_ObservationTower_Name
+  _uidDescription: ProtectiveBuilding_ObservationTower_Description
   _baseLevel: 0
   _baseCost:
     keys: 0000000002000000

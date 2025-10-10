@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: MedicalBuilding_Hospital
   m_EditorClassIdentifier: Assembly-CSharp::BuildingModel
   _uid: MedicalBuilding_Hospital
+  _uidName: MedicalBuilding_Hospital_Name
+  _uidDescription: MedicalBuilding_Hospital_Description
   _baseLevel: 0
   _baseCost:
     keys: 0000000001000000

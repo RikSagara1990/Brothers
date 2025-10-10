@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae95d10023d8bb84a84e5fd451e3b07e, type: 3}
+  m_Name: CommonHero1
+  m_EditorClassIdentifier: Assembly-CSharp::HeroModel
+  _uid: CommonHero1
+  _rare: 0
+  _class: 0
+  _baseAttack: 25
+  _baseDef: 40
+  _baseHp: 500
+  _squadCount: 300

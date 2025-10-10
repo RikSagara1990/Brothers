@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: ResourceBuilding_Sawmill
   m_EditorClassIdentifier: Assembly-CSharp::BuildingModel
   _uid: ResourceBuilding_Sawmill
+  _uidName: ResourceBuilding_Sawmill_Name
+  _uidDescription: ResourceBuilding_Sawmill_Description
   _baseLevel: 0
   _baseCost:
     keys: 0000000002000000

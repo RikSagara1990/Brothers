@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: ResourceBuilding_GoldenMine
   m_EditorClassIdentifier: Assembly-CSharp::BuildingModel
   _uid: ResourceBuilding_GoldenMine
+  _uidName: ResourceBuilding_GoldenMine_Name
+  _uidDescription: ResourceBuilding_GoldenMine_Description
   _baseLevel: 0
   _baseCost:
     keys: 00000000020000000100000003000000

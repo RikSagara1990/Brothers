@@ -4,7 +4,7 @@ public class CharacterViewController : MovingViewController
 {
     public enum TypeBySquadTurn
     {
-        Heroe = 0, Warrior = 1, Fighter = 3, Archer = 4, Worker = 5
+        Hero = 0, Warrior = 1, Fighter = 3, Archer = 4, Worker = 5
     }
 
     [SerializeField] private TypeBySquadTurn _type;
@@ -20,6 +20,17 @@ public class CharacterViewController : MovingViewController
     public void SetController(WorkerController model)
     {
         _currentController = model;
+        SetView();
+    }
+
+    private void SetView()
+    {
+        foreach (Transform child in transform)
+        {
+            if (child.name == "Armature")
+                continue;
+            child.gameObject.SetActive(child.name == _currentController.UID);
+        }
     }
 
     private void OnEnable()

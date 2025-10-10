@@ -41,6 +41,11 @@ public static class ProcessingReceivedData
                 ResourceSpawnModel.ParseData(tableRaw);
                 continue;
             }
+            else if (objTypeNames[i] == "Heroes")
+            {
+                HeroModel.ParseData(tableRaw);
+                continue;
+            }
 
             if (table.Count == 0)
                 continue;

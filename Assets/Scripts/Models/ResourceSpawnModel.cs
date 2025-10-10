@@ -6,7 +6,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "New Recource Spawn", menuName = "ScriptableObject/Resource")]
 public class ResourceSpawnModel : ScriptableObject, IUidObject
 {
-    public const string PathToResources = "Resource/Models";
+    public const string PathToResources = "Resources/Models";
     [SerializeField] private string _uid;
     [SerializeField] private int _miningTime;
     [SerializeField] private ResourcesEnum _type;

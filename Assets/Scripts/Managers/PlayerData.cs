@@ -5,6 +5,7 @@ public class PlayerData
 {
     public event Action<ResourcesEnum, int> AddResourcesEvent, RemoveResourcesEvent;
     private Dictionary<ResourcesEnum, int> _currentResources = new();
+    private List<BuildingController> _buildings = new();
     private List<WorkerController> _workers = new();
     private LocalPlayerViewCharacterPool _characterPool;
 
@@ -82,5 +83,22 @@ public class PlayerData
                 return worker;
         }
         return null;
+    }
+
+    public void SetBulding(BuildingController building)
+    {
+        _buildings.Add(building);
+    }
+
+    public List<BuildingController> GetUnbuiltBuildings(BuildingType type)
+    {
+        List<BuildingController> _buildings = new();
+
+        foreach (BuildingController buildingController in _buildings)
+        {
+            if (!buildingController.IsMaxLevel && buildingController.BuildingType == type)
+                _buildings.Add(buildingController);
+        }
+        return _buildings;
     }
 }

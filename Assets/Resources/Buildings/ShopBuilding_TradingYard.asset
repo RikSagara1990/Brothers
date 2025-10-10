@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: ShopBuilding_TradingYard
   m_EditorClassIdentifier: Assembly-CSharp::BuildingModel
   _uid: ShopBuilding_TradingYard
+  _uidName: ShopBuilding_TradingYard_Name
+  _uidDescription: ShopBuilding_TradingYard_Description
   _baseLevel: 0
   _baseCost:
     keys: 0000000002000000

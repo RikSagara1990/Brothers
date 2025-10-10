@@ -1013,6 +1013,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5121424117585237072}
+  - component: {fileID: 3771373710370633769}
+  - component: {fileID: 4290904614679454137}
   m_Layer: 0
   m_Name: Main_house
   m_TagString: Untagged
@@ -1037,6 +1039,43 @@ Transform:
   - {fileID: 4644203818865352601}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3771373710370633769
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8682553126837354330}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d1fec4cbfccd1a4eb63ba47003656ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BuildingController
+  _buildingModel: {fileID: 11400000, guid: 462eb2e1641fce94b83ffaeacc309482, type: 2}
+  _buildingView: {fileID: 4290904614679454137}
+--- !u!114 &4290904614679454137
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8682553126837354330}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1462957822e0fa147b4431ecfa044258, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BuildingView
+  _viewsForLevel:
+  - ParentGO: {fileID: 3871430402170900146}
+    Level: 1
+    LocalOccupiedGridPositions: []
+    SpriteForButton: {fileID: 21300000, guid: 99df2ca6ae0933a49adeb985fe679407, type: 3}
+  - ParentGO: {fileID: 733729149604813458}
+    Level: 2
+    LocalOccupiedGridPositions: []
+    SpriteForButton: {fileID: 21300000, guid: f084a42e75f38bb46a2329d4846e44d0, type: 3}
+  _dustEffect: {fileID: 0}
+  _buildEffect: {fileID: 0}
 --- !u!1 &9168936359447677957
 GameObject:
   m_ObjectHideFlags: 0

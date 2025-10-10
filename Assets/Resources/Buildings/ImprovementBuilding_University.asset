@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: ImprovementBuilding_University
   m_EditorClassIdentifier: Assembly-CSharp::BuildingModel
   _uid: ImprovementBuilding_University
+  _uidName: ImprovementBuilding_University_Name
+  _uidDescription: ImprovementBuilding_University_Description
   _baseLevel: 0
   _baseCost:
     keys: 0000000002000000

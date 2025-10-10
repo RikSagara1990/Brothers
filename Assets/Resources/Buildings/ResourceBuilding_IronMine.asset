@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: ResourceBuilding_IronMine
   m_EditorClassIdentifier: Assembly-CSharp::BuildingModel
   _uid: ResourceBuilding_IronMine
+  _uidName: ResourceBuilding_IronMine_Name
+  _uidDescription: ResourceBuilding_IronMine_Description
   _baseLevel: 0
   _baseCost:
     keys: 000000000200000001000000

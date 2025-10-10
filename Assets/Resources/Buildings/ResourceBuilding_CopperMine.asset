@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: ResourceBuilding_CopperMine
   m_EditorClassIdentifier: Assembly-CSharp::BuildingModel
   _uid: ResourceBuilding_CopperMine
+  _uidName: ResourceBuilding_CopperMine_Name
+  _uidDescription: ResourceBuilding_CopperMine_Description
   _baseLevel: 0
   _baseCost:
     keys: 0000000002000000

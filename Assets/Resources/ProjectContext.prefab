@@ -73,3 +73,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9bbc2ef1b4018144699d2e9909c1ec68, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectContextInstaller
+  _gameSettings: {fileID: 11400000, guid: 20c336f6b51de1b41b59b784806f5274, type: 2}
+  _localizeConfig: {fileID: 11400000, guid: 46748c14298ddcb4f80d4d07270f0243, type: 2}

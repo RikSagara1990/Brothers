@@ -321,6 +321,7 @@ public class ManagerTerrainGrid : MonoBehaviour
         }
 
         _isInizialized = true;
+        FileLogger.Log($"Manager Terrain Grid is Initialized with tarrain {terrainGrid.name}");
     }
 
     public TerrainGrid.TerrainNode GetTerrainNode(Vector2Int gridPosition)

@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: MilitaryBuilding_RetinueYard
   m_EditorClassIdentifier: Assembly-CSharp::BuildingModel
   _uid: MilitaryBuilding_RetinueYard
+  _uidName: MilitaryBuilding_RetinueYard_Name
+  _uidDescription: MilitaryBuilding_RetinueYard_Description
   _baseLevel: 0
   _baseCost:
     keys: 0000000002000000

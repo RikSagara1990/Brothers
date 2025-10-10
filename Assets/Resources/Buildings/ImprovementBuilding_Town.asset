@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: ImprovementBuilding_Town
   m_EditorClassIdentifier: Assembly-CSharp::BuildingModel
   _uid: ImprovementBuilding_Town
+  _uidName: ImprovementBuilding_Town_Name
+  _uidDescription: ImprovementBuilding_Town_Description
   _baseLevel: 1
   _baseCost:
     keys: 000000000200000001000000

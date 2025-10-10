@@ -14,6 +14,11 @@ public enum RareType
     common, rare, epic
 }
 
+public enum HeroClass
+{
+    Tank, Ranged, Support
+}
+
 public enum Profession
 {
     None, Lumberjack, Farmer, Miner, Instructor, Doctor, Builder

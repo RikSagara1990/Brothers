@@ -9,7 +9,6 @@ public class LocalSceneInstaller : MonoInstaller
     [SerializeField] private UIManager _uiManager;
     [SerializeField] private InputManager _inputManager;
     [SerializeField] private CameraManager _cameraManager;
-    [SerializeField] private BuildingViewManager _buildingViewManager;
 
 
     public override void InstallBindings()
@@ -49,13 +48,6 @@ public class LocalSceneInstaller : MonoInstaller
         {
             Container.Bind<CameraManager>()
                      .FromInstance(_cameraManager)
-                     .AsSingle();
-        }
-
-        if (_buildingViewManager != null)
-        {
-            Container.Bind<BuildingViewManager>()
-                     .FromInstance(_buildingViewManager)
                      .AsSingle();
         }
     }

@@ -9,6 +9,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5786725637085345958}
+  - component: {fileID: 5609494643339421290}
+  - component: {fileID: 6794940978153903246}
   m_Layer: 0
   m_Name: Farm_house
   m_TagString: Untagged
@@ -33,6 +35,43 @@ Transform:
   - {fileID: 5677773378562327447}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5609494643339421290
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1144473964954477459}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d1fec4cbfccd1a4eb63ba47003656ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BuildingController
+  _buildingModel: {fileID: 11400000, guid: ec104f2dafd40b743afa88b59784e135, type: 2}
+  _buildingView: {fileID: 6794940978153903246}
+--- !u!114 &6794940978153903246
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1144473964954477459}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1462957822e0fa147b4431ecfa044258, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BuildingView
+  _viewsForLevel:
+  - ParentGO: {fileID: 4294132979409418283}
+    Level: 1
+    LocalOccupiedGridPositions: []
+    SpriteForButton: {fileID: 21300000, guid: b26927be5492c654ab37a0111b777ff2, type: 3}
+  - ParentGO: {fileID: 6293270837437528376}
+    Level: 2
+    LocalOccupiedGridPositions: []
+    SpriteForButton: {fileID: 21300000, guid: 38a8761ad6ded5b4e84e2daf950586bc, type: 3}
+  _dustEffect: {fileID: 0}
+  _buildEffect: {fileID: 0}
 --- !u!1 &4294132979409418283
 GameObject:
   m_ObjectHideFlags: 0
@@ -50,7 +89,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 2147483647
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &2572928120669943718
 Transform:
   m_ObjectHideFlags: 0
@@ -155,7 +194,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 2147483647
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &5677773378562327447
 Transform:
   m_ObjectHideFlags: 0

@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: ProtectiveBuilding_Barn
   m_EditorClassIdentifier: Assembly-CSharp::BuildingModel
   _uid: ProtectiveBuilding_Barn
+  _uidName: ProtectiveBuilding_Barn_Name
+  _uidDescription: ProtectiveBuilding_Barn_Description
   _baseLevel: 0
   _baseCost:
     keys: 0000000002000000
