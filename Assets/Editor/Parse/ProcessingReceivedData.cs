@@ -46,6 +46,11 @@ public static class ProcessingReceivedData
                 HeroModel.ParseData(tableRaw);
                 continue;
             }
+            else if (objTypeNames[i] == "Warriors")
+            {
+                WarriorModel.ParseData(tableRaw);
+                continue;
+            }
 
             if (table.Count == 0)
                 continue;

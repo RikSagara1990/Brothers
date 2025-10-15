@@ -12,6 +12,7 @@ public class BuildingView : MonoBehaviour, IOccupiedNodeObject
         public int Level;
         public List<Vector2Int> LocalOccupiedGridPositions;
         public Sprite SpriteForButton;
+        public Transform ExitPosition;
     }
     #endregion
 
@@ -20,6 +21,7 @@ public class BuildingView : MonoBehaviour, IOccupiedNodeObject
     [SerializeField]
     private ParticleSystem _dustEffect, _buildEffect;
     private PrefabForLv _currentPrefab;
+    public Vector3 GetExitPosition => _currentPrefab.ExitPosition.position;
 
     public void SetView(int Level, bool PlayAnimation)
     {

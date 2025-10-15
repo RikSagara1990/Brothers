@@ -1,5 +1,5 @@
-using System.Collections;
 using System.Collections.Generic;
+using GoldenBoy.FileLogger;
 using UnityEngine;
 
 public class TaskManager : MonoBehaviour
@@ -9,16 +9,14 @@ public class TaskManager : MonoBehaviour
     public ResourceTask CreateResourceTask(List<Vector3> path, WorkerController worker, ResourceObject resource)
     {
         ResourceTask task = new ResourceTask(path, worker, resource);
+        FileLogger.Log($"Create task : {task.GetLogInfo()}");
         AddTask(task);
         return task;
     }
 
     public void AddTask(ITask task)
     {
-        Debug.Log("Add task");
-
         _allTask.Add(task);
-        task.StartTask();
     }
 
     private void Update()
@@ -28,8 +26,8 @@ public class TaskManager : MonoBehaviour
             ITask task = _allTask[i];
             if (task.IsFinished())
             {
-                task.Finish();
                 _allTask.RemoveAt(i);
+                FileLogger.Log($"Finish task : {task.GetLogInfo()}");
                 i--;
             }
             else

@@ -6,7 +6,7 @@ using static GoldenBoy.Extension.Extensions;
 
 public enum ResourcesEnum
 {
-    wood = 0, food = 1, copper = 2, iron = 3, gold = 4
+    wood = 0, food = 1, copper = 2, iron = 3, gold = 4, seconds = 5
 }
 
 public enum RareType
@@ -37,6 +37,11 @@ public enum ActionType
 public enum BuildingType
 {
     Resource, Military, Civil
+}
+
+public enum TypeBySquadTurn
+{
+    Hero = 0, Assault = 1, Tank = 3, Ranged = 4, Worker = 5
 }
 
 public class ImageWithText
@@ -95,13 +100,6 @@ public class CostWithImageButton : ISetActiveObject
     {
         Button.gameObject.SetActive(Active);
     }
-}
-
-public interface IOccupiedNodeObject : ITerrainNodeObject
-{
-    public List<Vector2Int> GetLocalOccupiedGridPositios();
-    public void SetLocalOccupiedGridPositios(List<Vector2Int> positions);
-    public Vector3 GetParentPosition();
 }
 
 

@@ -14,7 +14,6 @@ public class ProjectContextInstaller : MonoInstaller
                      .AsSingle();
         }
         Container.Bind<LocalizeManager>().AsSingle().NonLazy();
-        Container.Bind<PlayerData>().AsSingle().NonLazy();
         if (_gameSettings != null)
         {
             Container.Bind<GameSettings>()

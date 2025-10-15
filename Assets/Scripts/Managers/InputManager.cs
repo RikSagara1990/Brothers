@@ -20,7 +20,7 @@ public class InputManager : MonoBehaviour
     private GameState _gameState = GameState.Game;
     private bool _wasPressedLastFrame;
     private Vector2 _pressStartPosition;
-    private SquadViewController _selectedSquad;
+    private SquadController _selectedSquad;
     private ManagerTerrainGrid _managerTerrainGrid;
     private CameraManager _cameraManager;
 

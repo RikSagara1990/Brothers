@@ -1,0 +1,143 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class SettlementController : MonoBehaviour
+{
+    [SerializeField] private List<BuildingController> _buildingControllers = new();
+    [SerializeField] private BuildingController mainBuilding;
+
+    [Header("Settlement Bounds")]
+    [SerializeField] private Bounds _settlementBounds = new Bounds(Vector3.zero, new Vector3(10f, 0f, 10f));
+    [SerializeField] private Color _boundsColor = Color.green;
+    private HashSet<ICharacter> _settlementViewResidents = new();
+    private List<ICharacter> _characterMoveToSettlement = new();
+    private IEnumerator _waitCoroutine;
+
+    public void SetCharacterAsSettlement(ICharacter character)
+    {
+        _settlementViewResidents.Add(character);
+        CharacterAnimController characterAnimController = character.GetCharacterViewController();
+        if (!IsPointInBounds(characterAnimController.transform.position))
+        {
+            GetPathToSettlement(character);
+        }
+        else
+        {
+            GetRandomPathInBound(character);
+        }
+    }
+
+    public IEnumerator WaitGetRandomePath()
+    {
+        for (int i = 0; i < _characterMoveToSettlement.Count; i++)
+        {
+            ICharacter character = _characterMoveToSettlement[i];
+            CharacterAnimController characterAnimController = _characterMoveToSettlement[i].GetCharacterViewController();
+            if (!characterAnimController.IsHaveMovingCoroutine)
+            {
+                _characterMoveToSettlement.RemoveAt(i);
+                i--;
+                if (_settlementViewResidents.Contains(character))
+                    GetRandomPathInBound(character);
+            }
+        }
+        yield return new WaitForSeconds(5f);
+    }
+
+    public void RemoveCharacterAsSettlement(ICharacter character)
+    {
+        _settlementViewResidents.Remove(character);
+        CharacterAnimController characterAnimController = character.GetCharacterViewController();
+        if (characterAnimController.IsHaveMovingCoroutine)
+            characterAnimController.StopMoving();
+    }
+
+    public List<BuildingController> GetUnbuiltBuildings(BuildingType type)
+    {
+        List<BuildingController> _buildings = new();
+
+        foreach (BuildingController buildingController in _buildingControllers)
+        {
+            if (!buildingController.IsMaxLevel && buildingController.BuildingType == type)
+                _buildings.Add(buildingController);
+        }
+        return _buildings;
+    }
+
+
+    private void OnDrawGizmosSelected()
+    {
+        Gizmos.color = new Color(_boundsColor.r, _boundsColor.g, _boundsColor.b, 0.3f);
+        Gizmos.matrix = transform.localToWorldMatrix;
+        Gizmos.DrawCube(_settlementBounds.center, _settlementBounds.size);
+    }
+
+    private Vector3 GetRandomPositionInBounds()
+    {
+        Vector3 localRandomPoint = new Vector3(
+            Random.Range(-_settlementBounds.extents.x, _settlementBounds.extents.x),
+            0f,
+            Random.Range(-_settlementBounds.extents.z, _settlementBounds.extents.z)
+        ) + _settlementBounds.center;
+
+        return transform.TransformPoint(localRandomPoint);
+    }
+
+    private bool IsPointInBounds(Vector3 worldPoint)
+{
+    Vector3 localPoint = transform.InverseTransformPoint(worldPoint);
+    Vector3 localPointIgnoredY = new Vector3(localPoint.x, _settlementBounds.center.y, localPoint.z);
+    return _settlementBounds.Contains(localPointIgnoredY);
+}
+
+    public Vector3 GetMainBuildingExitPos()
+    {
+        return mainBuilding.GetExitPosition;
+    }
+
+    private void GetRandomPathInBound(ICharacter character)
+    {
+        Debug.Log("GetRandomPathInBound");
+        List<Vector3> path = new();
+        int pathLenght = Random.Range(3, 5);
+        for (int i = 0; i < pathLenght; i++)
+            path.Add(GetRandomPositionInBounds());
+
+        List<Vector3> gridPath = new();
+        CharacterAnimController characterAnimController = character.GetCharacterViewController();
+        for (int i = 0; i < path.Count - 1; i++)
+        {
+            if (i == 0)
+                gridPath.AddRange(ManagerTerrainGrid.Instance.GetPathOnVectors(characterAnimController.transform.position, path[i + 1], true));
+            else
+                gridPath.AddRange(ManagerTerrainGrid.Instance.GetPathOnVectors(path[i], path[i + 1], true));
+        }
+        characterAnimController.SetPath(gridPath, true, true);
+    }
+
+    private void GetPathToSettlement(ICharacter character)
+    {
+        Debug.Log("GetPathToSettlement");
+
+        CharacterAnimController characterAnimController = character.GetCharacterViewController();
+        List<Vector3> pathToSettlement = ManagerTerrainGrid.Instance.GetPathOnVectors(characterAnimController.transform.position, GetRandomPositionInBounds(), true);
+        characterAnimController.SetPath(pathToSettlement);
+        _characterMoveToSettlement.Add(character);
+        if (_waitCoroutine == null)
+        {
+            _waitCoroutine = WaitGetRandomePath();
+            StartCoroutine(_waitCoroutine);
+        }
+    }
+
+    public bool IsInitialized()
+    {
+        foreach (BuildingController buildingController in _buildingControllers)
+        {
+            if (!buildingController.IsInitialized)
+                return false;
+        }
+        return true;
+    }
+}

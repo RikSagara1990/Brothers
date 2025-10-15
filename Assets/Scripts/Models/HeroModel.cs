@@ -4,9 +4,9 @@ using UnityEngine;
 using static GoldenBoy.Extension.Extensions;
 
 [CreateAssetMenu(fileName = "New Hero", menuName = "ScriptableObject/Hero")]
-public class HeroModel : ScriptableObject, IUidObject
+public class HeroModel : ScriptableObject, ICharacterModel
 {
-    public const string PathToResources = "Workers/Heroes";
+    public const string PathToResources = "Heroes/Models";
     [SerializeField] private string _uid;
     [SerializeField] private RareType _rare;
     [SerializeField] private HeroClass _class;
@@ -16,6 +16,7 @@ public class HeroModel : ScriptableObject, IUidObject
     [SerializeField] private int _squadCount;
 
     public string UID => _uid;
+    public TypeBySquadTurn TypeBySquadTurn => TypeBySquadTurn.Hero;
 
     public static void ParseData(List<Dictionary<string, object>> data)
     {

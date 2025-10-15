@@ -1,59 +1,32 @@
+using GoldenBoy.FileLogger;
 using UnityEngine;
+using Zenject;
 
-public class WorkerController
+public class WorkerController : TaskRunner, ICharacter
 {
-    private WorkerModel _workerModel;
+    [SerializeField] private CharacterAnimController _characterAnimController;
+    [SerializeField] private WorkerModel _workerModel;
     private BuildingController _currentBuilding;
-    private ResourceTask _resourceTask;
-    private LocalPlayerViewCharacterPool _characterPool;
-    private CharacterViewController _characterViewController => GetCharacterViewController();
+    private ITask _currentTask;
+    private CharacterAnimControllerPool _mainAnimControllerPool;
+    private SettlementController _settlementController;
 
-    public bool IsFree => !(_currentBuilding || _resourceTask != null);
-    public string UID => _workerModel.UID;
-    public bool IsViewActive => _characterPool.IsActiveViewController(this);
+    public bool IsFree => !(_currentBuilding || _currentTask != null);
 
-    public WorkerController(LocalPlayerViewCharacterPool characterPool, WorkerModel workerModel)
+    #region TaskRunner
+    public override void SetAction(ActionType actionType)
     {
-        _characterPool = characterPool;
-        _workerModel = workerModel;
+        if (_characterAnimController.GetCurrentAnimation != actionType)
+            _characterAnimController.SetAction(actionType);
     }
 
-    public void RemoveTask()
+    protected override void LookTo(Vector3 direction)
     {
-        _characterPool.DisableCharacter(this);
-        _resourceTask = null;
+        _characterAnimController.transform.rotation = Quaternion.LookRotation(direction);
     }
-
-    public void SetTask(ResourceTask ResourceTask)
+    public override void SetPositionWithRotation(Vector3 vector3)
     {
-        if (ResourceTask == null)
-            return;
-
-        _resourceTask = ResourceTask;
-    }
-
-    public void Do(ActionType actionType)
-    {
-        if (_characterViewController.GetCurrentAction != actionType)
-            _characterViewController.SetAction(actionType);
-    }
-
-    private CharacterViewController GetCharacterViewController()
-    {
-        CharacterViewController characterViewController;
-
-        if (!_characterPool.TryGetCharacterViewController(this, out characterViewController))
-        {
-            _characterPool.EnableCharacter(this, trPosition: _currentBuilding ? _currentBuilding.transform : null);
-            _characterPool.TryGetCharacterViewController(this, out characterViewController);
-        }
-
-        return characterViewController;
-    }
-
-    public void SetPositionWithRotation(Vector3 vector3)
-    {
-        Transform viewTr = _characterViewController.transform;
+        Transform viewTr = _characterAnimController.transform;
         if (!IsLookToVector(vector3))
         {
             Vector3 direction = (vector3 - viewTr.position).normalized;
@@ -62,9 +35,9 @@ public class WorkerController
         viewTr.position = vector3;
     }
 
-    private bool IsLookToVector(Vector3 vector3)
+    protected override bool IsLookToVector(Vector3 vector3)
     {
-        Transform viewTr = _characterViewController.transform;
+        Transform viewTr = _characterAnimController.transform;
         Vector3 viewPosition = viewTr.position;
         Vector3 currentForward = viewTr.forward;
         Vector3 directionToNext = (vector3 - viewPosition).normalized;
@@ -72,16 +45,53 @@ public class WorkerController
         return angle == 0;
     }
 
-    public Vector3 GetPosition()
+    public override Vector3 GetPosition()
     {
-        if (_characterViewController)
-            return _characterViewController.transform.position;
-        else
-            return _characterPool.GetStartPosition();
+        if (_currentBuilding)
+            return _currentBuilding.GetExitPosition;
+
+        return _characterAnimController.transform.position;
     }
 
-    private void LookTo(Vector3 direction)
+    public override string GetUID() { return UID; }
+    #endregion TaskRunner
+
+    #region ICharacter
+    public TypeBySquadTurn TypeBySquadTurn => _workerModel.TypeBySquadTurn;
+    public string UID => _workerModel.UID;
+    public ICharacterModel CharacterModel => _workerModel;
+    #endregion ICharacter
+
+    [Inject]
+    public void Construct(MainAnimControllerPool mainAnimControllerPool)
     {
-        _characterViewController.transform.rotation = Quaternion.LookRotation(direction);
+        _mainAnimControllerPool = mainAnimControllerPool;
+        if (!_workerModel || !_characterAnimController)
+        {
+            FileLogger.LogError($"Can't Initialize CharacterAnimController on {this} because missing WorkerModel or CharacterAnimController");
+            gameObject.SetActive(false);
+            return;
+        }
+
+        _characterAnimController.Initialize(_workerModel, mainAnimControllerPool);
+        _characterAnimController.TeleportToPosition(transform.position);
+    }
+
+    public WorkerController(MainAnimControllerPool mainAnimControllerPool, WorkerModel workerModel, SettlementController settlementController)
+    {
+        _mainAnimControllerPool = mainAnimControllerPool;
+        _workerModel = workerModel;
+        _settlementController = settlementController;
+        GetCharacterViewController();
+        _characterAnimController.Initialize(_workerModel, mainAnimControllerPool);
+    }
+
+    public CharacterAnimController GetCharacterViewController()
+    {
+        if (_characterAnimController != null)
+            return _characterAnimController;
+
+        _characterAnimController = _mainAnimControllerPool.GetCharacterAnimController(_workerModel);
+        return _characterAnimController;
     }
 }

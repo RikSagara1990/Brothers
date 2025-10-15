@@ -178,9 +178,6 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 35982ecd9265efd43879cb5908d4fcca, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 4517670228386810975}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 35982ecd9265efd43879cb5908d4fcca, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 2829412911979949609}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 35982ecd9265efd43879cb5908d4fcca, type: 3}
       insertIndex: -1
@@ -191,22 +188,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 35982ecd9265efd43879cb5908d4fcca, type: 3}
   m_PrefabInstance: {fileID: 4859065120867798723}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &4517670228386810975
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5742006143507362706}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2568cc7a70ccdfd4abd3a5c8c3ee8da3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CharacterController
-  _testPath: {fileID: 0}
-  _type: 0
-  _squadVC: {fileID: 0}
-  _squadSpeedMultiplier: 3
 --- !u!95 &2829412911979949609
 Animator:
   serializedVersion: 7
@@ -242,4 +223,3 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterAnimController
   _currentAnimator: {fileID: 0}
-  _characterViewController: {fileID: 0}

@@ -134,7 +134,7 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
     }
     public bool IsNeedToUpdate()
     {
-        return _resourceTask.IsMining();
+        return _resourceTask.IsNeedToUpdateTimerPanel();
     }
 
     public void GetUpdateValue(out float progress, out string remainingTime)
@@ -155,24 +155,4 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
         countStr = ResourceCount.ToCompactString();
     }
     #endregion
-
-#if UNITY_EDITOR
-    private void OnDrawGizmos()
-    {
-        if (_resourceTask == null || _resourceTask.toPath == null || _resourceTask.toPath.Path.Count < 2)
-            return;
-
-        Gizmos.color = Color.cyan;
-        for (int i = 0; i < _resourceTask.toPath.Path.Count - 1; i++)
-        {
-            Gizmos.DrawLine(_resourceTask.toPath.Path[i] + Vector3.up * 0.1f, _resourceTask.toPath.Path[i + 1] + Vector3.up * 0.1f);
-        }
-
-        Gizmos.color = Color.yellow;
-        foreach (Vector3 point in _resourceTask.toPath.Path)
-        {
-            Gizmos.DrawSphere(point + Vector3.up * 0.1f, 0.2f);
-        }
-    }
-#endif
 }

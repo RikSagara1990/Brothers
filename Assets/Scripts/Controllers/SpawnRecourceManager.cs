@@ -34,7 +34,7 @@ public class SpawnRecourceManager : MonoBehaviour
 
     private IEnumerator SpawnRecources(Dictionary<ResourceSpawnModel, int> resourceModelsCount)
     {
-        yield return new WaitWhile(() => !ManagerTerrainGrid.IsInizialized);
+        yield return new WaitWhile(() => !ManagerTerrainGrid.IsInitialized);
         foreach (KeyValuePair<ResourceSpawnModel, int> resourceModelCount in resourceModelsCount)
         {
             for (int i = 0; i < resourceModelCount.Value; i++)

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.Events;
@@ -419,6 +420,51 @@ namespace GoldenBoy.Extension
 
             return components;
         }
+        public static List<int> ReduceListProportionally(int maxSum, List<int> numbers)
+        {
+            if (numbers == null || numbers.Count == 0)
+                return new List<int>();
+
+            long currentSum = numbers.Sum(x => (long)x);
+            if (currentSum <= maxSum)
+                return new List<int>(numbers);
+
+            double reductionFactor = (double)maxSum / currentSum;
+            var reducedNumbers = new List<int>();
+            long newSum = 0;
+
+            for (int i = 0; i < numbers.Count; i++)
+            {
+                int reducedNumber = (int)Math.Floor(numbers[i] * reductionFactor);
+                reducedNumbers.Add(reducedNumber);
+                newSum += reducedNumber;
+            }
+
+            long remaining = maxSum - newSum;
+
+            if (remaining > 0)
+            {
+                var fractionalParts = new List<(int Index, double Fraction)>();
+                for (int i = 0; i < numbers.Count; i++)
+                {
+                    double fractionalPart = numbers[i] * reductionFactor - reducedNumbers[i];
+                    fractionalParts.Add((i, fractionalPart));
+                }
+                var indicesToIncrease = fractionalParts
+                    .OrderByDescending(x => x.Fraction)
+                    .Take((int)remaining)
+                    .Select(x => x.Index)
+                    .ToList();
+
+                foreach (int index in indicesToIncrease)
+                {
+                    reducedNumbers[index]++;
+                }
+            }
+
+            return reducedNumbers;
+        }
+
 
         public static class EditorMethodsWrapper
         {

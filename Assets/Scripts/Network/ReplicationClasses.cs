@@ -2,34 +2,58 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class ResourceTask : ITask
+public class Protection : ITask
 {
-    public PathTask toPath, fromPath;
-    public WorkerController Worker;
-    public ResourceObject Resource;
-    public ResourceTask(List<Vector3> path, WorkerController worker, ResourceObject resource)
-    {
-        foreach (Vector3 item in path)
-        {
-            Debug.Log(item);
-        }
+    private PathTask ToPath, FromPath;
+    private SquadController Squad;
 
-        Worker = worker;
-        Resource = resource;
-        toPath = new(path, MovingViewController.Speed);
-        DateTime miningFinishTime = toPath.TimeStamp.FinishTime.AddSeconds(resource.MiningTime);
-        List<Vector3> fromPathList = new List<Vector3>(path);
-        fromPathList.Reverse();
-        fromPath = new(fromPathList, MovingViewController.Speed, miningFinishTime);
+    public string GetLogInfo()
+    {
+        throw new NotImplementedException();
     }
 
-    public void Finish()
+    public float GetProgress()
     {
-        if (!Resource.IsExtracted())
-            Resource.Extract();
+        throw new NotImplementedException();
+    }
 
-        if (Worker.IsViewActive)
-            Worker.RemoveTask();
+    public bool IsFinished()
+    {
+        DateTime currentTime = DateTime.UtcNow;
+        return currentTime >= FromPath.TimeStamp.FinishTime;
+    }
+
+    public bool IsNeedToUpdateTimerPanel()
+    {
+        throw new NotImplementedException();
+    }
+
+    public void UpdateTask()
+    {
+        throw new NotImplementedException();
+    }
+}
+
+public class ResourceTask : ITask
+{
+    private PathTask _toPath, _fromPath;
+    private TaskRunner _runner;
+    private ResourceObject _resource;
+    public ResourceTask(List<Vector3> path, TaskRunner worker, ResourceObject resource)
+    {
+        _runner = worker;
+        _resource = resource;
+        _toPath = new(path, GameSettings.CharacterSpeed);
+        DateTime miningFinishTime = _toPath.TimeStamp.FinishTime.AddSeconds(resource.MiningTime);
+        List<Vector3> fromPathList = new List<Vector3>(path);
+        fromPathList.Reverse();
+        _fromPath = new(fromPathList, GameSettings.CharacterSpeed, miningFinishTime);
+        _runner.SetTask(this);
+    }
+
+    public string GetLogInfo()
+    {
+        return $"Resource: {_resource.UID}, Runner: {_runner.GetUID()}, ToPath: {_toPath.GetLogInfo()}, FromPath: {_fromPath.GetLogInfo()}. ";
     }
 
     public float GetProgress()
@@ -37,38 +61,33 @@ public class ResourceTask : ITask
         if (IsFinished()) return 1f;
 
         DateTime currentTime = DateTime.UtcNow;
-        TimeSpan totalTime = fromPath.TimeStamp.StartTime - toPath.TimeStamp.FinishTime;
-        TimeSpan elapsedTime = currentTime - toPath.TimeStamp.FinishTime;
+        TimeSpan totalTime = _fromPath.TimeStamp.StartTime - _toPath.TimeStamp.FinishTime;
+        TimeSpan elapsedTime = currentTime - _toPath.TimeStamp.FinishTime;
 
         return Mathf.Clamp01((float)(elapsedTime.TotalSeconds / totalTime.TotalSeconds));
     }
 
-    public bool IsFinishedMining()
+    private bool IsFinishedMining()
     {
         DateTime currentTime = DateTime.UtcNow;
-        return currentTime >= fromPath.TimeStamp.StartTime;
+        return currentTime >= _fromPath.TimeStamp.StartTime;
     }
 
-    public bool IsMining()
+    private bool IsMining()
     {
-        return toPath.IsFinished() && !IsFinishedMining();
+        return _toPath.IsFinished() && !IsFinishedMining();
     }
 
     public bool IsFinished()
     {
         DateTime currentTime = DateTime.UtcNow;
-        return currentTime >= fromPath.TimeStamp.FinishTime;
-    }
-
-    public void StartTask()
-    {
-        Worker.SetTask(this);
+        return _resource.IsExtracted() && _runner && currentTime >= _fromPath.TimeStamp.FinishTime;
     }
 
     private ActionType GetActionType()
     {
         if (IsMining())
-            return Resource.GetActionType();
+            return _resource.GetActionType();
         return ActionType.None;
     }
 
@@ -77,39 +96,47 @@ public class ResourceTask : ITask
         if (IsFinished())
             return;
 
-        if (!toPath.IsFinished())
+        if (!_toPath.IsFinished())
         {
-            Worker.SetPositionWithRotation(toPath.GetCurrentPosition());
+            _runner.SetPositionWithRotation(_toPath.GetCurrentPosition());
             return;
         }
         else if (!IsFinishedMining())
         {
-            Worker.Do(GetActionType());
+            _runner.SetAction(GetActionType());
             return;
         }
-        else if (!Resource.IsExtracted())
+        else if (!_resource.IsExtracted())
         {
-            Worker.Do(GetActionType());
-            Resource.Extract();
+            _runner.SetAction(GetActionType());
+            _resource.Extract();
         }
-        else if (!fromPath.IsFinished())
+        else if (!_fromPath.IsFinished())
         {
-            if (!Resource.IsExtracted())
-                Resource.Extract();
+            _runner.SetPositionWithRotation(_fromPath.GetCurrentPosition());
+            return;
+        }
 
-            Worker.SetPositionWithRotation(fromPath.GetCurrentPosition());
-            return;
+        if (_runner)
+        {
+            _runner.RemoveTask(this);
+            _runner = null;
         }
     }
 
     public double GetRemainingTimeInSecond()
     {
-        TimeSpan remaining = fromPath.TimeStamp.StartTime - DateTime.UtcNow;
+        TimeSpan remaining = _fromPath.TimeStamp.StartTime - DateTime.UtcNow;
         return Math.Max(0, remaining.TotalSeconds);
+    }
+
+    public bool IsNeedToUpdateTimerPanel()
+    {
+        return IsMining();
     }
 }
 
-public class PathTask
+public class PathTask : IGetLogInformation
 {
     public TimeStamp TimeStamp;
     public List<Vector3> Path;
@@ -129,6 +156,15 @@ public class PathTask
         TimeStamp = new TimeStamp();
         TimeStamp.StartTime = startTime ?? DateTime.UtcNow;
         TimeStamp.FinishTime = TimeStamp.StartTime.AddSeconds(travelTime);
+    }
+
+    public string GetLogInfo()
+    {
+        string path = "";
+        foreach (Vector3 pos in Path)
+            path += $"{pos},";
+
+        return $"PathTask : path {path}, TimeStamp {TimeStamp.GetLogInfo()} ";
     }
 
     private void CalculateSegmentProgress()
@@ -200,11 +236,16 @@ public class PathTask
 }
 
 [System.Serializable]
-public class TimeStamp
+public class TimeStamp : IGetLogInformation
 {
     public DateTime StartTime;
     public DateTime FinishTime;
     public TimeSpan Duration => FinishTime - StartTime;
+
+    public string GetLogInfo()
+    {
+        return $"StartTime : {StartTime}, FinishTime {FinishTime}. ";
+    }
 }
 
 [System.Serializable]

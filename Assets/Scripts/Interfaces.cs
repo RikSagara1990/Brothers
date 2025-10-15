@@ -1,5 +1,4 @@
-
-using System.Numerics;
+using System.Collections.Generic;
 using UnityEngine;
 
 public interface IUidObject
@@ -7,13 +6,24 @@ public interface IUidObject
     string UID { get; }
 }
 
-public interface ITask
+public interface ICharacter : IUidObject
 {
-    public void StartTask();
+    TypeBySquadTurn TypeBySquadTurn { get; }
+    ICharacterModel CharacterModel { get; }
+    public CharacterAnimController GetCharacterViewController();
+}
+
+public interface ICharacterModel : IUidObject
+{
+    
+}
+
+public interface ITask : IGetLogInformation
+{
     public float GetProgress();
     public bool IsFinished();
-    public void Finish();
     public void UpdateTask();
+    public bool IsNeedToUpdateTimerPanel();
 }
 
 public interface IPanelObject
@@ -32,4 +42,16 @@ public interface ITimerPanelObject : IPanelObject
 public interface ISetActiveObject
 {
     public void SetActive(bool Active);
+}
+
+public interface IOccupiedNodeObject : ITerrainNodeObject
+{
+    public List<Vector2Int> GetLocalOccupiedGridPositios();
+    public void SetLocalOccupiedGridPositios(List<Vector2Int> positions);
+    public Vector3 GetParentPosition();
+}
+
+public interface IGetLogInformation
+{
+    public string GetLogInfo();
 }

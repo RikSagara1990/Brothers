@@ -3,7 +3,9 @@ using Zenject;
 
 public class LocalSceneInstaller : MonoInstaller
 {
-    [SerializeField] private LocalPlayerViewCharacterPool _characterPool;
+    [SerializeField] private SettlementController _settlementController;
+    [SerializeField] private PlayerData _playerData;
+    [SerializeField] private MainAnimControllerPool _mainAnimControllerPool;
     [SerializeField] private ManagerTerrainGrid _managerTerrainGrid;
     [SerializeField] private TaskManager _taskManager;
     [SerializeField] private UIManager _uiManager;
@@ -13,42 +15,19 @@ public class LocalSceneInstaller : MonoInstaller
 
     public override void InstallBindings()
     {
-        if (_managerTerrainGrid != null)
-        {
-            Container.Bind<ManagerTerrainGrid>()
-          .FromInstance(_managerTerrainGrid)
-          .AsSingle();
-        }
-        if (_characterPool != null)
-        {
-            Container.Bind<LocalPlayerViewCharacterPool>()
-                     .FromInstance(_characterPool)
-                     .AsSingle();
-        }
-        if (_taskManager != null)
-        {
-            Container.Bind<TaskManager>()
-                     .FromInstance(_taskManager)
-                     .AsSingle();
-        }
-        if (_uiManager != null)
-        {
-            Container.Bind<UIManager>()
-                     .FromInstance(_uiManager)
-                     .AsSingle();
-        }
-        if (_inputManager != null)
-        {
-            Container.Bind<InputManager>()
-                     .FromInstance(_inputManager)
-                     .AsSingle();
-        }
+        BindIfNotNull(_settlementController);
+        BindIfNotNull(_playerData);
+        BindIfNotNull(_managerTerrainGrid);
+        BindIfNotNull(_mainAnimControllerPool);
+        BindIfNotNull(_taskManager);
+        BindIfNotNull(_uiManager);
+        BindIfNotNull(_inputManager);
+        BindIfNotNull(_cameraManager);
+    }
 
-        if (_cameraManager != null)
-        {
-            Container.Bind<CameraManager>()
-                     .FromInstance(_cameraManager)
-                     .AsSingle();
-        }
+    private void BindIfNotNull<T>(T instance) where T : MonoBehaviour
+    {
+        if (instance != null)
+            Container.Bind<T>().FromInstance(instance).AsSingle();
     }
 }

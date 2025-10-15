@@ -1,25 +1,32 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using UnityEngine;
 using Zenject;
-public class PlayerData
+public class PlayerData : MonoBehaviour
 {
     public event Action<ResourcesEnum, int> AddResourcesEvent, RemoveResourcesEvent;
     private Dictionary<ResourcesEnum, int> _currentResources = new();
-    private List<BuildingController> _buildings = new();
     private List<WorkerController> _workers = new();
-    private LocalPlayerViewCharacterPool _characterPool;
+    private List<HeroController> _heroes = new();
+    private List<SquadController> _squads = new(); 
+    private MainAnimControllerPool _mainCharacterPool;
+    private SettlementController _settlementController;
 
     [Inject]
-    public void Construct(LocalPlayerViewCharacterPool characterPool)
+    public void Construct(MainAnimControllerPool mainAnimControllerPool, SettlementController settlementController)
     {
-        _characterPool = characterPool;
-        GetDefaultCharacter();
+        _mainCharacterPool = mainAnimControllerPool;
+        _settlementController = settlementController;
+
+        StartCoroutine(GetDefaultCharacter());
     }
 
-    public void GetDefaultCharacter()
+    public IEnumerator GetDefaultCharacter()
     {
-        WorkerModel defaultWorker = GameModelManager.GetModel<WorkerModel>("WorkerCommon1");
-        AddWorker(defaultWorker, true);
+        yield return new WaitWhile(() => !_settlementController.IsInitialized());
+        HeroModel defaultHero = GameModelManager.GetModel<HeroModel>("CommonHero1");
+        AddHero(defaultHero, true);
     }
 
     public void AddResources(ResourcesEnum resource, int count, bool silent = false)
@@ -71,8 +78,22 @@ public class PlayerData
 
     public void AddWorker(WorkerModel workerModel, bool silent = false)
     {
-        WorkerController workerController = new(_characterPool, workerModel);
+        WorkerController workerController = new(_mainCharacterPool, workerModel, _settlementController);
         _workers.Add(workerController);
+        _settlementController.SetCharacterAsSettlement(workerController);
+    }
+
+    public void AddWorker(WorkerController workerController)
+    {
+        _workers.Add(workerController);
+        //todo add showing panel
+    }
+
+    public void AddHero(HeroModel heroModel, bool silent = false)
+    {
+        HeroController heroController = new(_mainCharacterPool, heroModel, _settlementController); ;
+        _heroes.Add(heroController);
+        _settlementController.SetCharacterAsSettlement(heroController);
     }
 
     public WorkerController GetFreeWorker(Profession profession = Profession.None)
@@ -83,22 +104,5 @@ public class PlayerData
                 return worker;
         }
         return null;
-    }
-
-    public void SetBulding(BuildingController building)
-    {
-        _buildings.Add(building);
-    }
-
-    public List<BuildingController> GetUnbuiltBuildings(BuildingType type)
-    {
-        List<BuildingController> _buildings = new();
-
-        foreach (BuildingController buildingController in _buildings)
-        {
-            if (!buildingController.IsMaxLevel && buildingController.BuildingType == type)
-                _buildings.Add(buildingController);
-        }
-        return _buildings;
     }
 }

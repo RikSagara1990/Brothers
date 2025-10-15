@@ -5,13 +5,13 @@ using UnityEngine;
 using static GoldenBoy.Extension.Extensions;
 
 [CreateAssetMenu(fileName = "New Worker", menuName = "ScriptableObject/Worker")]
-public class WorkerModel : ScriptableObject, IUidObject
+public class WorkerModel : ScriptableObject, ICharacterModel
 {
     public const string PathToResources = "Workers/Models";
     [SerializeField] private string _uid;
     [SerializeField] private RareType _rare;
     [SerializeField] private SerializedDictionary<Profession, int> _professions;
-
+    public TypeBySquadTurn TypeBySquadTurn => TypeBySquadTurn.Worker;
     public string UID => _uid;
 
     public static void ParseData(List<Dictionary<string, object>> data)

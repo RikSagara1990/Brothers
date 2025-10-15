@@ -28,16 +28,16 @@ public class BuilldingPanel : MonoBehaviour
     [SerializeField] GameObject _confirmationPanel;
     [SerializeField] Button __confirmationPanelAcceptButton, __confirmationPanelCancelButton;
 
-    private PlayerData _playerData;
+    private SettlementController _settlementController;
     private TaskManager _taskManager;
     private UIManager _uiManager;
 
     private bool _isInitialized;
 
     [Inject]
-    public void Construct(PlayerData playerData, TaskManager taskManager, UIManager uiManager)
+    public void Construct(SettlementController settlementController, TaskManager taskManager, UIManager uiManager)
     {
-        _playerData = playerData;
+        _settlementController = settlementController;
         _taskManager = taskManager;
         _uiManager = uiManager;
     }
@@ -47,7 +47,7 @@ public class BuilldingPanel : MonoBehaviour
         Initialize();
         gameObject.SetActive(true);
         _confirmationPanel.SetActive(false);
-        List<BuildingController> buildingControllers = _playerData.GetUnbuiltBuildings(buildingType);
+        List<BuildingController> buildingControllers = _settlementController.GetUnbuiltBuildings(buildingType);
         ShowTypeButton(buildingType);
         List<CostWithImageButton> buildingButtons = Extensions.SetObjectCount(_buildingButtons, buildingControllers.Count);
         for (int i = 0; i < buildingButtons.Count; i++)

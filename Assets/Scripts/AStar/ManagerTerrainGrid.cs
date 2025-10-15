@@ -86,7 +86,7 @@ public class ManagerTerrainGrid : MonoBehaviour
 
     public static ManagerTerrainGrid Instance;
     public bool IsShowGrid = false;
-    public static bool IsInizialized => _isInizialized;
+    public static bool IsInitialized => _isInizialized;
     public Vector2 NodeSize => _currentTerrainGrid.NodeSize;
     [SerializeField] private NodeView _nodeViewPrefab;
     [SerializeField] private List<NodeView> _nodeViewPool = new();
@@ -421,7 +421,7 @@ public class ManagerTerrainGrid : MonoBehaviour
     public List<Vector3> GetPathOnVectors(Vector3 fromPosition, Vector3 toPosition, bool toUnitOneDirection, float maxHeightMoving = 0)
     {
         List<Vector3> path = new List<Vector3>();
-        if (!IsInizialized)
+        if (!IsInitialized)
         {
             Debug.LogError($"ManagerTerrainGrid is not initialized!");
             return path;

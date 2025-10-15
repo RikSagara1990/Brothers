@@ -21,19 +21,18 @@ public class BuildingController : ObjectState
     public SerializedDictionary<ResourcesEnum, int> Cost => _buildingModel.GetBaseCost;
     public int BuildingTimeByMinutes => _buildingModel.GetBaseBuildingTimeByMinutes;
     public bool IsMaxLevel => _currentLevel == _gameSettings.MaxBuildingLv;
+    public Vector3 GetExitPosition => _buildingView.GetExitPosition;
     private CameraManager _cameraManager;
     private int _currentLevel = 0;
     private bool _initialized;
     private WorkerController _currentWorker;
     private GameSettings _gameSettings;
-    private PlayerData _playerData;
 
     [Inject]
-    public void Construct(CameraManager cameraManager, GameSettings gameSettings, PlayerData playerData)
+    public void Construct(CameraManager cameraManager, GameSettings gameSettings)
     {
         _cameraManager = cameraManager;
         _gameSettings = gameSettings;
-        _playerData = playerData;
     }
 
     public void StartConstruction(int Level)
@@ -92,10 +91,9 @@ public class BuildingController : ObjectState
             yield break;
         }
 
-        yield return new WaitWhile(() => !ManagerTerrainGrid.IsInizialized);
+        yield return new WaitWhile(() => !ManagerTerrainGrid.IsInitialized);
 
         SetLevel(_buildingModel.GetBaseLevel, false);
-        _playerData.SetBulding(this);
         _initialized = true;
     }
 }
