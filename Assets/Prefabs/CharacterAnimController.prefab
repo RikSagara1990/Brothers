@@ -22,15 +22,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 35982ecd9265efd43879cb5908d4fcca, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 308.05
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 35982ecd9265efd43879cb5908d4fcca, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 8.40002
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 35982ecd9265efd43879cb5908d4fcca, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 374.35007
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 35982ecd9265efd43879cb5908d4fcca, type: 3}
       propertyPath: m_LocalRotation.w
@@ -130,7 +130,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: efcf5a1db45cd1642904f1e1782e7759, type: 2}
     - target: {fileID: 919132149155446097, guid: 35982ecd9265efd43879cb5908d4fcca, type: 3}
       propertyPath: m_Name
-      value: Character
+      value: CharacterAnimController
       objectReference: {fileID: 0}
     - target: {fileID: 1009805706395411015, guid: 35982ecd9265efd43879cb5908d4fcca, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'

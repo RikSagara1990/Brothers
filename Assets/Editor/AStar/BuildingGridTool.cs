@@ -71,6 +71,11 @@ public class BuildingViewTool : EditorWindow
                     CalculateSpriteBounds();
                     ShowBuildingViewNodes();
                 }
+                if (GUILayout.Button("ShowGrid"))
+                {
+                    ShowGrid();
+                    ShowBuildingViewNodes();
+                }
             }
         }
         else

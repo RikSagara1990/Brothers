@@ -56,7 +56,7 @@ Transform:
   m_GameObject: {fileID: 1162656942979473297}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: -0.93, y: 0, z: 0.82}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -234,7 +234,31 @@ MonoBehaviour:
   _viewsForLevel:
   - ParentGO: {fileID: 1162656942979473297}
     Level: 1
-    LocalOccupiedGridPositions: []
+    LocalOccupiedGridPositions:
+    - {x: -3, y: 2}
+    - {x: -3, y: 3}
+    - {x: -2, y: 1}
+    - {x: -2, y: 2}
+    - {x: -2, y: 3}
+    - {x: -1, y: 1}
+    - {x: -1, y: 2}
+    - {x: -1, y: 3}
+    - {x: 0, y: 0}
+    - {x: 0, y: 1}
+    - {x: 0, y: 2}
+    - {x: 0, y: 3}
+    - {x: 1, y: 1}
+    - {x: 1, y: 2}
+    - {x: 1, y: 3}
+    - {x: 2, y: 2}
+    - {x: 2, y: 3}
+    - {x: -3, y: 4}
+    - {x: -2, y: 4}
+    - {x: -2, y: 5}
+    - {x: -1, y: 4}
+    - {x: -1, y: 5}
+    - {x: 0, y: 4}
+    - {x: 1, y: 4}
     SpriteForButton: {fileID: 21300000, guid: 620b84f0fcd59f84a9174c3a2bd54fc3, type: 3}
     ExitPosition: {fileID: 4200471314304509746}
   _dustEffect: {fileID: 0}
