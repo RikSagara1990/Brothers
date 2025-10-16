@@ -151,7 +151,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 715487996f3c8394991e72a21dd2c0f7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CustomOccupieNode
-  _localOccupiedGridPositions: []
+  _localOccupiedGridPositions:
+  - {x: -1, y: 0}
 --- !u!1 &7947008969045391207
 GameObject:
   m_ObjectHideFlags: 0

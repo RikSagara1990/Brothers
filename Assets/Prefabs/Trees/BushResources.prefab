@@ -152,7 +152,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7b77dfb58e4299047ad96f4c58992ce1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ResourceObject
-  _localOccupiedGridPositions: []
+  _localOccupiedGridPositions:
+  - {x: -1, y: 0}
+  - {x: -1, y: 1}
+  - {x: 0, y: 0}
+  - {x: 0, y: 1}
   _type: 1
   _workerPosition: {fileID: 8621752195657786588}
 --- !u!1 &2929258268557618204
