@@ -222,4 +222,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0942750e83cdd584a8712b1e4bac9a84, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterAnimController
-  _currentAnimator: {fileID: 0}
+  _currentAnimator: {fileID: 2829412911979949609}

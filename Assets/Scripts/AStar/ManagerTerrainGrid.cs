@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using GoldenBoy.FileLogger;
 using UnityEngine;
+using Zenject;
 using static GoldenBoy.Extension.Extensions;
 using Debug = UnityEngine.Debug;
 
@@ -258,7 +259,7 @@ public class ManagerTerrainGrid : MonoBehaviour
             }
         }
     }
-    
+
 
     public void HideGrid()
     {
@@ -269,8 +270,17 @@ public class ManagerTerrainGrid : MonoBehaviour
         IsShowGrid = false;
     }
 
+    [Inject]
+    public void Construct()
+    {
+        Awake();
+    }
+
     private void Awake()
     {
+        if (Instance == this && _isInizialized == true)
+            return;
+            
         if (Instance == null)
             Instance = this;
         else if (Instance != this)

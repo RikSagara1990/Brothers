@@ -39,6 +39,11 @@ public interface ITimerPanelObject : IPanelObject
     public void GetInitializeValue(out Sprite icon, out string countStr);
 }
 
+public interface IInteractPanelObject : IPanelObject
+{
+    public void Interact();
+}
+
 public interface ISetActiveObject
 {
     public void SetActive(bool Active);

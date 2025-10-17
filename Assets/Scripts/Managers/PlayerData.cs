@@ -9,7 +9,8 @@ public class PlayerData : MonoBehaviour
     private Dictionary<ResourcesEnum, int> _currentResources = new();
     private List<WorkerController> _workers = new();
     private List<HeroController> _heroes = new();
-    private List<SquadController> _squads = new(); 
+    private List<SquadController> _squads = new();
+    private HashSet<ICharacterModel> _characterModels = new();
     private MainAnimControllerPool _mainCharacterPool;
     private SettlementController _settlementController;
 
@@ -76,24 +77,33 @@ public class PlayerData : MonoBehaviour
         return 0;
     }
 
-    public void AddWorker(WorkerModel workerModel, bool silent = false)
+    private void AddWorker(WorkerModel workerModel, bool silent = false)
     {
         WorkerController workerController = new(_mainCharacterPool, workerModel, _settlementController);
         _workers.Add(workerController);
+        _characterModels.Add(workerModel);
         _settlementController.SetCharacterAsSettlement(workerController);
     }
 
     public void AddWorker(WorkerController workerController)
     {
         _workers.Add(workerController);
+        _characterModels.Add(workerController.CharacterModel);
+        _settlementController.SetCharacterAsSettlement(workerController);
         //todo add showing panel
     }
 
-    public void AddHero(HeroModel heroModel, bool silent = false)
+    private void AddHero(HeroModel heroModel, bool silent = false)
     {
-        HeroController heroController = new(_mainCharacterPool, heroModel, _settlementController); ;
+        HeroController heroController = new(_mainCharacterPool, heroModel, _settlementController);
+        _characterModels.Add(heroModel);
         _heroes.Add(heroController);
         _settlementController.SetCharacterAsSettlement(heroController);
+    }
+
+    public bool IsHaveCharacterModel(ICharacterModel characterModel)
+    {
+        return _characterModels.Contains(characterModel);
     }
 
     public WorkerController GetFreeWorker(Profession profession = Profession.None)

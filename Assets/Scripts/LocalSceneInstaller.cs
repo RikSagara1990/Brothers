@@ -3,10 +3,10 @@ using Zenject;
 
 public class LocalSceneInstaller : MonoInstaller
 {
+    [SerializeField] private ManagerTerrainGrid _managerTerrainGrid;
     [SerializeField] private SettlementController _settlementController;
     [SerializeField] private PlayerData _playerData;
     [SerializeField] private MainAnimControllerPool _mainAnimControllerPool;
-    [SerializeField] private ManagerTerrainGrid _managerTerrainGrid;
     [SerializeField] private TaskManager _taskManager;
     [SerializeField] private UIManager _uiManager;
     [SerializeField] private InputManager _inputManager;
@@ -15,14 +15,20 @@ public class LocalSceneInstaller : MonoInstaller
 
     public override void InstallBindings()
     {
+        if (_managerTerrainGrid != null)
+        {
+            Container.Bind<ManagerTerrainGrid>()
+                .FromInstance(_managerTerrainGrid)
+                .AsSingle()
+                .NonLazy();
+        }
         BindIfNotNull(_settlementController);
-        BindIfNotNull(_playerData);
-        BindIfNotNull(_managerTerrainGrid);
-        BindIfNotNull(_mainAnimControllerPool);
-        BindIfNotNull(_taskManager);
-        BindIfNotNull(_uiManager);
-        BindIfNotNull(_inputManager);
         BindIfNotNull(_cameraManager);
+        BindIfNotNull(_uiManager);
+        BindIfNotNull(_taskManager);
+        BindIfNotNull(_playerData);
+        BindIfNotNull(_mainAnimControllerPool);
+        BindIfNotNull(_inputManager);
     }
 
     private void BindIfNotNull<T>(T instance) where T : MonoBehaviour

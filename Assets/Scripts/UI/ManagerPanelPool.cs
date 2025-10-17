@@ -4,18 +4,18 @@ using Zenject;
 
 public class ManagerPanelPool : MonoBehaviour
 {
-    [SerializeField] private TimerWindow _timerWindowPrefab;
-    [SerializeField] List<TimerWindow> ResourcePanelPool = new();
+    [SerializeField] private ObjectPanel _objectPanelPrefab;
+    [SerializeField] List<ObjectPanel> TimerPanelPool = new();
     [SerializeField] private Vector3 _offsetPos;
     private bool _isInitialized;
     private List<IPanelObject> _panelObjects = new();
-    private Dictionary<IPanelObject, TimerWindow> _currentActivePanel = new();
-    private InputManager _inputManager;
+    private Dictionary<IPanelObject, ObjectPanel> _currentActivePanel = new();
+    private CameraManager _cameraManager;
 
     [Inject]
-    public void Construct(InputManager inputManager)
+    public void Construct(CameraManager cameraManager)
     {
-        _inputManager = inputManager;
+        _cameraManager = cameraManager;
     }
 
     private void OnEnable()
@@ -33,7 +33,7 @@ public class ManagerPanelPool : MonoBehaviour
 
     private void Initialize()
     {
-        foreach (TimerWindow timerWindow in ResourcePanelPool)
+        foreach (ObjectPanel timerWindow in TimerPanelPool)
         {
             timerWindow.gameObject.SetActive(false);
         }
@@ -42,6 +42,9 @@ public class ManagerPanelPool : MonoBehaviour
 
     public void AddPanelObject(IPanelObject panelObject)
     {
+        if (!gameObject.activeSelf)
+            gameObject.SetActive(true);
+
         if (!_panelObjects.Contains(panelObject))
         {
             _panelObjects.Add(panelObject);
@@ -51,10 +54,8 @@ public class ManagerPanelPool : MonoBehaviour
 
     private void UpdatePanel(IPanelObject panelObject)
     {
-        if (!panelObject.IsNeedShowPanel() || !IsPanelInCameraView(panelObject))
-            RemovePanelObject(panelObject);
-        else
-            SetActivePanel(panelObject);
+        if (panelObject.IsNeedShowPanel() && IsPanelInCameraView(panelObject))
+           SetActivePanel(panelObject);
     }
 
     private void UpdateAllPanels()
@@ -67,7 +68,7 @@ public class ManagerPanelPool : MonoBehaviour
             if (!objectsToShow.Contains(kvp.Key))
             {
                 kvp.Value.gameObject.SetActive(false);
-                ResourcePanelPool.Add(kvp.Value);
+                TimerPanelPool.Add(kvp.Value);
                 objectsToRemove.Add(kvp.Key);
             }
         }
@@ -87,7 +88,7 @@ public class ManagerPanelPool : MonoBehaviour
     {
         if (!_currentActivePanel.ContainsKey(panelObject))
         {
-            TimerWindow panel = GetPooledPanel();
+            ObjectPanel panel = GetPooledPanel();
             if (panel != null)
             {
                 _currentActivePanel[panelObject] = panel;
@@ -118,7 +119,6 @@ public class ManagerPanelPool : MonoBehaviour
         {
             if (panelObject.IsNeedShowPanel())
             {
-
                 if (IsPanelInCameraView(panelObject))
                     objectsToShow.Add(panelObject);
             }
@@ -126,16 +126,16 @@ public class ManagerPanelPool : MonoBehaviour
         return objectsToShow;
     }
 
-    private TimerWindow GetPooledPanel()
+    private ObjectPanel GetPooledPanel()
     {
-        if (ResourcePanelPool.Count > 0)
+        if (TimerPanelPool.Count > 0)
         {
-            TimerWindow panel = ResourcePanelPool[0];
-            ResourcePanelPool.RemoveAt(0);
+            ObjectPanel panel = TimerPanelPool[0];
+            TimerPanelPool.RemoveAt(0);
             return panel;
         }
 
-        TimerWindow newPanel = Instantiate(_timerWindowPrefab, transform);
+        ObjectPanel newPanel = Instantiate(_objectPanelPrefab, transform);
         return newPanel;
     }
 
@@ -147,15 +147,15 @@ public class ManagerPanelPool : MonoBehaviour
 
             if (_currentActivePanel.ContainsKey(panelObject))
             {
-                TimerWindow panel = _currentActivePanel[panelObject];
+                ObjectPanel panel = _currentActivePanel[panelObject];
                 panel.gameObject.SetActive(false);
-                ResourcePanelPool.Add(panel);
+                TimerPanelPool.Add(panel);
                 _currentActivePanel.Remove(panelObject);
             }
         }
     }
 
-    private void SetPanelPosition(TimerWindow panel, Vector3 worldPosition)
+    private void SetPanelPosition(ObjectPanel panel, Vector3 worldPosition)
     {
         Vector3 screenPosition = Camera.main.WorldToScreenPoint(worldPosition);
 
@@ -165,11 +165,11 @@ public class ManagerPanelPool : MonoBehaviour
 
     private void AddListeners()
     {
-        _inputManager.MovedCamera += UpdateAllPanels;
+        _cameraManager.MovedCamera += UpdateAllPanels;
     }
 
     private void RemoveListeners()
     {
-        _inputManager.MovedCamera -= UpdateAllPanels;
+        _cameraManager.MovedCamera -= UpdateAllPanels;
     }
 }

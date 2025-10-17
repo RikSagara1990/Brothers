@@ -2,7 +2,7 @@ using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
 
-public class WorkerController : TaskRunner, ICharacter
+public class WorkerController : TaskRunner, ICharacter, IInteractPanelObject
 {
     [SerializeField] private CharacterAnimController _characterAnimController;
     [SerializeField] private WorkerModel _workerModel;
@@ -10,6 +10,10 @@ public class WorkerController : TaskRunner, ICharacter
     private ITask _currentTask;
     private CharacterAnimControllerPool _mainAnimControllerPool;
     private SettlementController _settlementController;
+    private UIManager _uiManager;
+    private PlayerData _playerData;
+    private bool _isHavePlayerThis => _playerData == null;
+
 
     public bool IsFree => !(_currentBuilding || _currentTask != null);
 
@@ -62,19 +66,53 @@ public class WorkerController : TaskRunner, ICharacter
     public ICharacterModel CharacterModel => _workerModel;
     #endregion ICharacter
 
+    #region IInteractPanelObject
+    public void Interact()
+    {
+        if (!_isHavePlayerThis)
+        {
+            _playerData.AddWorker(this);
+            _uiManager.ObjectPanelPool.RemovePanelObject(this);
+        }
+    }
+
+    public bool IsNeedShowPanel()
+    {
+        return !_isHavePlayerThis;
+    }
+
+    public Vector3 GetPanelPosition()
+    {
+        return _characterAnimController.transform.position;
+    }
+    #endregion IInteractPanelObject
+
     [Inject]
-    public void Construct(MainAnimControllerPool mainAnimControllerPool)
+    public void Construct(MainAnimControllerPool mainAnimControllerPool, PlayerData playerData, UIManager uiManager)
     {
         _mainAnimControllerPool = mainAnimControllerPool;
+        _uiManager = uiManager;
+        _playerData = playerData;
         if (!_workerModel || !_characterAnimController)
         {
             FileLogger.LogError($"Can't Initialize CharacterAnimController on {this} because missing WorkerModel or CharacterAnimController");
             gameObject.SetActive(false);
             return;
         }
+        if (playerData.IsHaveCharacterModel(_workerModel))
+        {
+            gameObject.SetActive(false);
+            return;
+        }
 
-        _characterAnimController.Initialize(_workerModel, mainAnimControllerPool);
+        InitializeNotPlayerCharacterController();
+    }
+
+    private void InitializeNotPlayerCharacterController()
+    {
+        _characterAnimController.Initialize(_workerModel, _mainAnimControllerPool);
         _characterAnimController.TeleportToPosition(transform.position);
+        _uiManager.ObjectPanelPool.AddPanelObject(this);
     }
 
     public WorkerController(MainAnimControllerPool mainAnimControllerPool, WorkerModel workerModel, SettlementController settlementController)

@@ -7,8 +7,6 @@ using Zenject;
 public class InputManager : MonoBehaviour
 {
     enum ControllerType { Mouse, Touch }
-    public event Action MovedCamera;
-
     [SerializeField] private float _ScreenMoveOffset = 100f;
     [SerializeField] private float _cameraScrollSpeed = 10f;
 

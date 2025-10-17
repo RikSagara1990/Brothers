@@ -106,9 +106,7 @@ public class CharacterAnimController : MonoBehaviour
 
     public void TeleportToPosition(Vector3 position)
     {
-        Debug.LogError("TeleportToPosition " + position);
         Vector3 teleportPos = ManagerTerrainGrid.Instance.Vector3ToTerrainPos(position);
-        Debug.LogError("TeleportToGridPosition " + teleportPos);
         gameObject.transform.position = teleportPos;
     }
 
