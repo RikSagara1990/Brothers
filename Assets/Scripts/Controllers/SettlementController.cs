@@ -81,13 +81,17 @@ public class SettlementController : MonoBehaviour
         ManagerTerrainGrid.RuntimeNodeData runtimeNode = null;
         while (runtimeNode == null || !runtimeNode.IsWalkable)
         {
-            Vector3 localRandomPoint = new Vector3(Random.Range(-_settlementBounds.extents.x, _settlementBounds.extents.x),0f,
-            Random.Range(-_settlementBounds.extents.z, _settlementBounds.extents.z)) + _settlementBounds.center;
-            Vector3 pos = transform.TransformPoint(localRandomPoint);
-            runtimeNode = ManagerTerrainGrid.Instance.GetRuntimeNodeDataByVector3(pos);
+            Vector3 min = transform.position + _settlementBounds.min;
+            Vector3 max = transform.position + _settlementBounds.max;
+            Vector3 randomPoint = new Vector3(
+           Random.Range(min.x, max.x),
+           transform.position.y,
+           Random.Range(min.z, max.z)
+       );
+            runtimeNode = ManagerTerrainGrid.Instance.GetRuntimeNodeDataByVector3(randomPoint);
         }
 
-        return transform.TransformPoint(runtimeNode.TerrainNode.WorldPosition);
+        return runtimeNode.TerrainNode.WorldPosition;
     }
 
     private bool IsPointInBounds(Vector3 worldPoint)
@@ -109,6 +113,10 @@ public class SettlementController : MonoBehaviour
         for (int i = 0; i < pathLenght; i++)
             path.Add(GetRandomPositionInBounds());
 
+        foreach (var item in path)
+        {
+            Debug.LogError(item);
+        }
         List<Vector3> gridPath = new();
         CharacterAnimController characterAnimController = character.GetCharacterViewController();
         for (int i = 0; i < path.Count - 1; i++)
@@ -119,7 +127,7 @@ public class SettlementController : MonoBehaviour
             else
                 newPath = ManagerTerrainGrid.Instance.GetPathOnVectors(path[i], path[i + 1], true);
 
-            if(newPath.Count == 0)
+            if (newPath.Count == 0)
             {
                 GetRandomPathInBound(character);
                 return;
