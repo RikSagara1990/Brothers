@@ -140,8 +140,6 @@ public class CustomOccupieTool : EditorWindow
         }
         _addNodeView.Clear();
         _customOccupieNode.SetLocalOccupiedGridPositios(localOccupiedGridPositions);
-
-
     }
 
     private void SetValuesInPrefab()

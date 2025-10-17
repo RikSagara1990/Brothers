@@ -16,7 +16,12 @@ public class CharacterAnimController : MonoBehaviour
     private IEnumerator _movingCoroutine;
     public bool IsHaveMovingCoroutine => _movingCoroutine != null;
 
-    public void OnDisable()
+    private void OnDisable()
+    {
+        SetAction(ActionType.None);
+    }
+
+    public void Hide()
     {
         SetAction(ActionType.None);
         _characterModel = null;

@@ -81,7 +81,7 @@ public class ManagerTerrainGrid : MonoBehaviour
         public float FullDistanceToEndNode => WalkCost + DistanceForEndNode;
     }
 
-    private const float DiagonalMovementPenalty = 1.414F;
+    private const float DiagonalMovementPenalty = 1F;
 
     private const int MaxNodeViewCountOnScene = 1000;
 

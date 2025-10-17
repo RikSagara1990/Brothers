@@ -66,6 +66,8 @@ public class TerrainGrid : ScriptableObject
             List<CustomOccupieNode> allCustomOccupieNodes = ManagerTerrainGrid.FindAllCustomOccupieNodes();
             foreach (CustomOccupieNode customOccupieNode in allCustomOccupieNodes)
             {
+                if (!customOccupieNode.IsStaticObject() || !customOccupieNode.IsNodeBlocking())
+                    continue;
                 Vector3 parentPos = customOccupieNode.GetParentPosition();
                 Vector2 positionInNodeSize = new Vector2(parentPos.x / nodeSize.x, parentPos.z / nodeSize.y);
                 Vector2Int parentGridPos = new Vector2Int(Mathf.RoundToInt(positionInNodeSize.x), Mathf.RoundToInt(positionInNodeSize.y));

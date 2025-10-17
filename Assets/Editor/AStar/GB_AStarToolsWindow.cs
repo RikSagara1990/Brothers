@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using GoldenBoy.Extension;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -13,6 +14,7 @@ public class GB_AStarToolsWindow : EditorWindow
     private bool _calculateNodeCorner;
     private bool _showOccupie;
     private bool _calculateStaticOccupations;
+    private List<NodeView> _removeNodeView = new List<NodeView>();
 
     [MenuItem("GoldenBoy/Grid/A*")]
     private static void CreateWindow()
@@ -94,6 +96,15 @@ public class GB_AStarToolsWindow : EditorWindow
                 {
                     if (GUILayout.Button("Hide Grid"))
                         _currentManagerTerrainGrid.HideGrid();
+
+                    EditorGUILayout.Space();
+                    DrawDragDropList("Remove Node Views", _removeNodeView);
+                    if (_removeNodeView.Count > 0)
+                        if (GUILayout.Button("Remove Nodes"))
+                        {
+                            RemoveNodes();
+                            ShowGrid(_showOccupie);
+                        }
                 }
                 else
                 {
@@ -102,6 +113,7 @@ public class GB_AStarToolsWindow : EditorWindow
                     {
                         ShowGrid(_showOccupie);
                     }
+
 
                 }
                 if (GUILayout.Button("Clear nodeViewPool"))
@@ -114,6 +126,67 @@ public class GB_AStarToolsWindow : EditorWindow
                     CreateManager();
             }
         }
+    }
+
+    private void DrawDragDropList(string label, List<NodeView> list)
+    {
+        EditorGUILayout.LabelField(label, EditorStyles.boldLabel);
+
+        Rect dropArea = GUILayoutUtility.GetRect(0, 50, GUILayout.ExpandWidth(true));
+        GUI.Box(dropArea, "Move here NodeViews", EditorStyles.helpBox);
+
+        Event evt = Event.current;
+        if (dropArea.Contains(evt.mousePosition))
+        {
+            if (evt.type == EventType.DragUpdated)
+            {
+                DragAndDrop.visualMode = DragAndDropVisualMode.Copy;
+                evt.Use();
+            }
+            else if (evt.type == EventType.DragPerform)
+            {
+                DragAndDrop.AcceptDrag();
+
+                foreach (Object draggedObject in DragAndDrop.objectReferences)
+                {
+                    if (draggedObject is GameObject gameObject)
+                    {
+                        NodeView nodeView = gameObject.GetComponent<NodeView>();
+                        if (nodeView != null && !list.Contains(nodeView))
+                        {
+                            list.Add(nodeView);
+                        }
+                    }
+                    else if (draggedObject is NodeView nodeView)
+                    {
+                        if (!list.Contains(nodeView))
+                        {
+                            list.Add(nodeView);
+                        }
+                    }
+                }
+                evt.Use();
+            }
+        }
+
+        for (int i = 0; i < list.Count; i++)
+        {
+            EditorGUILayout.BeginHorizontal();
+            list[i] = (NodeView)EditorGUILayout.ObjectField(list[i], typeof(NodeView), true);
+            if (GUILayout.Button("X", GUILayout.Width(20)))
+            {
+                list.RemoveAt(i);
+                i--;
+            }
+            EditorGUILayout.EndHorizontal();
+        }
+    }
+
+    private void RemoveNodes()
+    {
+        foreach (NodeView nodeView in _removeNodeView)
+            nodeView.DeleteNode();
+        _removeNodeView.Clear();
     }
 
     public void ShowGrid(bool showOccupie = false)

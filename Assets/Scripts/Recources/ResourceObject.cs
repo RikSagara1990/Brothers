@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using GoldenBoy.Extension;
+using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
 
@@ -33,7 +34,12 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
     {
         _model = model;
         _runtimeNode = _managerTerrainGrid.GetRuntimeNodeDataByVector3(transform.position);
-        Debug.Log($"Set ObjectOnNode {gameObject.name} on node {_runtimeNode.TerrainNode.WorldPosition}");
+        if(_runtimeNode == null)
+        {
+            FileLogger.Log($"Missing runtimeNode for ObjectOnNode {gameObject.name} on position {transform.position}");
+            return;
+        }
+        FileLogger.Log($"Set ObjectOnNode {gameObject.name} on node {_runtimeNode.TerrainNode.WorldPosition}");
         _runtimeNode.ObjectOnNode = this;
         gameObject.SetActive(true);
     }

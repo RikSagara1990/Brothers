@@ -139,7 +139,7 @@ public class SquadController : TaskRunner
             bool active = i < GameSettings.SquadHeroCount;
             if (active)
             {
-                heroes[i].GetCharacterViewController().OnDisable();
+                heroes[i].GetCharacterViewController().Hide();
                 CharacterAnimController characterAnimController = characterAnimControllerPool.GetCharacterAnimController(heroes[i].CharacterModel);
                 Vector3 pos = new Vector3(heroesXStartPos + i * GameSettings.SquadLineXDistance, 0, 0);
                 _characterViewsLocalPositions.Add(characterAnimController, pos);

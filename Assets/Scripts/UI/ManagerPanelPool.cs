@@ -5,7 +5,7 @@ using Zenject;
 public class ManagerPanelPool : MonoBehaviour
 {
     [SerializeField] private ObjectPanel _objectPanelPrefab;
-    [SerializeField] List<ObjectPanel> TimerPanelPool = new();
+    [SerializeField] List<ObjectPanel> _objectPanelPool = new();
     [SerializeField] private Vector3 _offsetPos;
     private bool _isInitialized;
     private List<IPanelObject> _panelObjects = new();
@@ -33,7 +33,7 @@ public class ManagerPanelPool : MonoBehaviour
 
     private void Initialize()
     {
-        foreach (ObjectPanel timerWindow in TimerPanelPool)
+        foreach (ObjectPanel timerWindow in _objectPanelPool)
         {
             timerWindow.gameObject.SetActive(false);
         }
@@ -68,7 +68,7 @@ public class ManagerPanelPool : MonoBehaviour
             if (!objectsToShow.Contains(kvp.Key))
             {
                 kvp.Value.gameObject.SetActive(false);
-                TimerPanelPool.Add(kvp.Value);
+                _objectPanelPool.Add(kvp.Value);
                 objectsToRemove.Add(kvp.Key);
             }
         }
@@ -128,10 +128,10 @@ public class ManagerPanelPool : MonoBehaviour
 
     private ObjectPanel GetPooledPanel()
     {
-        if (TimerPanelPool.Count > 0)
+        if (_objectPanelPool.Count > 0)
         {
-            ObjectPanel panel = TimerPanelPool[0];
-            TimerPanelPool.RemoveAt(0);
+            ObjectPanel panel = _objectPanelPool[0];
+            _objectPanelPool.RemoveAt(0);
             return panel;
         }
 
@@ -149,7 +149,7 @@ public class ManagerPanelPool : MonoBehaviour
             {
                 ObjectPanel panel = _currentActivePanel[panelObject];
                 panel.gameObject.SetActive(false);
-                TimerPanelPool.Add(panel);
+                _objectPanelPool.Add(panel);
                 _currentActivePanel.Remove(panelObject);
             }
         }
