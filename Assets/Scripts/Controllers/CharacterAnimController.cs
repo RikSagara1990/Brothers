@@ -126,8 +126,11 @@ public class CharacterAnimController : MonoBehaviour
 
     public void StopMoving()
     {
-        if (_movingCoroutine != null)
-            StopCoroutine(_movingCoroutine);
+        if (_movingCoroutine == null)
+            return;
+
+        StopCoroutine(_movingCoroutine);
+        _movingCoroutine = null;
     }
 
     private IEnumerator PathAnimation(List<Vector3> path, bool loop = false, bool pauseBetween = false)
@@ -161,5 +164,6 @@ public class CharacterAnimController : MonoBehaviour
             if (i == path.Count - 1 && loop)
                 i = -1;
         }
+        _movingCoroutine = null;
     }
 }

@@ -28,21 +28,24 @@ public class SettlementController : MonoBehaviour
         }
     }
 
-    public IEnumerator WaitGetRandomePath()
+    private IEnumerator WaitGetRandomePath()
     {
-        for (int i = 0; i < _characterMoveToSettlement.Count; i++)
+        while (_characterMoveToSettlement.Count > 0)
         {
-            ICharacter character = _characterMoveToSettlement[i];
-            CharacterAnimController characterAnimController = _characterMoveToSettlement[i].GetCharacterViewController();
-            if (!characterAnimController.IsHaveMovingCoroutine)
+            for (int i = 0; i < _characterMoveToSettlement.Count; i++)
             {
-                _characterMoveToSettlement.RemoveAt(i);
-                i--;
-                if (_settlementViewResidents.Contains(character))
-                    GetRandomPathInBound(character);
+                ICharacter character = _characterMoveToSettlement[i];
+                CharacterAnimController characterAnimController = _characterMoveToSettlement[i].GetCharacterViewController();
+                if (!characterAnimController.IsHaveMovingCoroutine)
+                {
+                    _characterMoveToSettlement.RemoveAt(i);
+                    i--;
+                    if (_settlementViewResidents.Contains(character))
+                        GetRandomPathInBound(character);
+                }
             }
+            yield return new WaitForSeconds(5f);
         }
-        yield return new WaitForSeconds(5f);
     }
 
     public void RemoveCharacterAsSettlement(ICharacter character)
@@ -75,21 +78,24 @@ public class SettlementController : MonoBehaviour
 
     private Vector3 GetRandomPositionInBounds()
     {
-        Vector3 localRandomPoint = new Vector3(
-            Random.Range(-_settlementBounds.extents.x, _settlementBounds.extents.x),
-            0f,
-            Random.Range(-_settlementBounds.extents.z, _settlementBounds.extents.z)
-        ) + _settlementBounds.center;
+        ManagerTerrainGrid.RuntimeNodeData runtimeNode = null;
+        while (runtimeNode == null || !runtimeNode.IsWalkable)
+        {
+            Vector3 localRandomPoint = new Vector3(Random.Range(-_settlementBounds.extents.x, _settlementBounds.extents.x),0f,
+            Random.Range(-_settlementBounds.extents.z, _settlementBounds.extents.z)) + _settlementBounds.center;
+            Vector3 pos = transform.TransformPoint(localRandomPoint);
+            runtimeNode = ManagerTerrainGrid.Instance.GetRuntimeNodeDataByVector3(pos);
+        }
 
-        return transform.TransformPoint(localRandomPoint);
+        return transform.TransformPoint(runtimeNode.TerrainNode.WorldPosition);
     }
 
     private bool IsPointInBounds(Vector3 worldPoint)
-{
-    Vector3 localPoint = transform.InverseTransformPoint(worldPoint);
-    Vector3 localPointIgnoredY = new Vector3(localPoint.x, _settlementBounds.center.y, localPoint.z);
-    return _settlementBounds.Contains(localPointIgnoredY);
-}
+    {
+        Vector3 localPoint = transform.InverseTransformPoint(worldPoint);
+        Vector3 localPointIgnoredY = new Vector3(localPoint.x, _settlementBounds.center.y, localPoint.z);
+        return _settlementBounds.Contains(localPointIgnoredY);
+    }
 
     public Vector3 GetMainBuildingExitPos()
     {
@@ -98,7 +104,6 @@ public class SettlementController : MonoBehaviour
 
     private void GetRandomPathInBound(ICharacter character)
     {
-        Debug.Log("GetRandomPathInBound");
         List<Vector3> path = new();
         int pathLenght = Random.Range(3, 5);
         for (int i = 0; i < pathLenght; i++)
@@ -108,10 +113,18 @@ public class SettlementController : MonoBehaviour
         CharacterAnimController characterAnimController = character.GetCharacterViewController();
         for (int i = 0; i < path.Count - 1; i++)
         {
+            List<Vector3> newPath;
             if (i == 0)
-                gridPath.AddRange(ManagerTerrainGrid.Instance.GetPathOnVectors(characterAnimController.transform.position, path[i + 1], true));
+                newPath = ManagerTerrainGrid.Instance.GetPathOnVectors(characterAnimController.transform.position, path[i + 1], true);
             else
-                gridPath.AddRange(ManagerTerrainGrid.Instance.GetPathOnVectors(path[i], path[i + 1], true));
+                newPath = ManagerTerrainGrid.Instance.GetPathOnVectors(path[i], path[i + 1], true);
+
+            if(newPath.Count == 0)
+            {
+                GetRandomPathInBound(character);
+                return;
+            }
+            gridPath.AddRange(newPath);
         }
         characterAnimController.SetPath(gridPath, true, true);
     }

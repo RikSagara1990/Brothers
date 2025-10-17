@@ -6,8 +6,8 @@ public class NodeViewEditor : Editor
 {
     public override void OnInspectorGUI()
     {
-        // if (Selection.gameObjects.Length > 1)
-        //     return;
+        if (Selection.gameObjects.Length > 1)
+            return;
 
         DrawDefaultInspector();
 
