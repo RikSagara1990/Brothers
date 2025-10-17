@@ -124,7 +124,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: bdd948fae83cc6a428fadde9fe1e26e9, type: 2}
+  - {fileID: 2100000, guid: 4fa79c2339a020449845acb230f4011b, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
