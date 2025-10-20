@@ -7,6 +7,7 @@ public class LocalizeText : MonoBehaviour
 {
     [SerializeField] private string textUid = "";
     [SerializeField] private TextMeshProUGUI textMeshPro;
+    [SerializeField] private RectTransform rectTransform;
 
     private LocalizeManager _localizeManager;
     private bool _isInjected = false;
@@ -49,6 +50,7 @@ public class LocalizeText : MonoBehaviour
             });
         else
             textMeshPro.text = _localizeManager.GetLocalizeText(textUid);
+        textMeshPro.ForceMeshUpdate();
     }
 
     /// <summary>
@@ -61,4 +63,20 @@ public class LocalizeText : MonoBehaviour
         if (_isInjected)
             UpdateLocalizeText();
     }
+
+    public float GetPreferredHeight()
+    {
+        return textMeshPro.preferredHeight;
+    }
+
+    public float GetPreferredWeight()
+    {
+        return textMeshPro.preferredWidth;
+    }
+
+    public void SetPreferredSize()
+    {
+        Vector2 preferredSize = new Vector2(GetPreferredWeight(), GetPreferredHeight());
+        rectTransform.sizeDelta = preferredSize;
+    } 
 }

@@ -1,3 +1,5 @@
+using UnityEngine;
+
 public class WarriorController : ICharacter
 {
     public TypeBySquadTurn TypeBySquadTurn => _warriorModel.TypeBySquadTurn;

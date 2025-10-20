@@ -465,6 +465,14 @@ namespace GoldenBoy.Extension
             return reducedNumbers;
         }
 
+        public static void SetSpriteAndExpand(this Image image, Sprite sprite)
+        {
+            if (image == null || sprite == null) return;
+
+            image.sprite = sprite;
+            image.SetNativeSize();
+        }
+
 
         public static class EditorMethodsWrapper
         {

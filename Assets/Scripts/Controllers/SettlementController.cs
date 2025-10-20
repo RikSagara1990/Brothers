@@ -113,10 +113,6 @@ public class SettlementController : MonoBehaviour
         for (int i = 0; i < pathLenght; i++)
             path.Add(GetRandomPositionInBounds());
 
-        foreach (var item in path)
-        {
-            Debug.LogError(item);
-        }
         List<Vector3> gridPath = new();
         CharacterAnimController characterAnimController = character.GetCharacterViewController();
         for (int i = 0; i < path.Count - 1; i++)

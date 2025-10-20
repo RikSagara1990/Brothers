@@ -11,4 +11,5 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
     public static int SquadViewWarriorTheSameTypeCount = 6;
     public const float SquadLineXDistance = 1f;
     public const float SquadLineZDistance = 1f;
+    public const float TalkPause = 0.1f;
 }

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -26,7 +27,7 @@ public enum Profession
 
 public enum GameState
 {
-    Game, CutScene
+    Game, CutScene, UI
 }
 
 public enum ActionType
@@ -100,6 +101,13 @@ public class CostWithImageButton : ISetActiveObject
     {
         Button.gameObject.SetActive(Active);
     }
+}
+
+[Serializable]
+public class CharacterTalk
+{
+    public string UidCharacter;
+    public List<string> UidTexts;
 }
 
 

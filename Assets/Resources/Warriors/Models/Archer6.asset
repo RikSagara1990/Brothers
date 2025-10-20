@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8ee68e99384cb141bcc4f02fac471db, type: 3}
+  m_Name: Archer6
+  m_EditorClassIdentifier: Assembly-CSharp::WarriorModel
+  _uid: Archer6
+  _uidName: Archer6_Name
+  _icon: {fileID: 0}
+  _rare: 1
+  _class: 4
+  _baseAttack: 50
+  _baseDef: 30
+  _baseHp: 280
+  _baseWeight: 220
+  _cost:
+    keys: 000000000200000001000000030000000400000005000000
+    values: 58020000960000005e010000190000000300000084030000
+  _improveCost:
+    keys: 000000000200000001000000030000000400000005000000
+    values: 58020000960000005e010000190000000300000084030000

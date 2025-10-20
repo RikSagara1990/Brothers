@@ -60,11 +60,35 @@ public static class GameModelManager
             Initialize();
 
         var type = typeof(T);
-        if (_modelsCache.TryGetValue(type, out var modelsDict) &&
-            modelsDict.TryGetValue(uid, out var model))
+
+        if (type == typeof(IUidObject))
         {
-            return model as T;
+            foreach (var kvp in _modelsCache)
+            {
+                if (kvp.Value.TryGetValue(uid, out var model))
+                {
+                    return model as T;
+                }
+            }
         }
+        else if (typeof(ICharacterModel).IsAssignableFrom(type))
+        {
+            foreach (var kvp in _modelsCache)
+            {
+                if (typeof(ICharacterModel).IsAssignableFrom(kvp.Key) && kvp.Value.TryGetValue(uid, out var model))
+                {
+                    return model as T;
+                }
+            }
+        }
+        else
+        {
+            if (_modelsCache.TryGetValue(type, out var modelsDict) && modelsDict.TryGetValue(uid, out var model))
+            {
+                return model as T;
+            }
+        }
+
 
         Debug.LogError($"{type.Name} with UID '{uid}' not found!");
         return null;

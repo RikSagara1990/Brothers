@@ -12,10 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ae95d10023d8bb84a84e5fd451e3b07e, type: 3}
   m_Name: EpicHero4
   m_EditorClassIdentifier: Assembly-CSharp::HeroModel
-  _uid: 
-  _rare: 0
-  _class: 0
-  _baseAttack: 0
-  _baseDef: 0
-  _baseHp: 0
-  _squadCount: 0
+  _uid: EpicHero4
+  _uidName: EpicHero4_Name
+  _icon: {fileID: 0}
+  _rare: 2
+  _class: 1
+  _baseAttack: 70
+  _baseDef: 30
+  _baseHp: 750
+  _squadCount: 375

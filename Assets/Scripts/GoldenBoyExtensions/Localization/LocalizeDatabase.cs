@@ -40,15 +40,17 @@ public class LocalizeDatabase : ScriptableObject
             }
 
         }
-        for (int i = 0; i < m_localizeTextsDict.Count; i++)
+
+        List<string> keysToRemove = new List<string>();
+        foreach (var key in m_localizeTextsDict.Keys)
         {
-            string key = m_localizeTextsDict[i].Key;
             if (!localizeTextsDict.ContainsKey(key))
-            {
-                localizeTextsDict.Remove(key);
-                removedValueCount++;
-                i--;
-            }
+                keysToRemove.Add(key);
+        }
+        foreach (string key in keysToRemove)
+        {
+            m_localizeTextsDict.Remove(key);
+            removedValueCount++;
         }
         UnityEditor.EditorUtility.SetDirty(this);
         Debug.Log($"{this.name} localizeDatabase has been updated : added {addedValueCount} value, updated {updatedValueCount} value and removed {removedValueCount} value.");

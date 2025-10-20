@@ -4,11 +4,12 @@ using UnityEngine;
 using static GoldenBoy.Extension.Extensions;
 
 [CreateAssetMenu(fileName = "New Warrior", menuName = "ScriptableObject/Warrior")]
-public class WarriorModel : ScriptableObject , ICharacterModel
+public class WarriorModel : ScriptableObject, ICharacterModel
 {
     public const string PathToResources = "Warriors/Models";
     [SerializeField] private string _uid;
     [SerializeField] private string _uidName;
+    [SerializeField] private Sprite _icon;
     [SerializeField] private RareType _rare;
     [SerializeField] private TypeBySquadTurn _class;
     [SerializeField] private int _baseAttack;
@@ -17,9 +18,11 @@ public class WarriorModel : ScriptableObject , ICharacterModel
     [SerializeField] private int _baseWeight;
     [SerializeField] private SerializedDictionary<ResourcesEnum, int> _cost;
     [SerializeField] private SerializedDictionary<ResourcesEnum, int> _improveCost;
-    
+
     public string UID => _uid;
     public TypeBySquadTurn TypeBySquadTurn => _class;
+    public Sprite GetIcon => _icon;
+    public string GetUidName => _uidName;
 
     public static void ParseData(List<Dictionary<string, object>> data)
     {

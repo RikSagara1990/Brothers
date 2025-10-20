@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: RareHero1
   m_EditorClassIdentifier: Assembly-CSharp::HeroModel
   _uid: RareHero1
+  _uidName: RareHero1_Name
+  _icon: {fileID: 0}
   _rare: 1
   _class: 0
   _baseAttack: 40

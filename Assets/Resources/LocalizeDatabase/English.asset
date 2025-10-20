@@ -51,6 +51,88 @@ MonoBehaviour:
     - ImprovementBuilding_University_Description
     - ImprovementBuilding_Mill_Description
     - ProtectiveBuilding_ObservationTower_Description
+    - WorkerCommon1_Name
+    - WorkerCommon2_Name
+    - WorkerCommon3_Name
+    - WorkerCommon4_Name
+    - WorkerCommon5_Name
+    - WorkerCommon6_Name
+    - WorkerCommon7_Name
+    - WorkerCommon8_Name
+    - WorkerCommon9_Name
+    - WorkerCommon10_Name
+    - WorkerCommon11_Name
+    - WorkerCommon12_Name
+    - WorkerCommon13_Name
+    - WorkerRare1_Name
+    - WorkerRare2_Name
+    - WorkerRare3_Name
+    - WorkerRare4_Name
+    - WorkerRare5_Name
+    - WorkerRare6_Name
+    - WorkerRare7_Name
+    - WorkerRare8_Name
+    - WorkerRare9_Name
+    - WorkerRare10_Name
+    - WorkerRare11_Name
+    - WorkerRare12_Name
+    - WorkerRare13_Name
+    - WorkerEpic1_Name
+    - WorkerEpic2_Name
+    - WorkerEpic3_Name
+    - WorkerEpic4_Name
+    - WorkerEpic5_Name
+    - WorkerEpic6_Name
+    - WorkerEpic7_Name
+    - WorkerEpic8_Name
+    - WorkerEpic9_Name
+    - WorkerEpic10_Name
+    - WorkerEpic11_Name
+    - WorkerEpic12_Name
+    - WorkerEpic13_Name
+    - Warrior1_Name
+    - Warrior2_Name
+    - Warrior3_Name
+    - Warrior4_Name
+    - Warrior5_Name
+    - Warrior6_Name
+    - Warrior7_Name
+    - Archer1_Name
+    - Archer2_Name
+    - Archer3_Name
+    - Archer4_Name
+    - Archer5_Name
+    - Archer6_Name
+    - Archer7_Name
+    - Fighter1_Name
+    - Fighter2_Name
+    - Fighter3_Name
+    - Fighter4_Name
+    - Fighter5_Name
+    - Fighter6_Name
+    - Fighter7_Name
+    - CommonHero1_Name
+    - CommonHero2_Name
+    - CommonHero3_Name
+    - CommonHero4_Name
+    - CommonHero5_Name
+    - CommonHero6_Name
+    - RareHero1_Name
+    - RareHero2_Name
+    - RareHero3_Name
+    - RareHero4_Name
+    - RareHero5_Name
+    - RareHero6_Name
+    - EpicHero1_Name
+    - EpicHero2_Name
+    - EpicHero3_Name
+    - EpicHero4_Name
+    - EpicHero5_Name
+    - EpicHero6_Name
+    - ShortLevel
+    - Time
+    - WorkerCommon1_UnlockTalk1
+    - WorkerCommon1_UnlockTalk2
     values:
     - Iron Mine
     - Gold Mine
@@ -89,3 +171,85 @@ MonoBehaviour:
     - Accelerates building construction
     - Increases farm production
     - Unlocks new missions
+    - Boris
+    - Vladimir
+    - Stanislav
+    - Vsevolod
+    - Svetozar
+    - Miroslav
+    - Ratibor
+    - Dobrynya
+    - Lyubomir
+    - Rostislav
+    - Mechislav
+    - Bratislav
+    - Vyacheslav
+    - Yaropolk
+    - Mstislav
+    - Peresvet
+    - Svyatopolk
+    - Tikhomir
+    - Bogumil
+    - Gostomysl
+    - Kazimir
+    - Ladimir
+    - Radomir
+    - Sbyslav
+    - Dorogomir
+    - Khranimir
+    - Velemir
+    - Zvenislav
+    - Istromir
+    - Bueslav
+    - Gremislav
+    - Derzhikray
+    - Zhiznomir
+    - Putislav
+    - Tverdislav
+    - Yaromir
+    - Boleslav
+    - Khvalimir
+    - Shchek
+    - Warrior
+    - Iron Guardian
+    - Princely Warrior
+    - Bogatyr
+    - Varangian
+    - Vityaz
+    - Celestial Warrior
+    - Strelets
+    - Archer
+    - Fire Archer
+    - Shadow Bow
+    - Crossbowman
+    - Thunder shooter
+    - Magic Crossbowman
+    - Druzhina
+    - Axeman
+    - Berserker
+    - Halberdier
+    - Clan Boar
+    - Furious Raven
+    - Legendary Berserker
+    - Ilya Muromets
+    - Alyosha Popovich
+    - Vasilisa the Wise
+    - Dobrynya Nikitich
+    - Mikula Selyaninovich
+    - Sadko
+    - Svyatogor
+    - Baba Yaga
+    - Koschei the Deathless
+    - Volga Svyatoslavich
+    - Nightingale the Robber
+    - Zmey Gorynych
+    - Volkh Vseslavvich
+    - Veles
+    - Morozko
+    - Perun
+    - The Motherland Calls
+    - Svarog
+    - Lv
+    - Time
+    - I got lost, but I managed to reach this forest edge.
+    - I will join your settlement and help with the work.

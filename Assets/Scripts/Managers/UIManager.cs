@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using UnityEngine;
+using Zenject;
 
 public class UIManager : MonoBehaviour
 {
@@ -9,6 +11,17 @@ public class UIManager : MonoBehaviour
     [SerializeField] private Sprite _goldIcon;
     public ManagerPanelPool ObjectPanelPool;
     public BuilldingPanel BuilldingPanel;
+    public DialogPanel DialogPanel;
+
+    private InputManager _inputManager;
+    private List<Transform> _openedPanels = new();
+
+
+    [Inject]
+    public void Construct(InputManager inputManager)
+    {
+        _inputManager = inputManager;
+    }
 
     public Sprite GetResourceSprite(ResourcesEnum type)
     {
@@ -28,6 +41,26 @@ public class UIManager : MonoBehaviour
                 return null;
         }
     }
+
+    public void SetOpenedPanel(Transform panel)
+    {
+        if (_openedPanels.Contains(panel))
+            return;
+
+        _openedPanels.Add(panel);
+        _inputManager.SetState(GameState.UI);
+    }
+
+    public void ClosePanel(Transform panel)
+    {
+        if (!_openedPanels.Contains(panel))
+            return;
+
+        _openedPanels.Remove(panel);
+        if (_openedPanels.Count < 1)
+            _inputManager.SetState(GameState.Game);
+    }
+
 
 
 }

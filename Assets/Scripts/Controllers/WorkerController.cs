@@ -1,3 +1,5 @@
+using System.Collections;
+using System.Collections.Generic;
 using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
@@ -6,6 +8,7 @@ public class WorkerController : TaskRunner, ICharacter, IInteractPanelObject
 {
     [SerializeField] private CharacterAnimController _characterAnimController;
     [SerializeField] private WorkerModel _workerModel;
+    [SerializeField] private List<CharacterTalk> _dialog;
     private BuildingController _currentBuilding;
     private ITask _currentTask;
     private CharacterAnimControllerPool _mainAnimControllerPool;
@@ -69,16 +72,12 @@ public class WorkerController : TaskRunner, ICharacter, IInteractPanelObject
     #region IInteractPanelObject
     public void Interact()
     {
-        if (!_isHavePlayerThis)
-        {
-            _playerData.AddWorker(this);
-            _uiManager.ObjectPanelPool.RemovePanelObject(this);
-        }
+        StartCoroutine(Interaction());
     }
 
     public bool IsNeedShowPanel()
     {
-        return !_isHavePlayerThis;
+        return !_isHavePlayerThis || _dialog != null;
     }
 
     public Vector3 GetPanelPosition()
@@ -131,5 +130,17 @@ public class WorkerController : TaskRunner, ICharacter, IInteractPanelObject
 
         _characterAnimController = _mainAnimControllerPool.GetCharacterAnimController(_workerModel);
         return _characterAnimController;
+    }
+
+    public IEnumerator Interaction()
+    {
+        if (_dialog != null)
+            yield return StartCoroutine(_uiManager.DialogPanel.ShowDialog(_dialog));
+
+        if (!_isHavePlayerThis)
+        {
+            _playerData.AddWorker(this);
+            _uiManager.ObjectPanelPool.RemovePanelObject(this);
+        }
     }
 }

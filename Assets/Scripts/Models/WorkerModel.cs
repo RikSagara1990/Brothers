@@ -9,10 +9,14 @@ public class WorkerModel : ScriptableObject, ICharacterModel
 {
     public const string PathToResources = "Workers/Models";
     [SerializeField] private string _uid;
+    [SerializeField] private string _uidName;
+    [SerializeField] private Sprite _icon;
     [SerializeField] private RareType _rare;
     [SerializeField] private SerializedDictionary<Profession, int> _professions;
     public TypeBySquadTurn TypeBySquadTurn => TypeBySquadTurn.Worker;
     public string UID => _uid;
+    public Sprite GetIcon => _icon;
+    public string GetUidName => _uidName;
 
     public static void ParseData(List<Dictionary<string, object>> data)
     {
@@ -30,6 +34,7 @@ public class WorkerModel : ScriptableObject, ICharacterModel
             try
             {
                 workerModel._uid = uid;
+                workerModel._uidName = (string)row["LUidName"];
                 workerModel._rare = ParseEnum<RareType>((string)row["Rare"]);
                 workerModel._professions = new();
                 foreach (Profession profession in Enum.GetValues(typeof(Profession)))

@@ -15,7 +15,8 @@ public interface ICharacter : IUidObject
 
 public interface ICharacterModel : IUidObject
 {
-    
+    Sprite GetIcon { get; }
+    string GetUidName { get; }
 }
 
 public interface ITask : IGetLogInformation

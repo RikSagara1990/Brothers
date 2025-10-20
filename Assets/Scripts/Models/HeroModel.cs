@@ -8,6 +8,8 @@ public class HeroModel : ScriptableObject, ICharacterModel
 {
     public const string PathToResources = "Heroes/Models";
     [SerializeField] private string _uid;
+    [SerializeField] private string _uidName;
+    [SerializeField] private Sprite _icon;
     [SerializeField] private RareType _rare;
     [SerializeField] private HeroClass _class;
     [SerializeField] private int _baseAttack;
@@ -17,6 +19,8 @@ public class HeroModel : ScriptableObject, ICharacterModel
 
     public string UID => _uid;
     public TypeBySquadTurn TypeBySquadTurn => TypeBySquadTurn.Hero;
+    public Sprite GetIcon => _icon;
+    public string GetUidName => _uidName;
 
     public static void ParseData(List<Dictionary<string, object>> data)
     {
@@ -34,6 +38,7 @@ public class HeroModel : ScriptableObject, ICharacterModel
             try
             {
                 heroModel._uid = uid;
+                heroModel._uidName = (string)row["LUidName"];
                 heroModel._rare = ParseEnum<RareType>((string)row["Rare"]);
                 heroModel._class = ParseEnum<HeroClass>((string)row["Class"]);
                 heroModel._baseAttack = (int)row["Atk"];

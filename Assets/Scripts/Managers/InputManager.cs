@@ -1,4 +1,5 @@
 using System;
+using GoldenBoy.FileLogger;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -16,6 +17,7 @@ public class InputManager : MonoBehaviour
     private Vector2 _lastTouchPosition;
     private bool _isDragging;
     private GameState _gameState = GameState.Game;
+    private GameState _lastState;
     private bool _wasPressedLastFrame;
     private Vector2 _pressStartPosition;
     private SquadController _selectedSquad;
@@ -146,5 +148,21 @@ public class InputManager : MonoBehaviour
         {
             _isDragging = false;
         }
+    }
+
+    public void SetState(GameState state)
+    {
+        if (_gameState == state)
+            return;
+
+        _lastState = _gameState;
+        _gameState = state;
+        FileLogger.Log($"Set state {_gameState}");
+    }
+
+    public void SetLastState()
+    {
+        _gameState = _lastState;
+        FileLogger.Log($"Set state {_gameState}");
     }
 }

@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: EpicHero5
   m_EditorClassIdentifier: Assembly-CSharp::HeroModel
   _uid: EpicHero5
+  _uidName: EpicHero5_Name
+  _icon: {fileID: 0}
   _rare: 2
   _class: 2
   _baseAttack: 25
