@@ -12,6 +12,23 @@ public class HeroController : ICharacter
     public TypeBySquadTurn TypeBySquadTurn => _heroModel.TypeBySquadTurn;
     public string UID => _heroModel.UID;
     public ICharacterModel CharacterModel => _heroModel;
+
+    public CharacterAnimController GetCharacterViewController()
+    {
+        if (_characterAnimController != null)
+            return _characterAnimController;
+
+        _characterAnimController = _mainAnimControllerPool.GetCharacterAnimController(_heroModel);
+        _characterAnimController.TeleportToPosition(_settlementController.GetMainBuildingExitPos());
+        return _characterAnimController;
+    }
+
+    public void SetSettlement(SettlementController settlementController)
+    {
+        if (_settlementController != settlementController)
+            _settlementController = settlementController;
+    }
+
     #endregion ICharacter
 
     public HeroController(MainAnimControllerPool mainAnimControllerPool, HeroModel heroModel, SettlementController settlementController)
@@ -22,13 +39,5 @@ public class HeroController : ICharacter
         GetCharacterViewController();
     }
 
-    public CharacterAnimController GetCharacterViewController()
-    {
-        if (_characterAnimController != null)
-            return _characterAnimController;
 
-        _characterAnimController = _mainAnimControllerPool.GetCharacterAnimController(_heroModel);
-         _characterAnimController.TeleportToPosition(_settlementController.GetMainBuildingExitPos());
-        return _characterAnimController;
-    }
 }

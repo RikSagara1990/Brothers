@@ -116,9 +116,9 @@ public class ResourceTask : ITask
             _runner.SetPositionWithRotation(_fromPath.GetCurrentPosition());
             return;
         }
-
-        if (_runner)
+        else if (_runner)
         {
+            Debug.LogError("remove task");
             _runner.RemoveTask(this);
             _runner = null;
         }
@@ -175,8 +175,8 @@ public class PathTask : IGetLogInformation
         for (int i = 0; i < _segmentProgress.Length; i++)
         {
             float segmentDistance = Vector3.Distance(Path[i], Path[i + 1]);
-            float prevSegmentProgress = i > 0 ? _segmentProgress[i] : 0;
-            float segmentProgress = (prevSegmentProgress + segmentDistance) / totalDistance;
+            float prevSegmentProgress = i > 0 ? _segmentProgress[i - 1] : 0;
+            float segmentProgress = segmentDistance / totalDistance + prevSegmentProgress;
             _segmentProgress[i] = segmentProgress;
         }
     }

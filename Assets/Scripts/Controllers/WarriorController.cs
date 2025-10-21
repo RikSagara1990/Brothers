@@ -11,8 +11,20 @@ public class WarriorController : ICharacter
     private WarriorModel _warriorModel;
     private int _count;
 
+
+
+
+    #region ICharacter
+
     public CharacterAnimController GetCharacterViewController()
     {
         throw new System.NotImplementedException();
     }
+
+    public void SetSettlement(SettlementController settlementController)
+    {
+        throw new System.NotImplementedException();
+    }
+    #endregion ICharacter
+
 }

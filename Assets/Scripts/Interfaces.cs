@@ -11,6 +11,7 @@ public interface ICharacter : IUidObject
     TypeBySquadTurn TypeBySquadTurn { get; }
     ICharacterModel CharacterModel { get; }
     public CharacterAnimController GetCharacterViewController();
+    public void SetSettlement(SettlementController settlementController);
 }
 
 public interface ICharacterModel : IUidObject

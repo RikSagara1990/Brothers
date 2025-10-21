@@ -5,7 +5,7 @@ using Zenject;
 public class GameSettings : ScriptableObjectInstaller<GameSettings>
 {
     public int MaxBuildingLv = 25;
-    public static float CharacterSpeed = 3;
+    public static float CharacterSpeed = 9;
     public static float SquadSpeedMultiplier = 1f;
     public static int SquadHeroCount = 3;
     public static int SquadViewWarriorTheSameTypeCount = 6;

@@ -13,7 +13,7 @@ public class CharacterAnimController : MonoBehaviour
     private ICharacterModel _characterModel;
     private CharacterAnimControllerPool _characterPool;
     private string _currentViewName;
-    private IEnumerator _movingCoroutine;
+    private Coroutine _movingCoroutine;
     public bool IsHaveMovingCoroutine => _movingCoroutine != null;
 
     private void OnDisable()
@@ -106,22 +106,29 @@ public class CharacterAnimController : MonoBehaviour
 
     public void LookTo(Vector3 direction)
     {
+        direction.y = 0;
+
+        if (direction == Vector3.zero)
+            return;
+
+        if (direction.sqrMagnitude < 0.001f)
+            return;
+
         transform.rotation = Quaternion.LookRotation(direction);
     }
 
-    public void TeleportToPosition(Vector3 position)
+    public void TeleportToPosition(Vector3 position, bool setOnCenterGrid = true)
     {
-        Vector3 teleportPos = ManagerTerrainGrid.Instance.Vector3ToTerrainPos(position);
-        gameObject.transform.position = teleportPos;
+        if (setOnCenterGrid)
+            position = ManagerTerrainGrid.Instance.Vector3ToTerrainPos(position);
+        gameObject.transform.position = position;
     }
 
-    public IEnumerator SetPath(List<Vector3> path, bool loop = false, bool pauseBetween = false)
+    public void SetPath(List<Vector3> path, bool loop = false, bool pauseBetween = false)
     {
         StopMoving();
 
-        _movingCoroutine = PathAnimation(path, loop, pauseBetween);
-        StartCoroutine(_movingCoroutine);
-        return _movingCoroutine;
+        _movingCoroutine = StartCoroutine(PathAnimation(path, loop, pauseBetween));
     }
 
     public void StopMoving()
@@ -145,13 +152,13 @@ public class CharacterAnimController : MonoBehaviour
             LookTo(direction);
 
             float journeyLength = Vector3.Distance(startPosition, targetPosition);
-            float startTime = 0f;
+            float journeyTime = journeyLength / GameSettings.CharacterSpeed;
+            float elapsedTime = 0f;
 
-            while (Vector3.Distance(transform.position, targetPosition) > 0.1f)
+            while (elapsedTime < journeyTime)
             {
-                startTime += Time.fixedDeltaTime;
-                float distanceCovered = startTime * GameSettings.CharacterSpeed;
-                float fractionOfJourney = distanceCovered / journeyLength;
+                elapsedTime += Time.deltaTime;
+                float fractionOfJourney = elapsedTime / journeyTime;
 
                 transform.position = Vector3.Lerp(startPosition, targetPosition, fractionOfJourney);
                 yield return null;

@@ -33,7 +33,7 @@ public abstract class TaskRunner : MonoBehaviour
     }
 
 
-    public void SetTask(ITask task)
+    public virtual void SetTask(ITask task)
     {
         if (task == null)
             return;
@@ -41,7 +41,7 @@ public abstract class TaskRunner : MonoBehaviour
         _task = task;
     }
 
-    public void RemoveTask(ITask task)
+    public virtual void RemoveTask(ITask task)
     {
         if (_task != task)
             return;

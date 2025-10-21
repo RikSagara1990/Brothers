@@ -93,7 +93,7 @@ public class InputManager : MonoBehaviour
             if (runtimeNode == null)
                 return;
 
-            Debug.Log($"Hit on node {runtimeNode.TerrainNode.WorldPosition}");
+            FileLogger.Log($"Hit on node {runtimeNode.TerrainNode.WorldPosition}");
 
             if (runtimeNode.IsInteractable && runtimeNode.ObjectOnNode is IInteractableObject interactableObject)
                 interactableObject.Interact();

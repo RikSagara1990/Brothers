@@ -33,15 +33,8 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
     public void Initialize(ResourceSpawnModel model)
     {
         _model = model;
-        _runtimeNode = _managerTerrainGrid.GetRuntimeNodeDataByVector3(transform.position);
-        if(_runtimeNode == null)
-        {
-            FileLogger.Log($"Missing runtimeNode for ObjectOnNode {gameObject.name} on position {transform.position}");
-            return;
-        }
-        FileLogger.Log($"Set ObjectOnNode {gameObject.name} on node {_runtimeNode.TerrainNode.WorldPosition}");
-        _runtimeNode.ObjectOnNode = this;
         gameObject.SetActive(true);
+        _managerTerrainGrid.SetActiveOccupiedNodeObject(this, true);
     }
 
     public ActionType GetActionType()
@@ -71,6 +64,7 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
         _model.GetResource(out ResourcesEnum type, out int count);
         _playerData.AddResources(type, count);
         _resourceTask = null;
+        _managerTerrainGrid.SetActiveOccupiedNodeObject(this, false);
         gameObject.SetActive(false);
         _model = null;
         _uiManager.ObjectPanelPool.RemovePanelObject(this);
@@ -85,14 +79,14 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
     #region IInteractableObject
     public void Interact()
     {
-        Debug.Log($"Interact ObjectOnNode {gameObject.name}");
+        FileLogger.Log($"Interact ObjectOnNode {gameObject.name}");
         if (_resourceTask != null)
             return;
 
         WorkerController workerController = _playerData.GetFreeWorker();
         if (workerController == null)
         {
-            Debug.Log($"You haven't free workers");
+            FileLogger.Log($"You haven't free workers");
             return;
         }
 
@@ -101,7 +95,7 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
         List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(startPos, toPos, true);
         if (path == null)
         {
-            Debug.Log($"You can't go to {gameObject.name}");
+            FileLogger.Log($"You can't go to {gameObject.name}");
         }
 
         _resourceTask = _taskManager.CreateResourceTask(path, workerController, this);

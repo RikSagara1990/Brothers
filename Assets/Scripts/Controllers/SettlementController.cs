@@ -17,6 +17,7 @@ public class SettlementController : MonoBehaviour
     public void SetCharacterAsSettlement(ICharacter character)
     {
         _settlementViewResidents.Add(character);
+        character.SetSettlement(this);
         CharacterAnimController characterAnimController = character.GetCharacterViewController();
         if (!IsPointInBounds(characterAnimController.transform.position))
         {
@@ -52,6 +53,8 @@ public class SettlementController : MonoBehaviour
     {
         _settlementViewResidents.Remove(character);
         CharacterAnimController characterAnimController = character.GetCharacterViewController();
+        if (_characterMoveToSettlement.Contains(character))
+            _characterMoveToSettlement.Remove(character);
         if (characterAnimController.IsHaveMovingCoroutine)
             characterAnimController.StopMoving();
     }

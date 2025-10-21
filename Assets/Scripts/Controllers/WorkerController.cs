@@ -10,7 +10,6 @@ public class WorkerController : TaskRunner, ICharacter, IInteractPanelObject
     [SerializeField] private WorkerModel _workerModel;
     [SerializeField] private List<CharacterTalk> _dialog;
     private BuildingController _currentBuilding;
-    private ITask _currentTask;
     private CharacterAnimControllerPool _mainAnimControllerPool;
     private SettlementController _settlementController;
     private UIManager _uiManager;
@@ -18,7 +17,7 @@ public class WorkerController : TaskRunner, ICharacter, IInteractPanelObject
     private bool _isHavePlayerThis => _playerData == null;
 
 
-    public bool IsFree => !(_currentBuilding || _currentTask != null);
+    public bool IsFree => !_currentBuilding && _task == null;
 
     #region TaskRunner
     public override void SetAction(ActionType actionType)
@@ -29,7 +28,7 @@ public class WorkerController : TaskRunner, ICharacter, IInteractPanelObject
 
     protected override void LookTo(Vector3 direction)
     {
-        _characterAnimController.transform.rotation = Quaternion.LookRotation(direction);
+        _characterAnimController.LookTo(direction);
     }
     public override void SetPositionWithRotation(Vector3 vector3)
     {
@@ -39,7 +38,7 @@ public class WorkerController : TaskRunner, ICharacter, IInteractPanelObject
             Vector3 direction = (vector3 - viewTr.position).normalized;
             LookTo(direction);
         }
-        viewTr.position = vector3;
+        _characterAnimController.TeleportToPosition(vector3, false);
     }
 
     protected override bool IsLookToVector(Vector3 vector3)
@@ -60,13 +59,42 @@ public class WorkerController : TaskRunner, ICharacter, IInteractPanelObject
         return _characterAnimController.transform.position;
     }
 
+    public override void SetTask(ITask task)
+    {
+        if (_settlementController)
+            _settlementController.RemoveCharacterAsSettlement(this);
+        base.SetTask(task);
+    }
+
+    public override void RemoveTask(ITask task)
+    {
+        base.SetTask(task);
+        if (_settlementController)
+            _settlementController.SetCharacterAsSettlement(this);
+    }
+
     public override string GetUID() { return UID; }
+
     #endregion TaskRunner
 
     #region ICharacter
     public TypeBySquadTurn TypeBySquadTurn => _workerModel.TypeBySquadTurn;
     public string UID => _workerModel.UID;
     public ICharacterModel CharacterModel => _workerModel;
+    public void SetSettlement(SettlementController settlementController)
+    {
+        if (_settlementController != settlementController)
+            _settlementController = settlementController;
+    }
+
+    public CharacterAnimController GetCharacterViewController()
+    {
+        if (_characterAnimController != null)
+            return _characterAnimController;
+
+        _characterAnimController = _mainAnimControllerPool.GetCharacterAnimController(_workerModel);
+        return _characterAnimController;
+    }
     #endregion ICharacter
 
     #region IInteractPanelObject
@@ -121,15 +149,6 @@ public class WorkerController : TaskRunner, ICharacter, IInteractPanelObject
         _settlementController = settlementController;
         GetCharacterViewController();
         _characterAnimController.Initialize(_workerModel, mainAnimControllerPool);
-    }
-
-    public CharacterAnimController GetCharacterViewController()
-    {
-        if (_characterAnimController != null)
-            return _characterAnimController;
-
-        _characterAnimController = _mainAnimControllerPool.GetCharacterAnimController(_workerModel);
-        return _characterAnimController;
     }
 
     public IEnumerator Interaction()
