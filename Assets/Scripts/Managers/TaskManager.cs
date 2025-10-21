@@ -1,14 +1,43 @@
 using System.Collections.Generic;
 using GoldenBoy.FileLogger;
 using UnityEngine;
+using Zenject;
 
 public class TaskManager : MonoBehaviour
 {
     private List<ITask> _allTask = new();
+    private PlayerData _playerData;
+    private SettlementController _settlementController;
+    private ManagerTerrainGrid _managerTerrainGrid;
 
-    public ResourceTask CreateResourceTask(List<Vector3> path, WorkerController worker, ResourceObject resource)
+
+    [Inject]
+    public void Construct(PlayerData playerData, SettlementController settlementController, ManagerTerrainGrid managerTerrainGrid)
     {
-        ResourceTask task = new ResourceTask(path, worker, resource);
+        _playerData = playerData;
+        _settlementController = settlementController;
+        _managerTerrainGrid = managerTerrainGrid;
+    }
+
+    public ResourceTask CreateResourceTask(ResourceObject resource)
+    {
+        WorkerController workerController = _playerData.GetFreeWorker();
+        if (workerController == null)
+        {
+            FileLogger.Log($"You haven't free workers");
+            return null;
+        }
+        Vector3 startPos = workerController.GetPosition();
+        Vector3 toPos = resource.WorkingPosition;
+        List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(startPos, toPos, true);
+        if (path == null)
+        {
+            FileLogger.Log($"You can't go to {gameObject.name}");
+            return null;
+        }
+        Vector3 resourceBuildingExit = _settlementController.GetResourcesBuildingExit;
+        List<Vector3> fromPath = _managerTerrainGrid.GetPathOnVectors(toPos, resourceBuildingExit, true);
+        ResourceTask task = new ResourceTask(path, workerController, resource, fromPath);
         FileLogger.Log($"Create task : {task.GetLogInfo()}");
         AddTask(task);
         return task;
@@ -26,8 +55,8 @@ public class TaskManager : MonoBehaviour
             ITask task = _allTask[i];
             if (task.IsFinished())
             {
-                _allTask.RemoveAt(i);
                 FileLogger.Log($"Finish task : {task.GetLogInfo()}");
+                _allTask.RemoveAt(i);
                 i--;
             }
             else

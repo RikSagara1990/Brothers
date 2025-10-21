@@ -19,6 +19,7 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
     public int MiningTime => _model.MiningTime;
     public ResourcesEnum Type => _type;
     public int ResourceCount => _model.Count;
+    public Vector3 WorkingPosition => _workerPosition ? _workerPosition.position : transform.position;
 
 
     [Inject]
@@ -66,15 +67,13 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
         _resourceTask = null;
         _managerTerrainGrid.SetActiveOccupiedNodeObject(this, false);
         gameObject.SetActive(false);
-        _model = null;
         _uiManager.ObjectPanelPool.RemovePanelObject(this);
     }
 
     public bool IsExtracted()
     {
-        return _model == null && !gameObject.activeSelf;
+        return !gameObject.activeSelf;
     }
-
 
     #region IInteractableObject
     public void Interact()
@@ -83,23 +82,9 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
         if (_resourceTask != null)
             return;
 
-        WorkerController workerController = _playerData.GetFreeWorker();
-        if (workerController == null)
-        {
-            FileLogger.Log($"You haven't free workers");
-            return;
-        }
-
-        Vector3 startPos = workerController.GetPosition();
-        Vector3 toPos = _workerPosition ? _workerPosition.transform.position : transform.position;
-        List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(startPos, toPos, true);
-        if (path == null)
-        {
-            FileLogger.Log($"You can't go to {gameObject.name}");
-        }
-
-        _resourceTask = _taskManager.CreateResourceTask(path, workerController, this);
-        _uiManager.ObjectPanelPool.AddPanelObject(this);
+        _resourceTask = _taskManager.CreateResourceTask(this);
+        if (_resourceTask != null)
+            _uiManager.ObjectPanelPool.AddPanelObject(this);
     }
 
     #endregion

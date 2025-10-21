@@ -68,7 +68,7 @@ public class WorkerController : TaskRunner, ICharacter, IInteractPanelObject
 
     public override void RemoveTask(ITask task)
     {
-        base.SetTask(task);
+        base.RemoveTask(task);
         if (_settlementController)
             _settlementController.SetCharacterAsSettlement(this);
     }

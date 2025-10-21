@@ -39,14 +39,22 @@ public class ResourceTask : ITask
     private PathTask _toPath, _fromPath;
     private TaskRunner _runner;
     private ResourceObject _resource;
-    public ResourceTask(List<Vector3> path, TaskRunner worker, ResourceObject resource)
+    public ResourceTask(List<Vector3> path, TaskRunner worker, ResourceObject resource, List<Vector3> pathFrom = null)
     {
         _runner = worker;
         _resource = resource;
         _toPath = new(path, GameSettings.CharacterSpeed);
         DateTime miningFinishTime = _toPath.TimeStamp.FinishTime.AddSeconds(resource.MiningTime);
-        List<Vector3> fromPathList = new List<Vector3>(path);
-        fromPathList.Reverse();
+        List<Vector3> fromPathList;
+        if (pathFrom == null)
+        {
+            fromPathList = new List<Vector3>(path);
+            fromPathList.Reverse();
+        }
+        else
+        {
+            fromPathList = pathFrom;
+        }
         _fromPath = new(fromPathList, GameSettings.CharacterSpeed, miningFinishTime);
         _runner.SetTask(this);
     }
@@ -81,7 +89,7 @@ public class ResourceTask : ITask
     public bool IsFinished()
     {
         DateTime currentTime = DateTime.UtcNow;
-        return _resource.IsExtracted() && _runner && currentTime >= _fromPath.TimeStamp.FinishTime;
+        return _resource.IsExtracted() && !_runner.IsHaveTask() && currentTime >= _fromPath.TimeStamp.FinishTime;
     }
 
     private ActionType GetActionType()
@@ -116,11 +124,9 @@ public class ResourceTask : ITask
             _runner.SetPositionWithRotation(_fromPath.GetCurrentPosition());
             return;
         }
-        else if (_runner)
+        else if (_runner.IsHaveTask())
         {
-            Debug.LogError("remove task");
             _runner.RemoveTask(this);
-            _runner = null;
         }
     }
 

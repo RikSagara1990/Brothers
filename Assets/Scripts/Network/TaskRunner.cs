@@ -48,4 +48,9 @@ public abstract class TaskRunner : MonoBehaviour
 
         _task = null;
     }
+
+    public bool IsHaveTask()
+    {
+        return _task != null;
+    }
 }

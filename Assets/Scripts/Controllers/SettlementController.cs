@@ -6,16 +6,22 @@ public class SettlementController : MonoBehaviour
 {
     [SerializeField] private List<BuildingController> _buildingControllers = new();
     [SerializeField] private BuildingController mainBuilding;
+    [SerializeField] private BuildingController resourceBuilding;
 
     [Header("Settlement Bounds")]
     [SerializeField] private Bounds _settlementBounds = new Bounds(Vector3.zero, new Vector3(10f, 0f, 10f));
     [SerializeField] private Color _boundsColor = Color.green;
+
+    public Vector3 GetResourcesBuildingExit => resourceBuilding && resourceBuilding.GetCurrentLevel > 0 ? resourceBuilding.GetExitPosition : mainBuilding.GetExitPosition;
     private HashSet<ICharacter> _settlementViewResidents = new();
     private List<ICharacter> _characterMoveToSettlement = new();
     private IEnumerator _waitCoroutine;
 
     public void SetCharacterAsSettlement(ICharacter character)
     {
+        if (_settlementViewResidents.Contains(character))
+            return;
+            
         _settlementViewResidents.Add(character);
         character.SetSettlement(this);
         CharacterAnimController characterAnimController = character.GetCharacterViewController();
