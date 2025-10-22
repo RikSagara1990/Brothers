@@ -3,7 +3,7 @@ using UnityEngine;
 using Zenject;
 using static GoldenBoy.Extension.Extensions;
 
-public class BuildingController : ObjectState
+public class BuildingController : ObjectState, IPurchasePanelObject
 {
     [SerializeField]
     private BuildingModel _buildingModel;
@@ -14,12 +14,10 @@ public class BuildingController : ObjectState
     public bool IsInitialized => _initialized;
 
     public BuildingType BuildingType => _buildingModel.GetBuildingType;
-    public Sprite GetMainSprite => _buildingView.GetMainSpriteForLv(_currentLevel);
     public string UID => _buildingModel.UID;
     public string GetName => _buildingModel.GetName;
     public string GetDescription => _buildingModel.GetDescription;
     public SerializedDictionary<ResourcesEnum, int> Cost => _buildingModel.GetBaseCost;
-    public int BuildingTimeByMinutes => _buildingModel.GetBaseBuildingTimeByMinutes;
     public bool IsMaxLevel => _currentLevel == _gameSettings.MaxBuildingLv;
     public Vector3 GetExitPosition => _buildingView.GetExitPosition;
     private CameraManager _cameraManager;
@@ -63,11 +61,13 @@ public class BuildingController : ObjectState
     public void ShowPreview()
     {
         _buildingView.SetView(_currentLevel + 1, false);
+        _buildingView.SetMaterial(_gameSettings.BuildingPreviewMat);
         _cameraManager.ShowPosition(_buildingView.GetViewPosition());
     }
 
     public void HidePriview()
     {
+        _buildingView.SetMaterial(_gameSettings.BuildingStandartMat);
         _buildingView.SetView(_currentLevel, false);
     }
 
@@ -87,7 +87,7 @@ public class BuildingController : ObjectState
         if (!_buildingView)
         {
             Debug.LogError("Missing BuildingView!");
-              gameObject.SetActive(false);
+            gameObject.SetActive(false);
             yield break;
         }
 
@@ -96,4 +96,30 @@ public class BuildingController : ObjectState
         SetLevel(_buildingModel.GetBaseLevel, false);
         _initialized = true;
     }
+
+
+    #region ICostPanelObject
+    public Sprite GetPurchaseIcon()
+    {
+        return _buildingView.GetPrefabForLv(_currentLevel + 1).MainSpriteRendere.sprite;
+    }
+
+    public string GetPurchaseNameUid()
+    {
+        if (_currentLevel == 0)
+            return _buildingModel.GetName;
+
+        return $"#{_buildingModel.GetName} #ShortLevel {_currentLevel + 1}";
+    }
+
+    public string GetPurchaseDescriptionUid()
+    {
+        return _buildingModel.GetDescription;
+    }
+
+    public SerializedDictionary<ResourcesEnum, int> GetPurchaseCost()
+    {
+        return _buildingModel.GetBaseCost;
+    }
+    #endregion ICostPanelObject
 }

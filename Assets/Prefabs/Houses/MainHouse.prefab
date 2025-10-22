@@ -579,7 +579,7 @@ MonoBehaviour:
     - {x: 3, y: 5}
     - {x: -4, y: 3}
     - {x: -4, y: 2}
-    SpriteForButton: {fileID: 21300000, guid: 895035f0622e54b4583bb2447bfa4353, type: 3}
+    MainSpriteRendere: {fileID: 8215573024657680635}
     ExitPosition: {fileID: 7259365777957605332}
   - ParentGO: {fileID: 2883658297218140604}
     Level: 2
@@ -627,7 +627,7 @@ MonoBehaviour:
     - {x: -4, y: 2}
     - {x: 4, y: 6}
     - {x: 3, y: 6}
-    SpriteForButton: {fileID: 21300000, guid: d466bf1744bd2e845881606be3fc345d, type: 3}
+    MainSpriteRendere: {fileID: 4252768893212988065}
     ExitPosition: {fileID: 7259365777957605332}
   _dustEffect: {fileID: 0}
   _buildEffect: {fileID: 0}

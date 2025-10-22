@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Zenject;
+using static GoldenBoy.Extension.Extensions;
 public class PlayerData : MonoBehaviour
 {
     public event Action<ResourcesEnum, int> AddResourcesEvent, RemoveResourcesEvent;
@@ -28,6 +29,11 @@ public class PlayerData : MonoBehaviour
         yield return new WaitWhile(() => !_settlementController.IsInitialized());
         HeroModel defaultHero = GameModelManager.GetModel<HeroModel>("CommonHero1");
         AddHero(defaultHero, true);
+        AddResources(ResourcesEnum.copper, 5000);
+        AddResources(ResourcesEnum.food, 5000);
+        AddResources(ResourcesEnum.gold, 5000);
+        AddResources(ResourcesEnum.iron, 5000);
+        AddResources(ResourcesEnum.wood, 5000);
     }
 
     public void AddResources(ResourcesEnum resource, int count, bool silent = false)
@@ -67,6 +73,18 @@ public class PlayerData : MonoBehaviour
         if (!_currentResources.ContainsKey(resource) || _currentResources[resource] < count)
             return false;
 
+        return true;
+    }
+
+    public bool IsHaveResource(SerializedDictionary<ResourcesEnum, int> resourceCout)
+    {
+        foreach (KeyValuePair<ResourcesEnum, int> resource in resourceCout)
+        {
+            if (resource.Key == ResourcesEnum.seconds)
+                continue;
+            if (!_currentResources.ContainsKey(resource.Key) || _currentResources[resource.Key] < resource.Value)
+                return false;
+        }
         return true;
     }
 

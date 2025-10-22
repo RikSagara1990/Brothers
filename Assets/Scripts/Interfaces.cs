@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using Microsoft.Unity.VisualStudio.Editor;
 using UnityEngine;
+using static GoldenBoy.Extension.Extensions;
 
 public interface IUidObject
 {
@@ -46,11 +48,6 @@ public interface IInteractPanelObject : IPanelObject
     public void Interact();
 }
 
-public interface ISetActiveObject
-{
-    public void SetActive(bool Active);
-}
-
 public interface IOccupiedNodeObject : ITerrainNodeObject
 {
     public List<Vector2Int> GetLocalOccupiedGridPositios();
@@ -61,4 +58,12 @@ public interface IOccupiedNodeObject : ITerrainNodeObject
 public interface IGetLogInformation
 {
     public string GetLogInfo();
+}
+
+public interface IPurchasePanelObject
+{
+    public Sprite GetPurchaseIcon();
+    public string GetPurchaseNameUid();
+    public string GetPurchaseDescriptionUid();
+    public SerializedDictionary<ResourcesEnum, int> GetPurchaseCost();
 }

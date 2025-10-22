@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using GoldenBoy.Extension;
 using UnityEngine;
@@ -8,6 +9,7 @@ using static GoldenBoy.Extension.Extensions;
 public class BuilldingPanel : MonoBehaviour
 {
     #region CustomClass
+    [Serializable]
     public class BuildingTypeButton
     {
         public Button Button;
@@ -21,7 +23,7 @@ public class BuilldingPanel : MonoBehaviour
     }
     #endregion
     [SerializeField] GameObject __buildingButtonsPanel;
-    [SerializeField] List<CostWithImageButton> _buildingButtons = new();
+    [SerializeField] List<CostPanel> _buildingButtons = new();
     [SerializeField] Scrollbar _scrollbar;
     [SerializeField] Button _closeButton;
     [SerializeField] List<BuildingTypeButton> _buildingTypeButtons = new();
@@ -31,29 +33,34 @@ public class BuilldingPanel : MonoBehaviour
     private SettlementController _settlementController;
     private TaskManager _taskManager;
     private UIManager _uiManager;
+    private PlayerData _playerData;
 
-    private bool _isInitialized;
+    private bool _isInitialized = false;
 
     [Inject]
-    public void Construct(SettlementController settlementController, TaskManager taskManager, UIManager uiManager)
+    public void Construct(SettlementController settlementController, TaskManager taskManager, UIManager uiManager, PlayerData playerData)
     {
         _settlementController = settlementController;
         _taskManager = taskManager;
         _uiManager = uiManager;
+        _playerData = playerData;
     }
 
     public void Show(BuildingType buildingType = BuildingType.Resource)
     {
         Initialize();
+        _uiManager.SetOpenedPanel(transform);
         gameObject.SetActive(true);
         _confirmationPanel.SetActive(false);
         List<BuildingController> buildingControllers = _settlementController.GetUnbuiltBuildings(buildingType);
         ShowTypeButton(buildingType);
-        List<CostWithImageButton> buildingButtons = Extensions.SetObjectCount(_buildingButtons, buildingControllers.Count);
-        for (int i = 0; i < buildingButtons.Count; i++)
+        List<CostPanel> buildingButtons = Extensions.AdjustObjectCount(_buildingButtons, buildingControllers.Count);
+        for (int i = 0; i < buildingControllers.Count; i++)
         {
-            buildingButtons[i].Initialize(buildingControllers[i], _uiManager, ()=> ShowConfirmationPanel(buildingControllers[i]));
+            BuildingController buildingController = buildingControllers[i];
+            buildingButtons[i].Initialize(buildingController, _uiManager, () => ShowConfirmationPanel(buildingController));
         }
+
     }
 
     private void Initialize()
@@ -65,9 +72,8 @@ public class BuilldingPanel : MonoBehaviour
             buildingTypeButton.Initialize(this);
 
         _closeButton.SetOnClick(Close);
+        _isInitialized = true;
     }
-
-
 
     private void ShowTypeButton(BuildingType buildingType)
     {
@@ -81,6 +87,9 @@ public class BuilldingPanel : MonoBehaviour
 
     private void ShowConfirmationPanel(BuildingController buildingController)
     {
+        if (!_playerData.IsHaveResource(buildingController.GetPurchaseCost()))
+            return;
+
         __buildingButtonsPanel.SetActive(false);
         _confirmationPanel.SetActive(true);
         buildingController.ShowPreview();
@@ -108,5 +117,6 @@ public class BuilldingPanel : MonoBehaviour
     private void Close()
     {
         gameObject.SetActive(false);
+        _uiManager.ClosePanel(transform);
     }
 }

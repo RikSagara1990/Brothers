@@ -13,7 +13,6 @@ public class BuildingModel : ScriptableObject, IUidObject
     [SerializeField] private string _uidDescription;
     [SerializeField] private int _baseLevel = 0;
     [SerializeField] private SerializedDictionary<ResourcesEnum, int> _baseCost;
-    [SerializeField][Tooltip("By minutes")] private int _constructionTime;
     [SerializeField][Tooltip("By minutes")] private int _productionCost;
     [SerializeField] private string _production;
     [SerializeField] private Profession _profession = Profession.None;
@@ -23,7 +22,6 @@ public class BuildingModel : ScriptableObject, IUidObject
     public int GetBaseLevel => _baseLevel;
     public BuildingType GetBuildingType => _type;
     public SerializedDictionary<ResourcesEnum, int> GetBaseCost => _baseCost;
-    public int GetBaseBuildingTimeByMinutes => _constructionTime;
     public string GetName => _uidName;
     public string GetDescription => _uidDescription;
 
@@ -49,7 +47,6 @@ public class BuildingModel : ScriptableObject, IUidObject
                 buildingModel._baseCost = new();
                 foreach (KeyValuePair<ResourcesEnum, int> resource in cost)
                     buildingModel._baseCost.Add(resource.Key, resource.Value);
-                buildingModel._constructionTime = Extensions.GetTimeInSeconds((string)row["Construction Time"]);
                 buildingModel._productionCost = Extensions.GetTimeInSeconds((string)row["Production Cost"]);
                 buildingModel._production = (string)row["Production"];
                 string professionStr = (string)row["Profession"];

@@ -21,7 +21,7 @@ public class SettlementController : MonoBehaviour
     {
         if (_settlementViewResidents.Contains(character))
             return;
-            
+
         _settlementViewResidents.Add(character);
         character.SetSettlement(this);
         CharacterAnimController characterAnimController = character.GetCharacterViewController();
@@ -71,7 +71,7 @@ public class SettlementController : MonoBehaviour
 
         foreach (BuildingController buildingController in _buildingControllers)
         {
-            if (!buildingController.IsMaxLevel && buildingController.BuildingType == type)
+            if (!buildingController.IsMaxLevel && buildingController.BuildingType == type && !buildingController.IsUpdate())
                 _buildings.Add(buildingController);
         }
         return _buildings;

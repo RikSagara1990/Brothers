@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using GoldenBoy.FileLogger;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class BuildingView : MonoBehaviour, IOccupiedNodeObject
 {
@@ -11,7 +12,7 @@ public class BuildingView : MonoBehaviour, IOccupiedNodeObject
         public GameObject ParentGO;
         public int Level;
         public List<Vector2Int> LocalOccupiedGridPositions;
-        public Sprite SpriteForButton;
+        public SpriteRenderer MainSpriteRendere;
         public Transform ExitPosition;
     }
     #endregion
@@ -48,19 +49,6 @@ public class BuildingView : MonoBehaviour, IOccupiedNodeObject
 
         _buildEffect.transform.position = _currentPrefab.ParentGO.transform.position;
         _buildEffect.Play();
-    }
-
-    public Sprite GetMainSpriteForLv(int level)
-    {
-        for (int i = _viewsForLevel.Count - 1; i > -1; i--)
-        {
-            if (_viewsForLevel[i].Level > level)
-                continue;
-            else
-                return _viewsForLevel[i].SpriteForButton;
-        }
-
-        return null;
     }
 
 #if UNITY_EDITOR
@@ -140,5 +128,10 @@ public class BuildingView : MonoBehaviour, IOccupiedNodeObject
     public Vector3 GetParentPosition()
     {
         return GetCurrentPrefab().ParentGO.transform.position;
+    }
+
+    public void SetMaterial(Material material)
+    {
+        _currentPrefab.MainSpriteRendere.material = material;
     }
 }

@@ -95,8 +95,7 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 2273934346951532507}
+  m_Children: []
   m_Father: {fileID: 9152079557678922056}
   m_LocalEulerAnglesHint: {x: 40, y: 0, z: 0}
 --- !u!212 &8547620602552692318
@@ -259,41 +258,10 @@ MonoBehaviour:
     - {x: -1, y: 5}
     - {x: 0, y: 4}
     - {x: 1, y: 4}
-    SpriteForButton: {fileID: 21300000, guid: 620b84f0fcd59f84a9174c3a2bd54fc3, type: 3}
+    MainSpriteRendere: {fileID: 8547620602552692318}
     ExitPosition: {fileID: 4200471314304509746}
   _dustEffect: {fileID: 0}
   _buildEffect: {fileID: 0}
---- !u!1 &3328319564369230367
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2273934346951532507}
-  m_Layer: 0
-  m_Name: GameObject
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2273934346951532507
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3328319564369230367}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 5034350718851923336}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3870221940964525807
 GameObject:
   m_ObjectHideFlags: 0

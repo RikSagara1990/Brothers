@@ -305,7 +305,19 @@ namespace GoldenBoy.Extension
             if (!int.TryParse(countStr, out int amount) || amount < 0)
                 return false;
 
-            return Enum.TryParse<TEnum>(enumName, true, out enumType) && int.TryParse(countStr, out count);
+            if (enumName.Equals("minutes", StringComparison.OrdinalIgnoreCase))
+            {
+                enumName = "seconds";
+                amount *= 60;
+            }
+            else if (enumName.Equals("hours", StringComparison.OrdinalIgnoreCase))
+            {
+                enumName = "seconds";
+                amount *= 3600;
+            }
+
+            count = amount;
+            return Enum.TryParse<TEnum>(enumName, true, out enumType);
         }
 
         public static T ParseEnum<T>(string value) where T : struct, Enum
@@ -386,25 +398,6 @@ namespace GoldenBoy.Extension
             }
 
             return objects;
-        }
-
-        public static List<T> SetObjectCount<T>(List<T> objects, int desiredCount) where T : ISetActiveObject
-        {
-            List<T> activeObjects = new();
-            for (int i = 0; i < objects.Count; i++)
-            {
-                objects[i].SetActive(i < desiredCount);
-                if (i < desiredCount)
-                {
-                    activeObjects.Add(objects[i]);
-                    objects[i].SetActive(true);
-                }
-                else
-                {
-                    objects[i].SetActive(false);
-                }
-            }
-            return activeObjects;
         }
 
         public static List<T> GetComponentsInChildrenOnly<T>(this Transform parent) where T : Component
