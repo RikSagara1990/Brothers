@@ -26,7 +26,7 @@ public class WorkerController : TaskRunner, ICharacter, IInteractPanelObject
             _characterAnimController.SetAction(actionType);
     }
 
-    protected override void LookTo(Vector3 direction)
+    public override void LookTo(Vector3 direction)
     {
         _characterAnimController.LookTo(direction);
     }
@@ -41,7 +41,7 @@ public class WorkerController : TaskRunner, ICharacter, IInteractPanelObject
         _characterAnimController.TeleportToPosition(vector3, false);
     }
 
-    protected override bool IsLookToVector(Vector3 vector3)
+    public override bool IsLookToVector(Vector3 vector3)
     {
         Transform viewTr = _characterAnimController.transform;
         Vector3 viewPosition = viewTr.position;

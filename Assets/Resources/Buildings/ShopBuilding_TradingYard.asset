@@ -17,9 +17,8 @@ MonoBehaviour:
   _uidDescription: ShopBuilding_TradingYard_Description
   _baseLevel: 0
   _baseCost:
-    keys: 0000000002000000
-    values: 70170000a00f0000
-  _constructionTime: 1200
+    keys: 000000000200000005000000
+    values: 70170000a00f000078000000
   _productionCost: 0
   _production: openResourceShop,openLootShop
   _profession: 0

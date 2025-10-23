@@ -17,9 +17,8 @@ MonoBehaviour:
   _uidDescription: ProtectiveBuilding_ObservationTower_Description
   _baseLevel: 0
   _baseCost:
-    keys: 0000000002000000
-    values: b80b0000c4090000
-  _constructionTime: 3600
+    keys: 000000000200000005000000
+    values: b80b0000c409000068010000
   _productionCost: 21600
   _production: missions(6)
   _profession: 0

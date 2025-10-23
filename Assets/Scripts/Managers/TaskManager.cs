@@ -43,6 +43,28 @@ public class TaskManager : MonoBehaviour
         return task;
     }
 
+    public BuildTask CreateBuildingTask(BuildingController buildingController, int level)
+    {
+        WorkerController workerController = _playerData.GetFreeWorker();
+        if (workerController == null)
+        {
+            FileLogger.Log($"You haven't free workers");
+            return null;
+        }
+        Vector3 startPos = workerController.GetPosition();
+        Vector3 toPos = buildingController.GetExitPosition;
+        List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(startPos, toPos, true);
+        if (path == null)
+        {
+            FileLogger.LogError($"You can't go to {gameObject.name}");
+            return null;
+        }
+        BuildTask task = new BuildTask(path, workerController, buildingController, level);
+        FileLogger.Log($"Create task : {task.GetLogInfo()}");
+        AddTask(task);
+        return task;
+    }
+
     public void AddTask(ITask task)
     {
         _allTask.Add(task);

@@ -17,9 +17,8 @@ MonoBehaviour:
   _uidDescription: ShopBuilding_Church_Description
   _baseLevel: 0
   _baseCost:
-    keys: 0000000002000000
-    values: 581b000088130000
-  _constructionTime: 3600
+    keys: 000000000200000005000000
+    values: 581b00008813000068010000
   _productionCost: 0
   _production: openBuffShop
   _profession: 0

@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: SpawnFood
   m_EditorClassIdentifier: Assembly-CSharp::ResourceSpawnModel
   _uid: SpawnFood
-  _miningTime: 20
+  _miningTime: 30
   _type: 1
   _count: 3000

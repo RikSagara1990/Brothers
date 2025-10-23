@@ -17,9 +17,8 @@ MonoBehaviour:
   _uidDescription: ResourceBuilding_CopperMine_Description
   _baseLevel: 0
   _baseCost:
-    keys: 0000000002000000
-    values: dc050000e8030000
-  _constructionTime: 600
+    keys: 000000000200000005000000
+    values: dc050000e80300003c000000
   _productionCost: 3600
   _production: copper(250)
   _profession: 3

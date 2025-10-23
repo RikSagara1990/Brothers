@@ -17,9 +17,8 @@ MonoBehaviour:
   _uidDescription: MilitaryBuilding_ArcheryYard_Description
   _baseLevel: 0
   _baseCost:
-    keys: 0000000001000000
-    values: c4090000dc050000
-  _constructionTime: 1500
+    keys: 000000000100000005000000
+    values: c4090000dc050000b4000000
   _productionCost: 1500
   _production: Archers(10)
   _profession: 4

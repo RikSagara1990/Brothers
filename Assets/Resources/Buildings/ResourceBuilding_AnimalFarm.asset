@@ -17,9 +17,8 @@ MonoBehaviour:
   _uidDescription: ResourceBuilding_AnimalFarm_Description
   _baseLevel: 0
   _baseCost:
-    keys: 0000000001000000
-    values: b0040000e8030000
-  _constructionTime: 600
+    keys: 000000000100000005000000
+    values: b0040000e80300003c000000
   _productionCost: 3600
   _production: food(150)
   _profession: 2

@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: SpawnCooper
   m_EditorClassIdentifier: Assembly-CSharp::ResourceSpawnModel
   _uid: SpawnCooper
-  _miningTime: 20
+  _miningTime: 60
   _type: 2
   _count: 1000

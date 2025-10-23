@@ -22,7 +22,7 @@ public class SquadController : TaskRunner
             characterAnimController.SetAction(actionType);
     }
 
-    protected override void LookTo(Vector3 direction)
+    public override void LookTo(Vector3 direction)
     {
         if (direction == Vector3.zero) return;
 

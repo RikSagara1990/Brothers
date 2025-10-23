@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using GoldenBoy.FileLogger;
 using UnityEngine;
-using UnityEngine.UI;
+using Zenject;
 
 public class BuildingView : MonoBehaviour, IOccupiedNodeObject
 {
@@ -15,14 +15,22 @@ public class BuildingView : MonoBehaviour, IOccupiedNodeObject
         public SpriteRenderer MainSpriteRendere;
         public Transform ExitPosition;
     }
-    #endregion
+    #endregion CustomClass
 
     [SerializeField]
     private List<PrefabForLv> _viewsForLevel = new List<PrefabForLv>();
     [SerializeField]
     private ParticleSystem _dustEffect, _buildEffect;
     private PrefabForLv _currentPrefab;
+    private ManagerTerrainGrid _managerTerrainGrid;
     public Vector3 GetExitPosition => _currentPrefab.ExitPosition.position;
+
+
+    [Inject]
+    public void Construct(ManagerTerrainGrid managerTerrainGrid)
+    {
+        _managerTerrainGrid = managerTerrainGrid;
+    }
 
     public void SetView(int Level, bool PlayAnimation)
     {
@@ -31,7 +39,6 @@ public class BuildingView : MonoBehaviour, IOccupiedNodeObject
         _currentPrefab = null;
         for (int i = _viewsForLevel.Count - 1; i > -1; i--)
         {
-            _viewsForLevel[i].ParentGO.SetActive(false);
             if (_viewsForLevel[i].Level > Level || _currentPrefab != null)
             {
                 if (_viewsForLevel[i].ParentGO.activeSelf)
@@ -47,7 +54,6 @@ public class BuildingView : MonoBehaviour, IOccupiedNodeObject
         if (!PlayAnimation)
             return;
 
-        _buildEffect.transform.position = _currentPrefab.ParentGO.transform.position;
         _buildEffect.Play();
     }
 
@@ -91,8 +97,12 @@ public class BuildingView : MonoBehaviour, IOccupiedNodeObject
 
     public void ShowDust()
     {
+        if (_dustEffect.isPlaying)
+            return;
+
         var shapeModule = _dustEffect.shape;
-        //shapeModule.meshRenderer = _currentSpriteForDust;
+        shapeModule.spriteRenderer = _currentPrefab != null ? _currentPrefab.MainSpriteRendere : _viewsForLevel[0].MainSpriteRendere;
+        _dustEffect.gameObject.SetActive(true);
         _dustEffect.Play();
     }
 
@@ -100,11 +110,13 @@ public class BuildingView : MonoBehaviour, IOccupiedNodeObject
     {
         if (_dustEffect == null)
             return;
-        Debug.Log("StopDust");
+
         _dustEffect.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         _dustEffect.Clear();
+        _dustEffect.gameObject.SetActive(false);
     }
 
+    #region IOccupiedNodeObject
     public List<Vector2Int> GetLocalOccupiedGridPositios()
     {
         return GetCurrentPrefab().LocalOccupiedGridPositions;
@@ -113,6 +125,11 @@ public class BuildingView : MonoBehaviour, IOccupiedNodeObject
     public void SetLocalOccupiedGridPositios(List<Vector2Int> positions)
     {
         GetCurrentPrefab().LocalOccupiedGridPositions = positions;
+    }
+
+    public void SetActiveOccupiedNode(bool active)
+    {
+        _managerTerrainGrid.SetActiveOccupiedNodeObject(this, active);
     }
 
     public bool IsNodeBlocking()
@@ -129,6 +146,7 @@ public class BuildingView : MonoBehaviour, IOccupiedNodeObject
     {
         return GetCurrentPrefab().ParentGO.transform.position;
     }
+    #endregion IOccupiedNodeObject
 
     public void SetMaterial(Material material)
     {

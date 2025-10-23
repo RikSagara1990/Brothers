@@ -15,3 +15,4 @@ MonoBehaviour:
   MaxBuildingLv: 25
   BuildingPreviewMat: {fileID: 2100000, guid: 4c1b39c3d429d2147887c4f4553175c5, type: 2}
   BuildingStandartMat: {fileID: 2100000, guid: 4fa79c2339a020449845acb230f4011b, type: 2}
+  buildingIcon: {fileID: 21300000, guid: 4385eeec6389d76419bcbfab5a80e14f, type: 3}

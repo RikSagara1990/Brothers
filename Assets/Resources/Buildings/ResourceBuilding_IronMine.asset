@@ -17,9 +17,8 @@ MonoBehaviour:
   _uidDescription: ResourceBuilding_IronMine_Description
   _baseLevel: 0
   _baseCost:
-    keys: 000000000200000001000000
-    values: b80b0000d0070000e8030000
-  _constructionTime: 600
+    keys: 00000000020000000100000005000000
+    values: b80b0000d0070000e80300003c000000
   _productionCost: 3600
   _production: iron(15)
   _profession: 3

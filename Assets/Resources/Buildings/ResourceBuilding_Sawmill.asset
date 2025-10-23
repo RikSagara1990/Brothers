@@ -17,9 +17,8 @@ MonoBehaviour:
   _uidDescription: ResourceBuilding_Sawmill_Description
   _baseLevel: 0
   _baseCost:
-    keys: 0000000002000000
-    values: dc05000020030000
-  _constructionTime: 600
+    keys: 000000000200000005000000
+    values: dc050000200300001e000000
   _productionCost: 3600
   _production: wood(300)
   _profession: 1

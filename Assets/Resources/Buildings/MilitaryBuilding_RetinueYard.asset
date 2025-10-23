@@ -17,9 +17,8 @@ MonoBehaviour:
   _uidDescription: MilitaryBuilding_RetinueYard_Description
   _baseLevel: 0
   _baseCost:
-    keys: 0000000002000000
-    values: d007000008070000
-  _constructionTime: 1200
+    keys: 000000000200000005000000
+    values: d00700000807000078000000
   _productionCost: 1200
   _production: Fighters(12)
   _profession: 4

@@ -17,9 +17,8 @@ MonoBehaviour:
   _uidDescription: ResourceBuilding_Farm_Description
   _baseLevel: 0
   _baseCost:
-    keys: 0000000002000000
-    values: e803000020030000
-  _constructionTime: 600
+    keys: 000000000200000005000000
+    values: e8030000200300001e000000
   _productionCost: 3600
   _production: food(200)
   _profession: 2

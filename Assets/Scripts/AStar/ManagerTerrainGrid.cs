@@ -61,7 +61,7 @@ public class ManagerTerrainGrid : MonoBehaviour
         public TerrainGrid.TerrainNode TerrainNode;
         public ITerrainNodeObject ObjectOnNode;
         public bool IsOccupied => ObjectOnNode?.IsNodeBlocking() ?? false;
-        public bool IsWalkable => TerrainNode != null && TerrainNode.TerrainNodeType.IsWalkable;
+        public bool IsWalkable => TerrainNode != null && TerrainNode.TerrainNodeType.IsWalkable && !IsOccupied;
         public bool IsInteractable => ObjectOnNode?.IsInteractable() ?? false;
 
         public bool IsOccupiedByMask(ObstaclesMask mask)

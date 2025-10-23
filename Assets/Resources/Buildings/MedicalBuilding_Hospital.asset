@@ -17,9 +17,8 @@ MonoBehaviour:
   _uidDescription: MedicalBuilding_Hospital_Description
   _baseLevel: 0
   _baseCost:
-    keys: 0000000001000000
-    values: ac0d0000d0070000
-  _constructionTime: 3000
+    keys: 000000000100000005000000
+    values: ac0d0000d00700002c010000
   _productionCost: 360
   _production: unitTreatment(1)
   _profession: 5

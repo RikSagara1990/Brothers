@@ -5,10 +5,10 @@ public abstract class TaskRunner : MonoBehaviour
     protected ITask _task;
     public virtual void SetAction(ActionType actionType) { }
     public virtual string GetUID() { return gameObject.name; }
-    protected virtual void LookTo(Vector3 direction) { }
+    public virtual void LookTo(Vector3 direction) { }
     protected virtual void HideView() { }
 
-    protected virtual bool IsLookToVector(Vector3 vector3)
+    public virtual bool IsLookToVector(Vector3 vector3)
     {
         Vector3 viewPosition = transform.position;
         Vector3 currentForward = transform.forward;

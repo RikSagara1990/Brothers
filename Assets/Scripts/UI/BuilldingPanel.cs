@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using GoldenBoy.Extension;
 using UnityEngine;
 using UnityEngine.UI;
@@ -96,8 +97,10 @@ public class BuilldingPanel : MonoBehaviour
         __confirmationPanelAcceptButton.SetOnClick(() =>
         {
             HideConfirmationPanel();
+            ITask task = _taskManager.CreateBuildingTask(buildingController, buildingController.GetCurrentLevel + 1);
             buildingController.HidePriview();
-            buildingController.StartUpdate();
+            if(task != null)
+                buildingController.SetTask(task);
             Close();
         });
 

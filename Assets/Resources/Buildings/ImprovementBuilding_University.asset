@@ -17,9 +17,8 @@ MonoBehaviour:
   _uidDescription: ImprovementBuilding_University_Description
   _baseLevel: 0
   _baseCost:
-    keys: 0000000002000000
-    values: 401f000070170000
-  _constructionTime: 9000
+    keys: 000000000200000005000000
+    values: 401f00007017000084030000
   _productionCost: 0
   _production: Building.ConstructionTime(0.95)
   _profession: 0

@@ -1,9 +1,10 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using Zenject;
 using static GoldenBoy.Extension.Extensions;
 
-public class BuildingController : ObjectState, IPurchasePanelObject
+public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanelObject
 {
     [SerializeField]
     private BuildingModel _buildingModel;
@@ -22,40 +23,42 @@ public class BuildingController : ObjectState, IPurchasePanelObject
     public Vector3 GetExitPosition => _buildingView.GetExitPosition;
     private CameraManager _cameraManager;
     private int _currentLevel = 0;
+    private ITask _task;
     private bool _initialized;
     private WorkerController _currentWorker;
     private GameSettings _gameSettings;
+    private UIManager _uiManager;
 
     [Inject]
-    public void Construct(CameraManager cameraManager, GameSettings gameSettings)
+    public void Construct(CameraManager cameraManager, GameSettings gameSettings, UIManager uiManager)
     {
         _cameraManager = cameraManager;
         _gameSettings = gameSettings;
-    }
-
-    public void StartConstruction(int Level)
-    {
-
+        _uiManager = uiManager;
     }
 
     public void StartUpdate()
     {
-        Debug.Log("StartUpdate");
         ToUpdate();
     }
 
     protected override void ToUpdate()
     {
         base.ToUpdate();
-
         _buildingView.ShowDust();
     }
 
     public void SetLevel(int Level, bool PlayAnimation = true)
     {
         base.Done();
+        if (_currentLevel != 0)
+            _buildingView.SetActiveOccupiedNode(false);
         _currentLevel = Level;
         _buildingView.SetView(Level, PlayAnimation);
+        if (Level > 0)
+        {
+            _buildingView.SetActiveOccupiedNode(true);
+        }
     }
 
     public void ShowPreview()
@@ -97,6 +100,50 @@ public class BuildingController : ObjectState, IPurchasePanelObject
         _initialized = true;
     }
 
+    public int GetUpdateTime()
+    {
+        int baseSeconds = _buildingModel.GetBaseCost[ResourcesEnum.seconds];
+        if (_currentLevel == 0)
+            return baseSeconds;
+
+        return _gameSettings.CalculateBuildingTime(baseSeconds, _currentLevel + 1);
+    }
+
+    private SerializedDictionary<ResourcesEnum, int> GetUpdateCost()
+    {
+        SerializedDictionary<ResourcesEnum, int> baseCost = _buildingModel.GetBaseCost;
+        if (_currentLevel == 0)
+            return baseCost;
+
+        SerializedDictionary<ResourcesEnum, int> updateCost = new();
+        foreach (KeyValuePair<ResourcesEnum, int> cost in baseCost)
+        {
+            updateCost.Add(cost.Key, _gameSettings.CalculateBuildingTime(cost.Value, _currentLevel + 1));
+        }
+        return updateCost;
+    }
+
+    public void SetTask(ITask task)
+    {
+        if (task == null)
+            return;
+
+        _task = task;
+        if (task is BuildTask)
+            base.ToUpdate();
+
+        _uiManager.ObjectPanelPool.AddPanelObject(this);
+    }
+
+    public void RemoveTask(ITask task)
+    {
+        if (_task != task)
+            return;
+
+        _task = null;
+        _uiManager.ObjectPanelPool.RemovePanelObject(this);
+    }
+
 
     #region ICostPanelObject
     public Sprite GetPurchaseIcon()
@@ -119,7 +166,42 @@ public class BuildingController : ObjectState, IPurchasePanelObject
 
     public SerializedDictionary<ResourcesEnum, int> GetPurchaseCost()
     {
-        return _buildingModel.GetBaseCost;
+        return GetUpdateCost();
     }
     #endregion ICostPanelObject
+
+    #region ITimerPanelObject
+    public bool IsNeedToUpdate()
+    {
+        return _task != null && _task.IsNeedToUpdateTimerPanel();
+    }
+
+    public void GetUpdateValue(out float progress, out string remainingTime)
+    {
+        progress = 0;
+        remainingTime = "";
+        if (_task == null)
+            return;
+
+        progress = _task.GetProgress();
+        int remainingTimeInSecond = (int)_task.GetRemainingTimeInSecond();
+        remainingTime = remainingTimeInSecond.ToTimeString();
+    }
+
+    public void GetInitializeValue(out Sprite icon, out string countStr)
+    {
+        icon = _gameSettings.buildingIcon;
+        countStr = "";
+    }
+
+    public bool IsNeedShowPanel()
+    {
+        return _task != null;
+    }
+
+    public Vector3 GetPanelPosition()
+    {
+        return transform.position;
+    }
+    #endregion ITimerPanelObject
 }

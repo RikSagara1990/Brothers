@@ -17,9 +17,8 @@ MonoBehaviour:
   _uidDescription: ProtectiveBuilding_Tower_Description
   _baseLevel: 0
   _baseCost:
-    keys: 0000000002000000
-    values: 88130000a00f0000
-  _constructionTime: 5400
+    keys: 000000000200000005000000
+    values: 88130000a00f00001c020000
   _productionCost: 0
   _production: Atk(20)
   _profession: 0
