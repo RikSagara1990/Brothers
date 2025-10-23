@@ -1,4 +1,3 @@
-using System;
 using GoldenBoy.FileLogger;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -8,9 +7,9 @@ using Zenject;
 public class InputManager : MonoBehaviour
 {
     enum ControllerType { Mouse, Touch }
-    [SerializeField] private float _ScreenMoveOffset = 100f;
-    [SerializeField] private float _cameraScrollSpeed = 10f;
 
+    [SerializeField] private float _zoomSpeed = 2f;
+    [SerializeField] private float _pinchZoomSpeed = 0.1f;
     [SerializeField] private Camera _camera;
     [SerializeField] private LayerMask _terrainLayer;
 
@@ -23,6 +22,10 @@ public class InputManager : MonoBehaviour
     private SquadController _selectedSquad;
     private ManagerTerrainGrid _managerTerrainGrid;
     private CameraManager _cameraManager;
+    private Vector2 _lastTouchPosition1;
+    private Vector2 _lastTouchPosition2;
+    private float _lastTouchDistance;
+    private bool _isZooming;
 
     [Inject]
     public void Construct(ManagerTerrainGrid managerTerrainGrid, CameraManager cameraManager)
@@ -42,7 +45,10 @@ public class InputManager : MonoBehaviour
     private void Update()
     {
         if (_gameState == GameState.Game)
+        {
             UpdateScreenPosition();
+            HandleZoomInput();
+        }
     }
 
     private Vector2 GetInputPosition()
@@ -114,7 +120,9 @@ public class InputManager : MonoBehaviour
         if (!_wasPressedLastFrame && isPressed)
             _pressStartPosition = inputPos;
 
-        if (!isPressed)
+        bool isPointerOverUI = IsPointerOverUI();
+
+        if (!isPressed && !isPointerOverUI)
             _cameraManager.HandleEdgeScrolling(inputPos);
 
         if (!isPressed)
@@ -124,12 +132,18 @@ public class InputManager : MonoBehaviour
             return;
         }
 
-        HandleDragScrolling(inputPos);
+        HandleDragScrolling(inputPos, isPointerOverUI);
         _wasPressedLastFrame = isPressed;
     }
 
-    private void HandleDragScrolling(Vector2 currentInputPos)
+    private void HandleDragScrolling(Vector2 currentInputPos, bool isPointerOverUI)
     {
+        if (isPointerOverUI)
+        {
+            _isDragging = false;
+            return;
+        }
+
         if (IsInputPressed())
         {
             if (!_isDragging)
@@ -148,6 +162,58 @@ public class InputManager : MonoBehaviour
         {
             _isDragging = false;
         }
+    }
+
+    private void HandleZoomInput()
+    {
+        if (Mouse.current != null)
+        {
+            float scroll = Mouse.current.scroll.ReadValue().y;
+            if (Mathf.Abs(scroll) > 0.01f)
+            {
+                _cameraManager.HandleZoom(-scroll * _zoomSpeed);
+            }
+        }
+
+        if (Touchscreen.current != null && Touchscreen.current.touches.Count >= 2)
+        {
+            HandlePinchZoom();
+        }
+        else
+        {
+            _isZooming = false;
+            _lastTouchDistance = 0f;
+        }
+    }
+
+    private void HandlePinchZoom()
+    {
+        Touchscreen touchscreen = Touchscreen.current;
+        if (touchscreen == null) return;
+
+        var touches = touchscreen.touches;
+        if (touches.Count < 2) return;
+
+        Vector2 touch1 = touches[0].position.ReadValue();
+        Vector2 touch2 = touches[1].position.ReadValue();
+
+        float currentDistance = Vector2.Distance(touch1, touch2);
+
+        if (!_isZooming)
+        {
+            _lastTouchDistance = currentDistance;
+            _lastTouchPosition1 = touch1;
+            _lastTouchPosition2 = touch2;
+            _isZooming = true;
+            return;
+        }
+
+        float pinchAmount = (currentDistance - _lastTouchDistance) * _pinchZoomSpeed;
+        _cameraManager.HandleZoom(pinchAmount);
+
+        _lastTouchDistance = currentDistance;
+        _lastTouchPosition1 = touch1;
+        _lastTouchPosition2 = touch2;
     }
 
     public void SetState(GameState state)

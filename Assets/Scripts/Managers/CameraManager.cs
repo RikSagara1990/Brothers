@@ -6,6 +6,8 @@ public class CameraManager : MonoBehaviour
     [SerializeField] private Camera _camera;
     [SerializeField] private float _cameraScrollSpeed = 10f;
     [SerializeField] private float _screenMoveOffset = 100f;
+    [SerializeField] private float _minOrthographicSize = 2f;
+    [SerializeField] private float _maxOrthographicSize = 20f;
 
     public event Action MovedCamera;
 
@@ -43,6 +45,16 @@ public class CameraManager : MonoBehaviour
         Vector3 movement = new Vector3(-delta.x, 0, -delta.y) * _cameraScrollSpeed * Time.deltaTime;
         _camera.transform.position += movement;
         MovedCamera?.Invoke();
+    }
+
+    public void HandleZoom(float zoomDelta)
+    {
+        if (_camera.orthographic)
+        {
+            float newSize = _camera.orthographicSize + zoomDelta * Time.deltaTime;
+            _camera.orthographicSize = Mathf.Clamp(newSize, _minOrthographicSize, _maxOrthographicSize);
+            MovedCamera?.Invoke();
+        }
     }
 
     public Bounds GetCameraVisibleBounds()

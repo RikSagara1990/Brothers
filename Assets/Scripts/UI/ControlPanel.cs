@@ -6,14 +6,19 @@ using Zenject;
 public class ControlPanel : MonoBehaviour
 {
     [SerializeField] private Button _buildingButton;
+    [SerializeField] private Button _mapButton;
     private UIManager _uiManager;
+    private CameraManager _cameraManager;
+    private SettlementController _settlementController;
 
     private bool _isInitialized;
 
     [Inject]
-    public void Construct(UIManager uiManager)
+    public void Construct(UIManager uiManager, CameraManager cameraManager, SettlementController settlementController)
     {
         _uiManager = uiManager;
+        _cameraManager = cameraManager;
+        _settlementController = settlementController;
     }
 
     private bool _initialized;
@@ -27,5 +32,6 @@ public class ControlPanel : MonoBehaviour
     private void Initialized()
     {
         _buildingButton.SetOnClick(() => _uiManager.BuilldingPanel.Show());
+        _mapButton.SetOnClick(() => _cameraManager.ShowPosition(_settlementController.GetMainBuildingExitPos()));
     }
 }

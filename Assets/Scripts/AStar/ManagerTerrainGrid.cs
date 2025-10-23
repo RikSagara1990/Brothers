@@ -97,7 +97,6 @@ public class ManagerTerrainGrid : MonoBehaviour
     [SerializeField] private Material _interactNodeMaterial;
     private Dictionary<Vector2Int, RuntimeNodeData> _runtimeNodes = new();
     private static bool _isInizialized = false;
-    private Logger _logger;
     private List<Vector2Int> _possibleDirectionsForWorldWalking => _currentTerrainGrid.PossibleDirectionsForWorldWalking;
     private bool IsViewPrefabsEqualMaxCount() => _nodeViewPool.Count >= MaxNodeViewCountOnScene;
 
@@ -303,7 +302,7 @@ public class ManagerTerrainGrid : MonoBehaviour
 
         if (!terrainGrid)
         {
-            _logger.LogError("not found TerrainGrid with name " + sceneName, this);
+            FileLogger.LogError($"not found TerrainGrid with name {sceneName}");
             return null;
         }
 
