@@ -458,12 +458,16 @@ namespace GoldenBoy.Extension
             return reducedNumbers;
         }
 
-        public static void SetSpriteAndExpand(this Image image, Sprite sprite)
+        public static void SetSpriteAndExpand(this Image image, Sprite sprite, float scale = 1f)
         {
             if (image == null || sprite == null) return;
 
             image.sprite = sprite;
-            image.SetNativeSize();
+            if (sprite != null)
+            {
+                Vector2 originalSize = sprite.rect.size;
+                image.rectTransform.sizeDelta = originalSize * scale;
+            }
         }
 
 

@@ -84,6 +84,11 @@ public class BuildTask : ITask
         TimeSpan remaining = _finishTime - DateTime.UtcNow;
         return Math.Max(0, remaining.TotalSeconds);
     }
+
+    public string GetNameUid()
+    {
+        return $"#Building #{_buildingController.GetName}";
+    }
 }
 
 public class ResourceTask : ITask
@@ -191,6 +196,11 @@ public class ResourceTask : ITask
     public bool IsNeedToUpdateTimerPanel()
     {
         return IsMining();
+    }
+
+    public string GetNameUid()
+    {
+        return "ResourceExtraction";
     }
 }
 

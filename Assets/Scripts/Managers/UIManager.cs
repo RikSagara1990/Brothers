@@ -9,10 +9,16 @@ public class UIManager : MonoBehaviour
     [SerializeField] private Sprite _copperIcon;
     [SerializeField] private Sprite _ironIcon;
     [SerializeField] private Sprite _goldIcon;
+    [SerializeField] private Sprite _lumberjackIcon;
+    [SerializeField] private Sprite _farmerIcon;
+    [SerializeField] private Sprite _minerIcon;
+    [SerializeField] private Sprite _instructorIcon;
+    [SerializeField] private Sprite _doctorIcon;
+    [SerializeField] private Sprite _builderIcon;
     public ManagerPanelPool ObjectPanelPool;
     public BuilldingPanel BuilldingPanel;
     public DialogPanel DialogPanel;
-
+    public CharacterPanel CharacterPanel;
     private InputManager _inputManager;
     private List<Transform> _openedPanels = new();
 
@@ -41,6 +47,28 @@ public class UIManager : MonoBehaviour
                 return null;
         }
     }
+
+    public Sprite GetProfessionSprite(Profession profession)
+    {
+        switch (profession)
+        {
+            case Profession.Lumberjack:
+                return _lumberjackIcon;
+            case Profession.Farmer:
+                return _farmerIcon;
+            case Profession.Miner:
+                return _minerIcon;
+            case Profession.Instructor:
+                return _instructorIcon;
+            case Profession.Doctor:
+                return _doctorIcon;
+            case Profession.Builder:
+                return _builderIcon;
+            default:
+                return null;
+        }
+    }
+
 
     public void SetOpenedPanel(Transform panel)
     {

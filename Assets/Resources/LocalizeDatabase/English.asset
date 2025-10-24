@@ -133,6 +133,9 @@ MonoBehaviour:
     - Time
     - WorkerCommon1_UnlockTalk1
     - WorkerCommon1_UnlockTalk2
+    - Building
+    - ResourceExtraction
+    - No any characters!
     values:
     - Iron Mine
     - Gold Mine
@@ -253,3 +256,6 @@ MonoBehaviour:
     - Time
     - I got lost, but I managed to reach this forest edge.
     - I will join your settlement and help with the work.
+    - Building
+    - Resource extraction
+    - No any characters!

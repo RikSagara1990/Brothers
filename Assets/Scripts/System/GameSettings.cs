@@ -16,6 +16,10 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
     public const float SquadLineXDistance = 1f;
     public const float SquadLineZDistance = 1f;
     public const float TalkPause = 0.1f;
+    public const int BaseProfessionExpirience = 50;
+    public const float WorkerEpicModifier = 1.6f;
+    public const float WorkerRareModifier = 1.3f;
+    public const float WorkerCommonModifier = 1f;
 
     public int CalculateBuildingTime(int constructionTime, int buildingLevel)
     {
@@ -25,5 +29,24 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
     public int CalculateBuildingCost(int basicCost, int buildingLevel)
     {
         return (int)Math.Ceiling(basicCost * Math.Pow(1.35, buildingLevel - 1));
+    }
+
+    public int GetMaxProfessionExperience(int level, RareType rare)
+    {
+        float workerRareModifier;
+        switch (rare)
+        {
+            case RareType.epic:
+                workerRareModifier = WorkerEpicModifier;
+                break;
+            case RareType.rare:
+                workerRareModifier = WorkerRareModifier;
+                break;
+            default:
+                workerRareModifier = WorkerCommonModifier;
+                break;
+        }
+
+        return (int)(BaseProfessionExpirience * Mathf.Pow(level, 1.8f) * workerRareModifier);
     }
 }

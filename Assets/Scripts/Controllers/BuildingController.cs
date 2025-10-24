@@ -144,6 +144,11 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         _uiManager.ObjectPanelPool.RemovePanelObject(this);
     }
 
+    public Sprite GetIcon()
+    {
+        return _buildingView.GetPrefabForLv(_currentLevel).MainSpriteRendere.sprite;
+    }
+
 
     #region ICostPanelObject
     public Sprite GetPurchaseIcon()

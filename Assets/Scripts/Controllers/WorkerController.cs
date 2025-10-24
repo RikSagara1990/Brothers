@@ -14,10 +14,12 @@ public class WorkerController : TaskRunner, ICharacter, IInteractPanelObject
     private SettlementController _settlementController;
     private UIManager _uiManager;
     private PlayerData _playerData;
+    private GameSettings _gameSettings;
+    private Dictionary<Profession, int> _professionLevels = new Dictionary<Profession, int>();
+    private Dictionary<Profession, int> _professionExperience = new Dictionary<Profession, int>();
     private bool _isHavePlayerThis => _playerData == null;
-
-
     public bool IsFree => !_currentBuilding && _task == null;
+    public BuildingController CurrentBuilding => _currentBuilding;
 
     #region TaskRunner
     public override void SetAction(ActionType actionType)
@@ -115,11 +117,12 @@ public class WorkerController : TaskRunner, ICharacter, IInteractPanelObject
     #endregion IInteractPanelObject
 
     [Inject]
-    public void Construct(MainAnimControllerPool mainAnimControllerPool, PlayerData playerData, UIManager uiManager)
+    public void Construct(MainAnimControllerPool mainAnimControllerPool, PlayerData playerData, UIManager uiManager, GameSettings gameSettings)
     {
         _mainAnimControllerPool = mainAnimControllerPool;
         _uiManager = uiManager;
         _playerData = playerData;
+        _gameSettings = gameSettings;
         if (!_workerModel || !_characterAnimController)
         {
             FileLogger.LogError($"Can't Initialize CharacterAnimController on {this} because missing WorkerModel or CharacterAnimController");
@@ -142,11 +145,12 @@ public class WorkerController : TaskRunner, ICharacter, IInteractPanelObject
         _uiManager.ObjectPanelPool.AddPanelObject(this);
     }
 
-    public WorkerController(MainAnimControllerPool mainAnimControllerPool, WorkerModel workerModel, SettlementController settlementController)
+    public WorkerController(MainAnimControllerPool mainAnimControllerPool, WorkerModel workerModel, SettlementController settlementController, GameSettings gameSettings)
     {
         _mainAnimControllerPool = mainAnimControllerPool;
         _workerModel = workerModel;
         _settlementController = settlementController;
+        _gameSettings = gameSettings;
         GetCharacterViewController();
         _characterAnimController.Initialize(_workerModel, mainAnimControllerPool);
     }
@@ -160,6 +164,49 @@ public class WorkerController : TaskRunner, ICharacter, IInteractPanelObject
         {
             _playerData.AddWorker(this);
             _uiManager.ObjectPanelPool.RemovePanelObject(this);
+        }
+    }
+
+    public string GetCurrentTaskUid()
+    {
+        if (_currentBuilding)
+            return _currentBuilding.UID;
+
+        if (_task != null)
+            return _task.GetNameUid();
+
+        return "";
+    }
+
+    public int GetProfessionLevel(Profession profession)
+    {
+        if (_professionLevels != null &&_professionLevels.ContainsKey(profession))
+            return _professionLevels[profession];
+
+        return _workerModel.GetProfessionLevel(profession);
+    }
+    public float GetProfessionProgress(Profession profession)
+    {
+        if (_professionExperience == null || !_professionExperience.ContainsKey(profession))
+            return 0;
+
+        int currentLevel = GetProfessionLevel(profession);
+        int maxExperience = _gameSettings.GetMaxProfessionExperience(currentLevel, _workerModel.Rare);
+        return _professionExperience[profession] / maxExperience;
+    }
+
+    public void SetProfessionExperience(Profession profession, int experience)
+    {
+        _professionExperience.TryAdd(profession, experience);
+        int currentLevel = GetProfessionLevel(profession);
+        int maxExperience = _gameSettings.GetMaxProfessionExperience(currentLevel, _workerModel.Rare);
+        if (_professionExperience[profession] > maxExperience)
+        {
+            if (_professionLevels.ContainsKey(profession))
+                _professionLevels[profession] = currentLevel + 1;
+            else
+                _professionLevels.Add(profession, currentLevel + 1);
+            _professionExperience[profession] = 0;
         }
     }
 }

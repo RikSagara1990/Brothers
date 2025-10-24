@@ -5,6 +5,7 @@ using Zenject;
 
 public class ControlPanel : MonoBehaviour
 {
+    [SerializeField] private Button _charactersButton;
     [SerializeField] private Button _buildingButton;
     [SerializeField] private Button _mapButton;
     private UIManager _uiManager;
@@ -31,6 +32,7 @@ public class ControlPanel : MonoBehaviour
 
     private void Initialized()
     {
+        _charactersButton.SetOnClick(() => _uiManager.CharacterPanel.Show());
         _buildingButton.SetOnClick(() => _uiManager.BuilldingPanel.Show());
         _mapButton.SetOnClick(() => _cameraManager.ShowPosition(_settlementController.GetMainBuildingExitPos()));
     }

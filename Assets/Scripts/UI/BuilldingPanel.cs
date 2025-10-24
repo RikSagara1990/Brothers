@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using GoldenBoy.Extension;
 using UnityEngine;
 using UnityEngine.UI;
@@ -61,7 +60,6 @@ public class BuilldingPanel : MonoBehaviour
             BuildingController buildingController = buildingControllers[i];
             buildingButtons[i].Initialize(buildingController, _uiManager, () => ShowConfirmationPanel(buildingController));
         }
-
     }
 
     private void Initialize()

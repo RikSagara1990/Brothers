@@ -7,6 +7,7 @@ using static GoldenBoy.Extension.Extensions;
 public class PlayerData : MonoBehaviour
 {
     public event Action<ResourcesEnum, int> AddResourcesEvent, RemoveResourcesEvent;
+    public List<WorkerController> GetWorkers => _workers;
     private Dictionary<ResourcesEnum, int> _currentResources = new();
     private List<WorkerController> _workers = new();
     private List<HeroController> _heroes = new();
@@ -14,12 +15,14 @@ public class PlayerData : MonoBehaviour
     private HashSet<ICharacterModel> _characterModels = new();
     private MainAnimControllerPool _mainCharacterPool;
     private SettlementController _settlementController;
+    private GameSettings _gameSettings;
 
     [Inject]
-    public void Construct(MainAnimControllerPool mainAnimControllerPool, SettlementController settlementController)
+    public void Construct(MainAnimControllerPool mainAnimControllerPool, SettlementController settlementController, GameSettings gameSettings)
     {
         _mainCharacterPool = mainAnimControllerPool;
         _settlementController = settlementController;
+        _gameSettings = gameSettings;
 
         StartCoroutine(GetDefaultCharacter());
     }
@@ -97,7 +100,7 @@ public class PlayerData : MonoBehaviour
 
     private void AddWorker(WorkerModel workerModel, bool silent = false)
     {
-        WorkerController workerController = new(_mainCharacterPool, workerModel, _settlementController);
+        WorkerController workerController = new(_mainCharacterPool, workerModel, _settlementController, _gameSettings);
         _workers.Add(workerController);
         _characterModels.Add(workerModel);
         _settlementController.SetCharacterAsSettlement(workerController);
