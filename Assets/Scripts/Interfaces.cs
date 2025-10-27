@@ -67,5 +67,5 @@ public interface IPurchasePanelObject
     public Sprite GetPurchaseIcon();
     public string GetPurchaseNameUid();
     public string GetPurchaseDescriptionUid();
-    public SerializedDictionary<ResourcesEnum, int> GetPurchaseCost();
+    public Dictionary<ResourcesEnum, int> GetPurchaseCost();
 }

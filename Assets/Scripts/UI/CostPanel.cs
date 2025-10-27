@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 using Zenject;
@@ -28,18 +29,23 @@ public class CostPanel : MonoBehaviour
         Icon.sprite = costPanelObject.GetPurchaseIcon();
         Name.SetUid(costPanelObject.GetPurchaseNameUid());
         Description.SetUid(costPanelObject.GetPurchaseDescriptionUid());
-        SerializedDictionary<ResourcesEnum, int> cost = costPanelObject.GetPurchaseCost();
-        for (int i = 0; i < Resources.Count; i++)
+        Dictionary<ResourcesEnum, int> cost = costPanelObject.GetPurchaseCost();
+        int indexSetedResources = 0;
+        foreach (KeyValuePair<ResourcesEnum, int> costItem in cost)
         {
-            bool active = i < cost.Count && cost[i].Key != ResourcesEnum.seconds;
-            Resources[i].SetActive(active);
-            if (active)
-            {
-                Resources[i].Image.sprite = uiManager.GetResourceSprite(cost[i].Key);
-                Resources[i].Text.text = cost[i].Value.ToCompactString();
-                Resources[i].Text.color = _playerData.IsHaveResource(cost[i].Key, cost[i].Value) ? Color.white : Color.red;
-            }
+            if (costItem.Key == ResourcesEnum.seconds)
+                continue;
+
+            ImageWithText resourcePanel = Resources[indexSetedResources];
+            resourcePanel.SetActive(true);
+            resourcePanel.Image.sprite = uiManager.GetResourceSprite(costItem.Key);
+            resourcePanel.Text.text = costItem.Value.ToCompactString();
+            resourcePanel.Text.color = _playerData.IsHaveResource(costItem.Key, costItem.Value) ? Color.white : Color.red;
+            indexSetedResources++;
         }
+        for (int i = indexSetedResources; i < Resources.Count; i++)
+            Resources[i].SetActive(false);
+
         if (cost.ContainsKey(ResourcesEnum.seconds))
         {
             int timeCostInSecond = cost[ResourcesEnum.seconds];

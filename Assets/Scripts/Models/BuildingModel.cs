@@ -21,7 +21,7 @@ public class BuildingModel : ScriptableObject, IUidObject
     public string UID => _uid;
     public int GetBaseLevel => _baseLevel;
     public BuildingType GetBuildingType => _type;
-    public SerializedDictionary<ResourcesEnum, int> GetBaseCost => _baseCost;
+    public Dictionary<ResourcesEnum, int> GetBaseCost => _baseCost;
     public string GetName => _uidName;
     public string GetDescription => _uidDescription;
 

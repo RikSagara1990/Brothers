@@ -79,7 +79,7 @@ public class PlayerData : MonoBehaviour
         return true;
     }
 
-    public bool IsHaveResource(SerializedDictionary<ResourcesEnum, int> resourceCout)
+    public bool IsHaveResource(Dictionary<ResourcesEnum, int> resourceCout)
     {
         foreach (KeyValuePair<ResourcesEnum, int> resource in resourceCout)
         {

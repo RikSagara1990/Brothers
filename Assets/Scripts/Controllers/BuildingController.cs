@@ -18,7 +18,7 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
     public string UID => _buildingModel.UID;
     public string GetName => _buildingModel.GetName;
     public string GetDescription => _buildingModel.GetDescription;
-    public SerializedDictionary<ResourcesEnum, int> Cost => _buildingModel.GetBaseCost;
+    public Dictionary<ResourcesEnum, int> Cost => _buildingModel.GetBaseCost;
     public bool IsMaxLevel => _currentLevel == _gameSettings.MaxBuildingLv;
     public Vector3 GetExitPosition => _buildingView.GetExitPosition;
     private CameraManager _cameraManager;
@@ -109,13 +109,13 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         return _gameSettings.CalculateBuildingTime(baseSeconds, _currentLevel + 1);
     }
 
-    private SerializedDictionary<ResourcesEnum, int> GetUpdateCost()
+    private Dictionary<ResourcesEnum, int> GetUpdateCost()
     {
-        SerializedDictionary<ResourcesEnum, int> baseCost = _buildingModel.GetBaseCost;
+        Dictionary<ResourcesEnum, int> baseCost = _buildingModel.GetBaseCost;
         if (_currentLevel == 0)
             return baseCost;
 
-        SerializedDictionary<ResourcesEnum, int> updateCost = new();
+        Dictionary<ResourcesEnum, int> updateCost = new();
         foreach (KeyValuePair<ResourcesEnum, int> cost in baseCost)
         {
             updateCost.Add(cost.Key, _gameSettings.CalculateBuildingTime(cost.Value, _currentLevel + 1));
@@ -169,7 +169,7 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         return _buildingModel.GetDescription;
     }
 
-    public SerializedDictionary<ResourcesEnum, int> GetPurchaseCost()
+    public Dictionary<ResourcesEnum, int> GetPurchaseCost()
     {
         return GetUpdateCost();
     }
