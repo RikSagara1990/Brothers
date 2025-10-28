@@ -57,7 +57,6 @@ public class BuildingView : MonoBehaviour, IOccupiedNodeObject
         _buildEffect.Play();
     }
 
-#if UNITY_EDITOR
     public PrefabForLv GetPrefabForLv(int level)
     {
         for (int i = _viewsForLevel.Count - 1; i > -1; i--)
@@ -70,7 +69,6 @@ public class BuildingView : MonoBehaviour, IOccupiedNodeObject
 
         return null;
     }
-#endif
 
     public Vector3 GetViewPosition()
     {

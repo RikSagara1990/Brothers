@@ -71,7 +71,7 @@ public class CharacterAnimController : MonoBehaviour
             FileLogger.LogError($"Missing characteerView for {_characterModel.UID} in CharacterAnimController {this}");
     }
 
-    private void FixedUpdate()
+    private void Update()
     {
         UpdateMove();
         UpdateAnimatorParameters();

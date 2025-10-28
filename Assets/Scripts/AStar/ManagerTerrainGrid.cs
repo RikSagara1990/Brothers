@@ -239,27 +239,6 @@ public class ManagerTerrainGrid : MonoBehaviour
         return _defaultNodeMaterial;
     }
 
-    public void SetActiveGridZone(GridZone gridZone, bool active)
-    {
-        List<Vector2Int> boxCells = gridZone.GetBorderCells(this);
-        foreach (Vector2Int occupiePosition in boxCells)
-        {
-            // if (_isInizialized)
-            // {
-            //     RuntimeNodeData runtimeNodeData = TryGetNodeAtPosition(occupiePosition);
-            //     if (runtimeNodeData != null)
-            //         runtimeNodeData.ObjectOnNode = active ? occupiedNodeObject : null;
-            // }
-
-            if (IsShowGrid)
-            {
-                if (_shownTiles.TryGetValue(occupiePosition, out NodeView nodeView))
-                    nodeView.ColorBorder(_occupiedNodeMaterial);
-            }
-        }
-    }
-
-
     public void HideGrid()
     {
         foreach (KeyValuePair<Vector2Int, NodeView> nodeView in _shownTiles)

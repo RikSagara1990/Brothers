@@ -6,6 +6,7 @@ public class CameraManager : MonoBehaviour
     [SerializeField] private Camera _camera;
     [SerializeField] private float _cameraScrollSpeed = 10f;
     [SerializeField] private float _screenMoveOffset = 100f;
+    [SerializeField] private float _screenEdgeMoveSpeed = 100f;
     [SerializeField] private float _minOrthographicSize = 2f;
     [SerializeField] private float _maxOrthographicSize = 20f;
 
@@ -24,14 +25,14 @@ public class CameraManager : MonoBehaviour
         Vector3 cameraPos = _camera.transform.position;
 
         if (inputPos.x < _screenMoveOffset && inputPos.x > 0)
-            cameraPos.x -= _cameraScrollSpeed * Time.deltaTime;
+            cameraPos.x -= _screenEdgeMoveSpeed * Time.deltaTime;
         else if (inputPos.x > Screen.width - _screenMoveOffset && inputPos.x < Screen.width)
-            cameraPos.x += _cameraScrollSpeed * Time.deltaTime;
+            cameraPos.x += _screenEdgeMoveSpeed * Time.deltaTime;
 
         if (inputPos.y < _screenMoveOffset && inputPos.y > 0)
-            cameraPos.z -= _cameraScrollSpeed * Time.deltaTime;
+            cameraPos.z -= _screenEdgeMoveSpeed * Time.deltaTime;
         else if (inputPos.y > Screen.height - _screenMoveOffset && inputPos.y < Screen.height)
-            cameraPos.z += _cameraScrollSpeed * Time.deltaTime;
+            cameraPos.z += _screenEdgeMoveSpeed * Time.deltaTime;
 
         if (cameraPos != _camera.transform.position)
         {
@@ -40,9 +41,22 @@ public class CameraManager : MonoBehaviour
         }
     }
 
-    public void HandleDragScrolling(Vector2 delta)
+    public bool IsPointOnScreenMoveOffset(Vector2 point)
     {
-        Vector3 movement = new Vector3(-delta.x, 0, -delta.y) * _cameraScrollSpeed * Time.deltaTime;
+        if (point.x < _screenMoveOffset && point.x > 0)
+            return true;
+        else if (point.x > Screen.width - _screenMoveOffset && point.x < Screen.width)
+            return true;
+        else if (point.y < _screenMoveOffset && point.y > 0)
+            return true;
+        else if (point.y > Screen.height - _screenMoveOffset && point.y < Screen.height)
+            return true;
+
+        return false;
+    }
+
+    public void HandleDragScrolling(Vector3 movement)
+    {
         _camera.transform.position += movement;
         MovedCamera?.Invoke();
     }
