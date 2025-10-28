@@ -1,7 +1,5 @@
 using System.Collections.Generic;
-using Microsoft.Unity.VisualStudio.Editor;
 using UnityEngine;
-using static GoldenBoy.Extension.Extensions;
 
 public interface IUidObject
 {
