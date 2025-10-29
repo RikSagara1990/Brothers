@@ -16,8 +16,8 @@ public class BuildTask : ITask
         _buildingController = buildingController;
         _toPath = new(path, GameSettings.CharacterSpeed);
         _finishTime = _toPath.TimeStamp.FinishTime.AddSeconds(buildingController.GetUpdateTime());
-        _runner.SetTask(this);
         _buildingController.SetTask(this);
+        _runner.SetTask(this);
     }
 
     public string GetLogInfo()

@@ -11,7 +11,7 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
     [SerializeField]
     private BuildingView _buildingView;
 
-    public int GetCurrentLevel => _currentLevel;
+    public int GetCurrentLevel => _currentLevel < 1 ? 0 : _currentLevel;
     public bool IsInitialized => _initialized;
 
     public BuildingType BuildingType => _buildingModel.GetBuildingType;
@@ -51,11 +51,11 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
     public void SetLevel(int Level, bool PlayAnimation = true)
     {
         base.Done();
-        if (_currentLevel != 0)
+        if (_currentLevel > -1)
             _buildingView.SetActiveOccupiedNode(false);
         _currentLevel = Level;
         _buildingView.SetView(Level, PlayAnimation);
-        if (Level > 0)
+        if (Level > -1)
         {
             _buildingView.SetActiveOccupiedNode(true);
         }
@@ -63,7 +63,7 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
 
     public void ShowPreview()
     {
-        _buildingView.SetView(_currentLevel + 1, false);
+        _buildingView.SetView(_currentLevel > 0 ? _currentLevel + 1 : 1, false);
         _buildingView.SetMaterial(_gameSettings.BuildingPreviewMat);
         _cameraManager.ShowPosition(_buildingView.GetViewPosition());
     }
@@ -112,7 +112,7 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
     private Dictionary<ResourcesEnum, int> GetUpdateCost()
     {
         Dictionary<ResourcesEnum, int> baseCost = _buildingModel.GetBaseCost;
-        if (_currentLevel == 0)
+        if (_currentLevel < 1)
             return baseCost;
 
         Dictionary<ResourcesEnum, int> updateCost = new();
@@ -130,7 +130,11 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
 
         _task = task;
         if (task is BuildTask)
+        {
             base.ToUpdate();
+            if (_currentLevel == -1)
+                SetLevel(0, false);
+        }
 
         _uiManager.ObjectPanelPool.AddPanelObject(this);
     }
@@ -158,7 +162,7 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
 
     public string GetPurchaseNameUid()
     {
-        if (_currentLevel == 0)
+        if (_currentLevel < 1)
             return _buildingModel.GetName;
 
         return $"#{_buildingModel.GetName} #ShortLevel {_currentLevel + 1}";

@@ -11,7 +11,7 @@ public class BuildingModel : ScriptableObject, IUidObject
     [SerializeField] private string _uid;
     [SerializeField] private string _uidName;
     [SerializeField] private string _uidDescription;
-    [SerializeField] private int _baseLevel = 0;
+    [SerializeField] private int _baseLevel = -1;
     [SerializeField] private SerializedDictionary<ResourcesEnum, int> _baseCost;
     [SerializeField][Tooltip("By minutes")] private int _productionCost;
     [SerializeField] private string _production;
