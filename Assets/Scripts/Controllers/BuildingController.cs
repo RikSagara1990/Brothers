@@ -7,9 +7,11 @@ using static GoldenBoy.Extension.Extensions;
 public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanelObject
 {
     [SerializeField]
-    private BuildingModel _buildingModel;
+    protected BuildingModel _buildingModel;
     [SerializeField]
     private BuildingView _buildingView;
+    [SerializeField]
+    private BuildingComponent _buildingComponent;
 
     public int GetCurrentLevel => _currentLevel < 1 ? 0 : _currentLevel;
     public bool IsInitialized => _initialized;
@@ -22,12 +24,12 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
     public bool IsMaxLevel => _currentLevel == _gameSettings.MaxBuildingLv;
     public Vector3 GetExitPosition => _buildingView.GetExitPosition;
     private CameraManager _cameraManager;
-    private int _currentLevel = 0;
-    private ITask _task;
+    protected int _currentLevel = 0;
+    protected ITask _task;
     private bool _initialized;
     private WorkerController _currentWorker;
-    private GameSettings _gameSettings;
-    private UIManager _uiManager;
+    protected GameSettings _gameSettings;
+    protected UIManager _uiManager;
 
     [Inject]
     public void Construct(CameraManager cameraManager, GameSettings gameSettings, UIManager uiManager)
@@ -74,7 +76,7 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         _buildingView.SetView(_currentLevel, false);
     }
 
-    private void OnEnable()
+    protected virtual void OnEnable()
     {
         StartCoroutine(Initialize());
     }
@@ -123,7 +125,7 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         return updateCost;
     }
 
-    public void SetTask(ITask task)
+    public virtual void SetTask(ITask task)
     {
         if (task == null)
             return;
@@ -136,16 +138,23 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
                 SetLevel(0, false);
         }
 
+        if (_buildingComponent && _currentLevel > 0)
+            _buildingComponent.Disable();
+            
         _uiManager.ObjectPanelPool.AddPanelObject(this);
     }
 
-    public void RemoveTask(ITask task)
+    public virtual void RemoveTask(ITask task)
     {
         if (_task != task)
             return;
 
         _task = null;
+
         _uiManager.ObjectPanelPool.RemovePanelObject(this);
+
+        if (_buildingComponent && _currentLevel > 0)
+            _buildingComponent.Enable();
     }
 
     public Sprite GetIcon()
@@ -180,7 +189,7 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
     #endregion ICostPanelObject
 
     #region ITimerPanelObject
-    public bool IsNeedToUpdate()
+    public virtual bool IsNeedToUpdate()
     {
         return _task != null && _task.IsNeedToUpdateTimerPanel();
     }
@@ -197,13 +206,13 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         remainingTime = remainingTimeInSecond.ToTimeString();
     }
 
-    public void GetInitializeValue(out Sprite icon, out string countStr)
+    public virtual void GetInitializeValue(out Sprite icon, out string countStr)
     {
         icon = _gameSettings.buildingIcon;
         countStr = "";
     }
 
-    public bool IsNeedShowPanel()
+    public virtual bool IsNeedShowPanel()
     {
         return _task != null;
     }

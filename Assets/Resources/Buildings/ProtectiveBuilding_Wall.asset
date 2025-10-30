@@ -15,7 +15,7 @@ MonoBehaviour:
   _uid: ProtectiveBuilding_Wall
   _uidName: ProtectiveBuilding_Wall_Name
   _uidDescription: ProtectiveBuilding_Wall_Description
-  _baseLevel: 0
+  _baseLevel: -1
   _baseCost:
     keys: 000000000200000005000000
     values: 401f000070170000d0020000

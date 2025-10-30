@@ -48,6 +48,13 @@ public interface IInteractPanelObject : IPanelObject
     public void Interact();
 }
 
+public interface ICustomInteractPanel : IInteractPanelObject
+{
+    public bool IsNeedToUpdate();
+    public Sprite GetIcon();
+    public string GetLabel();
+}
+
 public interface IOccupiedNodeObject : ITerrainNodeObject
 {
     public List<Vector2Int> GetLocalOccupiedGridPositios();

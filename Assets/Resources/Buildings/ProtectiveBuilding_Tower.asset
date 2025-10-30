@@ -15,7 +15,7 @@ MonoBehaviour:
   _uid: ProtectiveBuilding_Tower
   _uidName: ProtectiveBuilding_Tower_Name
   _uidDescription: ProtectiveBuilding_Tower_Description
-  _baseLevel: 0
+  _baseLevel: -1
   _baseCost:
     keys: 000000000200000005000000
     values: 88130000a00f00001c020000

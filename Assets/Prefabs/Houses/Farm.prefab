@@ -283,8 +283,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7223359655155440941}
-  - component: {fileID: 8963423847261517171}
+  - component: {fileID: 7391054710912498889}
   - component: {fileID: 5357786323320900274}
+  - component: {fileID: 2359802221151109103}
   m_Layer: 0
   m_Name: Farm
   m_TagString: Untagged
@@ -311,7 +312,7 @@ Transform:
   - {fileID: 8995472304804815153}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &8963423847261517171
+--- !u!114 &7391054710912498889
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -320,11 +321,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 2652078790161600587}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2d1fec4cbfccd1a4eb63ba47003656ff, type: 3}
+  m_Script: {fileID: 11500000, guid: 8dfa97a45bf3710469d1775565c6b5de, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BuildingController
+  m_EditorClassIdentifier: 
+  _buildingController: {fileID: 2359802221151109103}
   _buildingModel: {fileID: 11400000, guid: ec104f2dafd40b743afa88b59784e135, type: 2}
-  _buildingView: {fileID: 5357786323320900274}
 --- !u!114 &5357786323320900274
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -396,6 +397,21 @@ MonoBehaviour:
     ExitPosition: {fileID: 666075302216695034}
   _dustEffect: {fileID: 7257307507821038539}
   _buildEffect: {fileID: 1512839534837839242}
+--- !u!114 &2359802221151109103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2652078790161600587}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d1fec4cbfccd1a4eb63ba47003656ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _buildingModel: {fileID: 11400000, guid: ec104f2dafd40b743afa88b59784e135, type: 2}
+  _buildingView: {fileID: 5357786323320900274}
+  _buildingComponent: {fileID: 7391054710912498889}
 --- !u!1 &2997698953093884029
 GameObject:
   m_ObjectHideFlags: 0

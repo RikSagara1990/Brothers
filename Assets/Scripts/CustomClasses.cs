@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using static GoldenBoy.Extension.Extensions;
 
 public enum ResourcesEnum
 {
@@ -13,6 +12,11 @@ public enum ResourcesEnum
 public enum RareType
 {
     common, rare, epic
+}
+
+public enum State
+{
+    Update, Done
 }
 
 public enum HeroClass

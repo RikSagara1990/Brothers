@@ -15,7 +15,7 @@ MonoBehaviour:
   _uid: ProtectiveBuilding_ObservationTower
   _uidName: ProtectiveBuilding_ObservationTower_Name
   _uidDescription: ProtectiveBuilding_ObservationTower_Description
-  _baseLevel: 0
+  _baseLevel: -1
   _baseCost:
     keys: 000000000200000005000000
     values: b80b0000c409000068010000

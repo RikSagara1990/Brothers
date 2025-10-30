@@ -15,7 +15,7 @@ MonoBehaviour:
   _uid: ResourceBuilding_Farm
   _uidName: ResourceBuilding_Farm_Name
   _uidDescription: ResourceBuilding_Farm_Description
-  _baseLevel: 0
+  _baseLevel: -1
   _baseCost:
     keys: 000000000200000005000000
     values: e8030000200300001e000000

@@ -15,7 +15,7 @@ MonoBehaviour:
   _uid: ResourceBuilding_CopperMine
   _uidName: ResourceBuilding_CopperMine_Name
   _uidDescription: ResourceBuilding_CopperMine_Description
-  _baseLevel: 0
+  _baseLevel: -1
   _baseCost:
     keys: 000000000200000005000000
     values: dc050000e80300003c000000

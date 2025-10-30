@@ -20,6 +20,7 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
     public const float WorkerEpicModifier = 1.6f;
     public const float WorkerRareModifier = 1.3f;
     public const float WorkerCommonModifier = 1f;
+    public const float BuildingResourceUpdateTIme = 1f;
 
     public int CalculateBuildingTime(int constructionTime, int buildingLevel)
     {

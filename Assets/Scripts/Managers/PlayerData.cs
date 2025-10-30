@@ -47,9 +47,6 @@ public class PlayerData : MonoBehaviour
         else
             _currentResources.Add(resource, count);
 
-        if (silent)
-            return;
-
         AddResourcesEvent?.Invoke(resource, count);
     }
 

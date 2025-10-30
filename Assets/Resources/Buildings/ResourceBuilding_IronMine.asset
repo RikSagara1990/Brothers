@@ -15,7 +15,7 @@ MonoBehaviour:
   _uid: ResourceBuilding_IronMine
   _uidName: ResourceBuilding_IronMine_Name
   _uidDescription: ResourceBuilding_IronMine_Description
-  _baseLevel: 0
+  _baseLevel: -1
   _baseCost:
     keys: 00000000020000000100000005000000
     values: b80b0000d0070000e80300003c000000

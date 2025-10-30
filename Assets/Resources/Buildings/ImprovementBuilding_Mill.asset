@@ -15,7 +15,7 @@ MonoBehaviour:
   _uid: ImprovementBuilding_Mill
   _uidName: ImprovementBuilding_Mill_Name
   _uidDescription: ImprovementBuilding_Mill_Description
-  _baseLevel: 0
+  _baseLevel: -1
   _baseCost:
     keys: 000000000200000005000000
     values: 88130000a00f00001c020000

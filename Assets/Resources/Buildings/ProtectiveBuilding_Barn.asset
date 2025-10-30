@@ -15,7 +15,7 @@ MonoBehaviour:
   _uid: ProtectiveBuilding_Barn
   _uidName: ProtectiveBuilding_Barn_Name
   _uidDescription: ProtectiveBuilding_Barn_Description
-  _baseLevel: 0
+  _baseLevel: -1
   _baseCost:
     keys: 000000000200000005000000
     values: a00f0000b80b000068010000

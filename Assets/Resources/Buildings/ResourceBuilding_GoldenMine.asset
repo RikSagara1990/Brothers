@@ -15,7 +15,7 @@ MonoBehaviour:
   _uid: ResourceBuilding_GoldenMine
   _uidName: ResourceBuilding_GoldenMine_Name
   _uidDescription: ResourceBuilding_GoldenMine_Description
-  _baseLevel: 0
+  _baseLevel: -1
   _baseCost:
     keys: 0000000002000000010000000300000005000000
     values: 88130000b80b0000d0070000f40100003c000000

@@ -13,7 +13,7 @@ public class BuildingModel : ScriptableObject, IUidObject
     [SerializeField] private string _uidDescription;
     [SerializeField] private int _baseLevel = -1;
     [SerializeField] private SerializedDictionary<ResourcesEnum, int> _baseCost;
-    [SerializeField][Tooltip("By minutes")] private int _productionCost;
+    [SerializeField] private int _productionCost;
     [SerializeField] private string _production;
     [SerializeField] private Profession _profession = Profession.None;
     [SerializeField] private BuildingType _type;
@@ -24,6 +24,8 @@ public class BuildingModel : ScriptableObject, IUidObject
     public Dictionary<ResourcesEnum, int> GetBaseCost => _baseCost;
     public string GetName => _uidName;
     public string GetDescription => _uidDescription;
+    public int GetProductionCost => _productionCost;
+    public string GetProduction => _production;
 
     public static void ParseData(List<Dictionary<string, object>> data)
     {

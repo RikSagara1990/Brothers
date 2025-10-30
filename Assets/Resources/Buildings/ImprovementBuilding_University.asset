@@ -15,7 +15,7 @@ MonoBehaviour:
   _uid: ImprovementBuilding_University
   _uidName: ImprovementBuilding_University_Name
   _uidDescription: ImprovementBuilding_University_Description
-  _baseLevel: 0
+  _baseLevel: -1
   _baseCost:
     keys: 000000000200000005000000
     values: 401f00007017000084030000

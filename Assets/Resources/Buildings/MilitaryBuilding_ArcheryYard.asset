@@ -15,7 +15,7 @@ MonoBehaviour:
   _uid: MilitaryBuilding_ArcheryYard
   _uidName: MilitaryBuilding_ArcheryYard_Name
   _uidDescription: MilitaryBuilding_ArcheryYard_Description
-  _baseLevel: 0
+  _baseLevel: -1
   _baseCost:
     keys: 000000000100000005000000
     values: c4090000dc050000b4000000

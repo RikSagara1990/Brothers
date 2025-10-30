@@ -604,8 +604,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4657510097004134162}
-  - component: {fileID: 2377903842464200827}
+  - component: {fileID: 2733703138346128161}
   - component: {fileID: 4820283724031989138}
+  - component: {fileID: 1978334600292704883}
   m_Layer: 0
   m_Name: Sawmill
   m_TagString: Untagged
@@ -632,7 +633,7 @@ Transform:
   - {fileID: 5616968675742502546}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2377903842464200827
+--- !u!114 &2733703138346128161
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -643,9 +644,10 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2d1fec4cbfccd1a4eb63ba47003656ff, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BuildingController
+  m_EditorClassIdentifier: 
   _buildingModel: {fileID: 11400000, guid: 4291db76914ca5f478176f3ce8d9afe7, type: 2}
   _buildingView: {fileID: 4820283724031989138}
+  _buildingComponent: {fileID: 1978334600292704883}
 --- !u!114 &4820283724031989138
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -711,6 +713,20 @@ MonoBehaviour:
     ExitPosition: {fileID: 4200471314304509746}
   _dustEffect: {fileID: 6166008005324399720}
   _buildEffect: {fileID: 9101387008241929063}
+--- !u!114 &1978334600292704883
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3238517373462991994}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8dfa97a45bf3710469d1775565c6b5de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _buildingController: {fileID: 2733703138346128161}
+  _buildingModel: {fileID: 11400000, guid: 4291db76914ca5f478176f3ce8d9afe7, type: 2}
 --- !u!1 &3870221940964525807
 GameObject:
   m_ObjectHideFlags: 0
