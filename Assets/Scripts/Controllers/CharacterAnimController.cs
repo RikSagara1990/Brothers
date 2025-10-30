@@ -6,6 +6,7 @@ using UnityEngine;
 public class CharacterAnimController : MonoBehaviour
 {
     [SerializeField] private Animator _currentAnimator;
+    [SerializeField] private Transform _panelPosition;
     public ActionType GetCurrentAnimation => _showingAction;
     private Vector3 _previousPosition;
     private bool _isMoving;
@@ -172,5 +173,10 @@ public class CharacterAnimController : MonoBehaviour
                 i = -1;
         }
         _movingCoroutine = null;
+    }
+
+    public Vector3 GetPanelPosition()
+    {
+        return _panelPosition.position;
     }
 }

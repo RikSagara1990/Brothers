@@ -6,12 +6,10 @@ using static GoldenBoy.Extension.Extensions;
 
 public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanelObject
 {
-    [SerializeField]
-    protected BuildingModel _buildingModel;
-    [SerializeField]
-    private BuildingView _buildingView;
-    [SerializeField]
-    private BuildingComponent _buildingComponent;
+    [SerializeField] protected BuildingModel _buildingModel;
+    [SerializeField] private BuildingView _buildingView;
+    [SerializeField] private BuildingComponent _buildingComponent;
+    [SerializeField] private Transform _panelPosition;
 
     public int GetCurrentLevel => _currentLevel < 1 ? 0 : _currentLevel;
     public bool IsInitialized => _initialized;
@@ -140,7 +138,7 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
 
         if (_buildingComponent && _currentLevel > 0)
             _buildingComponent.Disable();
-            
+
         _uiManager.ObjectPanelPool.AddPanelObject(this);
     }
 
@@ -219,7 +217,7 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
 
     public Vector3 GetPanelPosition()
     {
-        return transform.position;
+        return _panelPosition.position;
     }
     #endregion ITimerPanelObject
 }

@@ -310,6 +310,7 @@ Transform:
   - {fileID: 262377475955721807}
   - {fileID: 7284200039229242529}
   - {fileID: 8995472304804815153}
+  - {fileID: 3991385249995791766}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &7391054710912498889
@@ -340,7 +341,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuildingView
   _viewsForLevel:
   - ParentGO: {fileID: 6371942583812897944}
-    Level: 1
+    Level: 0
     LocalOccupiedGridPositions:
     - {x: -3, y: 3}
     - {x: -2, y: 1}
@@ -412,6 +413,7 @@ MonoBehaviour:
   _buildingModel: {fileID: 11400000, guid: ec104f2dafd40b743afa88b59784e135, type: 2}
   _buildingView: {fileID: 5357786323320900274}
   _buildingComponent: {fileID: 7391054710912498889}
+  _panelPosition: {fileID: 3991385249995791766}
 --- !u!1 &2997698953093884029
 GameObject:
   m_ObjectHideFlags: 0
@@ -444,6 +446,37 @@ Transform:
   - {fileID: 4846397500390926778}
   - {fileID: 5318205784893962678}
   m_Father: {fileID: 6633892993123069094}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &3165663546592442005
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3991385249995791766}
+  m_Layer: 0
+  m_Name: PanelPosition
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3991385249995791766
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3165663546592442005}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 10.8, z: 15.1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7223359655155440941}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3505100253423978056
 GameObject:

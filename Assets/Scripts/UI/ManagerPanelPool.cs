@@ -6,7 +6,6 @@ public class ManagerPanelPool : MonoBehaviour
 {
     [SerializeField] private ObjectPanel _objectPanelPrefab;
     [SerializeField] List<ObjectPanel> _objectPanelPool = new();
-    [SerializeField] private Vector3 _offsetPos;
     private bool _isInitialized;
     private List<IPanelObject> _panelObjects = new();
     private Dictionary<IPanelObject, ObjectPanel> _currentActivePanel = new();
@@ -160,7 +159,7 @@ public class ManagerPanelPool : MonoBehaviour
         Vector3 screenPosition = Camera.main.WorldToScreenPoint(worldPosition);
 
         RectTransform rectTransform = panel.GetComponent<RectTransform>();
-        rectTransform.position = screenPosition + _offsetPos;
+        rectTransform.position = screenPosition;
     }
 
     private void AddListeners()

@@ -112,7 +112,7 @@ public class WorkerController : TaskRunner, ICharacter, IInteractPanelObject
 
     public Vector3 GetPanelPosition()
     {
-        return _characterAnimController.transform.position;
+        return _characterAnimController.GetPanelPosition();
     }
     #endregion IInteractPanelObject
 
