@@ -95,6 +95,7 @@ public class ManagerTerrainGrid : MonoBehaviour
     [SerializeField] private Material _defaultNodeMaterial;
     [SerializeField] private Material _occupiedNodeMaterial;
     [SerializeField] private Material _interactNodeMaterial;
+    [SerializeField] private Material _interactAndOcupationNodeMaterial;
     private Dictionary<Vector2Int, RuntimeNodeData> _runtimeNodes = new();
     private static bool _isInizialized = false;
     private List<Vector2Int> _possibleDirectionsForWorldWalking => _currentTerrainGrid.PossibleDirectionsForWorldWalking;
@@ -159,33 +160,73 @@ public class ManagerTerrainGrid : MonoBehaviour
         Vector2Int minVector = Vector3ToGridPos(bound.min);
         Vector2Int maxVector = Vector3ToGridPos(bound.max);
         int activeNodeCount = 0;
-        for (int x = minVector.x; x <= maxVector.x; x++)
-        {
-            for (int y = minVector.y; y < maxVector.y; y++)
-            {
-                if (_shownTiles.Count >= MaxNodeViewCountOnScene)
-                {
-                    FileLogger.LogError("Too many nodes on the grid! The remaining nodes will not be displayed.");
-                    IsShowGrid = true;
-                    ShowOccipieGridInBound(bound);
-                    return;
-                }
 
-                Vector2Int gridPos = new Vector2Int(x, y);
-                if (grid.TryGetValue(gridPos, out TerrainGrid.TerrainNode terrainNode))
+        if (Application.isPlaying)
+        {
+            Debug.LogError("Application.isPlaying");
+            for (int x = minVector.x; x <= maxVector.x; x++)
+            {
+                for (int y = minVector.y; y < maxVector.y; y++)
                 {
-                    NodeView nodeView = GetNodeViewFromPool();
-                    nodeView.Initialize(_currentTerrainGrid, terrainNode);
-                    _shownTiles.Add(gridPos, nodeView);
-                    nodeView.ColorBorder(terrainNode.TerrainNodeType.IsWalkable ? _defaultNodeMaterial : _occupiedNodeMaterial);
-                    activeNodeCount++;
+                    if (_shownTiles.Count >= MaxNodeViewCountOnScene)
+                    {
+                        FileLogger.LogError("Too many nodes on the grid! The remaining nodes will not be displayed.");
+                        IsShowGrid = true;
+                        return;
+                    }
+
+                    Vector2Int gridPos = new Vector2Int(x, y);
+                    if (_runtimeNodes.TryGetValue(gridPos, out RuntimeNodeData runtimeNode))
+                    {
+                        NodeView nodeView = GetNodeViewFromPool();
+                        nodeView.Initialize(_currentTerrainGrid, runtimeNode.TerrainNode);
+                        _shownTiles.Add(gridPos, nodeView);
+                        if (!runtimeNode.IsWalkable && runtimeNode.IsInteractable)
+                            nodeView.ColorBorder(_interactAndOcupationNodeMaterial);
+                        else if (runtimeNode.IsInteractable)
+                            nodeView.ColorBorder(_interactNodeMaterial);
+                        else if (!runtimeNode.IsWalkable)
+                            nodeView.ColorBorder(_occupiedNodeMaterial);
+                        else
+                            nodeView.ColorBorder(_defaultNodeMaterial);
+
+                        activeNodeCount++;
+                    }
                 }
             }
         }
-        IsShowGrid = true;
+        else
+        {
+            Debug.LogError("Application.isNotPlaying");
+            for (int x = minVector.x; x <= maxVector.x; x++)
+            {
+                for (int y = minVector.y; y < maxVector.y; y++)
+                {
+                    if (_shownTiles.Count >= MaxNodeViewCountOnScene)
+                    {
+                        FileLogger.LogError("Too many nodes on the grid! The remaining nodes will not be displayed.");
+                        IsShowGrid = true;
+                        ShowOccipieGridInBound(bound);
+                        return;
+                    }
 
-        if (showOccupieGrid)
-            ShowOccipieGridInBound(bound);
+                    Vector2Int gridPos = new Vector2Int(x, y);
+                    if (grid.TryGetValue(gridPos, out TerrainGrid.TerrainNode terrainNode))
+                    {
+                        NodeView nodeView = GetNodeViewFromPool();
+                        nodeView.Initialize(_currentTerrainGrid, terrainNode);
+                        _shownTiles.Add(gridPos, nodeView);
+
+                        nodeView.ColorBorder(terrainNode.TerrainNodeType.IsWalkable ? _defaultNodeMaterial : _occupiedNodeMaterial);
+                        activeNodeCount++;
+                    }
+                }
+            }
+
+            if (showOccupieGrid)
+                ShowOccipieGridInBound(bound);
+        }
+        IsShowGrid = true;
 #endif
     }
 
@@ -226,12 +267,15 @@ public class ManagerTerrainGrid : MonoBehaviour
             {
                 if (_shownTiles.TryGetValue(occupiePosition, out NodeView nodeView))
                     nodeView.ColorBorder(active ? GetMaterial(occupiedNodeObject) : _defaultNodeMaterial);
+
             }
         }
     }
 
     private Material GetMaterial(IOccupiedNodeObject occupiedNodeObject)
     {
+        if (occupiedNodeObject.IsNodeBlocking() && occupiedNodeObject.IsInteractable())
+            return _interactAndOcupationNodeMaterial;
         if (occupiedNodeObject.IsNodeBlocking())
             return _occupiedNodeMaterial;
         if (occupiedNodeObject.IsInteractable())
@@ -258,7 +302,7 @@ public class ManagerTerrainGrid : MonoBehaviour
     {
         if (Instance == this && _isInizialized == true)
             return;
-            
+
         if (Instance == null)
             Instance = this;
         else if (Instance != this)

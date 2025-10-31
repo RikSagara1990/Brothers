@@ -47695,6 +47695,10 @@ PrefabInstance:
       propertyPath: _occupiedNodeMaterial
       value: 
       objectReference: {fileID: 2100000, guid: f59292f61df2efc4498152d3ec19244c, type: 2}
+    - target: {fileID: 5824511654927490546, guid: dc9eb020bae60e64f83deb5ef530fed8, type: 3}
+      propertyPath: _interactAndOcupationNodeMaterial
+      value: 
+      objectReference: {fileID: 2100000, guid: a85910cd774ab204caef9e51d684c2d4, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -68033,7 +68037,6 @@ MonoBehaviour:
   - {fileID: 1672525281}
   - {fileID: 493701399}
   - {fileID: 1195330711}
-  _offsetPos: {x: 0, y: 100, z: 0}
 --- !u!1 &2074918490
 GameObject:
   m_ObjectHideFlags: 0
@@ -69987,9 +69990,17 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2883658297218140604, guid: d481e3dcd1f12c847a155e38bb943f09, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3601090080370503559, guid: d481e3dcd1f12c847a155e38bb943f09, type: 3}
       propertyPath: m_Name
       value: MainHouse
+      objectReference: {fileID: 0}
+    - target: {fileID: 7029121404533156237, guid: d481e3dcd1f12c847a155e38bb943f09, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

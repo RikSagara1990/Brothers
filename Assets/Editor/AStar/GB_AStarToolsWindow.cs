@@ -106,16 +106,13 @@ public class GB_AStarToolsWindow : EditorWindow
                             ShowGrid(_showOccupie);
                         }
                 }
-                else
+
+                _showOccupie = EditorGUILayout.Toggle("Show Occupie:", value: _showOccupie);
+                if (GUILayout.Button("Show Grid"))
                 {
-                    _showOccupie = EditorGUILayout.Toggle("Show Occupie:", value: _showOccupie);
-                    if (GUILayout.Button("Show Grid"))
-                    {
-                        ShowGrid(_showOccupie);
-                    }
-
-
+                    ShowGrid(_showOccupie);
                 }
+
                 if (GUILayout.Button("Clear nodeViewPool"))
                     _currentManagerTerrainGrid.ClearNodeViewPool();
             }
