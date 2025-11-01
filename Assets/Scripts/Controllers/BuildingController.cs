@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
 using static GoldenBoy.Extension.Extensions;
@@ -58,6 +59,7 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         if (Level > -1)
         {
             _buildingView.SetActiveOccupiedNode(true);
+            FileLogger.Log($"Set active occupiedNodes for Building {_buildingModel.UID} Level : {_currentLevel}");
         }
     }
 

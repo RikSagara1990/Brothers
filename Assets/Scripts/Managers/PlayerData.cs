@@ -3,7 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Zenject;
-using static GoldenBoy.Extension.Extensions;
 public class PlayerData : MonoBehaviour
 {
     public event Action<ResourcesEnum, int> AddResourcesEvent, RemoveResourcesEvent;

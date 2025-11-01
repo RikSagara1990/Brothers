@@ -1,6 +1,9 @@
 using System.Collections;
 using System.Collections.Generic;
+using GoldenBoy.FileLogger;
 using UnityEngine;
+using Zenject;
+using static ManagerTerrainGrid;
 
 public class SettlementController : MonoBehaviour
 {
@@ -14,8 +17,42 @@ public class SettlementController : MonoBehaviour
 
     public Vector3 GetResourcesBuildingExit => resourceBuilding && resourceBuilding.GetCurrentLevel > 0 ? resourceBuilding.GetExitPosition : mainBuilding.GetExitPosition;
     private HashSet<ICharacter> _settlementViewResidents = new();
+    private Dictionary<ICharacter, HashSet<RuntimeNodeData>> _charactersPaths = new();
     private List<ICharacter> _characterMoveToSettlement = new();
     private IEnumerator _waitCoroutine;
+    private ManagerTerrainGrid _managerTerrainGrid;
+
+    [Inject]
+    public void Construct(ManagerTerrainGrid managerTerrainGrid)
+    {
+        _managerTerrainGrid = managerTerrainGrid;
+    }
+
+    private void OnEnable()
+    {
+        _managerTerrainGrid.UpdateRuntimeNodeData += UpdateResidentsPaths;
+        if (_waitCoroutine != null)
+            StartCoroutine(_waitCoroutine);
+    }
+
+    private void OnDisable()
+    {
+        _managerTerrainGrid.UpdateRuntimeNodeData -= UpdateResidentsPaths;
+    }
+
+    private void UpdateResidentsPaths(HashSet<RuntimeNodeData> runtimeNodeDatas)
+    {
+        List<ICharacter> charactersForUpdate = new();
+
+        foreach (KeyValuePair<ICharacter, HashSet<RuntimeNodeData>> characterPaths in _charactersPaths)
+        {
+            if (characterPaths.Value.Overlaps(runtimeNodeDatas))
+                charactersForUpdate.Add(characterPaths.Key);
+        }
+
+        for (int i = 0; i < charactersForUpdate.Count; i++)
+            StartCoroutine(WaitAvailablePosition(charactersForUpdate[i]));
+    }
 
     public void SetCharacterAsSettlement(ICharacter character)
     {
@@ -63,6 +100,9 @@ public class SettlementController : MonoBehaviour
             _characterMoveToSettlement.Remove(character);
         if (characterAnimController.IsHaveMovingCoroutine)
             characterAnimController.StopMoving();
+
+        if (_charactersPaths.ContainsKey(character))
+            _charactersPaths.Remove(character);
     }
 
     public List<BuildingController> GetUnbuiltBuildings(BuildingType type)
@@ -122,24 +162,43 @@ public class SettlementController : MonoBehaviour
         for (int i = 0; i < pathLenght; i++)
             path.Add(GetRandomPositionInBounds());
 
-        List<Vector3> gridPath = new();
+        List<List<Vector3>> gridPath = new();
         CharacterAnimController characterAnimController = character.GetCharacterViewController();
+
+        if (_charactersPaths.ContainsKey(character))
+            _charactersPaths.Remove(character);
+
         for (int i = 0; i < path.Count - 1; i++)
         {
-            List<Vector3> newPath;
+            List<RuntimeNodeData> newPath;
             if (i == 0)
-                newPath = ManagerTerrainGrid.Instance.GetPathOnVectors(characterAnimController.transform.position, path[i + 1], true);
+                newPath = ManagerTerrainGrid.Instance.GetPathOnNodes(characterAnimController.transform.position, path[i + 1]);
             else
-                newPath = ManagerTerrainGrid.Instance.GetPathOnVectors(path[i], path[i + 1], true);
+                newPath = ManagerTerrainGrid.Instance.GetPathOnNodes(path[i], path[i + 1]);
 
-            if (newPath.Count == 0)
+            if (newPath == null || newPath.Count == 0)
             {
                 GetRandomPathInBound(character);
                 return;
             }
-            gridPath.AddRange(newPath);
+
+
+            gridPath.Add(new());
+            for (int y = 0; y < newPath.Count; y++)
+            {
+                if (y != newPath.Count - 1)
+                    gridPath[i].Add(newPath[y].TerrainNode.WorldPosition);
+                else
+                    gridPath[i].Add(new Vector3(path[path.Count - 1].x, newPath[y].TerrainNode.WorldPosition.y, path[path.Count - 1].z));
+
+                if (!_charactersPaths.ContainsKey(character))
+                    _charactersPaths.Add(character, new() { newPath[y] });
+                else if (!_charactersPaths[character].Contains(newPath[y]))
+                    _charactersPaths[character].Add(newPath[y]);
+            }
         }
         characterAnimController.SetPath(gridPath, true, true);
+        FileLogger.Log($"Set settlement path to Character {character.CharacterModel.GetUidName}");
     }
 
     private void GetPathToSettlement(ICharacter character)
@@ -165,5 +224,19 @@ public class SettlementController : MonoBehaviour
                 return false;
         }
         return true;
+    }
+
+    private IEnumerator WaitAvailablePosition(ICharacter character)
+    {
+        Debug.LogError($"Updated path for {character.CharacterModel.GetUidName}");
+        CharacterAnimController characterAnimController = character.GetCharacterViewController();
+        RuntimeNodeData runtimeNode = _managerTerrainGrid.GetRuntimeNodeDataByVector3(characterAnimController.transform.position);
+        while (runtimeNode == null || !runtimeNode.IsWalkable)
+        {
+            yield return new WaitForSeconds(1f);
+            runtimeNode = _managerTerrainGrid.GetRuntimeNodeDataByVector3(characterAnimController.transform.position);
+        }
+
+        GetRandomPathInBound(character);
     }
 }

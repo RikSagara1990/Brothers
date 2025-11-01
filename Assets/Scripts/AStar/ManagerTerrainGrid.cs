@@ -89,6 +89,7 @@ public class ManagerTerrainGrid : MonoBehaviour
     public bool IsShowGrid = false;
     public static bool IsInitialized => _isInizialized;
     public Vector2 NodeSize => _currentTerrainGrid.NodeSize;
+    public event Action<HashSet<RuntimeNodeData>> UpdateRuntimeNodeData;
     [SerializeField] private NodeView _nodeViewPrefab;
     [SerializeField] private List<NodeView> _nodeViewPool = new();
     [SerializeField] private TerrainGrid _currentTerrainGrid;
@@ -254,22 +255,35 @@ public class ManagerTerrainGrid : MonoBehaviour
             occupiePositions.Add(LocalOccupiedPosition + parentGridPos);
         }
 
+        HashSet<RuntimeNodeData> runtimeOccupiedNodesData = new();
         foreach (Vector2Int occupiePosition in occupiePositions)
         {
             if (_isInizialized)
             {
                 RuntimeNodeData runtimeNodeData = TryGetNodeAtPosition(occupiePosition);
                 if (runtimeNodeData != null)
-                    runtimeNodeData.ObjectOnNode = active ? occupiedNodeObject : null;
+                {
+                    if (active)
+                    {
+                        runtimeOccupiedNodesData.Add(runtimeNodeData);
+                        runtimeNodeData.ObjectOnNode = occupiedNodeObject;
+                    }
+                    else
+                    {
+                        runtimeNodeData.ObjectOnNode = null;
+                    }
+                }
             }
 
             if (IsShowGrid)
             {
                 if (_shownTiles.TryGetValue(occupiePosition, out NodeView nodeView))
                     nodeView.ColorBorder(active ? GetMaterial(occupiedNodeObject) : _defaultNodeMaterial);
-
             }
         }
+
+        if (active && runtimeOccupiedNodesData.Count > 0)
+            UpdateRuntimeNodeData?.Invoke(runtimeOccupiedNodesData);
     }
 
     private Material GetMaterial(IOccupiedNodeObject occupiedNodeObject)
@@ -536,7 +550,6 @@ public class ManagerTerrainGrid : MonoBehaviour
         if (fromNode == null || toNode == null)
             return null;
 
-
         List<Vector2Int> possibleDirections = _possibleDirectionsForWorldWalking;
         HashSet<Vector2Int> showedNodes = new();
         Dictionary<Vector2Int, PathNode> positionsReferenceToNode = new Dictionary<Vector2Int, PathNode>();
@@ -560,7 +573,6 @@ public class ManagerTerrainGrid : MonoBehaviour
             showedNodes.Add(gridPosition);
             positionsReferenceToNode.Remove(gridPosition);
             forShowingNodesSortByFullDistToEndNode.Remove(currentShowingNode);
-
             foreach (Vector2Int direction in possibleDirections)
             {
                 Vector2Int nearNodeGridPosition = gridPosition + direction;

@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using GoldenBoy.FileLogger;
+using NUnit.Framework;
 using UnityEngine;
 
 public class CharacterAnimController : MonoBehaviour
@@ -125,11 +126,18 @@ public class CharacterAnimController : MonoBehaviour
         gameObject.transform.position = position;
     }
 
-    public void SetPath(List<Vector3> path, bool loop = false, bool pauseBetween = false)
+    public void SetPath(List<List<Vector3>> path, bool loop = false, bool pauseBetween = false)
     {
         StopMoving();
 
         _movingCoroutine = StartCoroutine(PathAnimation(path, loop, pauseBetween));
+    }
+
+    public void SetPath(List<Vector3> path, bool loop = false)
+    {
+        StopMoving();
+
+        _movingCoroutine = StartCoroutine(PathAnimation(new() { path }, loop, false));
     }
 
     public void StopMoving()
@@ -141,38 +149,58 @@ public class CharacterAnimController : MonoBehaviour
         _movingCoroutine = null;
     }
 
-    private IEnumerator PathAnimation(List<Vector3> path, bool loop = false, bool pauseBetween = false)
+    private IEnumerator PathAnimation(List<List<Vector3>> path, bool loop = false, bool pauseBetween = false)
     {
-        bool isPathCompleted = false;
-        for (int i = 0; i < path.Count; i++)
+        for (int x = 0; x < path.Count; x++)
         {
-            Vector3 startPosition = transform.position;
-            Vector3 targetPosition = path[i];
+            yield return MoveToPath(path[x], true);
 
-            Vector3 direction = (targetPosition - startPosition).normalized;
-            LookTo(direction);
-
-            float journeyLength = Vector3.Distance(startPosition, targetPosition);
-            float journeyTime = journeyLength / GameSettings.CharacterSpeed;
-            float elapsedTime = 0f;
-
-            while (elapsedTime < journeyTime)
-            {
-                elapsedTime += Time.deltaTime;
-                float fractionOfJourney = elapsedTime / journeyTime;
-
-                transform.position = Vector3.Lerp(startPosition, targetPosition, fractionOfJourney);
-                yield return null;
-            }
-            transform.position = targetPosition;
-
-            if (!isPathCompleted && pauseBetween)
+            if (pauseBetween)
                 yield return new WaitForSeconds(1f);
 
-            if (i == path.Count - 1 && loop)
-                i = -1;
+            if (x == path.Count - 1 && loop)
+            {
+                for (int i = x; i > -1; i--)
+                {
+                    yield return MoveToPath(path[i], false);
+
+                    if (pauseBetween)
+                        yield return new WaitForSeconds(1f);
+                }
+                x = -1;
+            }
         }
         _movingCoroutine = null;
+    }
+
+    private IEnumerator MoveToPath(List<Vector3> path, bool moveForvard)
+    {
+        if (moveForvard)
+            for (int i = 0; i < path.Count; i++)
+                yield return MoveToPosition(path[i]);
+        else
+            for (int i = path.Count - 1; i >= 0; i--)
+                yield return MoveToPosition(path[i]);
+    }
+
+    private IEnumerator MoveToPosition(Vector3 targetPosition)
+    {
+        Vector3 startPosition = transform.position;
+        Vector3 direction = (targetPosition - startPosition).normalized;
+        LookTo(direction);
+
+        float journeyLength = Vector3.Distance(startPosition, targetPosition);
+        float journeyTime = journeyLength / GameSettings.CharacterSpeed;
+        float elapsedTime = 0f;
+
+        while (elapsedTime < journeyTime)
+        {
+            elapsedTime += Time.deltaTime;
+            float fractionOfJourney = elapsedTime / journeyTime;
+            transform.position = Vector3.Lerp(startPosition, targetPosition, fractionOfJourney);
+            yield return null;
+        }
+        transform.position = targetPosition;
     }
 
     public Vector3 GetPanelPosition()
