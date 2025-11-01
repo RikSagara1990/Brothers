@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5051321955444333465}
   m_Layer: 0
-  m_Name: CopperRock1lvl
+  m_Name: 0lvl
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -367,7 +367,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6225311212430458312}
   m_Layer: 0
-  m_Name: CopperRock2lvl
+  m_Name: 1lvl
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
