@@ -7,7 +7,7 @@ using static GoldenBoy.Extension.Extensions;
 
 public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanelObject
 {
-    [SerializeField] protected BuildingModel _buildingModel;
+    [SerializeField] private BuildingModel _buildingModel;
     [SerializeField] private BuildingView _buildingView;
     [SerializeField] private BuildingComponent _buildingComponent;
     [SerializeField] private Transform _panelPosition;
@@ -76,7 +76,7 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         _buildingView.SetView(_currentLevel, false);
     }
 
-    protected virtual void OnEnable()
+    private void OnEnable()
     {
         StartCoroutine(Initialize());
     }
@@ -125,7 +125,7 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         return updateCost;
     }
 
-    public virtual void SetTask(ITask task)
+    public void SetTask(ITask task)
     {
         if (task == null)
             return;
@@ -144,7 +144,7 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         _uiManager.ObjectPanelPool.AddPanelObject(this);
     }
 
-    public virtual void RemoveTask(ITask task)
+    public void RemoveTask(ITask task)
     {
         if (_task != task)
             return;
@@ -155,6 +155,11 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
 
         if (_buildingComponent && _currentLevel > 0)
             _buildingComponent.Enable();
+    }
+
+    public bool IsHaveTask(ITask task)
+    {
+        return _task == task;
     }
 
     public Sprite GetIcon()
@@ -189,7 +194,7 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
     #endregion ICostPanelObject
 
     #region ITimerPanelObject
-    public virtual bool IsNeedToUpdate()
+    public bool IsNeedToUpdate()
     {
         return _task != null && _task.IsNeedToUpdateTimerPanel();
     }
@@ -206,13 +211,21 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         remainingTime = remainingTimeInSecond.ToTimeString();
     }
 
-    public virtual void GetInitializeValue(out Sprite icon, out string countStr)
+    public string GetInitializeLabel()
     {
-        icon = _gameSettings.buildingIcon;
-        countStr = "";
+        return "";
     }
 
-    public virtual bool IsNeedShowPanel()
+    public Sprite GetPanelIcon()
+    {
+        if (_buildingComponent == null || _task is BuildTask)
+            return _gameSettings.buildingIcon;
+        if (_buildingComponent is IPanelObject panelObject)
+            return panelObject.GetPanelIcon();
+        return null;
+    }
+
+    public bool IsNeedShowPanel()
     {
         return _task != null;
     }

@@ -74,6 +74,11 @@ public class LocalizeText : MonoBehaviour
         return textMeshPro.preferredWidth;
     }
 
+    public void SetColor(Color color)
+    {
+        textMeshPro.color = color;
+    }
+
     public void SetPreferredSize()
     {
         Vector2 preferredSize = new Vector2(GetPreferredWeight(), GetPreferredHeight());

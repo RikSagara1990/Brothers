@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WarriorModel
   _uid: Fighter6
   _uidName: Fighter6_Name
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: ca5509ef77c532447ab7c69000e977cb, type: 3}
   _rare: 1
   _class: 1
+  _buildingRequirementLevel: 23
   _baseAttack: 65
   _baseDef: 45
   _baseHp: 350
@@ -27,3 +28,7 @@ MonoBehaviour:
   _improveCost:
     keys: 000000000200000001000000030000000400000005000000
     values: d0020000b4000000e00100001e0000000500000038040000
+  GetBaseAttack: 0
+  GetBaseDef: 0
+  GetBaseHp: 0
+  GetBaseWeight: 0

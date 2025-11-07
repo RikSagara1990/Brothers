@@ -34,13 +34,14 @@ public interface IPanelObject
 {
     public bool IsNeedShowPanel();
     public UnityEngine.Vector3 GetPanelPosition();
+    public Sprite GetPanelIcon();
 }
 
 public interface ITimerPanelObject : IPanelObject
 {
     public bool IsNeedToUpdate();
     public void GetUpdateValue(out float progress, out string remainingTime);
-    public void GetInitializeValue(out Sprite icon, out string countStr);
+    public string GetInitializeLabel();
 }
 
 public interface IInteractPanelObject : IPanelObject
@@ -51,7 +52,6 @@ public interface IInteractPanelObject : IPanelObject
 public interface ICustomInteractPanel : IInteractPanelObject
 {
     public bool IsNeedToUpdate();
-    public Sprite GetIcon();
     public string GetLabel();
 }
 

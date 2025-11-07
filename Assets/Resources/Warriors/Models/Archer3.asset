@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WarriorModel
   _uid: Archer3
   _uidName: Archer3_Name
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: ca5509ef77c532447ab7c69000e977cb, type: 3}
   _rare: 0
   _class: 4
+  _buildingRequirementLevel: 10
   _baseAttack: 18
   _baseDef: 10
   _baseHp: 95
@@ -27,3 +28,7 @@ MonoBehaviour:
   _improveCost:
     keys: 00000000020000000100000005000000
     values: c80000001e0000007800000096000000
+  GetBaseAttack: 0
+  GetBaseDef: 0
+  GetBaseHp: 0
+  GetBaseWeight: 0

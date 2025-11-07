@@ -20,6 +20,6 @@ MonoBehaviour:
     keys: 000000000200000005000000
     values: d00700000807000078000000
   _productionCost: 1200
-  _production: Fighters(12)
+  _production: Assault(12)
   _profession: 4
   _type: 1

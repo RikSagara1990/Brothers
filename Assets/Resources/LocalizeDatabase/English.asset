@@ -136,6 +136,8 @@ MonoBehaviour:
     - Building
     - ResourceExtraction
     - No any characters!
+    - Required
+    - Construction
     values:
     - Iron Mine
     - Gold Mine
@@ -259,3 +261,5 @@ MonoBehaviour:
     - Building
     - Resource extraction
     - No any characters!
+    - Required
+    - Construction

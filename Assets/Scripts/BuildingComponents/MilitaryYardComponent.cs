@@ -1,0 +1,91 @@
+using System;
+using System.Collections.Generic;
+using GoldenBoy.Extension;
+using UnityEngine;
+
+public class MilitaryYardComponent : BuildingComponent, IInteractPanelObject
+{
+    [SerializeField] private Sprite _icon;
+    private KeyValuePair<TypeBySquadTurn, int> _production;
+    private List<WarriorModel> _warriors;
+
+    public string UID => _buildingModel.UID;
+    public int Level => _currentLevel;
+    public List<WarriorModel> WarriorModels => _warriors;
+
+    public int GetMaxTrainCount()
+    {
+        return _gameSettings.GetMaxTrainTroops(_production.Value, _buildingController.GetCurrentLevel);
+    }
+
+    public void SetTask(ITask task)
+    {
+        _buildingController.SetTask(task);
+    }
+
+    public void RemoveTask(ITask task)
+    {
+        if (!IsHaveTask(task))
+            return;
+
+        _buildingController.RemoveTask(task);
+    }
+
+    public bool IsHaveTask(ITask task)
+    {
+        return _buildingController.IsHaveTask(task);
+    }
+
+    #region BuildingComponent
+
+    public override void Enable()
+    {
+        base.Enable();
+
+        Extensions.TryStringToEnumCount<TypeBySquadTurn>(_buildingModel.GetProduction, out TypeBySquadTurn resourcesType, out int count);
+        _production = new KeyValuePair<TypeBySquadTurn, int>(resourcesType, count);
+        _warriors = GameModelManager.GetAllModels<WarriorModel>();
+        for (int i = 0; i < _warriors.Count; i++)
+        {
+            if (_warriors[i].TypeBySquadTurn != _production.Key)
+            {
+                _warriors.RemoveAt(i);
+                i--;
+            }
+        }
+
+        _uiManager.ObjectPanelPool.AddPanelObject(this);
+    }
+
+    public override void Disable()
+    {
+        _uiManager.ObjectPanelPool.RemovePanelObject(this);
+    }
+
+    public override void SetStartTime(DateTime startTime)
+    {
+    }
+    #endregion BuildingComponent
+
+    #region IInteractPanelObject
+    public Vector3 GetPanelPosition()
+    {
+        return _buildingController.GetPanelPosition();
+    }
+
+    public void Interact()
+    {
+        _uiManager.CharacterPanel.Show(this);
+    }
+
+    public bool IsNeedShowPanel()
+    {
+        return true;
+    }
+
+    public Sprite GetPanelIcon()
+    {
+        return _icon;
+    }
+    #endregion IInteractPanelObject
+}

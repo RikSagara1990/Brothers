@@ -65,6 +65,14 @@ public class TaskManager : MonoBehaviour
         return task;
     }
 
+    public TrainTask CreateTrainTask(MilitaryYardComponent militaryYard, WarriorModel warriorModel, int count)
+    {
+        TrainTask task = new TrainTask(militaryYard, warriorModel, count);
+        FileLogger.Log($"Create task : {task.GetLogInfo()}");
+        AddTask(task);
+        return task;
+    }
+
     public void AddTask(ITask task)
     {
         _allTask.Add(task);

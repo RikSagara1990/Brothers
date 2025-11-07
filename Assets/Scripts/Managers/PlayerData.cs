@@ -11,6 +11,7 @@ public class PlayerData : MonoBehaviour
     private List<WorkerController> _workers = new();
     private List<HeroController> _heroes = new();
     private List<SquadController> _squads = new();
+    private Dictionary<ICharacterModel, WarriorController> _warriors = new();
     private HashSet<ICharacterModel> _characterModels = new();
     private MainAnimControllerPool _mainCharacterPool;
     private SettlementController _settlementController;
@@ -131,5 +132,13 @@ public class PlayerData : MonoBehaviour
                 return worker;
         }
         return null;
+    }
+
+    public int GetCountFreeWarrior(ICharacterModel characterModel)
+    {
+        if (_warriors.ContainsKey(characterModel))
+            return _warriors[characterModel].Count;
+
+        return 0;
     }
 }

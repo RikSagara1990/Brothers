@@ -12,6 +12,7 @@ public class WarriorModel : ScriptableObject, ICharacterModel
     [SerializeField] private Sprite _icon;
     [SerializeField] private RareType _rare;
     [SerializeField] private TypeBySquadTurn _class;
+    [SerializeField] private int _buildingRequirementLevel;
     [SerializeField] private int _baseAttack;
     [SerializeField] private int _baseDef;
     [SerializeField] private int _baseHp;
@@ -23,6 +24,13 @@ public class WarriorModel : ScriptableObject, ICharacterModel
     public TypeBySquadTurn TypeBySquadTurn => _class;
     public Sprite GetIcon => _icon;
     public string GetUidName => _uidName;
+    public Dictionary<ResourcesEnum, int> GetCost => _cost;
+    public int GetBaseAttack;
+    public int GetBaseDef;
+    public int GetBaseHp;
+    public int GetBaseWeight;
+    public int GetRequirementLevel => _buildingRequirementLevel;
+
 
     public static void ParseData(List<Dictionary<string, object>> data)
     {
@@ -43,6 +51,13 @@ public class WarriorModel : ScriptableObject, ICharacterModel
                 warriorModel._uidName = (string)row["LUidName"];
                 warriorModel._rare = ParseEnum<RareType>((string)row["Rare"]);
                 warriorModel._class = ParseEnum<TypeBySquadTurn>((string)row["Class"]);
+                string requirementsStr = (string)row["Building"];
+                if (!string.IsNullOrEmpty(requirementsStr))
+                {
+                    string[] parts = requirementsStr.Replace(")", "").Split('(');
+                    string buildingUid = parts[0];
+                    warriorModel._buildingRequirementLevel = int.Parse(parts[1]);
+                }
                 warriorModel._baseAttack = (int)row["Atk"];
                 warriorModel._baseDef = (int)row["Def"];
                 warriorModel._baseHp = (int)row["Hp"];

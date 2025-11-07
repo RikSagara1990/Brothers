@@ -9,6 +9,7 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
     public Material BuildingPreviewMat;
     public Material BuildingStandartMat;
     public Sprite buildingIcon;
+    public Sprite addCharacterIcon;
     public static float CharacterSpeed = 9;
     public static float SquadSpeedMultiplier = 1f;
     public static int SquadHeroCount = 3;
@@ -49,5 +50,10 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
         }
 
         return (int)(BaseProfessionExpirience * Mathf.Pow(level, 1.8f) * workerRareModifier);
+    }
+
+    public int GetMaxTrainTroops(int baseCount, int buildingLv)
+    {
+        return Mathf.FloorToInt(baseCount * (1 + 0.02f * buildingLv));
     }
 }

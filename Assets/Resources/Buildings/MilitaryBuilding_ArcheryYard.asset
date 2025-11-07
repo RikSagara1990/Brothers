@@ -20,6 +20,6 @@ MonoBehaviour:
     keys: 000000000100000005000000
     values: c4090000dc050000b4000000
   _productionCost: 1500
-  _production: Archers(10)
+  _production: Ranged(10)
   _profession: 4
   _type: 1

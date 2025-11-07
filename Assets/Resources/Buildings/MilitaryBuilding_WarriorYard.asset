@@ -18,8 +18,8 @@ MonoBehaviour:
   _baseLevel: -1
   _baseCost:
     keys: 000000000200000005000000
-    values: b80b0000d0070000b4000000
+    values: b80b0000d007000014000000
   _productionCost: 1800
-  _production: Warriors(15)
+  _production: Tank(15)
   _profession: 4
   _type: 1

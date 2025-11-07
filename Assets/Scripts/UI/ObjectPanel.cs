@@ -10,7 +10,6 @@ public class ObjectPanel : MonoBehaviour
     [SerializeField] private TextMeshProUGUI _timerTMPro;
     [SerializeField] private TextMeshProUGUI _countTMPro;
     [SerializeField] private Button _button;
-    [SerializeField] private GameObject _buttonIconInteract;
 
     private ITimerPanelObject _timerPanelObject;
     private ICustomInteractPanel _customInteractPanel;
@@ -27,16 +26,13 @@ public class ObjectPanel : MonoBehaviour
 
     private void Initialize(ITimerPanelObject timerPanelObject)
     {
-
         _timerPanelObject = timerPanelObject;
 
-        _timerPanelObject.GetInitializeValue(out Sprite icon, out string countStr);
         _resourceImage.gameObject.SetActive(true);
-        _resourceImage.sprite = icon;
+        _resourceImage.sprite = timerPanelObject.GetPanelIcon();
         _timerTMPro.text = "";
-        _countTMPro.text = countStr;
+        _countTMPro.text = timerPanelObject.GetInitializeLabel();
         _timerFillImage.fillAmount = 0;
-        _buttonIconInteract.SetActive(false);
         _button.enabled = false;
     }
 
@@ -46,10 +42,10 @@ public class ObjectPanel : MonoBehaviour
         _customInteractPanel = null;
 
         _timerFillImage.fillAmount = 0;
-        _resourceImage.gameObject.SetActive(false);
+        _resourceImage.gameObject.SetActive(true);
+        _resourceImage.sprite = timerPanelObject.GetPanelIcon();
         _timerTMPro.text = "";
         _countTMPro.text = "";
-        _buttonIconInteract.SetActive(true);
         _button.enabled = true;
         _button.SetOnClick(() => timerPanelObject.Interact());
     }
@@ -62,10 +58,9 @@ public class ObjectPanel : MonoBehaviour
         _timerPanelObject = null;
         _timerFillImage.fillAmount = 0;
         _resourceImage.gameObject.SetActive(true);
-        _resourceImage.sprite = customInteractPanel.GetIcon();
+        _resourceImage.sprite = customInteractPanel.GetPanelIcon();
         _timerTMPro.text = "";
         _countTMPro.text = customInteractPanel.GetLabel();
-        _buttonIconInteract.SetActive(false);
         _button.enabled = true;
         _button.SetOnClick(() => customInteractPanel.Interact());
     }

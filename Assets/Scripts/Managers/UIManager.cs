@@ -15,6 +15,7 @@ public class UIManager : MonoBehaviour
     [SerializeField] private Sprite _instructorIcon;
     [SerializeField] private Sprite _doctorIcon;
     [SerializeField] private Sprite _builderIcon;
+    [SerializeField] private Sprite _warriorIcon;
     public ManagerPanelPool ObjectPanelPool;
     public BuilldingPanel BuilldingPanel;
     public DialogPanel DialogPanel;

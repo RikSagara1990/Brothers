@@ -2,14 +2,79 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+public class TrainTask : ITask
+{
+    private MilitaryYardComponent _militaryYard;
+    private WarriorModel _warriorModel;
+    private int _count;
+    private TimeStamp _tampStamp;
+    public TrainTask(MilitaryYardComponent militaryYard, WarriorModel warriorModel, int count)
+    {
+        _militaryYard = militaryYard;
+        _warriorModel = warriorModel;
+        _count = count;
+        _tampStamp = new TimeStamp();
+        _tampStamp.StartTime = DateTime.UtcNow;
+        int durationBySeconds = warriorModel.GetCost[ResourcesEnum.seconds] * count;
+        _tampStamp.FinishTime = _tampStamp.StartTime.AddSeconds(durationBySeconds);
+        militaryYard.SetTask(this);
+    }
+    public string GetLogInfo()
+    {
+        return $"Train warriors: {_warriorModel.UID}, Count : {_count}, Runner: {_militaryYard.UID}, InBuilding: {_militaryYard.UID}, TimeInfo : {_tampStamp.GetLogInfo()}. ";
+    }
+
+    public string GetNameUid()
+    {
+        return $"Train warriors";
+    }
+
+    public float GetProgress()
+    {
+        if (IsFinished()) return 1f;
+
+        DateTime currentTime = DateTime.UtcNow;
+        TimeSpan totalTime = _tampStamp.Duration;
+        TimeSpan elapsedTime = currentTime - _tampStamp.FinishTime;
+
+        return Mathf.Clamp01((float)(elapsedTime.TotalSeconds / totalTime.TotalSeconds));
+    }
+
+    public double GetRemainingTimeInSecond()
+    {
+        TimeSpan remaining = _tampStamp.FinishTime - DateTime.UtcNow;
+        return Math.Max(0, remaining.TotalSeconds);
+    }
+
+    public bool IsFinished()
+    {
+        DateTime currentTime = DateTime.UtcNow;
+        return currentTime >= _tampStamp.FinishTime && _militaryYard.IsHaveTask(this);
+    }
+
+    public bool IsNeedToUpdateTimerPanel()
+    {
+        return !IsFinished();
+    }
+
+    public void UpdateTask()
+    {
+        if (IsFinished())
+            return;
+
+        if (DateTime.UtcNow >= _tampStamp.FinishTime)
+            _militaryYard.RemoveTask(this);
+    }
+}
+
 public class BuildTask : ITask
 {
     private PathTask _toPath;
-    private TaskRunner _runner;
+    private CharacterTaskRunner _runner;
     private BuildingController _buildingController;
     private DateTime _finishTime;
     private int _level;
-    public BuildTask(List<Vector3> path, TaskRunner worker, BuildingController buildingController, int level)
+    public BuildTask(List<Vector3> path, CharacterTaskRunner worker, BuildingController buildingController, int level)
     {
         _runner = worker;
         _level = level;
@@ -94,9 +159,9 @@ public class BuildTask : ITask
 public class ResourceTask : ITask
 {
     private PathTask _toPath, _fromPath;
-    private TaskRunner _runner;
+    private CharacterTaskRunner _runner;
     private ResourceObject _resource;
-    public ResourceTask(List<Vector3> path, TaskRunner worker, ResourceObject resource, List<Vector3> pathFrom = null)
+    public ResourceTask(List<Vector3> path, CharacterTaskRunner worker, ResourceObject resource, List<Vector3> pathFrom = null)
     {
         _runner = worker;
         _resource = resource;

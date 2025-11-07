@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public abstract class TaskRunner : MonoBehaviour
+public abstract class CharacterTaskRunner : MonoBehaviour
 {
     protected ITask _task;
     public virtual void SetAction(ActionType actionType) { }

@@ -81,6 +81,7 @@ public class BuilldingPanel : MonoBehaviour
         {
             Color color = buildingTypeButton.Icon.color;
             color.a = buildingTypeButton.BuildingType == buildingType ? 1 : 0.3f;
+            buildingTypeButton.Icon.color = color;
         }
     }
 

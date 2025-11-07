@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using GoldenBoy.Extension;
-using Unity.Mathematics;
 using UnityEngine;
 
 public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
@@ -98,7 +97,7 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
         return _panelValue != _currentValue; ;
     }
 
-    public Sprite GetIcon()
+    public Sprite GetPanelIcon()
     {
         return _uiManager.GetResourceSprite(_production.Key);
     }

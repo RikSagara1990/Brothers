@@ -134,10 +134,14 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
         remainingTime = remainingTimeInSecond.ToTimeString();
     }
 
-    public void GetInitializeValue(out Sprite icon, out string countStr)
+    public string GetInitializeLabel()
     {
-        icon = _uiManager.GetResourceSprite(Type);
-        countStr = ResourceCount.ToCompactString();
+        return ResourceCount.ToCompactString();
+    }
+
+    public Sprite GetPanelIcon()
+    {
+        return _uiManager.GetResourceSprite(Type);
     }
     #endregion
 }

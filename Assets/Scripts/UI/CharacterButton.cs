@@ -10,11 +10,13 @@ public class CharacterButton : MonoBehaviour
     [SerializeField] private LocalizeText _description;
     [SerializeField] private Button _button;
 
-    public void Initialize(WorkerController workerController, UIManager uiManager, UnityEngine.Events.UnityAction clickAction)
+    public void Initialize(ICharacterModel characterModel, string descriptionUid ,UnityEngine.Events.UnityAction clickAction, bool isAvailable = true)
     {
-        _icon.sprite = workerController.CharacterModel.GetIcon;
-        _name.SetUid(workerController.CharacterModel.GetUidName);
-        _description.SetUid(workerController.GetCurrentTaskUid());
+        _icon.sprite = characterModel.GetIcon;
+        _icon.color = isAvailable ? Color.white : Color.gray;
+        _name.SetUid(characterModel.GetUidName);
+
+        _description.SetUid(descriptionUid);
         SetActiveFrame(false);
         _button.SetOnClick(() =>
         {

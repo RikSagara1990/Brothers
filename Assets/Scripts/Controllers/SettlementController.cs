@@ -28,6 +28,17 @@ public class SettlementController : MonoBehaviour
         _managerTerrainGrid = managerTerrainGrid;
     }
 
+    public BuildingController GetBuildingController(BuildingModel buildingModel)
+    {
+        foreach (BuildingController buildingController in _buildingControllers)
+        {
+            if (buildingController.UID == buildingModel.UID)
+                return buildingController;
+        }
+
+        return null;
+    }
+
     private void OnEnable()
     {
         _managerTerrainGrid.UpdateRuntimeNodeData += UpdateResidentsPaths;
@@ -137,7 +148,7 @@ public class SettlementController : MonoBehaviour
            transform.position.y,
            Random.Range(min.z, max.z)
        );
-            runtimeNode = ManagerTerrainGrid.Instance.GetRuntimeNodeDataByVector3(randomPoint);
+            runtimeNode = _managerTerrainGrid.GetRuntimeNodeDataByVector3(randomPoint);
         }
 
         return runtimeNode.TerrainNode.WorldPosition;
@@ -172,9 +183,9 @@ public class SettlementController : MonoBehaviour
         {
             List<RuntimeNodeData> newPath;
             if (i == 0)
-                newPath = ManagerTerrainGrid.Instance.GetPathOnNodes(characterAnimController.transform.position, path[i + 1]);
+                newPath = _managerTerrainGrid.GetPathOnNodes(characterAnimController.transform.position, path[i + 1]);
             else
-                newPath = ManagerTerrainGrid.Instance.GetPathOnNodes(path[i], path[i + 1]);
+                newPath = _managerTerrainGrid.GetPathOnNodes(path[i], path[i + 1]);
 
             if (newPath == null || newPath.Count == 0)
             {
@@ -228,7 +239,6 @@ public class SettlementController : MonoBehaviour
 
     private IEnumerator WaitAvailablePosition(ICharacter character)
     {
-        Debug.LogError($"Updated path for {character.CharacterModel.GetUidName}");
         CharacterAnimController characterAnimController = character.GetCharacterViewController();
         RuntimeNodeData runtimeNode = _managerTerrainGrid.GetRuntimeNodeDataByVector3(characterAnimController.transform.position);
         while (runtimeNode == null || !runtimeNode.IsWalkable)

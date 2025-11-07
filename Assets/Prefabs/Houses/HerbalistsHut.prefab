@@ -4932,7 +4932,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5650916249373880166}
-  - component: {fileID: 7230777871877818096}
   - component: {fileID: 3024615187735191482}
   - component: {fileID: 6115882539008985449}
   m_Layer: 0
@@ -4950,7 +4949,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3245786603484728266}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -8, y: 0, z: 73.47}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -4962,20 +4961,6 @@ Transform:
   - {fileID: 8156806798120482550}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &7230777871877818096
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3245786603484728266}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8dfa97a45bf3710469d1775565c6b5de, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _buildingController: {fileID: 6115882539008985449}
-  _buildingModel: {fileID: 11400000, guid: ec104f2dafd40b743afa88b59784e135, type: 2}
 --- !u!114 &3024615187735191482
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4991,58 +4976,12 @@ MonoBehaviour:
   _viewsForLevel:
   - ParentGO: {fileID: 8359312400319850403}
     Level: 0
-    LocalOccupiedGridPositions:
-    - {x: -3, y: 3}
-    - {x: -2, y: 1}
-    - {x: -2, y: 2}
-    - {x: -2, y: 3}
-    - {x: -1, y: 0}
-    - {x: -1, y: 1}
-    - {x: -1, y: 2}
-    - {x: -1, y: 3}
-    - {x: 0, y: 0}
-    - {x: 0, y: 1}
-    - {x: 0, y: 2}
-    - {x: 0, y: 3}
-    - {x: 1, y: 1}
-    - {x: 1, y: 2}
-    - {x: 1, y: 3}
-    - {x: 2, y: 2}
-    - {x: 2, y: 3}
-    - {x: -2, y: 4}
-    - {x: -1, y: 4}
-    - {x: 0, y: 4}
-    - {x: 2, y: 1}
-    - {x: 3, y: 2}
-    - {x: 1, y: 0}
+    LocalOccupiedGridPositions: []
     MainSpriteRendere: {fileID: 1663116195956145023}
     ExitPosition: {fileID: 6008165879443726106}
   - ParentGO: {fileID: 6667976396841880832}
     Level: 1
-    LocalOccupiedGridPositions:
-    - {x: -3, y: 3}
-    - {x: -2, y: 1}
-    - {x: -2, y: 2}
-    - {x: -2, y: 3}
-    - {x: -1, y: 0}
-    - {x: -1, y: 1}
-    - {x: -1, y: 2}
-    - {x: -1, y: 3}
-    - {x: 0, y: 0}
-    - {x: 0, y: 1}
-    - {x: 0, y: 2}
-    - {x: 0, y: 3}
-    - {x: 1, y: 1}
-    - {x: 1, y: 2}
-    - {x: 1, y: 3}
-    - {x: 2, y: 2}
-    - {x: 2, y: 3}
-    - {x: -2, y: 4}
-    - {x: -1, y: 4}
-    - {x: 0, y: 4}
-    - {x: 2, y: 1}
-    - {x: 3, y: 2}
-    - {x: 1, y: 0}
+    LocalOccupiedGridPositions: []
     MainSpriteRendere: {fileID: 1663116195956145023}
     ExitPosition: {fileID: 6008165879443726106}
   _dustEffect: {fileID: 7311815354632399097}
@@ -5059,9 +4998,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2d1fec4cbfccd1a4eb63ba47003656ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _buildingModel: {fileID: 11400000, guid: ec104f2dafd40b743afa88b59784e135, type: 2}
+  _buildingModel: {fileID: 11400000, guid: 55b0a7735c94eed449f43faf6cc22e03, type: 2}
   _buildingView: {fileID: 3024615187735191482}
-  _buildingComponent: {fileID: 7230777871877818096}
+  _buildingComponent: {fileID: 0}
   _panelPosition: {fileID: 8156806798120482550}
 --- !u!1 &3498156978638742304
 GameObject:

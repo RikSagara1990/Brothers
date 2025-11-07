@@ -6,7 +6,7 @@ using GoldenBoy.FileLogger;
 using Unity.Mathematics;
 using UnityEngine;
 
-public class SquadController : TaskRunner
+public class SquadController : CharacterTaskRunner
 {
     [SerializeField] private CharacterAnimControllerPool characterAnimControllerPool;
     [SerializeField] private List<HeroController> _heroes = new();
