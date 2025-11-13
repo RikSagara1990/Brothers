@@ -8,10 +8,12 @@ public class TrainTask : ITask
     private WarriorModel _warriorModel;
     private int _count;
     private TimeStamp _tampStamp;
-    public TrainTask(MilitaryYardComponent militaryYard, WarriorModel warriorModel, int count)
+    private PlayerData _playerData;
+    public TrainTask(PlayerData playerData, MilitaryYardComponent militaryYard, WarriorModel warriorModel, int count)
     {
         _militaryYard = militaryYard;
         _warriorModel = warriorModel;
+        _playerData = playerData;
         _count = count;
         _tampStamp = new TimeStamp();
         _tampStamp.StartTime = DateTime.UtcNow;
@@ -49,7 +51,7 @@ public class TrainTask : ITask
     public bool IsFinished()
     {
         DateTime currentTime = DateTime.UtcNow;
-        return currentTime >= _tampStamp.FinishTime && _militaryYard.IsHaveTask(this);
+        return currentTime >= _tampStamp.FinishTime && !_militaryYard.IsHaveTask(this);
     }
 
     public bool IsNeedToUpdateTimerPanel()
@@ -62,8 +64,11 @@ public class TrainTask : ITask
         if (IsFinished())
             return;
 
-        if (DateTime.UtcNow >= _tampStamp.FinishTime)
-            _militaryYard.RemoveTask(this);
+        if (DateTime.UtcNow < _tampStamp.FinishTime)
+            return;
+
+        _militaryYard.RemoveTask(this);
+        _playerData.AddWarriors(_warriorModel, _count, _militaryYard);
     }
 }
 

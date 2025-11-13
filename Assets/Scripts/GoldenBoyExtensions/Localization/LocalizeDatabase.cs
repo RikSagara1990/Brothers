@@ -17,7 +17,7 @@ public class LocalizeDatabase : ScriptableObject
     {
 
         if (!m_localizeTextsDict.ContainsKey(uid))
-            return null;
+            return uid;
 
         return m_localizeTextsDict[uid];
     }

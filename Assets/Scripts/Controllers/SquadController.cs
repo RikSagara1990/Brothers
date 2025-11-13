@@ -9,8 +9,8 @@ using UnityEngine;
 public class SquadController : CharacterTaskRunner
 {
     [SerializeField] private CharacterAnimControllerPool characterAnimControllerPool;
-    [SerializeField] private List<HeroController> _heroes = new();
-    [SerializeField] private List<WarriorController> _warriors = new();
+    public List<HeroController> heroes = new();
+    public List<WarriorController> warriors = new();
     private int _health;
     private int _attack;
     private Dictionary<CharacterAnimController, Vector3> _characterViewsLocalPositions = new();
@@ -54,9 +54,9 @@ public class SquadController : CharacterTaskRunner
     public override string GetUID()
     {
         string uids = "";
-        foreach (HeroController hero in _heroes)
+        foreach (HeroController hero in heroes)
             uids += $"{hero.UID},";
-        foreach (WarriorController warriorController in _warriors)
+        foreach (WarriorController warriorController in warriors)
             uids += $"{warriorController.UID} : {warriorController.Count},";
         return uids;
     }
@@ -64,23 +64,23 @@ public class SquadController : CharacterTaskRunner
 
     public void OnEnable()
     {
-        if (_heroes == null || _heroes.Count == 0)
+        if (heroes == null || heroes.Count == 0)
         {
             gameObject.SetActive(false);
             FileLogger.LogError($"Can't Initialize SquadController on {this} because missing Heroes");
         }
 
-        Create(_heroes, null);
+        Create(heroes, null);
     }
 
     private void Create(List<HeroController> heroes, List<WarriorController> warriors = null)
     {
         _characterViewsLocalPositions.Clear();
-        _heroes = heroes;
-        _warriors = warriors;
+        this.heroes = heroes;
+        this.warriors = warriors;
         
         SetPositions(heroes);
-        if (_warriors != null)
+        if (this.warriors != null)
         {
             Dictionary<TypeBySquadTurn, List<WarriorController>> _warriorsByType = new();
             foreach (WarriorController warrior in warriors)

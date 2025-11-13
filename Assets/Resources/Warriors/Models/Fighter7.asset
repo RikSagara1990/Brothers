@@ -28,7 +28,3 @@ MonoBehaviour:
   _improveCost:
     keys: 000000000200000001000000030000000400000005000000
     values: 84030000f000000058020000320000000c00000008070000
-  GetBaseAttack: 0
-  GetBaseDef: 0
-  GetBaseHp: 0
-  GetBaseWeight: 0

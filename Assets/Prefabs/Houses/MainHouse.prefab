@@ -337,7 +337,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &4287158987042732979
 Transform:
   m_ObjectHideFlags: 0
@@ -472,6 +472,7 @@ GameObject:
   - component: {fileID: 815814654527520812}
   - component: {fileID: 3478885769995188958}
   - component: {fileID: 8726319537755397614}
+  - component: {fileID: 4384363247564187355}
   m_Layer: 0
   m_Name: MainHouse
   m_TagString: Untagged
@@ -513,7 +514,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuildingController
   _buildingModel: {fileID: 11400000, guid: 462eb2e1641fce94b83ffaeacc309482, type: 2}
   _buildingView: {fileID: 8726319537755397614}
-  _buildingComponent: {fileID: 0}
+  _buildingComponent: {fileID: 4384363247564187355}
   _panelPosition: {fileID: 6897163064036946787}
 --- !u!114 &8726319537755397614
 MonoBehaviour:
@@ -624,6 +625,20 @@ MonoBehaviour:
     ExitPosition: {fileID: 7259365777957605332}
   _dustEffect: {fileID: 7236073575044796338}
   _buildEffect: {fileID: 4703845264297120541}
+--- !u!114 &4384363247564187355
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3601090080370503559}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 901196560db690d47a717ac184e35f06, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _buildingController: {fileID: 3478885769995188958}
+  _buildingModel: {fileID: 11400000, guid: 462eb2e1641fce94b83ffaeacc309482, type: 2}
 --- !u!1 &4035704060710669030
 GameObject:
   m_ObjectHideFlags: 0

@@ -7,18 +7,20 @@ using static ManagerTerrainGrid;
 
 public class SettlementController : MonoBehaviour
 {
+    public TownComponent towmComponent;
+    [SerializeField] public CharacterBridgehead characterBridgehead;
     [SerializeField] private List<BuildingController> _buildingControllers = new();
-    [SerializeField] private BuildingController mainBuilding;
-    [SerializeField] private BuildingController resourceBuilding;
+    [SerializeField] private BuildingController _resourceBuilding;
 
     [Header("Settlement Bounds")]
     [SerializeField] private Bounds _settlementBounds = new Bounds(Vector3.zero, new Vector3(10f, 0f, 10f));
     [SerializeField] private Color _boundsColor = Color.green;
 
-    public Vector3 GetResourcesBuildingExit => resourceBuilding && resourceBuilding.GetCurrentLevel > 0 ? resourceBuilding.GetExitPosition : mainBuilding.GetExitPosition;
+    public Vector3 GetResourcesBuildingExit => _resourceBuilding && _resourceBuilding.GetCurrentLevel > 0 ? _resourceBuilding.GetExitPosition : towmComponent.GetBuildingController.GetExitPosition;
     private HashSet<ICharacter> _settlementViewResidents = new();
     private Dictionary<ICharacter, HashSet<RuntimeNodeData>> _charactersPaths = new();
     private List<ICharacter> _characterMoveToSettlement = new();
+    private List<ICharacter> _characterMoveToBridgehead = new();
     private IEnumerator _waitCoroutine;
     private ManagerTerrainGrid _managerTerrainGrid;
 
@@ -43,7 +45,16 @@ public class SettlementController : MonoBehaviour
     {
         _managerTerrainGrid.UpdateRuntimeNodeData += UpdateResidentsPaths;
         if (_waitCoroutine != null)
-            StartCoroutine(_waitCoroutine);
+        {
+            if (_characterMoveToSettlement.Count > 0 || _characterMoveToBridgehead.Count > 0)
+            {
+                StartCoroutine(_waitCoroutine);
+            }
+            else
+            {
+                _waitCoroutine = null;
+            }
+        }
     }
 
     private void OnDisable()
@@ -65,7 +76,46 @@ public class SettlementController : MonoBehaviour
             StartCoroutine(WaitAvailablePosition(charactersForUpdate[i]));
     }
 
-    public void SetCharacterAsSettlement(ICharacter character)
+    public void SetCharacterAsSettlement(ICharacter character, bool silent = false)
+    {
+        if (character.TypeBySquadTurn == TypeBySquadTurn.Hero && characterBridgehead.CanSetHero())
+        {
+            SetCharacterInBridgehead(character, silent);
+            return;
+        }
+
+        if (character.TypeBySquadTurn != TypeBySquadTurn.Worker && character.TypeBySquadTurn != TypeBySquadTurn.Hero)
+        {
+            SetCharacterInBridgehead(character, silent);
+            return;
+        }
+
+        SetCharacterAsPedestrian(character, silent);
+    }
+
+    private void SetCharacterInBridgehead(ICharacter character, bool silent)
+    {
+        CharacterAnimController characterAnimController = character.GetCharacterViewController();
+        if (silent)
+        {
+            characterAnimController.transform.position = _managerTerrainGrid.Vector3ToTerrainPos(characterBridgehead.transform.position);
+            characterAnimController.Hide();
+            characterBridgehead.SetCharacter(character);
+            return;
+        }
+
+        List<Vector3> pathToBridgehead = _managerTerrainGrid.GetPathOnVectors(characterAnimController.transform.position, characterBridgehead.transform.position, true);
+
+        characterAnimController.SetPath(pathToBridgehead);
+        _characterMoveToBridgehead.Add(character);
+        if (_waitCoroutine == null)
+        {
+            _waitCoroutine = WaitMoving();
+            StartCoroutine(_waitCoroutine);
+        }
+    }
+
+    private void SetCharacterAsPedestrian(ICharacter character, bool silent)
     {
         if (_settlementViewResidents.Contains(character))
             return;
@@ -73,7 +123,11 @@ public class SettlementController : MonoBehaviour
         _settlementViewResidents.Add(character);
         character.SetSettlement(this);
         CharacterAnimController characterAnimController = character.GetCharacterViewController();
-        if (!IsPointInBounds(characterAnimController.transform.position))
+
+        if (silent)
+            characterAnimController.transform.position = GetRandomPositionInBounds();
+
+        if (!silent && !IsPointInBounds(characterAnimController.transform.position))
         {
             GetPathToSettlement(character);
         }
@@ -83,9 +137,9 @@ public class SettlementController : MonoBehaviour
         }
     }
 
-    private IEnumerator WaitGetRandomePath()
+    private IEnumerator WaitMoving()
     {
-        while (_characterMoveToSettlement.Count > 0)
+        while (_characterMoveToSettlement.Count > 0 || _characterMoveToBridgehead.Count > 0)
         {
             for (int i = 0; i < _characterMoveToSettlement.Count; i++)
             {
@@ -99,8 +153,20 @@ public class SettlementController : MonoBehaviour
                         GetRandomPathInBound(character);
                 }
             }
-            yield return new WaitForSeconds(5f);
+            for (int i = 0; i < _characterMoveToBridgehead.Count; i++)
+            {
+                ICharacter character = _characterMoveToBridgehead[i];
+                CharacterAnimController characterAnimController = _characterMoveToBridgehead[i].GetCharacterViewController();
+                if (!characterAnimController.IsHaveMovingCoroutine)
+                {
+                    _characterMoveToBridgehead.RemoveAt(i);
+                    characterBridgehead.SetCharacter(character);
+                    i--;
+                }
+            }
+            yield return new WaitForSeconds(0.1f);
         }
+        _waitCoroutine = null;
     }
 
     public void RemoveCharacterAsSettlement(ICharacter character)
@@ -136,7 +202,7 @@ public class SettlementController : MonoBehaviour
         Gizmos.DrawCube(_settlementBounds.center, _settlementBounds.size);
     }
 
-    private Vector3 GetRandomPositionInBounds()
+    public Vector3 GetRandomPositionInBounds()
     {
         ManagerTerrainGrid.RuntimeNodeData runtimeNode = null;
         while (runtimeNode == null || !runtimeNode.IsWalkable)
@@ -163,7 +229,7 @@ public class SettlementController : MonoBehaviour
 
     public Vector3 GetMainBuildingExitPos()
     {
-        return mainBuilding.GetExitPosition;
+        return towmComponent.GetBuildingController.GetExitPosition;
     }
 
     private void GetRandomPathInBound(ICharacter character)
@@ -222,7 +288,7 @@ public class SettlementController : MonoBehaviour
         _characterMoveToSettlement.Add(character);
         if (_waitCoroutine == null)
         {
-            _waitCoroutine = WaitGetRandomePath();
+            _waitCoroutine = WaitMoving();
             StartCoroutine(_waitCoroutine);
         }
     }

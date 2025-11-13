@@ -8,6 +8,14 @@ public class HeroController : ICharacter
     private MainAnimControllerPool _mainAnimControllerPool;
     private SettlementController _settlementController;
 
+    public HeroController(MainAnimControllerPool mainAnimControllerPool, HeroModel heroModel, SettlementController settlementController)
+    {
+        _mainAnimControllerPool = mainAnimControllerPool;
+        _heroModel = heroModel;
+        _settlementController = settlementController;
+        GetCharacterViewController();
+    }
+
     #region ICharacter
     public TypeBySquadTurn TypeBySquadTurn => _heroModel.TypeBySquadTurn;
     public string UID => _heroModel.UID;
@@ -30,14 +38,4 @@ public class HeroController : ICharacter
     }
 
     #endregion ICharacter
-
-    public HeroController(MainAnimControllerPool mainAnimControllerPool, HeroModel heroModel, SettlementController settlementController)
-    {
-        _mainAnimControllerPool = mainAnimControllerPool;
-        _heroModel = heroModel;
-        _settlementController = settlementController;
-        GetCharacterViewController();
-    }
-
-
 }

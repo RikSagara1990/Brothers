@@ -7,11 +7,12 @@ public class PlayerData : MonoBehaviour
 {
     public event Action<ResourcesEnum, int> AddResourcesEvent, RemoveResourcesEvent;
     public List<WorkerController> GetWorkers => _workers;
+    public int GetWarriorFreeSlots => _settlementController.towmComponent.GetMaxWarriorCount - GetAllWarriorCount();
     private Dictionary<ResourcesEnum, int> _currentResources = new();
     private List<WorkerController> _workers = new();
     private List<HeroController> _heroes = new();
     private List<SquadController> _squads = new();
-    private Dictionary<ICharacterModel, WarriorController> _warriors = new();
+    private Dictionary<ICharacterModel, int> _warriorsCountPairs = new();
     private HashSet<ICharacterModel> _characterModels = new();
     private MainAnimControllerPool _mainCharacterPool;
     private SettlementController _settlementController;
@@ -31,7 +32,7 @@ public class PlayerData : MonoBehaviour
     {
         yield return new WaitWhile(() => !_settlementController.IsInitialized());
         HeroModel defaultHero = GameModelManager.GetModel<HeroModel>("CommonHero1");
-        AddHero(defaultHero, true);
+        AddHero(defaultHero, false);
         AddResources(ResourcesEnum.copper, 5000);
         AddResources(ResourcesEnum.food, 5000);
         AddResources(ResourcesEnum.gold, 5000);
@@ -48,6 +49,12 @@ public class PlayerData : MonoBehaviour
             _currentResources.Add(resource, count);
 
         AddResourcesEvent?.Invoke(resource, count);
+    }
+
+    public void RemoveResource(Dictionary<ResourcesEnum, int> resources)
+    {
+        foreach (KeyValuePair<ResourcesEnum, int> resource in resources)
+            RemoveResource(resource.Key, resource.Value);
     }
 
     public void RemoveResource(ResourcesEnum resource, int count)
@@ -114,9 +121,29 @@ public class PlayerData : MonoBehaviour
     private void AddHero(HeroModel heroModel, bool silent = false)
     {
         HeroController heroController = new(_mainCharacterPool, heroModel, _settlementController);
+        heroController.GetCharacterViewController().TeleportToPosition(_settlementController.GetRandomPositionInBounds());
         _characterModels.Add(heroModel);
         _heroes.Add(heroController);
-        _settlementController.SetCharacterAsSettlement(heroController);
+        _settlementController.SetCharacterAsSettlement(heroController, silent);
+    }
+
+    public void AddWarriors(WarriorModel warriorModel, int count, MilitaryYardComponent militaryYard = null)
+    {
+        WarriorController warriorController = new(_mainCharacterPool, warriorModel, count, _settlementController);
+        if (_warriorsCountPairs.ContainsKey(warriorModel))
+            _warriorsCountPairs[warriorModel] += count;
+        else
+            _warriorsCountPairs.Add(warriorModel, warriorController.Count);
+
+        if (militaryYard)
+        {
+            warriorController.GetCharacterViewController().TeleportToPosition(militaryYard.GetBuildingController.GetExitPosition);
+            _settlementController.SetCharacterAsSettlement(warriorController, false);
+        }
+        else
+        {
+            _settlementController.SetCharacterAsSettlement(warriorController, true);
+        }
     }
 
     public bool IsHaveCharacterModel(ICharacterModel characterModel)
@@ -136,9 +163,33 @@ public class PlayerData : MonoBehaviour
 
     public int GetCountFreeWarrior(ICharacterModel characterModel)
     {
-        if (_warriors.ContainsKey(characterModel))
-            return _warriors[characterModel].Count;
+        if (_warriorsCountPairs.ContainsKey(characterModel))
+            return _warriorsCountPairs[characterModel];
 
         return 0;
+    }
+
+    public int GetCountFreeWarriors()
+    {
+        int count = 0;
+        foreach (int warriorCount in _warriorsCountPairs.Values)
+        {
+            count += warriorCount;
+        }
+
+        return count;
+    }
+
+    public int GetAllWarriorCount()
+    {
+        int count = GetCountFreeWarriors();
+
+        foreach (SquadController squadController in _squads)
+        {
+            foreach (WarriorController warriorController in squadController.warriors)
+                count += warriorController.Count;
+        }
+
+        return count;
     }
 }

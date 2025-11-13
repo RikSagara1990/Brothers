@@ -12,18 +12,19 @@ public class MilitaryYardComponent : BuildingComponent, IInteractPanelObject
     public string UID => _buildingModel.UID;
     public int Level => _currentLevel;
     public List<WarriorModel> WarriorModels => _warriors;
+    public TownComponent TowmComponent => _settlement.towmComponent;
 
     public int GetMaxTrainCount()
     {
         return _gameSettings.GetMaxTrainTroops(_production.Value, _buildingController.GetCurrentLevel);
     }
 
-    public void SetTask(ITask task)
+    public void SetTask(TrainTask task)
     {
         _buildingController.SetTask(task);
     }
 
-    public void RemoveTask(ITask task)
+    public void RemoveTask(TrainTask task)
     {
         if (!IsHaveTask(task))
             return;
@@ -31,7 +32,7 @@ public class MilitaryYardComponent : BuildingComponent, IInteractPanelObject
         _buildingController.RemoveTask(task);
     }
 
-    public bool IsHaveTask(ITask task)
+    public bool IsHaveTask(TrainTask task)
     {
         return _buildingController.IsHaveTask(task);
     }

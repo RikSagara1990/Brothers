@@ -23,7 +23,7 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
     public bool IsMaxLevel => _currentLevel == _gameSettings.MaxBuildingLv;
     public Vector3 GetExitPosition => _buildingView.GetExitPosition;
     private CameraManager _cameraManager;
-    protected int _currentLevel = 0;
+    protected int _currentLevel = -1;
     protected ITask _task;
     private bool _initialized;
     private WorkerController _currentWorker;
@@ -100,6 +100,9 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
 
         SetLevel(_buildingModel.GetBaseLevel, false);
         _initialized = true;
+
+        if (_buildingComponent && _currentLevel > 0)
+            _buildingComponent.Enable();
     }
 
     public int GetUpdateTime()

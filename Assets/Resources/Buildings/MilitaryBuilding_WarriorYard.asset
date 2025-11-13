@@ -15,10 +15,10 @@ MonoBehaviour:
   _uid: MilitaryBuilding_WarriorYard
   _uidName: MilitaryBuilding_WarriorYard_Name
   _uidDescription: MilitaryBuilding_WarriorYard_Description
-  _baseLevel: -1
+  _baseLevel: 1
   _baseCost:
     keys: 000000000200000005000000
-    values: b80b0000d007000014000000
+    values: b80b0000d0070000b4000000
   _productionCost: 1800
   _production: Tank(15)
   _profession: 4

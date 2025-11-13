@@ -87,7 +87,8 @@ public class BuilldingPanel : MonoBehaviour
 
     private void ShowConfirmationPanel(BuildingController buildingController)
     {
-        if (!_playerData.IsHaveResource(buildingController.GetPurchaseCost()))
+        Dictionary<ResourcesEnum, int> cost = buildingController.GetPurchaseCost();
+        if (!_playerData.IsHaveResource(cost))
             return;
 
         __buildingButtonsPanel.SetActive(false);
@@ -98,8 +99,12 @@ public class BuilldingPanel : MonoBehaviour
             HideConfirmationPanel();
             ITask task = _taskManager.CreateBuildingTask(buildingController, buildingController.GetCurrentLevel + 1);
             buildingController.HidePriview();
-            if(task != null)
+            if (task != null)
+            {
+                _playerData.RemoveResource(cost);
                 buildingController.SetTask(task);
+            }
+
             Close();
         });
 

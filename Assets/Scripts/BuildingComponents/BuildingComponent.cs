@@ -11,13 +11,15 @@ public abstract class BuildingComponent : MonoBehaviour
     protected PlayerData _playerData;
     protected UIManager _uiManager;
     protected GameSettings _gameSettings;
+    protected SettlementController _settlement;
 
     [Inject]
-    public void Construct(PlayerData playerData, UIManager uiManager, GameSettings gameSettings)
+    public void Construct(PlayerData playerData, UIManager uiManager, GameSettings gameSettings, SettlementController settlementController)
     {
         _playerData = playerData;
         _uiManager = uiManager;
         _gameSettings = gameSettings;
+        _settlement = settlementController;
     }
 
     public virtual void Enable()

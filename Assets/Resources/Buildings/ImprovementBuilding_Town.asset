@@ -20,6 +20,6 @@ MonoBehaviour:
     keys: 00000000020000000100000005000000
     values: 10270000401f0000b80b000038040000
   _productionCost: 0
-  _production: 
+  _production: Warriors(100)
   _profession: 6
   _type: 2

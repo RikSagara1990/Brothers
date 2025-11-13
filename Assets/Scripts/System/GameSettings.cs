@@ -22,6 +22,7 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
     public const float WorkerRareModifier = 1.3f;
     public const float WorkerCommonModifier = 1f;
     public const float BuildingResourceUpdateTIme = 1f;
+    public const int MaxWarriorsCount = 100000;
 
     public int CalculateBuildingTime(int constructionTime, int buildingLevel)
     {
@@ -55,5 +56,13 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
     public int GetMaxTrainTroops(int baseCount, int buildingLv)
     {
         return Mathf.FloorToInt(baseCount * (1 + 0.02f * buildingLv));
+    }
+
+    public int GetMaxWarriorCount(int baseCount, int buildingLv)
+    {
+        if (buildingLv < 1) return 0;
+
+        double soldiers = baseCount * Math.Pow(1.3105, buildingLv - 1);
+        return (int)Math.Round(soldiers);
     }
 }

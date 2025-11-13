@@ -173,7 +173,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: efcf5a1db45cd1642904f1e1782e7759, type: 2}
     - target: {fileID: 2791031296440320190, guid: 35982ecd9265efd43879cb5908d4fcca, type: 3}
       propertyPath: m_Name
-      value: CommonHero5
+      value: Warrior1
       objectReference: {fileID: 0}
     - target: {fileID: 2791031296440320190, guid: 35982ecd9265efd43879cb5908d4fcca, type: 3}
       propertyPath: m_IsActive

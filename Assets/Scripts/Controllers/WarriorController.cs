@@ -1,29 +1,44 @@
 using UnityEngine;
+using Zenject;
 
 public class WarriorController : ICharacter
 {
-    public TypeBySquadTurn TypeBySquadTurn => _warriorModel.TypeBySquadTurn;
+    [SerializeField] private CharacterAnimController _characterAnimController;
+    [SerializeField] private WarriorModel _warriorModel;
+    public int Count;
 
-    public string UID => _warriorModel.UID;
-    public int Count => _count;
-    public ICharacterModel CharacterModel => _warriorModel;
+    private CharacterAnimControllerPool _mainAnimControllerPool;
+    private SettlementController _settlementController;
+    private CharacterBridgehead _characterBridgehead;
 
-    private WarriorModel _warriorModel;
-    private int _count;
-
-
-
+    public WarriorController(MainAnimControllerPool mainAnimControllerPool, WarriorModel warriorModel, int count, SettlementController settlementController)
+    {
+        _mainAnimControllerPool = mainAnimControllerPool;
+        _warriorModel = warriorModel;
+        Count = count;
+        _settlementController = settlementController;
+        _characterBridgehead = settlementController.characterBridgehead;
+    }
 
     #region ICharacter
 
+    public ICharacterModel CharacterModel => _warriorModel;
+    public string UID => _warriorModel.UID;
+    public TypeBySquadTurn TypeBySquadTurn => _warriorModel.TypeBySquadTurn;
+
     public CharacterAnimController GetCharacterViewController()
     {
-        throw new System.NotImplementedException();
+        if (_characterAnimController != null)
+            return _characterAnimController;
+
+        _characterAnimController = _mainAnimControllerPool.GetCharacterAnimController(_warriorModel);
+        return _characterAnimController;
     }
 
     public void SetSettlement(SettlementController settlementController)
     {
-        throw new System.NotImplementedException();
+        if (_settlementController != settlementController)
+            _settlementController = settlementController;
     }
     #endregion ICharacter
 

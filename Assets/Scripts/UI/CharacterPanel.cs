@@ -38,15 +38,19 @@ public class CharacterPanel : MonoBehaviour
     private PlayerData _playerData;
     private GameSettings _gameSettings;
     private MilitaryYardComponent _militaryYard;
+    private SettlementController _settlementController;
     private TaskManager _taskManager;
+    private Dictionary<ResourcesEnum, int> _currentCost = new();
+    private int freeSlotsCount;
 
     [Inject]
-    public void Construct(UIManager uiManager, PlayerData playerData, GameSettings gameSettings, TaskManager taskManager)
+    public void Construct(UIManager uiManager, PlayerData playerData, GameSettings gameSettings, TaskManager taskManager, SettlementController settlementController)
     {
         _uiManager = uiManager;
         _playerData = playerData;
         _gameSettings = gameSettings;
         _taskManager = taskManager;
+        _settlementController = settlementController;
     }
 
     public void Show(MilitaryYardComponent militaryYard)
@@ -59,6 +63,7 @@ public class CharacterPanel : MonoBehaviour
         _militaryYard = militaryYard;
         List<WarriorModel> warriorModels = militaryYard.WarriorModels;
         List<CharacterButton> characterButtons = Extensions.AdjustObjectCount(_characterButtons, warriorModels.Count);
+        freeSlotsCount = _playerData.GetWarriorFreeSlots;
         for (int i = 0; i < warriorModels.Count; i++)
         {
             WarriorModel warriorModel = warriorModels[i];
@@ -73,7 +78,8 @@ public class CharacterPanel : MonoBehaviour
                     _selectedButton.SetActiveFrame(false);
                 _selectedButton = characterButton;
                 ShowCharacter(warriorModel);
-                if (isAvailable)
+                ShowState(warriorModel);
+                if (isAvailable && freeSlotsCount > 0)
                     ShowBuyingPanel(warriorModel);
                 else
                     ShowInfoPanel(warriorModel);
@@ -166,23 +172,29 @@ public class CharacterPanel : MonoBehaviour
         }
     }
 
+    private void ShowState(WarriorModel warriorModel)
+    {
+        _warriorPanelStatAtk.text = warriorModel.GetBaseAttack.ToString();
+        _warriorPanelStatDef.text = warriorModel.GetBaseDef.ToString();
+        _warriorPanelStatHp.text = warriorModel.GetBaseHp.ToString();
+        _warriorPanelStatWeight.text = warriorModel.GetBaseWeight.ToString();
+    }
+
     private void ShowBuyingPanel(WarriorModel warriorModel)
     {
         _buyingPanel.SetActive(true);
         _warriorPanelInfo.gameObject.SetActive(false);
 
-        _warriorPanelStatAtk.text = warriorModel.GetBaseAttack.ToString();
-        _warriorPanelStatDef.text = warriorModel.GetBaseDef.ToString();
-        _warriorPanelStatHp.text = warriorModel.GetBaseHp.ToString();
-        _warriorPanelStatWeight.text = warriorModel.GetBaseWeight.ToString();
-
-        _buyingPanelSlider.maxValue = _militaryYard.GetMaxTrainCount();
+        int maxTrainCount = _militaryYard.GetMaxTrainCount();
+        _buyingPanelSlider.maxValue = maxTrainCount < freeSlotsCount ? maxTrainCount : freeSlotsCount;
         _buyingPanelSlider.SetOnValueChanged((ev) => UpdatePrice(warriorModel));
         _buyingPanelSlider.value = _buyingPanelSlider.maxValue;
-        _buyingPanelButton.SetOnClick(() => {
+        _buyingPanelButton.SetOnClick(() =>
+        {
+            _playerData.RemoveResource(_currentCost);
             _taskManager.CreateTrainTask(_militaryYard, warriorModel, (int)_buyingPanelSlider.value);
             Close();
-            });
+        });
         UpdatePrice(warriorModel);
     }
 
@@ -191,8 +203,17 @@ public class CharacterPanel : MonoBehaviour
         _buyingPanel.SetActive(false);
         _warriorPanelInfo.gameObject.SetActive(true);
 
-        BuildingController buildingController = _militaryYard.GetBuildingController;
-        _warriorPanelInfo.SetUid($"#Required #{buildingController.GetName} #ShortLevel {warriorModel.GetRequirementLevel}");
+        if (freeSlotsCount > 0)
+        {
+            BuildingController buildingController = _militaryYard.GetBuildingController;
+            _warriorPanelInfo.SetUid($"#Required #{buildingController.GetName} #ShortLevel {warriorModel.GetRequirementLevel}");
+        }
+        else
+        {
+            BuildingController buildingController = _settlementController.towmComponent.GetBuildingController;
+            _warriorPanelInfo.SetUid($"UnitLimitReached #{buildingController.GetName}");
+        }
+
         _warriorPanelInfo.SetColor(Color.red);
     }
 
@@ -203,6 +224,7 @@ public class CharacterPanel : MonoBehaviour
         int indexSetedResources = 0;
         Dictionary<ResourcesEnum, int> cost = warriorModel.GetCost;
         bool canTrain = true;
+        _currentCost.Clear();
         foreach (KeyValuePair<ResourcesEnum, int> costItem in cost)
         {
             if (costItem.Key == ResourcesEnum.seconds)
@@ -211,8 +233,10 @@ public class CharacterPanel : MonoBehaviour
             ImageWithText resourcePanel = _buyingPanelResources[indexSetedResources];
             resourcePanel.SetActive(true);
             resourcePanel.Image.sprite = _uiManager.GetResourceSprite(costItem.Key);
-            resourcePanel.Text.text = (costItem.Value * count).ToCompactString();
-            bool isHaveResource = _playerData.IsHaveResource(costItem.Key, costItem.Value);
+            int currentCostValue = costItem.Value * count;
+            _currentCost.Add(costItem.Key, currentCostValue);
+            resourcePanel.Text.text = currentCostValue.ToCompactString();
+            bool isHaveResource = _playerData.IsHaveResource(costItem.Key, currentCostValue);
             if (!isHaveResource)
                 canTrain = false;
             resourcePanel.Text.color = isHaveResource ? Color.white : Color.red;

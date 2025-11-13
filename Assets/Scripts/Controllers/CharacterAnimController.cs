@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using GoldenBoy.FileLogger;
-using NUnit.Framework;
 using UnityEngine;
 
 public class CharacterAnimController : MonoBehaviour
@@ -40,9 +39,10 @@ public class CharacterAnimController : MonoBehaviour
         }
     }
 
-    public void Initialize(ICharacterModel characterModel, CharacterAnimControllerPool characterPool)
+    public void Initialize(ICharacterModel characterModel, CharacterAnimControllerPool characterPool = null)
     {
-        _characterPool = characterPool;
+        if (_characterPool == null)
+            _characterPool = characterPool;
         _characterModel = characterModel;
         if (!_currentAnimator)
             _currentAnimator = GetComponent<Animator>();

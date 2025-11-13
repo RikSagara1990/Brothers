@@ -25,10 +25,10 @@ public class WarriorModel : ScriptableObject, ICharacterModel
     public Sprite GetIcon => _icon;
     public string GetUidName => _uidName;
     public Dictionary<ResourcesEnum, int> GetCost => _cost;
-    public int GetBaseAttack;
-    public int GetBaseDef;
-    public int GetBaseHp;
-    public int GetBaseWeight;
+    public int GetBaseAttack => _baseAttack;
+    public int GetBaseDef => _baseDef;
+    public int GetBaseHp => _baseHp;
+    public int GetBaseWeight => _baseWeight;
     public int GetRequirementLevel => _buildingRequirementLevel;
 
 
