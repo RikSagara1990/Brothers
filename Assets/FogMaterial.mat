@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: FogMaterial
-  m_Shader: {fileID: -6465566751694194690, guid: 63dbe9da7ac02684cbfae1ae71345c3d, type: 3}
+  m_Shader: {fileID: -6465566751694194690, guid: 6769d82a99c0699448c43f516d4638f4, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -23,8 +23,16 @@ Material:
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
+    - _GatherTexture2D_c1e9b87bc7fc4c87858e422ded0de44c_Texture_1_Texture2D:
+        m_Texture: {fileID: 2800000, guid: 7a7315956020b274b861f6f2ed0170d7, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _MainTexture:
         m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SpeedTree8ColorAlpha_f540fabcca824ba593eba6ddc053ce57_BaseMap_2957833126_Texture2D:
+        m_Texture: {fileID: 2800000, guid: f4d5f0437d045a648a4d4786934d477f, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - unity_Lightmaps:
@@ -41,10 +49,10 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _FogSize: 40
+    - _FogSize: 1
     m_Colors:
-    - _Color: {r: 0.6320754, g: 0.6320754, b: 0.6320754, a: 0}
-    - _FogSpeed: {r: 0.04, g: 0, b: 0, a: 0}
+    - _Color: {r: 0.8207547, g: 0.8207547, b: 0.8207547, a: 0}
+    - _FogSpeed: {r: 0, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &2971872471545757
