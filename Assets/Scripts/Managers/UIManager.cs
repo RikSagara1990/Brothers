@@ -20,6 +20,7 @@ public class UIManager : MonoBehaviour
     public BuilldingPanel BuilldingPanel;
     public DialogPanel DialogPanel;
     public CharacterPanel CharacterPanel;
+    public ActionPanel ActionPanel;
     private InputManager _inputManager;
     private List<Transform> _openedPanels = new();
 

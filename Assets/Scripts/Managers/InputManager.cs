@@ -19,14 +19,16 @@ public class InputManager : MonoBehaviour
     private float _pressStartTime;
     private ManagerTerrainGrid _managerTerrainGrid;
     private CameraManager _cameraManager;
+    private UIManager _uiManager;
     private float _lastTouchDistance;
     private bool _isZooming;
 
     [Inject]
-    public void Construct(ManagerTerrainGrid managerTerrainGrid, CameraManager cameraManager)
+    public void Construct(ManagerTerrainGrid managerTerrainGrid, CameraManager cameraManager, UIManager uiManager)
     {
         _managerTerrainGrid = managerTerrainGrid;
         _cameraManager = cameraManager;
+        _uiManager = uiManager;
     }
 
     void Awake()
@@ -144,7 +146,13 @@ public class InputManager : MonoBehaviour
                 return;
 
             if (runtimeNode.IsInteractable && runtimeNode.ObjectOnNode is IInteractableObject interactableObject)
+            {
                 interactableObject.Interact();
+                return;
+            }
+
+            if (runtimeNode.IsWalkable)
+                _uiManager.ActionPanel.Show(runtimeNode);
         }
     }
 
