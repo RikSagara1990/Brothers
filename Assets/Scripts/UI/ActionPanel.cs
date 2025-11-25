@@ -14,8 +14,9 @@ public class ActionPanel : MonoBehaviour
     [SerializeField] List<LocalizeText> _buttonLabels;
     [SerializeField] HorizontalLayoutGroup _contentSizeFitter;
     [SerializeField] HorizontalLayoutGroup _horizontalLayoutGroup;
+    [SerializeField] Button _hideButton;
     [SerializeField] GameObject _clickEffect;
-     [SerializeField] float _clickEffectYOffset = 1f;
+    [SerializeField] float _clickEffectYOffset = 1f;
     private UIManager _uiManager;
 
     [Inject]
@@ -45,7 +46,10 @@ public class ActionPanel : MonoBehaviour
             Close();
         });
         UpdatePanelSize();
-
+        _hideButton.SetOnClick(() =>
+        {
+            Close();
+        });
     }
 
     private void UpdatePanelSize()
@@ -56,7 +60,7 @@ public class ActionPanel : MonoBehaviour
         _rectTransform.sizeDelta = size;
     }
 
-    public void Close()
+    private void Close()
     {
         _clickEffect.SetActive(false);
         gameObject.SetActive(false);
