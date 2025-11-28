@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -468,6 +469,12 @@ namespace GoldenBoy.Extension
                 Vector2 originalSize = sprite.rect.size;
                 image.rectTransform.sizeDelta = originalSize * scale;
             }
+        }
+
+        public static IEnumerator InvokeWithPause(Action action)
+        {
+            yield return null;
+            action?.Invoke();
         }
 
 

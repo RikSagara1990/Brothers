@@ -96,7 +96,7 @@ public class WorkerController : CharacterTaskRunner, ICharacter, IInteractPanelO
             return 0;
 
         int currentLevel = GetProfessionLevel(profession);
-        int maxExperience = _gameSettings.GetMaxProfessionExperience(currentLevel, _workerModel.Rare);
+        int maxExperience = _gameSettings.GetMaxProfessionExperience(currentLevel, _workerModel.GetRareType);
         return _professionExperience[profession] / maxExperience;
     }
 
@@ -104,7 +104,7 @@ public class WorkerController : CharacterTaskRunner, ICharacter, IInteractPanelO
     {
         _professionExperience.TryAdd(profession, experience);
         int currentLevel = GetProfessionLevel(profession);
-        int maxExperience = _gameSettings.GetMaxProfessionExperience(currentLevel, _workerModel.Rare);
+        int maxExperience = _gameSettings.GetMaxProfessionExperience(currentLevel, _workerModel.GetRareType);
         if (_professionExperience[profession] > maxExperience)
         {
             if (_professionLevels.ContainsKey(profession))

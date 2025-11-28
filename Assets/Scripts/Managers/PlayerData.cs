@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using Zenject;
 public class PlayerData : MonoBehaviour
@@ -38,6 +39,12 @@ public class PlayerData : MonoBehaviour
         AddResources(ResourcesEnum.gold, 5000);
         AddResources(ResourcesEnum.iron, 5000);
         AddResources(ResourcesEnum.wood, 5000);
+        WarriorModel warriorModel = GameModelManager.GetModel<WarriorModel>("Archer1");
+        AddWarriors(warriorModel, 100);
+        warriorModel = GameModelManager.GetModel<WarriorModel>("Fighter1");
+        AddWarriors(warriorModel, 100);
+        warriorModel = GameModelManager.GetModel<WarriorModel>("Warrior1");
+        AddWarriors(warriorModel, 100);
     }
 
     public void AddResources(ResourcesEnum resource, int count, bool silent = false)
@@ -120,11 +127,28 @@ public class PlayerData : MonoBehaviour
 
     private void AddHero(HeroModel heroModel, bool silent = false)
     {
-        HeroController heroController = new(_mainCharacterPool, heroModel, _settlementController);
+        HeroController heroController = new(_mainCharacterPool, heroModel, _settlementController, _gameSettings);
         heroController.GetCharacterViewController().TeleportToPosition(_settlementController.GetRandomPositionInBounds());
         _characterModels.Add(heroModel);
         _heroes.Add(heroController);
         _settlementController.SetCharacterAsSettlement(heroController, silent);
+    }
+
+    public List<HeroController> GetHeroes(bool onlyFree)
+    {
+        List<HeroController> heroes = _heroes.OrderBy(w => w.Level)
+          .ToList();
+
+        if (onlyFree)
+        {
+            for (int i = 0; i < heroes.Count; i++)
+                if (heroes[i].squadController != null)
+                {
+                    heroes.RemoveAt(i);
+                    i--;
+                }
+        }
+        return heroes;
     }
 
     public void AddWarriors(WarriorModel warriorModel, int count, MilitaryYardComponent militaryYard = null)
@@ -191,5 +215,21 @@ public class PlayerData : MonoBehaviour
         }
 
         return count;
+    }
+
+    public List<KeyValuePair<WarriorModel, int>> GetWarriors()
+    {
+        List<KeyValuePair<WarriorModel, int>> warriors = new();
+        foreach (KeyValuePair<ICharacterModel, int> warriorCountPair in _warriorsCountPairs)
+        {
+            if (warriorCountPair.Key is WarriorModel warriorModel)
+                warriors.Add(new(warriorModel, warriorCountPair.Value));
+        }
+
+        warriors = warriors.OrderBy(w => w.Key.TypeBySquadTurn)
+                  .ThenBy(w => w.Key.Rang)
+                  .ToList();
+
+        return warriors;
     }
 }

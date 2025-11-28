@@ -15,9 +15,12 @@ public class WorkerModel : ScriptableObject, ICharacterModel
     [SerializeField] private SerializedDictionary<Profession, int> _professions;
     public TypeBySquadTurn TypeBySquadTurn => TypeBySquadTurn.Worker;
     public string UID => _uid;
+
+    #region ICharacter
     public Sprite GetIcon => _icon;
     public string GetUidName => _uidName;
-    public RareType Rare => _rare;
+    public RareType GetRareType => _rare;
+    #endregion ICharacter
     public int GetProfessionLevel(Profession profession) => _professions.ContainsKey(profession) ? _professions[profession] : 0;
 
     public static void ParseData(List<Dictionary<string, object>> data)

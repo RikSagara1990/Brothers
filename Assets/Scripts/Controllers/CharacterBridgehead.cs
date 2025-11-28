@@ -85,6 +85,7 @@ public class CharacterBridgehead : MonoBehaviour
 
     private void SetWarriors(WarriorController warriorController)
     {
+        Debug.Log($"Set warriors in Bridgehead with uid {warriorController.UID} with count {warriorController.Count}");
         if (!_currentWarriorsByTypeUid.ContainsKey(warriorController.TypeBySquadTurn))
         {
             _currentWarriorsByTypeUid.Add(warriorController.TypeBySquadTurn, new());
@@ -109,6 +110,7 @@ public class CharacterBridgehead : MonoBehaviour
     {
         int viewIndex = 0;
 
+        int warriorsMaxCount = _currentWarriorsCount > _settlementController.towmComponent.GetMaxWarriorCount ? _currentWarriorsCount : _settlementController.towmComponent.GetMaxWarriorCount;
         foreach (TypeBySquadTurn typeBySquadTurn in Enum.GetValues(typeof(TypeBySquadTurn)))
         {
             if (!_currentWarriorsByTypeUid.ContainsKey(typeBySquadTurn))
@@ -116,7 +118,7 @@ public class CharacterBridgehead : MonoBehaviour
 
             foreach (WarriorController warriorController in _currentWarriorsByTypeUid[typeBySquadTurn].Values)
             {
-                int countViews = (int)Math.Ceiling((double)warriorController.Count / _settlementController.towmComponent.GetMaxWarriorCount * _characterAnimControllersPool.Count);
+                int countViews = (int)Math.Ceiling((double)warriorController.Count / warriorsMaxCount * _characterAnimControllersPool.Count);
 
                 for (int i = 0; i < countViews; i++)
                 {

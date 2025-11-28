@@ -3,6 +3,9 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using Zenject;
 using System.Linq;
+using System.Collections.Generic;
+using System.Collections;
+using GoldenBoy.FileLogger;
 
 public class InputManager : MonoBehaviour
 {
@@ -19,16 +22,20 @@ public class InputManager : MonoBehaviour
     private float _pressStartTime;
     private ManagerTerrainGrid _managerTerrainGrid;
     private CameraManager _cameraManager;
+    private SettlementController _settlementController;
     private UIManager _uiManager;
+    private PlayerData _playerData;
     private float _lastTouchDistance;
     private bool _isZooming;
 
     [Inject]
-    public void Construct(ManagerTerrainGrid managerTerrainGrid, CameraManager cameraManager, UIManager uiManager)
+    public void Construct(ManagerTerrainGrid managerTerrainGrid, CameraManager cameraManager, SettlementController settlementController, UIManager uiManager, PlayerData playerData)
     {
         _managerTerrainGrid = managerTerrainGrid;
         _cameraManager = cameraManager;
+        _settlementController = settlementController;
         _uiManager = uiManager;
+        _playerData = playerData;
     }
 
     void Awake()
@@ -151,8 +158,12 @@ public class InputManager : MonoBehaviour
                 return;
             }
 
-            if (runtimeNode.IsWalkable)
-                _uiManager.ActionPanel.Show(runtimeNode);
+            if (runtimeNode.IsWalkable && !_settlementController.IsPointInBounds(runtimeNode.TerrainNode.WorldPosition))
+            {
+                List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(_settlementController.characterBridgehead.transform.position, runtimeNode.TerrainNode.WorldPosition, false);
+                if (path != null && path.Count > 0)
+                    _uiManager.ActionPanel.Show(runtimeNode);
+            }
         }
     }
 
@@ -235,11 +246,15 @@ public class InputManager : MonoBehaviour
 
     public void SetState(GameState state)
     {
-        if (_gameState == state)
-            return;
+        StartCoroutine(ChangeState(state));
+    }
 
+    private IEnumerator ChangeState(GameState state)
+    {
+        yield return new WaitForSeconds(0.1f);
         _lastState = _gameState;
         _gameState = state;
+        FileLogger.Log($"Set state {_gameState}");
     }
 
     public void SetLastState()

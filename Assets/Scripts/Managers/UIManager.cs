@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
 
@@ -74,6 +75,7 @@ public class UIManager : MonoBehaviour
 
     public void SetOpenedPanel(Transform panel)
     {
+        FileLogger.Log($"Open panel {panel.name}");
         if (_openedPanels.Contains(panel))
             return;
 
@@ -83,6 +85,7 @@ public class UIManager : MonoBehaviour
 
     public void ClosePanel(Transform panel)
     {
+        FileLogger.Log($"Close panel {panel.name}");
         if (!_openedPanels.Contains(panel))
             return;
 
@@ -90,7 +93,4 @@ public class UIManager : MonoBehaviour
         if (_openedPanels.Count < 1)
             _inputManager.SetState(GameState.Game);
     }
-
-
-
 }

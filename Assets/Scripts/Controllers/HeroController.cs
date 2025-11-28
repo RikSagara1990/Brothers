@@ -3,17 +3,37 @@ using UnityEngine;
 public class HeroController : ICharacter
 {
     [SerializeField] private CharacterAnimController _characterAnimController;
+
+    public int Level => _level;
+    public int SquadCount => _squadCount;
+    public int GetAttack => _attack;
+    public int GetDef => _def;
+    public int GetHp => _hp;
+    public int GetWeight => 0;
+    public int _attack, _def, _hp, _squadCount;
+    public SquadController squadController;
     private HeroModel _heroModel;
-    private int _level;
+    private int _level = 1;
     private MainAnimControllerPool _mainAnimControllerPool;
     private SettlementController _settlementController;
+    private GameSettings _gameSettings;
 
-    public HeroController(MainAnimControllerPool mainAnimControllerPool, HeroModel heroModel, SettlementController settlementController)
+    public HeroController(MainAnimControllerPool mainAnimControllerPool, HeroModel heroModel, SettlementController settlementController, GameSettings gameSettings)
     {
         _mainAnimControllerPool = mainAnimControllerPool;
         _heroModel = heroModel;
         _settlementController = settlementController;
+        _gameSettings = gameSettings;
+        UpdateStats();
         GetCharacterViewController();
+    }
+
+    private void UpdateStats()
+    {
+        _attack = _gameSettings.GetHeroAttackStat(_heroModel, this);
+        _def = _gameSettings.GetHeroDefStat(_heroModel, this);
+        _hp = _gameSettings.GetHeroHpStat(_heroModel, this);
+        _squadCount = _gameSettings.GetSquadCount(_heroModel, this);
     }
 
     #region ICharacter

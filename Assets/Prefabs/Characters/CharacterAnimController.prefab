@@ -125,11 +125,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -5642303366566055409, guid: 35982ecd9265efd43879cb5908d4fcca, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -4062516574668677421, guid: 35982ecd9265efd43879cb5908d4fcca, type: 3}
       propertyPath: m_Name
-      value: CommonHero2
+      value: Archer1
       objectReference: {fileID: 0}
     - target: {fileID: -4062516574668677421, guid: 35982ecd9265efd43879cb5908d4fcca, type: 3}
       propertyPath: m_IsActive
@@ -145,7 +145,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -3542632810187888753, guid: 35982ecd9265efd43879cb5908d4fcca, type: 3}
       propertyPath: m_Name
-      value: WorkerCommon3
+      value: Fighter1
       objectReference: {fileID: 0}
     - target: {fileID: -3542632810187888753, guid: 35982ecd9265efd43879cb5908d4fcca, type: 3}
       propertyPath: m_IsActive

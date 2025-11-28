@@ -10,6 +10,16 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
     public Material BuildingStandartMat;
     public Sprite buildingIcon;
     public Sprite addCharacterIcon;
+    [SerializeField] private int squadHeroMultiplyCount = 10;
+    [SerializeField] private int heroTankBonus = 50;
+    [SerializeField] private int heroRangedBonus = 25;
+    [SerializeField] private int heroSupportBonus = 10;
+    [SerializeField] private float heroCommonMultiply = 0.0175f;
+    [SerializeField] private float heroRareMultiply = 0.025f;
+    [SerializeField] private float heroEpicMultiply = 0.03f;
+    [SerializeField] private float heroTankDefHpCoefficient = 0.75f;
+    [SerializeField] private float heroRangerAtkCoefficient = 0.75f;
+    [SerializeField] private float heroSupportHPDefCoefficient = 0.5f;
     public static float CharacterSpeed = 9;
     public static float SquadSpeedMultiplier = 1f;
     public static int SquadHeroCount = 3;
@@ -64,5 +74,68 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
 
         double soldiers = baseCount * Math.Pow(1.3105, buildingLv - 1);
         return (int)Math.Round(soldiers);
+    }
+
+    public int GetSquadCount(HeroModel heroModel, HeroController heroController)
+    {
+        int classBonus = 0;
+        if (heroModel.GetClass == HeroClass.Tank)
+            classBonus = heroTankBonus;
+        else if (heroModel.GetClass == HeroClass.Support)
+            classBonus = heroSupportBonus;
+        else if (heroModel.GetClass == HeroClass.Ranged)
+            classBonus = heroRangedBonus;
+
+        return heroModel.GetBaseSquadCount + (heroController.Level * squadHeroMultiplyCount) + classBonus;
+    }
+
+    private float GetHeroRareMultiply(HeroModel heroModel, HeroController heroController)
+    {
+        switch (heroModel.GetRareType)
+        {
+            case RareType.rare:
+                return heroRareMultiply * heroController.Level;
+            case RareType.epic:
+                return heroEpicMultiply * heroController.Level;
+            default:
+                return heroCommonMultiply * heroController.Level;
+        }
+    }
+
+    public int GetHeroAttackStat(HeroModel heroModel, HeroController heroController)
+    {
+        float rareMultiply = GetHeroRareMultiply(heroModel, heroController);
+
+        float classCoefficient = 0f;
+        if (heroModel.GetClass == HeroClass.Ranged)
+            classCoefficient = heroRangerAtkCoefficient;
+
+        return (int)(heroModel.GetBaseAttack * (rareMultiply + classCoefficient));
+    }
+
+    public int GetHeroDefStat(HeroModel heroModel, HeroController heroController)
+    {
+        float rareMultiply = GetHeroRareMultiply(heroModel, heroController);
+
+        float classCoefficient = 0f;
+        if (heroModel.GetClass == HeroClass.Tank)
+            classCoefficient = heroTankDefHpCoefficient;
+        else if (heroModel.GetClass == HeroClass.Support)
+            classCoefficient = heroSupportHPDefCoefficient;
+
+        return (int)(heroModel.GetBaseDef * (rareMultiply + classCoefficient));
+    }
+
+    public int GetHeroHpStat(HeroModel heroModel, HeroController heroController)
+    {
+        float rareMultiply = GetHeroRareMultiply(heroModel, heroController);
+
+        float classCoefficient = 0f;
+        if (heroModel.GetClass == HeroClass.Tank)
+            classCoefficient = heroTankDefHpCoefficient;
+        else if (heroModel.GetClass == HeroClass.Support)
+            classCoefficient = heroSupportHPDefCoefficient;
+
+        return (int)(heroModel.GetBaseHp * (rareMultiply + classCoefficient));
     }
 }

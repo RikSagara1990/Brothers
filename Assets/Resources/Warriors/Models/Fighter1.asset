@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WarriorModel
   _uid: Fighter1
   _uidName: Fighter1_Name
-  _icon: {fileID: 21300000, guid: ca5509ef77c532447ab7c69000e977cb, type: 3}
+  _icon: {fileID: 21300000, guid: 059f66d4440bd5743b39ee7385519b9f, type: 3}
   _rare: 0
   _class: 1
+  _rang: 0
   _buildingRequirementLevel: 1
   _baseAttack: 10
   _baseDef: 6

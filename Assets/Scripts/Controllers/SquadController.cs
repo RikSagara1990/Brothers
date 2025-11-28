@@ -78,6 +78,10 @@ public class SquadController : CharacterTaskRunner
         _characterViewsLocalPositions.Clear();
         this.heroes = heroes;
         this.warriors = warriors;
+        foreach (HeroController hero in heroes)
+        {
+            hero.squadController = this;
+        }
         
         SetPositions(heroes);
         if (this.warriors != null)

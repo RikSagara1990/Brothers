@@ -18,6 +18,7 @@ public interface ICharacterModel : IUidObject
 {
     Sprite GetIcon { get; }
     string GetUidName { get; }
+    RareType GetRareType { get; }
 }
 
 public interface ITask : IGetLogInformation

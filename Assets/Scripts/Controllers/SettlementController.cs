@@ -220,7 +220,7 @@ public class SettlementController : MonoBehaviour
         return runtimeNode.TerrainNode.WorldPosition;
     }
 
-    private bool IsPointInBounds(Vector3 worldPoint)
+    public bool IsPointInBounds(Vector3 worldPoint)
     {
         Vector3 localPoint = transform.InverseTransformPoint(worldPoint);
         Vector3 localPointIgnoredY = new Vector3(localPoint.x, _settlementBounds.center.y, localPoint.z);

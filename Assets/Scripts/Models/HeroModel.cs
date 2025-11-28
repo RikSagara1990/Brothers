@@ -17,10 +17,21 @@ public class HeroModel : ScriptableObject, ICharacterModel
     [SerializeField] private int _baseHp;
     [SerializeField] private int _squadCount;
 
-    public string UID => _uid;
-    public TypeBySquadTurn TypeBySquadTurn => TypeBySquadTurn.Hero;
+    #region ICharacterModel
     public Sprite GetIcon => _icon;
     public string GetUidName => _uidName;
+    public RareType GetRareType => _rare;
+    #endregion ICharacterModel
+
+    public string UID => _uid;
+    public TypeBySquadTurn TypeBySquadTurn => TypeBySquadTurn.Hero;
+    public int GetBaseSquadCount => _squadCount;
+    public int GetBaseAttack => _baseAttack;
+    public int GetBaseDef => _baseDef;
+    public int GetBaseHp => _baseHp;
+    public int GetBaseWeight => 0;
+    public HeroClass GetClass => _class;
+
 
     public static void ParseData(List<Dictionary<string, object>> data)
     {

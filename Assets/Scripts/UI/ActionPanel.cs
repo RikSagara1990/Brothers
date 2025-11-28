@@ -44,6 +44,7 @@ public class ActionPanel : MonoBehaviour
         _buttons[0].SetOnClick(() =>
         {
             Close();
+            _uiManager.CharacterPanel.ChooseSquad();
         });
         UpdatePanelSize();
         _hideButton.SetOnClick(() =>

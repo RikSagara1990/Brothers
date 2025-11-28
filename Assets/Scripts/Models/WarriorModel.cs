@@ -12,6 +12,7 @@ public class WarriorModel : ScriptableObject, ICharacterModel
     [SerializeField] private Sprite _icon;
     [SerializeField] private RareType _rare;
     [SerializeField] private TypeBySquadTurn _class;
+    [SerializeField] private int _rang;
     [SerializeField] private int _buildingRequirementLevel;
     [SerializeField] private int _baseAttack;
     [SerializeField] private int _baseDef;
@@ -20,16 +21,21 @@ public class WarriorModel : ScriptableObject, ICharacterModel
     [SerializeField] private SerializedDictionary<ResourcesEnum, int> _cost;
     [SerializeField] private SerializedDictionary<ResourcesEnum, int> _improveCost;
 
-    public string UID => _uid;
-    public TypeBySquadTurn TypeBySquadTurn => _class;
+    #region ICharacterModel
     public Sprite GetIcon => _icon;
     public string GetUidName => _uidName;
+    public RareType GetRareType => _rare;
+    #endregion ICharacterModel
+
+    public string UID => _uid;
+    public TypeBySquadTurn TypeBySquadTurn => _class;
     public Dictionary<ResourcesEnum, int> GetCost => _cost;
     public int GetBaseAttack => _baseAttack;
     public int GetBaseDef => _baseDef;
     public int GetBaseHp => _baseHp;
     public int GetBaseWeight => _baseWeight;
     public int GetRequirementLevel => _buildingRequirementLevel;
+    public int Rang => _rang;
 
 
     public static void ParseData(List<Dictionary<string, object>> data)
@@ -51,6 +57,7 @@ public class WarriorModel : ScriptableObject, ICharacterModel
                 warriorModel._uidName = (string)row["LUidName"];
                 warriorModel._rare = ParseEnum<RareType>((string)row["Rare"]);
                 warriorModel._class = ParseEnum<TypeBySquadTurn>((string)row["Class"]);
+                warriorModel._rang = (int)row["Rang"];
                 string requirementsStr = (string)row["Building"];
                 if (!string.IsNullOrEmpty(requirementsStr))
                 {

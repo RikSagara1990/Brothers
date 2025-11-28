@@ -1,7 +1,12 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Zenject.SpaceFighter;
 
+// public class SquadTask : ITask
+// {
+//     public SquadTask(PlayerData playerData, SquadController squadController, )
+// }
 public class TrainTask : ITask
 {
     private MilitaryYardComponent _militaryYard;
