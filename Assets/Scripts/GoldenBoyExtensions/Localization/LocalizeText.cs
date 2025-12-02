@@ -66,12 +66,12 @@ public class LocalizeText : MonoBehaviour
 
     public float GetPreferredHeight()
     {
-        return textMeshPro.preferredHeight;
+        return Mathf.Ceil(textMeshPro.preferredHeight);
     }
 
     public float GetPreferredWeight()
     {
-        return textMeshPro.preferredWidth;
+        return Mathf.Ceil(textMeshPro.preferredWidth);
     }
 
     public void SetColor(Color color)

@@ -55,6 +55,22 @@ public class CharacterBridgehead : MonoBehaviour
             SetWarriors(warriorController);
     }
 
+    public void RemoveCharacter(ICharacter character, int count)
+    {
+        if (!_currentWarriorsByTypeUid.ContainsKey(character.TypeBySquadTurn))
+            return;
+
+        Dictionary<string, WarriorController> currentWarriorsByType = _currentWarriorsByTypeUid[character.TypeBySquadTurn];
+        if (!currentWarriorsByType.ContainsKey(character.UID))
+            return;
+
+        currentWarriorsByType[character.UID].Count -= count;
+        if (currentWarriorsByType[character.UID].Count < 1)
+            currentWarriorsByType.Remove(character.UID);
+
+        UpdateCharacterCount();
+    }
+
     private void SetHeroes(HeroController heroController)
     {
         if (_currentHeroController.Contains(heroController) || _currentHeroController.Count >= 3)

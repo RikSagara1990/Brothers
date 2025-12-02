@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using Zenject;
 
@@ -23,7 +25,7 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
     public static float CharacterSpeed = 9;
     public static float SquadSpeedMultiplier = 1f;
     public static int SquadHeroCount = 3;
-    public static int SquadViewWarriorTheSameTypeCount = 6;
+    public static int SquadWarriorViewCountForSlot = 5;
     public const float SquadLineXDistance = 1f;
     public const float SquadLineZDistance = 1f;
     public const float TalkPause = 0.1f;
@@ -137,5 +139,48 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
             classCoefficient = heroSupportHPDefCoefficient;
 
         return (int)(heroModel.GetBaseHp * (rareMultiply + classCoefficient));
+    }
+
+    public static List<KeyValuePair<WarriorModel, int>> CalculateWarriorViewCount(List<KeyValuePair<WarriorModel, int>> currentWarriorsSlot, int countForOneObject)
+    {
+        List<KeyValuePair<WarriorModel, int>> pairsModelIconsCount = new();
+        int warriorCount = 0;
+        int allWarriorIconsCount = 0;
+
+        foreach (KeyValuePair<WarriorModel, int> warriors in currentWarriorsSlot)
+        {
+            int iconCount = warriors.Value / countForOneObject;
+            if (iconCount == 0)
+                iconCount = 1;
+            pairsModelIconsCount.Add(new KeyValuePair<WarriorModel, int>(warriors.Key, iconCount));
+            warriorCount += warriors.Value;
+            allWarriorIconsCount += iconCount;
+        }
+
+        pairsModelIconsCount = pairsModelIconsCount.OrderByDescending(w => w.Value).ToList();
+        if (pairsModelIconsCount.Count > GameSettings.SquadWarriorViewCountForSlot)
+        {
+            for (int i = pairsModelIconsCount.Count - 1; i > GameSettings.SquadWarriorViewCountForSlot; i++)
+            {
+                allWarriorIconsCount -= pairsModelIconsCount[i].Value;
+                pairsModelIconsCount.RemoveAt(i);
+            }
+        }
+        
+        while (allWarriorIconsCount > GameSettings.SquadWarriorViewCountForSlot) 
+        {
+            int extraIconCount = allWarriorIconsCount - GameSettings.SquadWarriorViewCountForSlot;
+            for (int i = pairsModelIconsCount.Count - 1; i > -1 && allWarriorIconsCount > GameSettings.SquadWarriorViewCountForSlot; i--)
+            {
+                if (pairsModelIconsCount[i].Value == 1)
+                    continue;
+        
+                KeyValuePair<WarriorModel, int> pairModelIconsCount = pairsModelIconsCount[i];
+                pairsModelIconsCount[i] = new KeyValuePair<WarriorModel, int>(pairModelIconsCount.Key, pairModelIconsCount.Value - 1);
+                allWarriorIconsCount -= 1;
+            }
+        }
+
+        return pairsModelIconsCount;
     }
 }

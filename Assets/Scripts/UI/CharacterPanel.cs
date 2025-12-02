@@ -80,6 +80,7 @@ public class CharacterPanel : MonoBehaviour
     private List<HeroController> _playerHeroes = new();
     private Image _squadSelectedButtonFrame;
     private int _maxSquadWarriorCount, _currentSquadWarriorCount;
+    private SquadController _currentSquadController;
 
     private int freeSlotsCount;
 
@@ -93,8 +94,10 @@ public class CharacterPanel : MonoBehaviour
         _settlementController = settlementController;
     }
 
-    public void ChooseSquad()
+    public void ChooseSquad(SquadController squadController)
     {
+        _currentSquadController = squadController;
+
         _uiManager.SetOpenedPanel(transform);
         gameObject.SetActive(true);
         _workerPanel.SetActive(false);
@@ -102,7 +105,10 @@ public class CharacterPanel : MonoBehaviour
         _squadPanel.SetActive(true);
         _playerHeroes = _playerData.GetHeroes(true);
         _playerWarriors = _playerData.GetWarriors();
-        SetDefaultSquad();
+        if (_currentSquadController.IsEmpty)
+            SetDefaultSquad();
+        else
+            ShowSquad(squadController);
         InitializeSquadButton();
         UpdateSquadHeroesCount();
         _exitButton.SetOnClick(() => Close());
@@ -117,7 +123,6 @@ public class CharacterPanel : MonoBehaviour
         {
             WarriorButton warriorButton = _squadPanelWarriorButtons[i];
             warriorButton.Frame.color = _unselectedColor;
-            //UpdateSquadWarriorButton(warriorButton);
             warriorButton.Button.SetOnClick(() =>
               {
                   if (_squadSelectedButtonFrame == warriorButton.Frame)
@@ -158,42 +163,7 @@ public class CharacterPanel : MonoBehaviour
         Dictionary<WarriorModel, int> _currentWarriorsSlot = _currentSquadWarriors[warriorButton];
 
         int warriorCountForOneIcon = _maxSquadWarriorCount / _currentSquadWarriors.Count / warriorButton.Icons.Count;
-        List<KeyValuePair<WarriorModel, int>> pairsModelIconsCount = new();
-        int warriorCount = 0;
-        int allWarriorIconsCount = 0;
-        foreach (KeyValuePair<WarriorModel, int> warriors in _currentWarriorsSlot)
-        {
-            int iconCount = warriors.Value / warriorCountForOneIcon;
-            if (iconCount == 0)
-                iconCount = 1;
-            pairsModelIconsCount.Add(new(warriors.Key, iconCount));
-            warriorCount += warriors.Value;
-            allWarriorIconsCount += iconCount;
-        }
-
-        pairsModelIconsCount = pairsModelIconsCount.OrderByDescending(w => w.Value).ToList(); //remove extra models 
-        if (pairsModelIconsCount.Count > warriorButton.Icons.Count)
-        {
-            for (int i = pairsModelIconsCount.Count - 1; i > warriorButton.Icons.Count; i++)
-            {
-                allWarriorIconsCount -= pairsModelIconsCount[i].Value;
-                pairsModelIconsCount.RemoveAt(i);
-            }
-        }
-
-        while (allWarriorIconsCount > warriorButton.Icons.Count) //remove extra icon count
-        {
-            int extraIconCount = allWarriorIconsCount - warriorButton.Icons.Count;
-            for (int i = pairsModelIconsCount.Count - 1; i > -1 && allWarriorIconsCount > warriorButton.Icons.Count; i--)
-            {
-                if (pairsModelIconsCount[i].Value == 1)
-                    continue;
-
-                KeyValuePair<WarriorModel, int> pairModelIconsCount = pairsModelIconsCount[i];
-                pairsModelIconsCount[i] = new(pairModelIconsCount.Key, pairModelIconsCount.Value - 1);
-                allWarriorIconsCount -= 1;
-            }
-        }
+        List<KeyValuePair<WarriorModel, int>> pairsModelIconsCount = GameSettings.CalculateWarriorViewCount(_currentWarriorsSlot.ToList(), warriorCountForOneIcon);
 
         int iconIndex = 0;
         foreach (KeyValuePair<WarriorModel, int> pairModelIconsCount in pairsModelIconsCount)
@@ -209,6 +179,9 @@ public class CharacterPanel : MonoBehaviour
 
             warriorButton.Icons[iconIndex].gameObject.SetActive(false);
 
+        int warriorCount = 0;
+        foreach (int count in _currentWarriorsSlot.Values)
+            warriorCount += count;
         warriorButton.CountText.text = warriorCount > 0 ? warriorCount.ToString() : "";
     }
 
@@ -344,6 +317,40 @@ public class CharacterPanel : MonoBehaviour
         foreach (WarriorButton warriorButton in _squadPanelWarriorButtons)
             UpdateSquadWarriorButton(warriorButton);
     }
+
+    private void ShowSquad(SquadController squadController)
+    {
+        _currentSquadController = squadController;
+        SetHeroes(squadController.heroes);
+        SetWarriors(squadController.warriors);
+    }
+
+    private void SetHeroes(List<HeroController> heroes)
+    {
+        _currentSquadHeroes = new();
+        for (int i = 0; i < _squadPanelHeroButtons.Count; i++)
+            _currentSquadHeroes.Add(heroes[i]);
+        UpdateSquadHeroesCount();
+    }
+
+    private void SetWarriors(List<List<KeyValuePair<WarriorModel, int>>> warriors)
+    {
+        _currentSquadWarriors.Clear();
+        _currentSquadWarriorCount = 0;
+        for (int i = 0; i < _squadPanelWarriorButtons.Count && i < 3; i++)
+        {
+            _currentSquadWarriors.Add(_squadPanelWarriorButtons[i], new());
+            Dictionary<WarriorModel, int> keyValuePair = _currentSquadWarriors[_squadPanelWarriorButtons[i]];
+            foreach (KeyValuePair<WarriorModel, int> modelCountPair in warriors[i])
+            {
+                keyValuePair.Add(modelCountPair.Key, modelCountPair.Value);
+            }
+            UpdateSquadWarriorButton(_squadPanelWarriorButtons[i]);
+        }
+
+        UpdateSquadWarriorCount();
+    }
+
     private void ShowPlayerHeroes(int buttonIndex)
     {
         _selectedButton = null;
@@ -502,12 +509,12 @@ public class CharacterPanel : MonoBehaviour
 
     public void Show(MilitaryYardComponent militaryYard)
     {
-        Debug.LogError("Show MilitaryYardComponent");
         _uiManager.SetOpenedPanel(transform);
         gameObject.SetActive(true);
         _workerPanel.SetActive(false);
         _squadPanel.SetActive(false);
         _buyingPanel.SetActive(true);
+        _characterPanel.SetActive(true);
 
         _militaryYard = militaryYard;
         List<WarriorModel> warriorModels = militaryYard.WarriorModels;
@@ -581,6 +588,7 @@ public class CharacterPanel : MonoBehaviour
 
     private void ShowCharacter(ICharacterModel characterModel)
     {
+        _characterPanel.SetActive(true);
         _characterImage.SetSpriteAndExpand(characterModel.GetIcon, 0.8f);
         _characterName.SetUid(characterModel.GetUidName);
     }
@@ -674,10 +682,29 @@ public class CharacterPanel : MonoBehaviour
 
     private void ShowCreateSquadButton()
     {
+        foreach (ImageWithText resource in _buyingPanelResources)
+            resource.SetActive(false);
+
+        _buyingPanel.SetActive(true);
+
         _acceptButtonLocalizeText.SetUid("CharacterPanelChooseSquad");
         _acceptButton.SetOnClick(() =>
         {
-            //CreateSquad
+            List<List<KeyValuePair<WarriorModel, int>>> warriors = new(_squadPanelWarriorButtons.Count);
+            for (int i = 0; i < _squadPanelWarriorButtons.Count; i++)
+            {
+                List<KeyValuePair<WarriorModel, int>> warriorsSlotList = new();
+                Dictionary<WarriorModel, int> warriorsSlot = _currentSquadWarriors[_squadPanelWarriorButtons[i]];
+                foreach (KeyValuePair<WarriorModel, int> keyValuePair in warriorsSlot)
+                    warriorsSlotList.Add(keyValuePair);
+
+                warriors.Add(warriorsSlotList);
+            }
+
+            _currentSquadController.Create(_currentSquadHeroes, warriors);
+            if (_uiManager.IsOpenedPanel(_uiManager.ActionPanel.transform))
+                _uiManager.ActionPanel.Show(_currentSquadController);
+
             Close();
         });
     }
@@ -688,7 +715,6 @@ public class CharacterPanel : MonoBehaviour
         int settedCount = GetSettedWarriorCount(warriorModel);
         int allCount = GetAllWarriorCount(warriorModel);
         int currentCount = _currentWarriorsSlot.ContainsKey(warriorModel) ? _currentWarriorsSlot[warriorModel] : 0;
-        //int allCount = settedCount + freeCount;
         int countInOtherSlots = settedCount - currentCount;
         int freeCount = allCount - countInOtherSlots;
         int maxPossibleCount = _maxSquadWarriorCount - (_currentSquadWarriorCount - currentCount);

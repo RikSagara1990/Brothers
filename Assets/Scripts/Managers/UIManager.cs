@@ -83,6 +83,11 @@ public class UIManager : MonoBehaviour
         _inputManager.SetState(GameState.UI);
     }
 
+    public bool IsOpenedPanel(Transform panel)
+    {
+        return _openedPanels.Contains(panel);
+    }
+
     public void ClosePanel(Transform panel)
     {
         FileLogger.Log($"Close panel {panel.name}");

@@ -143,6 +143,8 @@ MonoBehaviour:
     - CharacterPanelTrainButton
     - CharacterPanelChooseSquad
     - CharacterPanelAllWarriorsAreDeployed
+    - ActionPanelMarch
+    - ActionPanelCreateSquad
     values:
     - Iron Mine
     - Gold Mine
@@ -273,3 +275,5 @@ MonoBehaviour:
     - Train
     - Choose squad
     - All warriors are deployed
+    - March
+    - Create Squad

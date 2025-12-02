@@ -9,10 +9,11 @@ public class PlayerData : MonoBehaviour
     public event Action<ResourcesEnum, int> AddResourcesEvent, RemoveResourcesEvent;
     public List<WorkerController> GetWorkers => _workers;
     public int GetWarriorFreeSlots => _settlementController.towmComponent.GetMaxWarriorCount - GetAllWarriorCount();
+    public List<SquadController> Squads = new();
+
     private Dictionary<ResourcesEnum, int> _currentResources = new();
     private List<WorkerController> _workers = new();
-    private List<HeroController> _heroes = new();
-    private List<SquadController> _squads = new();
+    private Dictionary<string, HeroController> _uidHeroPairs = new();
     private Dictionary<ICharacterModel, int> _warriorsCountPairs = new();
     private HashSet<ICharacterModel> _characterModels = new();
     private MainAnimControllerPool _mainCharacterPool;
@@ -127,16 +128,25 @@ public class PlayerData : MonoBehaviour
 
     private void AddHero(HeroModel heroModel, bool silent = false)
     {
-        HeroController heroController = new(_mainCharacterPool, heroModel, _settlementController, _gameSettings);
+        HeroController heroController;
+        if (_uidHeroPairs.ContainsKey(heroModel.UID))
+        {
+            heroController = _uidHeroPairs[heroModel.UID];
+        }
+        else
+        {
+            heroController = new(_mainCharacterPool, heroModel, _settlementController, _gameSettings);
+            _characterModels.Add(heroModel);
+            _uidHeroPairs.Add(heroModel.UID, heroController);
+        }
+
         heroController.GetCharacterViewController().TeleportToPosition(_settlementController.GetRandomPositionInBounds());
-        _characterModels.Add(heroModel);
-        _heroes.Add(heroController);
         _settlementController.SetCharacterAsSettlement(heroController, silent);
     }
 
     public List<HeroController> GetHeroes(bool onlyFree)
     {
-        List<HeroController> heroes = _heroes.OrderBy(w => w.Level)
+        List<HeroController> heroes = _uidHeroPairs.Values.ToList().OrderBy(w => w.Level)
           .ToList();
 
         if (onlyFree)
@@ -149,6 +159,21 @@ public class PlayerData : MonoBehaviour
                 }
         }
         return heroes;
+    }
+
+    public bool IsHaveCharacterModel(ICharacterModel characterModel)
+    {
+        return _characterModels.Contains(characterModel);
+    }
+
+    public WorkerController GetFreeWorker(Profession profession = Profession.None)
+    {
+        foreach (WorkerController worker in _workers)
+        {
+            if (worker.IsFree)
+                return worker;
+        }
+        return null;
     }
 
     public void AddWarriors(WarriorModel warriorModel, int count, MilitaryYardComponent militaryYard = null)
@@ -168,21 +193,6 @@ public class PlayerData : MonoBehaviour
         {
             _settlementController.SetCharacterAsSettlement(warriorController, true);
         }
-    }
-
-    public bool IsHaveCharacterModel(ICharacterModel characterModel)
-    {
-        return _characterModels.Contains(characterModel);
-    }
-
-    public WorkerController GetFreeWorker(Profession profession = Profession.None)
-    {
-        foreach (WorkerController worker in _workers)
-        {
-            if (worker.IsFree)
-                return worker;
-        }
-        return null;
     }
 
     public int GetCountFreeWarrior(ICharacterModel characterModel)
@@ -208,10 +218,11 @@ public class PlayerData : MonoBehaviour
     {
         int count = GetCountFreeWarriors();
 
-        foreach (SquadController squadController in _squads)
+        foreach (SquadController squadController in Squads)
         {
-            foreach (WarriorController warriorController in squadController.warriors)
-                count += warriorController.Count;
+            foreach (List<KeyValuePair<WarriorModel, int>> listKeyValuePairs in squadController.warriors)
+                foreach (KeyValuePair<WarriorModel, int> keyValuePairs in listKeyValuePairs)
+                    count += keyValuePairs.Value;
         }
 
         return count;
@@ -231,5 +242,15 @@ public class PlayerData : MonoBehaviour
                   .ToList();
 
         return warriors;
+    }
+
+    public void RemoveWarrior(WarriorModel model, int count)
+    {
+        if (!_warriorsCountPairs.ContainsKey(model))
+            return;
+
+        _warriorsCountPairs[model] -= count;
+        if (_warriorsCountPairs[model] < 1)
+            _warriorsCountPairs.Remove(model);
     }
 }

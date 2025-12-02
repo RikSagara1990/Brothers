@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using GoldenBoy.Extension;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Zenject;
@@ -17,12 +18,22 @@ public class ActionPanel : MonoBehaviour
     [SerializeField] Button _hideButton;
     [SerializeField] GameObject _clickEffect;
     [SerializeField] float _clickEffectYOffset = 1f;
+    [Header("Squad panel")]
+    [SerializeField] RectTransform _squadPanel;
+    [SerializeField] Slider _squadSlider;
+    [SerializeField] TextMeshProUGUI _squadCount;
+    [SerializeField] Button _squadLeftArrow, _squadRightArrow, _squadButton;
+    [SerializeField] List<Image> _squadHeroIcons;
+    [SerializeField] GameObject _squadCreate;
     private UIManager _uiManager;
+    private PlayerData _playerData;
+    private SquadController _squadController;
 
     [Inject]
-    public void Construct(SettlementController settlementController, TaskManager taskManager, UIManager uiManager, PlayerData playerData)
+    public void Construct(TaskManager taskManager, UIManager uiManager, PlayerData playerData)
     {
         _uiManager = uiManager;
+        _playerData = playerData;
     }
     public void Show(ManagerTerrainGrid.RuntimeNodeData runtimeNode)
     {
@@ -37,6 +48,7 @@ public class ActionPanel : MonoBehaviour
         gameObject.SetActive(true);
         _image.sprite = _walkSpite;
         _label.SetUid("ActionPanelMarch");
+        ShowPlayerSquad();
         for (int i = 1; i < _buttons.Count; i++)
             _buttons[i].gameObject.SetActive(false);
         _buttonLabels[0].SetUid("ActionPanelMarch");
@@ -44,7 +56,7 @@ public class ActionPanel : MonoBehaviour
         _buttons[0].SetOnClick(() =>
         {
             Close();
-            _uiManager.CharacterPanel.ChooseSquad();
+            //create task
         });
         UpdatePanelSize();
         _hideButton.SetOnClick(() =>
@@ -53,12 +65,98 @@ public class ActionPanel : MonoBehaviour
         });
     }
 
+    public void Show(SquadController squadController)
+    {
+        gameObject.SetActive(true);
+        _clickEffect.SetActive(true);
+        ShowSquad(squadController);
+    }
+
+    public void ShowPlayerSquad()
+    {
+        List<SquadController> squadControllers = _playerData.Squads;
+        int indexNotEmptySquad = 0;
+        if (squadControllers[0])
+        {
+            for (int i = 0; i < squadControllers.Count; i++)
+                if (!squadControllers[i].IsEmpty)
+                    indexNotEmptySquad = i;
+        }
+
+        _squadPanel.gameObject.SetActive(true);
+        ShowSquad(squadControllers[indexNotEmptySquad]);
+        _squadLeftArrow.SetOnClick(() =>
+        {
+            int currentIndex = _playerData.Squads.IndexOf(_squadController) - 1;
+            if (currentIndex < 0)
+                currentIndex = _playerData.Squads.Count - 1;
+            ShowSquad(_playerData.Squads[currentIndex]);
+        });
+
+        _squadRightArrow.SetOnClick(() =>
+        {
+            int currentIndex = _playerData.Squads.IndexOf(_squadController) + 1;
+            if (currentIndex >= _playerData.Squads.Count)
+                currentIndex = 0;
+            ShowSquad(_playerData.Squads[currentIndex]);
+        });
+
+        _squadButton.SetOnClick(() =>
+        {
+            Hide();
+            _uiManager.CharacterPanel.ChooseSquad(_squadController);
+        });
+    }
+
+    private void ShowSquad(SquadController squadController)
+    {
+        _squadController = squadController;
+
+        if (squadController.IsEmpty)
+        {
+            _squadSlider.gameObject.SetActive(false);
+            _squadCount.text = "";
+            foreach (Image image in _squadHeroIcons)
+                image.gameObject.SetActive(false);
+            _squadCreate.gameObject.SetActive(true);
+            _buttons[0].gameObject.SetActive(false);
+        }
+        else
+        {
+            _buttons[0].gameObject.SetActive(true);
+            _squadSlider.gameObject.SetActive(true);
+            _squadSlider.maxValue = squadController.MaxSquadWarriorCount;
+            _squadSlider.value = squadController.CurrentSquadWarriorCount;
+            _squadCount.text = $"{squadController.CurrentSquadWarriorCount}/{squadController.MaxSquadWarriorCount}";
+            for (int i = 0; i < _squadHeroIcons.Count; i++)
+            {
+                HeroController heroController = squadController.heroes[i];
+                if (heroController == null)
+                {
+                    _squadHeroIcons[i].gameObject.SetActive(false);
+                }
+                else
+                {
+                    _squadHeroIcons[i].gameObject.SetActive(true);
+                    _squadHeroIcons[i].sprite = heroController.CharacterModel.GetIcon;
+                }
+            }
+            _squadCreate.gameObject.SetActive(false);
+        }
+    }
+
     private void UpdatePanelSize()
     {
         _contentSizeFitter.CalculateLayoutInputHorizontal();
         Vector2 size = _rectTransform.sizeDelta;
-        size.x = _horizontalLayoutGroup.preferredWidth;
+        size.x = _squadPanel.gameObject.activeSelf ? _squadPanel.sizeDelta.x : _horizontalLayoutGroup.preferredWidth;
         _rectTransform.sizeDelta = size;
+    }
+
+    private void Hide()
+    {
+        gameObject.SetActive(false);
+        _clickEffect.SetActive(false);
     }
 
     private void Close()

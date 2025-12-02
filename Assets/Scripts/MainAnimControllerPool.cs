@@ -1,8 +1,11 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class MainAnimControllerPool : CharacterAnimControllerPool
 {
     [SerializeField] private CharacterAnimController _characterAnimControllersPrefab;
+    [SerializeField] private SquadController _squadControllersPrefab;
+    [SerializeField] private List<SquadController> _squadControllersPool;
 
     protected override CharacterAnimController GetDisableCharacterAnimController()
     {
@@ -25,5 +28,29 @@ public class MainAnimControllerPool : CharacterAnimControllerPool
         }
 
         base.DisableCharacterAnimController(characterAnimController);
+    }
+
+    public SquadController GetDisableSquadController()
+    {
+        foreach (SquadController squadControllerFromPool in _squadControllersPool)
+        {
+            if (!squadControllerFromPool.gameObject.activeSelf)
+                return squadControllerFromPool;
+        }
+
+        SquadController squadController = Instantiate<SquadController>(_squadControllersPrefab, this.transform);
+        _squadControllersPool.Add(squadController);
+        return squadController;
+    }
+
+    public void DisableSquadController(SquadController squadController)
+    {
+        if (!_squadControllersPool.Contains(squadController))
+        {
+            _squadControllersPool.Add(squadController);
+            squadController.transform.SetParent(transform);
+        }
+
+        squadController.gameObject.SetActive(false);
     }
 }
