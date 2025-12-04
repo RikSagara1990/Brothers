@@ -330,6 +330,12 @@ public class CharacterPanel : MonoBehaviour
         _currentSquadHeroes = new();
         for (int i = 0; i < _squadPanelHeroButtons.Count; i++)
             _currentSquadHeroes.Add(heroes[i]);
+        foreach (HeroController hero in heroes)
+        {
+            if (hero != null)
+                _playerHeroes.Add(hero);
+        }
+        _playerHeroes = _playerHeroes.OrderBy(w => w.Level).ToList();
         UpdateSquadHeroesCount();
     }
 
@@ -344,9 +350,24 @@ public class CharacterPanel : MonoBehaviour
             foreach (KeyValuePair<WarriorModel, int> modelCountPair in warriors[i])
             {
                 keyValuePair.Add(modelCountPair.Key, modelCountPair.Value);
+                int existingIndex = _playerWarriors.FindIndex(x => x.Key == modelCountPair.Key);
+                if (existingIndex >= 0)
+                {
+                    KeyValuePair<WarriorModel, int> currentPair = _playerWarriors[existingIndex];
+                    _playerWarriors[existingIndex] = new KeyValuePair<WarriorModel, int>(currentPair.Key, currentPair.Value + modelCountPair.Value);
+                }
+                else
+                {
+                    _playerWarriors.Add(modelCountPair);
+                }
             }
-            UpdateSquadWarriorButton(_squadPanelWarriorButtons[i]);
         }
+        _playerWarriors = _playerWarriors.OrderBy(w => w.Key.TypeBySquadTurn)
+          .ThenBy(w => w.Key.Rang)
+          .ToList();
+
+        foreach (WarriorButton warriorButton in _squadPanelWarriorButtons)
+            UpdateSquadWarriorButton(warriorButton);
 
         UpdateSquadWarriorCount();
     }
@@ -886,9 +907,18 @@ public class CharacterPanel : MonoBehaviour
             _selectedButton.SetActiveFrame(false);
             _selectedButton = null;
         }
+        if (_squadSelectedButtonFrame != null)
+        {
+            _squadSelectedButtonFrame.color = _unselectedColor;
+            _squadSelectedButtonFrame = null;
+        }
+
 
         _squadPanelSliderOtherCount.gameObject.SetActive(false);
         gameObject.SetActive(false);
         _uiManager.ClosePanel(transform);
+
+        if (_uiManager.IsOpenedPanel(_uiManager.ActionPanel.transform))
+            _uiManager.ActionPanel.Show(_currentSquadController);
     }
 }
