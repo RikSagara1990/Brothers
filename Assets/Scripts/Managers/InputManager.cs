@@ -162,7 +162,7 @@ public class InputManager : MonoBehaviour
             {
                 List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(_settlementController.characterBridgehead.transform.position, runtimeNode.TerrainNode.WorldPosition, false);
                 if (path != null && path.Count > 0)
-                    _uiManager.ActionPanel.Show(runtimeNode);
+                    _uiManager.ActionPanel.Show(runtimeNode.TerrainNode.WorldPosition);
             }
         }
     }

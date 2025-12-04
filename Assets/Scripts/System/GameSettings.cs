@@ -23,11 +23,11 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
     [SerializeField] private float heroRangerAtkCoefficient = 0.75f;
     [SerializeField] private float heroSupportHPDefCoefficient = 0.5f;
     public static float CharacterSpeed = 9;
-    public static float SquadSpeedMultiplier = 1f;
+    public static float SquadSpeedMultiplier = 0.3f;
     public static int SquadHeroCount = 3;
     public static int SquadWarriorViewCountForSlot = 5;
-    public const float SquadLineXDistance = 1f;
-    public const float SquadLineZDistance = 1f;
+    public const float SquadLineXDistance = 3f;
+    public const float SquadLineZDistance = 3f;
     public const float TalkPause = 0.1f;
     public const int BaseProfessionExpirience = 50;
     public const float WorkerEpicModifier = 1.6f;

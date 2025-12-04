@@ -19,6 +19,15 @@ public class TaskManager : MonoBehaviour
         _managerTerrainGrid = managerTerrainGrid;
     }
 
+    public SquadWalkTask CreateSquadWalkTask(List<Vector3> path, SquadController squadController)
+    {
+        SquadWalkTask task = new SquadWalkTask(path, squadController);
+        FileLogger.Log($"Create task : {task.GetLogInfo()}");
+        squadController.transform.position = path[0];
+        AddTask(task);
+        return task;
+    }
+
     public ResourceTask CreateResourceTask(ResourceObject resource)
     {
         WorkerController workerController = _playerData.GetFreeWorker();

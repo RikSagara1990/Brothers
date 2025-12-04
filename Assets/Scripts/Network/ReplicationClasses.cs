@@ -1,12 +1,72 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using Zenject.SpaceFighter;
 
-// public class SquadTask : ITask
-// {
-//     public SquadTask(PlayerData playerData, SquadController squadController, )
-// }
+public class SquadWalkTask : ITask
+{
+    private SquadController _squadController;
+    private PathTrack _toPath;
+    public SquadWalkTask(List<Vector3> path, SquadController squadController)
+    {
+        _squadController = squadController;
+        _toPath = new(path, GameSettings.CharacterSpeed);
+        _squadController.SetTask(this);
+    }
+
+    public string GetLogInfo()
+    {
+        return $"SquadWalk: {_squadController.GetUID()}, ToPath: {_toPath.GetLogInfo()}. ";
+    }
+
+    public string GetNameUid()
+    {
+        return $"SquadWalk to {_toPath.Path[_toPath.Path.Count - 1]}";
+    }
+
+    public float GetProgress()
+    {
+        if (IsFinished()) return 1f;
+
+        DateTime currentTime = DateTime.UtcNow;
+        TimeSpan totalTime = _toPath.TimeStamp.Duration;
+        TimeSpan elapsedTime = currentTime - _toPath.TimeStamp.FinishTime;
+
+        return Mathf.Clamp01((float)(elapsedTime.TotalSeconds / totalTime.TotalSeconds));
+    }
+
+    public double GetRemainingTimeInSecond()
+    {
+        TimeSpan remaining = _toPath.TimeStamp.FinishTime - DateTime.UtcNow;
+        return Math.Max(0, remaining.TotalSeconds);
+    }
+
+    public bool IsFinished()
+    {
+        DateTime currentTime = DateTime.UtcNow;
+        return currentTime >= _toPath.TimeStamp.FinishTime && !_squadController.IsHaveTask();
+    }
+
+    public bool IsNeedToUpdateTimerPanel()
+    {
+        return !IsFinished();
+    }
+
+    public void UpdateTask()
+    {
+        if (IsFinished())
+            return;
+
+        if (!_toPath.IsFinished())
+        {
+            _squadController.SetPositionWithRotation(_toPath.GetCurrentPosition());
+            return;
+        }
+        else if (_squadController.IsHaveTask())
+        {
+            _squadController.RemoveTask(this);
+        }
+    }
+}
 public class TrainTask : ITask
 {
     private MilitaryYardComponent _militaryYard;
@@ -79,7 +139,7 @@ public class TrainTask : ITask
 
 public class BuildTask : ITask
 {
-    private PathTask _toPath;
+    private PathTrack _toPath;
     private CharacterTaskRunner _runner;
     private BuildingController _buildingController;
     private DateTime _finishTime;
@@ -168,7 +228,7 @@ public class BuildTask : ITask
 
 public class ResourceTask : ITask
 {
-    private PathTask _toPath, _fromPath;
+    private PathTrack _toPath, _fromPath;
     private CharacterTaskRunner _runner;
     private ResourceObject _resource;
     public ResourceTask(List<Vector3> path, CharacterTaskRunner worker, ResourceObject resource, List<Vector3> pathFrom = null)
@@ -279,12 +339,12 @@ public class ResourceTask : ITask
     }
 }
 
-public class PathTask : IGetLogInformation
+public class PathTrack : IGetLogInformation
 {
     public TimeStamp TimeStamp;
     public List<Vector3> Path;
     private float[] _segmentProgress;
-    public PathTask(List<Vector3> path, float speed, DateTime? startTime = null)
+    public PathTrack(List<Vector3> path, float speed, DateTime? startTime = null)
     {
         if (path == null || path.Count < 2)
             throw new ArgumentException("Path must contain at least 2 points");
@@ -389,11 +449,4 @@ public class TimeStamp : IGetLogInformation
     {
         return $"StartTime : {StartTime}, FinishTime {FinishTime}. ";
     }
-}
-
-[System.Serializable]
-public class ActionTask
-{
-    public ActionType ActionType;
-    public string actionData;
 }

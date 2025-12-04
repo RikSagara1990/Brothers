@@ -27,22 +27,22 @@ public class ActionPanel : MonoBehaviour
     [SerializeField] GameObject _squadCreate;
     private UIManager _uiManager;
     private PlayerData _playerData;
+    private TaskManager _taskManager;
+    private ManagerTerrainGrid _managerTerrainGrid;
     private SquadController _squadController;
 
     [Inject]
-    public void Construct(TaskManager taskManager, UIManager uiManager, PlayerData playerData)
+    public void Construct(TaskManager taskManager, UIManager uiManager, PlayerData playerData, ManagerTerrainGrid managerTerrainGrid)
     {
+        _taskManager = taskManager;
         _uiManager = uiManager;
         _playerData = playerData;
+        _managerTerrainGrid = managerTerrainGrid;
     }
-    public void Show(ManagerTerrainGrid.RuntimeNodeData runtimeNode)
+    public void Show(Vector3 position)
     {
-        if (!runtimeNode.IsWalkable)
-            return;
-
-        Vector3 effectPos = runtimeNode.TerrainNode.WorldPosition;
-        effectPos.y += _clickEffectYOffset;
-        _clickEffect.transform.position = effectPos;
+        position.y += _clickEffectYOffset;
+        _clickEffect.transform.position = position;
         _clickEffect.SetActive(true);
         _uiManager.SetOpenedPanel(transform);
         gameObject.SetActive(true);
@@ -55,8 +55,10 @@ public class ActionPanel : MonoBehaviour
         _buttonLabels[0].SetPreferredSize();
         _buttons[0].SetOnClick(() =>
         {
+            List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(_squadController.GetPosition(), position, false);
+            if (path != null && path.Count > 0)
+                _taskManager.CreateSquadWalkTask(path, _squadController);
             Close();
-            //create task
         });
         UpdatePanelSize();
         _hideButton.SetOnClick(() =>

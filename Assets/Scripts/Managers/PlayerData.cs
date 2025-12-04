@@ -253,4 +253,14 @@ public class PlayerData : MonoBehaviour
         if (_warriorsCountPairs[model] < 1)
             _warriorsCountPairs.Remove(model);
     }
+
+    public SquadController GetFreeSquad()
+    {
+        foreach (SquadController squad in Squads)
+        {
+            if(!squad.IsHaveTask())
+            return squad;
+        }
+        return null;
+    }
 }
