@@ -7,6 +7,7 @@ using Zenject;
 public class PlayerData : MonoBehaviour
 {
     public event Action<ResourcesEnum, int> AddResourcesEvent, RemoveResourcesEvent;
+    public event Action<SquadController> UpdateSquadEvent; 
     public List<WorkerController> GetWorkers => _workers;
     public int GetWarriorFreeSlots => _settlementController.towmComponent.GetMaxWarriorCount - GetAllWarriorCount();
     public List<SquadController> Squads = new();

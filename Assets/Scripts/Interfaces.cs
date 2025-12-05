@@ -29,6 +29,7 @@ public interface ITask : IGetLogInformation
     public bool IsNeedToUpdateTimerPanel();
     public double GetRemainingTimeInSecond();
     public string GetNameUid();
+    public Sprite GetIcon();
 }
 
 public interface IPanelObject

@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using GoldenBoy.FileLogger;
 using Unity.Mathematics;
 using UnityEngine;
-using Zenject;
 
 public class SquadController : CharacterTaskRunner
 {
@@ -14,33 +13,26 @@ public class SquadController : CharacterTaskRunner
     }
     public int MaxSquadWarriorCount => _maxSquadWarriorCount;
     public int CurrentSquadWarriorCount => _currentSquadWarriorCount;
-    public bool IsPlayerSquad => _playerData != null;
 
     [SerializeField] private CharacterAnimControllerPool characterAnimControllerPool;
-    [SerializeField] private PlayerData _playerData;
 
     public List<HeroController> heroes = new();
     public List<List<KeyValuePair<WarriorModel, int>>> warriors = new();
     public bool IsActive => _active;
     public bool IsEmpty => heroes.Count == 0 && warriors.Count == 0;
+    public int MaxHealth => _maxHealth;
+    public int Health => _currentHealth;
 
-    private int _health;
+    private int _maxHealth;
+    private int _currentHealth;
     private int _attack;
     private int _maxSquadWarriorCount = 0, _currentSquadWarriorCount = 0;
     private List<Dictionary<WarriorModel, WarriorValues>> _currentWarriorsCount = new(3);
     private Dictionary<WarriorModel, int> _currentWoundedWarriors = new();
     private Dictionary<CharacterAnimController, Vector3> _controllerSquadPosPairs = new();
     private int _warriorCountForOneCharacterAC;
-    private bool _active;
-    private bool _isInitialized;
-    private SettlementController _settlementController;
-
-    [Inject]
-    public void Construct(SettlementController settlementController)
-    {
-        _settlementController = settlementController;
-
-    }
+    protected bool _active;
+    protected bool _isInitialized;
 
     #region CharacterTaskRunner
     public override void SetAction(ActionType actionType)
@@ -123,29 +115,11 @@ public class SquadController : CharacterTaskRunner
     public override void RemoveTask(ITask task)
     {
         base.RemoveTask(task);
-        if (IsPlayerSquad && _settlementController.IsPointInBounds(transform.position))
-            HideView();
-    }
-
-    public override Vector3 GetPosition()
-    {
-        if (_active)
-            return transform.position;
-
-        if (IsPlayerSquad)
-        {
-            if (IsHaveTask())
-                return transform.position;
-
-            else
-                return _settlementController.characterBridgehead.transform.position;
-        }
-        return transform.position;
     }
 
     #endregion CharacterTaskRunner
 
-    public void OnEnable()
+    public virtual void OnEnable()
     {
         if (heroes == null || heroes.Count == 0)
         {
@@ -156,11 +130,11 @@ public class SquadController : CharacterTaskRunner
 
         if (!_isInitialized)
             Create(heroes, warriors);
-        if (!IsPlayerSquad)
-            ShowView();
+
+        ShowView();
     }
 
-    public void Create(List<HeroController> heroes, List<List<KeyValuePair<WarriorModel, int>>> warriors = null)
+    public virtual void Create(List<HeroController> heroes, List<List<KeyValuePair<WarriorModel, int>>> warriors = null)
     {
         foreach (HeroController hero in heroes)
         {
@@ -168,64 +142,36 @@ public class SquadController : CharacterTaskRunner
                 continue;
             hero.squadController = this;
         }
-        if (_playerData)
-        {
-            if (this.heroes.Count != 0)
-            {
-                foreach (HeroController hero in this.heroes)
-                {
-                    if (hero != null)
-                        hero.squadController = null;
-                }
-            }
-
-            if (this.warriors.Count != 0)
-            {
-                foreach (List<KeyValuePair<WarriorModel, int>> slotWarriors in this.warriors)
-                {
-                    foreach (KeyValuePair<WarriorModel, int> warriorCountPair in slotWarriors)
-                        _playerData.AddWarriors(warriorCountPair.Key, warriorCountPair.Value);
-                }
-            }
-
-            if (warriors != null)
-            {
-                foreach (List<KeyValuePair<WarriorModel, int>> slotWarriors in warriors)
-                {
-                    foreach (KeyValuePair<WarriorModel, int> warriorCountPair in slotWarriors)
-                        _playerData.RemoveWarrior(warriorCountPair.Key, warriorCountPair.Value);
-                }
-            }
-        }
 
         this.heroes = heroes;
         this.warriors = warriors;
 
-        UpdateSquadHeroesCount();
-        UpdateSquadWarriorCount();
+        UpdateStats();
         _isInitialized = true;
     }
 
-    private void UpdateSquadHeroesCount()
+    private void UpdateStats()
     {
+        _maxHealth = 0;
         _maxSquadWarriorCount = 0;
+        _currentSquadWarriorCount = 0;
         foreach (HeroController hero in heroes)
         {
             if (hero != null)
+            {
+                _maxHealth += hero.GetHp;
                 _maxSquadWarriorCount += hero.SquadCount;
+            }
         }
-    }
-
-    private void UpdateSquadWarriorCount()
-    {
-        _currentSquadWarriorCount = 0;
         foreach (List<KeyValuePair<WarriorModel, int>> warriorsList in warriors)
         {
             foreach (KeyValuePair<WarriorModel, int> warriorCount in warriorsList)
             {
+                _maxHealth += warriorCount.Key.GetBaseHp * warriorCount.Value;
                 _currentSquadWarriorCount += warriorCount.Value;
             }
         }
+        _currentHealth = _maxHealth;
     }
 
     private void CalculateWarriorCountForOneController()
@@ -267,7 +213,6 @@ public class SquadController : CharacterTaskRunner
                         Vector3 squadPosition = new Vector3(xStartPos + (activeViewCount * GameSettings.SquadLineXDistance), 0, zStartPos);
                         Debug.Log(squadPosition);
                         _controllerSquadPosPairs.Add(characterAnimController, squadPosition);
-                        //characterAnimController.transform.position = transform.position + transform.rotation * squadPosition;
                         characterAnimController.transform.position = transform.TransformPoint(squadPosition);
                         activeViewCount++;
                     }
@@ -356,7 +301,7 @@ public class SquadController : CharacterTaskRunner
             float effectiveSpeed = GameSettings.CharacterSpeed * accelerationFactor;
 
             float t = effectiveSpeed * Time.fixedDeltaTime / distance;
-            characterAnimController.transform.position = Vector3.Lerp(currentPosition, targetPosition,Mathf.Clamp01(t));
+            characterAnimController.transform.position = Vector3.Lerp(currentPosition, targetPosition, Mathf.Clamp01(t));
         }
         else
         {

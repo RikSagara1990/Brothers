@@ -9,19 +9,22 @@ public class TaskManager : MonoBehaviour
     private PlayerData _playerData;
     private SettlementController _settlementController;
     private ManagerTerrainGrid _managerTerrainGrid;
+    private UIManager _uiManager;
+    [Inject] private DiContainer _container;
 
 
     [Inject]
-    public void Construct(PlayerData playerData, SettlementController settlementController, ManagerTerrainGrid managerTerrainGrid)
+    public void Construct(PlayerData playerData, SettlementController settlementController, ManagerTerrainGrid managerTerrainGrid, UIManager uiManager)
     {
         _playerData = playerData;
         _settlementController = settlementController;
         _managerTerrainGrid = managerTerrainGrid;
+        _uiManager = uiManager;
     }
 
     public SquadWalkTask CreateSquadWalkTask(List<Vector3> path, SquadController squadController)
     {
-        SquadWalkTask task = new SquadWalkTask(path, squadController);
+        SquadWalkTask task = new SquadWalkTask(path, squadController, _uiManager);
         FileLogger.Log($"Create task : {task.GetLogInfo()}");
         squadController.transform.position = path[0];
         AddTask(task);
@@ -46,7 +49,7 @@ public class TaskManager : MonoBehaviour
         }
         Vector3 resourceBuildingExit = _settlementController.GetResourcesBuildingExit;
         List<Vector3> fromPath = _managerTerrainGrid.GetPathOnVectors(toPos, resourceBuildingExit, true);
-        ResourceTask task = new ResourceTask(path, workerController, resource, fromPath);
+        ResourceTask task = new ResourceTask(path, workerController, resource, _uiManager, fromPath);
         FileLogger.Log($"Create task : {task.GetLogInfo()}");
         AddTask(task);
         return task;
@@ -68,7 +71,7 @@ public class TaskManager : MonoBehaviour
             FileLogger.LogError($"You can't go to {gameObject.name}");
             return null;
         }
-        BuildTask task = new BuildTask(path, workerController, buildingController, level);
+        BuildTask task = new BuildTask(path, workerController, buildingController, level, _uiManager);
         FileLogger.Log($"Create task : {task.GetLogInfo()}");
         AddTask(task);
         return task;
@@ -76,7 +79,7 @@ public class TaskManager : MonoBehaviour
 
     public TrainTask CreateTrainTask(MilitaryYardComponent militaryYard, WarriorModel warriorModel, int count)
     {
-        TrainTask task = new TrainTask(_playerData, militaryYard, warriorModel, count);
+        TrainTask task = new TrainTask(_playerData, militaryYard, warriorModel, count, _uiManager);
         FileLogger.Log($"Create task : {task.GetLogInfo()}");
         AddTask(task);
         return task;

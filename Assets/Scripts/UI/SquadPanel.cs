@@ -1,0 +1,89 @@
+using System.Collections.Generic;
+using UnityEngine.UI;
+using UnityEngine;
+using GoldenBoy.Extension;
+using Zenject;
+
+public class SquadPanel : MonoBehaviour
+{
+    [SerializeField] private Button _button;
+    [SerializeField] private Image _healthImage;
+    [SerializeField] private Image _timeImage;
+    [SerializeField] private Image _stateImage;
+    [SerializeField] List<Image> _heroIcons = new();
+
+    private CameraManager _cameraManager;
+    private PlayerSquadController _squadController;
+
+    [Inject]
+    public void Construct(CameraManager cameraManager)
+    {
+        _cameraManager = cameraManager;
+        gameObject.SetActive(false);
+    }
+
+    public void Initialize(PlayerSquadController squad)
+    {
+        _squadController = squad;
+        _squadController.ChangeStateEvent += UpdateStateIcon;
+        gameObject.SetActive(true);
+
+        UpdateHeroIcons();
+        UpdateHealth();
+        _button.SetOnClick(() => _cameraManager.ShowPosition(_squadController.transform.position));
+    }
+
+    public void Disable()
+    {
+        _squadController.ChangeStateEvent -= UpdateStateIcon;
+        _squadController = null;
+        gameObject.SetActive(false);
+    }
+
+    private void UpdateHeroIcons()
+    {
+        for (int i = 0; i < _heroIcons.Count; i++)
+        {
+            if (_squadController.heroes.Count < i || _squadController.heroes[i] == null)
+            {
+                _heroIcons[i].gameObject.SetActive(false);
+            }
+            else
+            {
+                _heroIcons[i].gameObject.SetActive(true);
+                _heroIcons[i].sprite = _squadController.heroes[i].CharacterModel.GetIcon;
+            }
+        }
+    }
+
+    private void UpdateHealth()
+    {
+        _healthImage.fillAmount = _squadController.Health / _squadController.MaxHealth;
+    }
+
+    private void UpdateStateIcon(Sprite icon)
+    {
+        if (icon == null)
+        {
+            _stateImage.gameObject.SetActive(false);
+        }
+        else
+        {
+            _stateImage.gameObject.SetActive(true);
+            _stateImage.sprite = icon;
+        }
+    }
+
+    private void UpdateTime()
+    {
+        if (!_squadController.IsHaveTask())
+        {
+            _timeImage.fillAmount = 0;
+        }
+        else
+        {
+
+        }
+    }
+
+}

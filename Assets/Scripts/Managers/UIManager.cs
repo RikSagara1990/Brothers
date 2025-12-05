@@ -5,11 +5,13 @@ using Zenject;
 
 public class UIManager : MonoBehaviour
 {
+    [Header("Resource icons")]
     [SerializeField] private Sprite _woodIcon;
     [SerializeField] private Sprite _foodIcon;
     [SerializeField] private Sprite _copperIcon;
     [SerializeField] private Sprite _ironIcon;
     [SerializeField] private Sprite _goldIcon;
+    [Header("Profession icons")]
     [SerializeField] private Sprite _lumberjackIcon;
     [SerializeField] private Sprite _farmerIcon;
     [SerializeField] private Sprite _minerIcon;
@@ -17,11 +19,22 @@ public class UIManager : MonoBehaviour
     [SerializeField] private Sprite _doctorIcon;
     [SerializeField] private Sprite _builderIcon;
     [SerializeField] private Sprite _warriorIcon;
+    [Header("Action icons")]
+    [SerializeField] private Sprite _moveIcons;
+    [SerializeField] private Sprite _pickIcons;
+    [SerializeField] private Sprite _miningIcons;
+    [SerializeField] private Sprite _fightIcons;
+    [SerializeField] private Sprite _buildingIcons;
+    [Header("Squad stat icons")]
+    public Sprite HomeIcon;
+    public Sprite OutsideIcon;
+    [Space]
     public ManagerPanelPool ObjectPanelPool;
     public BuilldingPanel BuilldingPanel;
     public DialogPanel DialogPanel;
     public CharacterPanel CharacterPanel;
     public ActionPanel ActionPanel;
+    public List<SquadPanel> SquadPanels;
     private InputManager _inputManager;
     private List<Transform> _openedPanels = new();
 
@@ -67,6 +80,27 @@ public class UIManager : MonoBehaviour
                 return _doctorIcon;
             case Profession.Builder:
                 return _builderIcon;
+            default:
+                return null;
+        }
+    }
+
+    public Sprite GetActionSprite(ActionType action)
+    {
+        switch (action)
+        {
+            case ActionType.Move:
+                return _moveIcons;
+            case ActionType.Pick:
+                return _pickIcons;
+            case ActionType.Mining:
+                return _miningIcons;
+            case ActionType.Fight:
+                return _fightIcons;
+            case ActionType.Building:
+                return _buildingIcons;
+            case ActionType.SquadMovement:
+                return _moveIcons;
             default:
                 return null;
         }

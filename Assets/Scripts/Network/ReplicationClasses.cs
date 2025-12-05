@@ -1,14 +1,18 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Zenject;
 
 public class SquadWalkTask : ITask
 {
     private SquadController _squadController;
     private PathTrack _toPath;
-    public SquadWalkTask(List<Vector3> path, SquadController squadController)
+    private UIManager _uiManager;
+
+    public SquadWalkTask(List<Vector3> path, SquadController squadController, UIManager uiManager)
     {
         _squadController = squadController;
+        _uiManager = uiManager;
         _toPath = new(path, GameSettings.CharacterSpeed);
         _squadController.SetTask(this);
     }
@@ -66,6 +70,11 @@ public class SquadWalkTask : ITask
             _squadController.RemoveTask(this);
         }
     }
+
+    public Sprite GetIcon()
+    {
+        return _uiManager.GetActionSprite(ActionType.Move);
+    }
 }
 public class TrainTask : ITask
 {
@@ -74,7 +83,8 @@ public class TrainTask : ITask
     private int _count;
     private TimeStamp _tampStamp;
     private PlayerData _playerData;
-    public TrainTask(PlayerData playerData, MilitaryYardComponent militaryYard, WarriorModel warriorModel, int count)
+    private UIManager _uiManager;
+    public TrainTask(PlayerData playerData, MilitaryYardComponent militaryYard, WarriorModel warriorModel, int count, UIManager uiManager)
     {
         _militaryYard = militaryYard;
         _warriorModel = warriorModel;
@@ -84,6 +94,7 @@ public class TrainTask : ITask
         _tampStamp.StartTime = DateTime.UtcNow;
         int durationBySeconds = warriorModel.GetCost[ResourcesEnum.seconds] * count;
         _tampStamp.FinishTime = _tampStamp.StartTime.AddSeconds(durationBySeconds);
+        _uiManager = uiManager;
         militaryYard.SetTask(this);
     }
     public string GetLogInfo()
@@ -135,6 +146,11 @@ public class TrainTask : ITask
         _militaryYard.RemoveTask(this);
         _playerData.AddWarriors(_warriorModel, _count, _militaryYard);
     }
+
+    public Sprite GetIcon()
+    {
+        return _uiManager.GetProfessionSprite(Profession.Instructor);
+    }
 }
 
 public class BuildTask : ITask
@@ -144,13 +160,15 @@ public class BuildTask : ITask
     private BuildingController _buildingController;
     private DateTime _finishTime;
     private int _level;
-    public BuildTask(List<Vector3> path, CharacterTaskRunner worker, BuildingController buildingController, int level)
+    private UIManager _uiManager;
+    public BuildTask(List<Vector3> path, CharacterTaskRunner worker, BuildingController buildingController, int level, UIManager uiManager)
     {
         _runner = worker;
         _level = level;
         _buildingController = buildingController;
         _toPath = new(path, GameSettings.CharacterSpeed);
         _finishTime = _toPath.TimeStamp.FinishTime.AddSeconds(buildingController.GetUpdateTime());
+        _uiManager = uiManager;
         _buildingController.SetTask(this);
         _runner.SetTask(this);
     }
@@ -224,6 +242,11 @@ public class BuildTask : ITask
     {
         return $"#Building #{_buildingController.GetName}";
     }
+
+    public Sprite GetIcon()
+    {
+        return _uiManager.GetActionSprite(ActionType.Building);
+    }
 }
 
 public class ResourceTask : ITask
@@ -231,10 +254,12 @@ public class ResourceTask : ITask
     private PathTrack _toPath, _fromPath;
     private CharacterTaskRunner _runner;
     private ResourceObject _resource;
-    public ResourceTask(List<Vector3> path, CharacterTaskRunner worker, ResourceObject resource, List<Vector3> pathFrom = null)
+    private UIManager _uiManager;
+    public ResourceTask(List<Vector3> path, CharacterTaskRunner worker, ResourceObject resource, UIManager uiManager, List<Vector3> pathFrom = null)
     {
         _runner = worker;
         _resource = resource;
+        _uiManager = uiManager;
         _toPath = new(path, GameSettings.CharacterSpeed);
         DateTime miningFinishTime = _toPath.TimeStamp.FinishTime.AddSeconds(resource.MiningTime);
         List<Vector3> fromPathList;
@@ -336,6 +361,11 @@ public class ResourceTask : ITask
     public string GetNameUid()
     {
         return "ResourceExtraction";
+    }
+
+    public Sprite GetIcon()
+    {
+        return _uiManager.GetResourceSprite(_resource.Type);
     }
 }
 
