@@ -8,6 +8,7 @@ public class ManagerPanelPool : MonoBehaviour
     [SerializeField] List<ObjectPanel> _objectPanelPool = new();
     private bool _isInitialized;
     private List<IPanelObject> _panelObjects = new();
+    private List<IUpdatePanelPositionObject> _updatePositionPanels = new();
     private Dictionary<IPanelObject, ObjectPanel> _currentActivePanel = new();
     private CameraManager _cameraManager;
 
@@ -39,6 +40,14 @@ public class ManagerPanelPool : MonoBehaviour
         _isInitialized = true;
     }
 
+    public void AddPanelObject(IUpdatePanelPositionObject panelObject)
+    {
+        if(!_updatePositionPanels.Contains(panelObject))
+            _updatePositionPanels.Add(panelObject);
+
+        AddPanelObject(panelObject as IPanelObject);
+    }
+
     public void AddPanelObject(IPanelObject panelObject)
     {
         if (!gameObject.activeSelf)
@@ -54,7 +63,7 @@ public class ManagerPanelPool : MonoBehaviour
     private void UpdatePanel(IPanelObject panelObject)
     {
         if (panelObject.IsNeedShowPanel() && IsPanelInCameraView(panelObject))
-           SetActivePanel(panelObject);
+            SetActivePanel(panelObject);
     }
 
     private void UpdateAllPanels()
@@ -154,6 +163,14 @@ public class ManagerPanelPool : MonoBehaviour
         }
     }
 
+    public void RemovePanelObject(IUpdatePanelPositionObject panelObject)
+    {
+        if(_updatePositionPanels.Contains(panelObject))
+            _updatePositionPanels.Remove(panelObject);
+
+        RemovePanelObject(panelObject as IPanelObject);
+    }
+
     private void SetPanelPosition(ObjectPanel panel, Vector3 worldPosition)
     {
         Vector3 screenPosition = Camera.main.WorldToScreenPoint(worldPosition);
@@ -170,5 +187,19 @@ public class ManagerPanelPool : MonoBehaviour
     private void RemoveListeners()
     {
         _cameraManager.MovedCamera -= UpdateAllPanels;
+    }
+
+    private void FixedUpdate()
+    {
+        for (int i = 0; i < _updatePositionPanels.Count; i++)
+        {
+            IUpdatePanelPositionObject panelObject = _updatePositionPanels[i];
+            if (panelObject.IsNeedToUpdatePosition())
+            {
+                if (_currentActivePanel.ContainsKey(panelObject))
+                    SetPanelPosition(_currentActivePanel[panelObject], panelObject.GetPanelPosition());
+            }
+
+        }
     }
 }

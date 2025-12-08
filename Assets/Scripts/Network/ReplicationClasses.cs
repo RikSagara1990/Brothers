@@ -14,6 +14,7 @@ public class SquadWalkTask : ITask
         _squadController = squadController;
         _uiManager = uiManager;
         _toPath = new(path, GameSettings.CharacterSpeed);
+        _squadController.transform.position = path[0];
         _squadController.SetTask(this);
     }
 

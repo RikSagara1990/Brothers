@@ -402,7 +402,7 @@ public class ManagerTerrainGrid : MonoBehaviour
     public RuntimeNodeData GetNearestEmptyNode(Vector3 targetPosition, ObstaclesMask mask = null)
     {
         Vector2Int gridPos = Vector3ToGridPos(targetPosition);
-        RuntimeNodeData currentNode = _runtimeNodes[gridPos];
+        _runtimeNodes.TryGetValue(gridPos, out    RuntimeNodeData currentNode);
         if (currentNode == null)
             return null;
 
@@ -452,7 +452,7 @@ public class ManagerTerrainGrid : MonoBehaviour
         Vector2Int fromGridPos = Vector3ToGridPos(fromPosition);
         Vector2Int toGridPos = Vector3ToGridPos(toPosition);
 
-        if (!_runtimeNodes.ContainsKey(toGridPos))
+        if (!_runtimeNodes.ContainsKey(toGridPos) || !_runtimeNodes.ContainsKey(fromGridPos))
             return null;
 
         RuntimeNodeData fromNode = _runtimeNodes[fromGridPos];

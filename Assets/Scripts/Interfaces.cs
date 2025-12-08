@@ -39,6 +39,11 @@ public interface IPanelObject
     public Sprite GetPanelIcon();
 }
 
+public interface IUpdatePanelPositionObject : IInteractPanelObject
+{
+    public bool IsNeedToUpdatePosition();
+}
+
 public interface ITimerPanelObject : IPanelObject
 {
     public bool IsNeedToUpdate();

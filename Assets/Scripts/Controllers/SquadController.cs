@@ -15,6 +15,7 @@ public class SquadController : CharacterTaskRunner
     public int CurrentSquadWarriorCount => _currentSquadWarriorCount;
 
     [SerializeField] private CharacterAnimControllerPool characterAnimControllerPool;
+    [SerializeField] protected Transform _panelPosition;
 
     public List<HeroController> heroes = new();
     public List<List<KeyValuePair<WarriorModel, int>>> warriors = new();
@@ -31,8 +32,10 @@ public class SquadController : CharacterTaskRunner
     private Dictionary<WarriorModel, int> _currentWoundedWarriors = new();
     private Dictionary<CharacterAnimController, Vector3> _controllerSquadPosPairs = new();
     private int _warriorCountForOneCharacterAC;
+    private Vector3 _previousPosition;
     protected bool _active;
     protected bool _isInitialized;
+    protected bool _isMoving;
 
     #region CharacterTaskRunner
     public override void SetAction(ActionType actionType)
@@ -72,7 +75,7 @@ public class SquadController : CharacterTaskRunner
         _active = false;
     }
 
-    private void ShowView(Transform positionTr = null)
+    protected virtual void ShowView(Transform positionTr = null)
     {
         if (positionTr)
             transform.position = positionTr.position;
@@ -268,10 +271,18 @@ public class SquadController : CharacterTaskRunner
 
     private void FixedUpdate()
     {
+        UpdateMoving();
         foreach (CharacterAnimController characterLocalPos in _controllerSquadPosPairs.Keys)
         {
             UpdateCharacterPosition(characterLocalPos);
         }
+    }
+
+    private void UpdateMoving()
+    {
+        Vector3 currentPosition = transform.position;
+        _isMoving = currentPosition != _previousPosition;
+        _previousPosition = currentPosition;
     }
 
     private void UpdateCharacterPosition(CharacterAnimController characterAnimController)

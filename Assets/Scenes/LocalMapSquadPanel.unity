@@ -72930,6 +72930,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PlayerSquad (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 7747664446206380341, guid: ec09ce0c6fb41df4e98ad3f54042dbd5, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -92010,6 +92014,18 @@ PrefabInstance:
     - target: {fileID: 3230646689368885001, guid: ec09ce0c6fb41df4e98ad3f54042dbd5, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4597048305445709357, guid: ec09ce0c6fb41df4e98ad3f54042dbd5, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4597048305445709357, guid: ec09ce0c6fb41df4e98ad3f54042dbd5, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 4597048305445709357, guid: ec09ce0c6fb41df4e98ad3f54042dbd5, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 7747664446206380341, guid: ec09ce0c6fb41df4e98ad3f54042dbd5, type: 3}
       propertyPath: m_Name

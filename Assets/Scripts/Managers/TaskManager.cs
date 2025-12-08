@@ -26,7 +26,6 @@ public class TaskManager : MonoBehaviour
     {
         SquadWalkTask task = new SquadWalkTask(path, squadController, _uiManager);
         FileLogger.Log($"Create task : {task.GetLogInfo()}");
-        squadController.transform.position = path[0];
         AddTask(task);
         return task;
     }

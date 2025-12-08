@@ -4,27 +4,31 @@ using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
 
-public class PlayerSquadController : SquadController
+public class PlayerSquadController : SquadController, IUpdatePanelPositionObject
 {
     public event Action<Sprite> ChangeStateEvent;
     private PlayerData _playerData;
     private SettlementController _settlementController;
     private SquadPanel _squadPanel;
     private UIManager _uiManager;
+    private ManagerTerrainGrid _managerTerrainGrid;
+    private TaskManager _taskManager;
 
     [Inject]
-    public void Construct(SettlementController settlementController, PlayerData playerData, UIManager uiManager)
+    public void Construct(SettlementController settlementController, PlayerData playerData, UIManager uiManager, ManagerTerrainGrid managerTerrainGrid, TaskManager taskManager)
     {
         _playerData = playerData;
         _settlementController = settlementController;
         _uiManager = uiManager;
+        _managerTerrainGrid = managerTerrainGrid;
+        _taskManager = taskManager;
     }
 
     #region CharacterTaskRunner
     public override void RemoveTask(ITask task)
     {
         base.RemoveTask(task);
-        if (_settlementController.IsPointInBounds(transform.position))
+        if (_settlementController.IsPointInBounds(transform.position) || transform.position == _settlementController.characterBridgehead.transform.position)
         {
             HideView();
             ChangeStateEvent?.Invoke(_uiManager.HomeIcon);
@@ -47,6 +51,38 @@ public class PlayerSquadController : SquadController
             return _settlementController.characterBridgehead.transform.position;
     }
     #endregion CharacterTaskRunner
+
+    #region IUpdatePanelPositionObject
+    public void Interact()
+    {
+        if (IsHaveTask())
+            RemoveTask(_task);
+
+        List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(GetPosition(), _settlementController.characterBridgehead.transform.position, false);
+        _taskManager.CreateSquadWalkTask(path, this);
+    }
+
+    public bool IsNeedShowPanel()
+    {
+        return gameObject.activeSelf;
+    }
+
+    public Vector3 GetPanelPosition()
+    {
+        // Debug.LogError($"Squad pos : {transform.position}");
+        // Debug.LogError($"Panel pos : {_panelPosition.position}");
+        return _panelPosition.position;
+    }
+
+    public Sprite GetPanelIcon()
+    {
+        return _uiManager.HomeIcon;
+    }
+    public bool IsNeedToUpdatePosition()
+    {
+        return _isMoving;
+    }
+    #endregion IUpdatePanelPositionObject
 
     public override void SetTask(ITask task)
     {
@@ -100,7 +136,7 @@ public class PlayerSquadController : SquadController
         }
 
         base.Create(heroes, warriors);
-        Debug.LogError("create player squad");
+        FileLogger.Log($"Create player squad : {GetUID()}");
         SetSquadPanel();
     }
 
@@ -118,5 +154,18 @@ public class PlayerSquadController : SquadController
                 return;
             }
         }
+    }
+
+    protected override void HideView()
+    {
+        base.HideView();
+        _uiManager.ObjectPanelPool.RemovePanelObject(this);
+    }
+
+    protected override void ShowView(Transform positionTr = null)
+    {
+        Debug.LogError($"Show view , position : {positionTr} ");
+        base.ShowView(positionTr);
+        _uiManager.ObjectPanelPool.AddPanelObject(this);
     }
 }
