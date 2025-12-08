@@ -198,7 +198,9 @@ public class SquadController : CharacterTaskRunner
                 warriorsCount += warriorViewCount.Value;
             }
 
-            float xStartPos = 0 - (math.floor(GameSettings.SquadWarriorViewCountForSlot / 2) * GameSettings.SquadLineXDistance);
+            bool isEven =  warriorsCount % 2 == 0;
+            float xStartPos = isEven ? GameSettings.SquadLineXDistance / 2 : 0;
+            xStartPos = xStartPos - (math.floor(warriorsCount / 2) * GameSettings.SquadLineXDistance);
             float zStartPos = 0 - (i + 1) * GameSettings.SquadLineZDistance; //+ 1 - because heroes is first 
 
             _currentWarriorsCount.Add(new());
@@ -227,7 +229,14 @@ public class SquadController : CharacterTaskRunner
 
     private void SetHeroViews()
     {
-        float heroesXStartPos = 0 - (math.floor(heroes.Count / 2) * GameSettings.SquadLineXDistance);
+        int heroCount = 0;
+        foreach (HeroController hero in heroes)
+        {
+            if (hero != null)
+                heroCount++;
+        }
+
+        float heroesXStartPos = 0 - (math.floor(heroCount / 2) * GameSettings.SquadLineXDistance);
 
         for (int i = 0; i < GameSettings.SquadHeroCount && i < heroes.Count; i++)
         {
