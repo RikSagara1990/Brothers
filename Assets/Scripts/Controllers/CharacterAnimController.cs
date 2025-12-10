@@ -25,18 +25,11 @@ public class CharacterAnimController : MonoBehaviour
     public void Hide()
     {
         SetAction(ActionType.None);
+        StopMoving();
         _characterModel = null;
         if (_characterPool)
             _characterPool.DisableCharacterAnimController(this);
-    }
-
-    private void OnEnable()
-    {
-        if (_characterModel == null)
-        {
-            gameObject.SetActive(false);
-            return;
-        }
+        gameObject.SetActive(false);
     }
 
     public void Initialize(ICharacterModel characterModel, CharacterAnimControllerPool characterPool = null)

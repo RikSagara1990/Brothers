@@ -145,7 +145,13 @@ public class SettlementController : MonoBehaviour
             {
                 ICharacter character = _characterMoveToSettlement[i];
                 CharacterAnimController characterAnimController = _characterMoveToSettlement[i].GetCharacterViewController();
-                if (!characterAnimController.IsHaveMovingCoroutine)
+                if (!characterAnimController.gameObject.activeSelf)
+                {
+                    _characterMoveToSettlement.RemoveAt(i);
+                    i--;
+                    continue;
+                }
+                else if (!characterAnimController.IsHaveMovingCoroutine)
                 {
                     _characterMoveToSettlement.RemoveAt(i);
                     i--;
@@ -157,7 +163,13 @@ public class SettlementController : MonoBehaviour
             {
                 ICharacter character = _characterMoveToBridgehead[i];
                 CharacterAnimController characterAnimController = _characterMoveToBridgehead[i].GetCharacterViewController();
-                if (!characterAnimController.IsHaveMovingCoroutine)
+                if (!characterAnimController.gameObject.activeSelf)
+                {
+                    _characterMoveToBridgehead.RemoveAt(i);
+                    i--;
+                    continue;
+                }
+                else if (!characterAnimController.IsHaveMovingCoroutine)
                 {
                     _characterMoveToBridgehead.RemoveAt(i);
                     characterBridgehead.SetCharacter(character);
@@ -171,6 +183,9 @@ public class SettlementController : MonoBehaviour
 
     public void RemoveCharacterAsSettlement(ICharacter character)
     {
+        if (character == null)
+            return;
+
         _settlementViewResidents.Remove(character);
         CharacterAnimController characterAnimController = character.GetCharacterViewController();
         if (_characterMoveToSettlement.Contains(character))

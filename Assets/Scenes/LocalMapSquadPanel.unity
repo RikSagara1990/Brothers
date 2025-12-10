@@ -14517,6 +14517,7 @@ MonoBehaviour:
   _buildingIcons: {fileID: 21300000, guid: 4385eeec6389d76419bcbfab5a80e14f, type: 3}
   HomeIcon: {fileID: 21300000, guid: 76f8f5280b0139443b26fa228adaf782, type: 3}
   OutsideIcon: {fileID: 21300000, guid: 1d70c0df1bbaebe4eaade13e3b28a694, type: 3}
+  SquadReturnIcon: {fileID: 21300000, guid: 0084757812927cb449e7d25876449ca3, type: 3}
   ObjectPanelPool: {fileID: 2073597242}
   BuilldingPanel: {fileID: 437327364}
   DialogPanel: {fileID: 657815439}
@@ -92017,15 +92018,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4597048305445709357, guid: ec09ce0c6fb41df4e98ad3f54042dbd5, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -2
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4597048305445709357, guid: ec09ce0c6fb41df4e98ad3f54042dbd5, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 17
+      value: 16
       objectReference: {fileID: 0}
     - target: {fileID: 4597048305445709357, guid: ec09ce0c6fb41df4e98ad3f54042dbd5, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 2
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7747664446206380341, guid: ec09ce0c6fb41df4e98ad3f54042dbd5, type: 3}
       propertyPath: m_Name

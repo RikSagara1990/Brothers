@@ -1,29 +1,77 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using Zenject;
+
+public class SquadReturnTask : SquadWalkTask
+{
+    private CharacterBridgehead _characterBridgehead;
+    private PlayerSquadController _playerSquadController;
+    public SquadReturnTask(List<Vector3> path, PlayerSquadController squadController, UIManager uiManager, CharacterBridgehead characterBridgehead)
+        : base(path, squadController, uiManager)
+    {
+        _squadController = squadController;
+        _uiManager = uiManager;
+        _characterBridgehead = characterBridgehead;
+        _playerSquadController = squadController;
+        _toPath = new(path, GameSettings.CharacterSpeed);
+        _squadController.transform.position = path[0];
+        _squadController.SetTask(this);
+    }
+
+    public override string GetLogInfo()
+    {
+        return $"SquadReturn: {_squadController.GetUID()}";
+    }
+
+    public override string GetNameUid()
+    {
+        return $"SquadReturn";
+    }
+
+    public override Sprite GetIcon()
+    {
+        return _uiManager.SquadReturnIcon;
+    }
+
+    public override void UpdateTask()
+    {
+        if (IsFinished())
+            return;
+
+        if (!_toPath.IsFinished())
+        {
+            _squadController.SetPositionWithRotation(_toPath.GetCurrentPosition());
+            return;
+        }
+        else if (_squadController.IsHaveTask())
+        {
+            _squadController.transform.position = _characterBridgehead.transform.position;
+            _squadController.RemoveTask(this);
+            _playerSquadController.SetOnBridgehead();
+        }
+    }
+}
 
 public class SquadWalkTask : ITask
 {
-    private SquadController _squadController;
-    private PathTrack _toPath;
-    private UIManager _uiManager;
+    protected SquadController _squadController;
+    protected PathTrack _toPath;
+    protected UIManager _uiManager;
 
     public SquadWalkTask(List<Vector3> path, SquadController squadController, UIManager uiManager)
     {
         _squadController = squadController;
         _uiManager = uiManager;
         _toPath = new(path, GameSettings.CharacterSpeed);
-        _squadController.transform.position = path[0];
         _squadController.SetTask(this);
     }
 
-    public string GetLogInfo()
+    public virtual string GetLogInfo()
     {
         return $"SquadWalk: {_squadController.GetUID()}, ToPath: {_toPath.GetLogInfo()}. ";
     }
 
-    public string GetNameUid()
+    public virtual string GetNameUid()
     {
         return $"SquadWalk to {_toPath.Path[_toPath.Path.Count - 1]}";
     }
@@ -56,7 +104,7 @@ public class SquadWalkTask : ITask
         return !IsFinished();
     }
 
-    public void UpdateTask()
+    public virtual void UpdateTask()
     {
         if (IsFinished())
             return;
@@ -72,7 +120,7 @@ public class SquadWalkTask : ITask
         }
     }
 
-    public Sprite GetIcon()
+    public virtual Sprite GetIcon()
     {
         return _uiManager.GetActionSprite(ActionType.Move);
     }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GoldenBoy.Extension;
 using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
@@ -13,30 +14,26 @@ public class PlayerSquadController : SquadController, IUpdatePanelPositionObject
     private UIManager _uiManager;
     private ManagerTerrainGrid _managerTerrainGrid;
     private TaskManager _taskManager;
+    private CharacterBridgehead _characterBridgehead;
+    private bool _isOnBridgehead = true;
 
     [Inject]
     public void Construct(SettlementController settlementController, PlayerData playerData, UIManager uiManager, ManagerTerrainGrid managerTerrainGrid, TaskManager taskManager)
     {
         _playerData = playerData;
         _settlementController = settlementController;
+        _characterBridgehead = _settlementController.characterBridgehead;
         _uiManager = uiManager;
         _managerTerrainGrid = managerTerrainGrid;
         _taskManager = taskManager;
+        transform.position = _characterBridgehead.transform.position;
     }
 
     #region CharacterTaskRunner
     public override void RemoveTask(ITask task)
     {
         base.RemoveTask(task);
-        if (_settlementController.IsPointInBounds(transform.position) || transform.position == _settlementController.characterBridgehead.transform.position)
-        {
-            HideView();
-            ChangeStateEvent?.Invoke(_uiManager.HomeIcon);
-        }
-        else
-        {
-            ChangeStateEvent?.Invoke(_uiManager.OutsideIcon);
-        }
+        ChangeStateEvent?.Invoke(_uiManager.OutsideIcon);
     }
 
     public override Vector3 GetPosition()
@@ -48,18 +45,22 @@ public class PlayerSquadController : SquadController, IUpdatePanelPositionObject
             return transform.position;
 
         else
-            return _settlementController.characterBridgehead.transform.position;
+            return _characterBridgehead.transform.position;
     }
     #endregion CharacterTaskRunner
 
     #region IUpdatePanelPositionObject
     public void Interact()
     {
+        if (IsHaveTask() && _task.GetNameUid() == "SquadReturn")
+            return;
+
         if (IsHaveTask())
             RemoveTask(_task);
 
-        List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(GetPosition(), _settlementController.characterBridgehead.transform.position, false);
-        _taskManager.CreateSquadWalkTask(path, this);
+        List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(GetPosition(), _characterBridgehead.transform.position, false);
+        _taskManager.CreateSquadReturnTask(path, this);
+        StartCoroutine(Extensions.InvokeWithPause(() => _uiManager.ObjectPanelPool.RemovePanelObject(this)));
     }
 
     public bool IsNeedShowPanel()
@@ -69,14 +70,18 @@ public class PlayerSquadController : SquadController, IUpdatePanelPositionObject
 
     public Vector3 GetPanelPosition()
     {
-        // Debug.LogError($"Squad pos : {transform.position}");
-        // Debug.LogError($"Panel pos : {_panelPosition.position}");
         return _panelPosition.position;
     }
 
     public Sprite GetPanelIcon()
     {
-        return _uiManager.HomeIcon;
+        if (!IsHaveTask())
+            return _uiManager.SquadReturnIcon;
+
+        if (_task.GetNameUid() == "SquadReturn")
+            return _uiManager.OutsideIcon;
+
+        return _uiManager.SquadReturnIcon;
     }
     public bool IsNeedToUpdatePosition()
     {
@@ -100,7 +105,7 @@ public class PlayerSquadController : SquadController, IUpdatePanelPositionObject
         }
 
         if (!_isInitialized)
-            Create(heroes, warriors);
+            Create(heroes, slotsWarriors);
     }
 
     public override void Create(List<HeroController> heroes, List<List<KeyValuePair<WarriorModel, int>>> warriors = null)
@@ -116,9 +121,9 @@ public class PlayerSquadController : SquadController, IUpdatePanelPositionObject
                 }
             }
 
-            if (this.warriors.Count != 0)
+            if (this.slotsWarriors.Count != 0)
             {
-                foreach (List<KeyValuePair<WarriorModel, int>> slotWarriors in this.warriors)
+                foreach (List<KeyValuePair<WarriorModel, int>> slotWarriors in this.slotsWarriors)
                 {
                     foreach (KeyValuePair<WarriorModel, int> warriorCountPair in slotWarriors)
                         _playerData.AddWarriors(warriorCountPair.Key, warriorCountPair.Value);
@@ -156,15 +161,54 @@ public class PlayerSquadController : SquadController, IUpdatePanelPositionObject
         }
     }
 
+    public void SetOnBridgehead()
+    {
+        _isOnBridgehead = true;
+        HideView();
+        ChangeStateEvent?.Invoke(_uiManager.HomeIcon);
+    }
+
     protected override void HideView()
     {
         base.HideView();
         _uiManager.ObjectPanelPool.RemovePanelObject(this);
+
+        if (_isOnBridgehead)
+        {
+            foreach (HeroController hero in heroes)
+            {
+                if (hero != null)
+                    _characterBridgehead.SetHeroes(hero);
+            }
+
+
+            foreach (List<KeyValuePair<WarriorModel, int>> slotWarriors in slotsWarriors)
+            {
+                foreach (KeyValuePair<WarriorModel, int> warriors in slotWarriors)
+                    _characterBridgehead.SetWarriors(warriors);
+            }
+        }
     }
 
     protected override void ShowView(Transform positionTr = null)
     {
-        Debug.LogError($"Show view , position : {positionTr} ");
+        if (_isOnBridgehead)
+        {
+            foreach (HeroController hero in heroes)
+            {
+                if (hero != null)
+                    _characterBridgehead.RemoveHeroes(hero);
+            }
+
+            foreach (List<KeyValuePair<WarriorModel, int>> slotWarriors in slotsWarriors)
+            {
+                foreach (KeyValuePair<WarriorModel, int> warriorCountPair in slotWarriors)
+                    _characterBridgehead.RemoveCharacter(warriorCountPair);
+            }
+
+            _isOnBridgehead = false;
+        }
+
         base.ShowView(positionTr);
         _uiManager.ObjectPanelPool.AddPanelObject(this);
     }

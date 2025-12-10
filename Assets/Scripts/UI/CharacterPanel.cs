@@ -322,7 +322,7 @@ public class CharacterPanel : MonoBehaviour
     {
         _currentSquadController = squadController;
         SetHeroes(squadController.heroes);
-        SetWarriors(squadController.warriors);
+        SetWarriors(squadController.slotsWarriors);
     }
 
     private void SetHeroes(List<HeroController> heroes)

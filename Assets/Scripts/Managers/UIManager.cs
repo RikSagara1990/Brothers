@@ -28,6 +28,7 @@ public class UIManager : MonoBehaviour
     [Header("Squad stat icons")]
     public Sprite HomeIcon;
     public Sprite OutsideIcon;
+    public Sprite SquadReturnIcon;
     [Space]
     public ManagerPanelPool ObjectPanelPool;
     public BuilldingPanel BuilldingPanel;

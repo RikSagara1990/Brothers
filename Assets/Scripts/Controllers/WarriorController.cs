@@ -3,8 +3,8 @@ using Zenject;
 
 public class WarriorController : ICharacter
 {
+    public WarriorModel Model;
     [SerializeField] private CharacterAnimController _characterAnimController;
-    [SerializeField] private WarriorModel _warriorModel;
     public int Count;
 
     private CharacterAnimControllerPool _mainAnimControllerPool;
@@ -14,7 +14,7 @@ public class WarriorController : ICharacter
     public WarriorController(MainAnimControllerPool mainAnimControllerPool, WarriorModel warriorModel, int count, SettlementController settlementController)
     {
         _mainAnimControllerPool = mainAnimControllerPool;
-        _warriorModel = warriorModel;
+        Model = warriorModel;
         Count = count;
         _settlementController = settlementController;
         _characterBridgehead = settlementController.characterBridgehead;
@@ -22,16 +22,16 @@ public class WarriorController : ICharacter
 
     #region ICharacter
 
-    public ICharacterModel CharacterModel => _warriorModel;
-    public string UID => _warriorModel.UID;
-    public TypeBySquadTurn TypeBySquadTurn => _warriorModel.TypeBySquadTurn;
+    public ICharacterModel CharacterModel => Model;
+    public string UID => Model.UID;
+    public TypeBySquadTurn TypeBySquadTurn => Model.TypeBySquadTurn;
 
     public CharacterAnimController GetCharacterViewController()
     {
         if (_characterAnimController != null)
             return _characterAnimController;
 
-        _characterAnimController = _mainAnimControllerPool.GetCharacterAnimController(_warriorModel);
+        _characterAnimController = _mainAnimControllerPool.GetCharacterAnimController(Model);
         return _characterAnimController;
     }
 

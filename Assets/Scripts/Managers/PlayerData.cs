@@ -221,7 +221,7 @@ public class PlayerData : MonoBehaviour
 
         foreach (SquadController squadController in Squads)
         {
-            foreach (List<KeyValuePair<WarriorModel, int>> listKeyValuePairs in squadController.warriors)
+            foreach (List<KeyValuePair<WarriorModel, int>> listKeyValuePairs in squadController.slotsWarriors)
                 foreach (KeyValuePair<WarriorModel, int> keyValuePairs in listKeyValuePairs)
                     count += keyValuePairs.Value;
         }

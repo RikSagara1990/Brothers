@@ -8,7 +8,7 @@ public class CharacterBridgehead : MonoBehaviour
     [SerializeField] private List<CharacterAnimController> _characterAnimControllersPool = new();
     [SerializeField] private List<CharacterAnimController> _heroAnimControllersPool = new();
     private bool _isInitialized;
-    private Dictionary<TypeBySquadTurn, Dictionary<string, WarriorController>> _currentWarriorsByTypeUid = new();
+    private Dictionary<TypeBySquadTurn, Dictionary<WarriorModel, int>> _currentWarriorCountByType = new();
     private List<HeroController> _currentHeroController = new();
     private SettlementController _settlementController;
     private int _maxWarriorCount, _currentWarriorsCount;
@@ -55,24 +55,28 @@ public class CharacterBridgehead : MonoBehaviour
             SetWarriors(warriorController);
     }
 
-    public void RemoveCharacter(ICharacter character, int count)
+    public void RemoveCharacter(KeyValuePair<WarriorModel, int> warriors)
     {
-        if (!_currentWarriorsByTypeUid.ContainsKey(character.TypeBySquadTurn))
+        if (!_currentWarriorCountByType.ContainsKey(warriors.Key.TypeBySquadTurn))
             return;
 
-        Dictionary<string, WarriorController> currentWarriorsByType = _currentWarriorsByTypeUid[character.TypeBySquadTurn];
-        if (!currentWarriorsByType.ContainsKey(character.UID))
+        Dictionary<WarriorModel, int> currentWarriorsByType = _currentWarriorCountByType[warriors.Key.TypeBySquadTurn];
+        if (!currentWarriorsByType.ContainsKey(warriors.Key))
             return;
 
-        currentWarriorsByType[character.UID].Count -= count;
-        if (currentWarriorsByType[character.UID].Count < 1)
-            currentWarriorsByType.Remove(character.UID);
+        currentWarriorsByType[warriors.Key] -= warriors.Value;
+        _currentWarriorsCount -= warriors.Value;
+        if (currentWarriorsByType[warriors.Key] < 1)
+            currentWarriorsByType.Remove(warriors.Key);
 
         UpdateCharacterCount();
     }
 
-    private void SetHeroes(HeroController heroController)
+    public void SetHeroes(HeroController heroController)
     {
+        if(heroController == null)
+            return; 
+            
         if (_currentHeroController.Contains(heroController) || _currentHeroController.Count >= 3)
             return;
 
@@ -83,7 +87,12 @@ public class CharacterBridgehead : MonoBehaviour
     public void RemoveHeroes(HeroController heroController)
     {
         if (!_currentHeroController.Contains(heroController))
+        {
+            _settlementController.RemoveCharacterAsSettlement(heroController);
+            CharacterAnimController characterAnimController = heroController.GetCharacterViewController();
+            characterAnimController.Hide();
             return;
+        }
 
         _currentHeroController.Remove(heroController);
         UpdateHeros();
@@ -102,22 +111,45 @@ public class CharacterBridgehead : MonoBehaviour
     private void SetWarriors(WarriorController warriorController)
     {
         Debug.Log($"Set warriors in Bridgehead with uid {warriorController.UID} with count {warriorController.Count}");
-        if (!_currentWarriorsByTypeUid.ContainsKey(warriorController.TypeBySquadTurn))
+        if (!_currentWarriorCountByType.ContainsKey(warriorController.TypeBySquadTurn))
         {
-            _currentWarriorsByTypeUid.Add(warriorController.TypeBySquadTurn, new());
-            _currentWarriorsByTypeUid[warriorController.TypeBySquadTurn].Add(warriorController.UID, warriorController);
+            _currentWarriorCountByType.Add(warriorController.TypeBySquadTurn, new());
+            _currentWarriorCountByType[warriorController.TypeBySquadTurn].Add(warriorController.Model, warriorController.Count);
         }
 
         else
         {
-            Dictionary<string, WarriorController> currentWarriorsByType = _currentWarriorsByTypeUid[warriorController.TypeBySquadTurn];
-            if (currentWarriorsByType.ContainsKey(warriorController.UID))
-                currentWarriorsByType[warriorController.UID].Count += warriorController.Count;
+            Dictionary<WarriorModel, int> currentWarriorsByType = _currentWarriorCountByType[warriorController.TypeBySquadTurn];
+            if (currentWarriorsByType.ContainsKey(warriorController.Model))
+                currentWarriorsByType[warriorController.Model] += warriorController.Count;
             else
-                currentWarriorsByType.Add(warriorController.UID, warriorController);
+                currentWarriorsByType.Add(warriorController.Model, warriorController.Count);
         }
 
         _currentWarriorsCount += warriorController.Count;
+
+        UpdateCharacterCount();
+    }
+
+    public void SetWarriors(KeyValuePair<WarriorModel, int> warriorCountPair)
+    {
+        Debug.Log($"Set warriors in Bridgehead with uid {warriorCountPair.Key.UID} with count {warriorCountPair.Value}");
+        if (!_currentWarriorCountByType.ContainsKey(warriorCountPair.Key.TypeBySquadTurn))
+        {
+            _currentWarriorCountByType.Add(warriorCountPair.Key.TypeBySquadTurn, new());
+            _currentWarriorCountByType[warriorCountPair.Key.TypeBySquadTurn].Add(warriorCountPair.Key, warriorCountPair.Value);
+        }
+
+        else
+        {
+            Dictionary<WarriorModel, int> currentWarriorsByType = _currentWarriorCountByType[warriorCountPair.Key.TypeBySquadTurn];
+            if (currentWarriorsByType.ContainsKey(warriorCountPair.Key))
+                currentWarriorsByType[warriorCountPair.Key] += warriorCountPair.Value;
+            else
+                currentWarriorsByType.Add(warriorCountPair.Key, warriorCountPair.Value);
+        }
+
+        _currentWarriorsCount += warriorCountPair.Value;
 
         UpdateCharacterCount();
     }
@@ -129,18 +161,18 @@ public class CharacterBridgehead : MonoBehaviour
         int warriorsMaxCount = _currentWarriorsCount > _settlementController.towmComponent.GetMaxWarriorCount ? _currentWarriorsCount : _settlementController.towmComponent.GetMaxWarriorCount;
         foreach (TypeBySquadTurn typeBySquadTurn in Enum.GetValues(typeof(TypeBySquadTurn)))
         {
-            if (!_currentWarriorsByTypeUid.ContainsKey(typeBySquadTurn))
+            if (!_currentWarriorCountByType.ContainsKey(typeBySquadTurn))
                 continue;
 
-            foreach (WarriorController warriorController in _currentWarriorsByTypeUid[typeBySquadTurn].Values)
+            foreach (KeyValuePair<WarriorModel, int> warriorCountPair in _currentWarriorCountByType[typeBySquadTurn])
             {
-                int countViews = (int)Math.Ceiling((double)warriorController.Count / warriorsMaxCount * _characterAnimControllersPool.Count);
+                int countViews = (int)Math.Ceiling((double)warriorCountPair.Value / warriorsMaxCount * _characterAnimControllersPool.Count);
 
                 for (int i = 0; i < countViews; i++)
                 {
                     if (viewIndex < _characterAnimControllersPool.Count)
                     {
-                        _characterAnimControllersPool[viewIndex].Initialize(warriorController.CharacterModel);
+                        _characterAnimControllersPool[viewIndex].Initialize(warriorCountPair.Key);
                         viewIndex++;
                     }
                 }

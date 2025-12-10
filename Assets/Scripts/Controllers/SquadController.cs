@@ -18,9 +18,9 @@ public class SquadController : CharacterTaskRunner
     [SerializeField] protected Transform _panelPosition;
 
     public List<HeroController> heroes = new();
-    public List<List<KeyValuePair<WarriorModel, int>>> warriors = new();
+    public List<List<KeyValuePair<WarriorModel, int>>> slotsWarriors = new();
     public bool IsActive => _active;
-    public bool IsEmpty => heroes.Count == 0 && warriors.Count == 0;
+    public bool IsEmpty => heroes.Count == 0 && slotsWarriors.Count == 0;
     public int MaxHealth => _maxHealth;
     public int Health => _currentHealth;
 
@@ -71,6 +71,7 @@ public class SquadController : CharacterTaskRunner
         {
             characterAnimController.gameObject.SetActive(false);
         }
+        _controllerSquadPosPairs.Clear();
 
         _active = false;
     }
@@ -81,7 +82,7 @@ public class SquadController : CharacterTaskRunner
             transform.position = positionTr.position;
 
         SetHeroViews();
-        SetWarriorViews(warriors);
+        SetWarriorViews(slotsWarriors);
         gameObject.SetActive(true);
         _active = true;
     }
@@ -96,12 +97,12 @@ public class SquadController : CharacterTaskRunner
 
             uids += $"{heroes.IndexOf(hero)}:{hero.UID},";
         }
-        for (int i = 0; i < warriors.Count; i++)
+        for (int i = 0; i < slotsWarriors.Count; i++)
         {
-            if (warriors[i] == null)
+            if (slotsWarriors[i] == null)
                 continue;
             uids += $"slot{i}:";
-            foreach (KeyValuePair<WarriorModel, int> keyValuePair in warriors[i])
+            foreach (KeyValuePair<WarriorModel, int> keyValuePair in slotsWarriors[i])
                 uids += $"{keyValuePair.Key.UID} : {keyValuePair.Value},";
         }
         return uids;
@@ -132,7 +133,7 @@ public class SquadController : CharacterTaskRunner
         }
 
         if (!_isInitialized)
-            Create(heroes, warriors);
+            Create(heroes, slotsWarriors);
 
         ShowView();
     }
@@ -147,7 +148,7 @@ public class SquadController : CharacterTaskRunner
         }
 
         this.heroes = heroes;
-        this.warriors = warriors;
+        this.slotsWarriors = warriors;
 
         UpdateStats();
         _isInitialized = true;
@@ -166,7 +167,7 @@ public class SquadController : CharacterTaskRunner
                 _maxSquadWarriorCount += hero.SquadCount;
             }
         }
-        foreach (List<KeyValuePair<WarriorModel, int>> warriorsList in warriors)
+        foreach (List<KeyValuePair<WarriorModel, int>> warriorsList in slotsWarriors)
         {
             foreach (KeyValuePair<WarriorModel, int> warriorCount in warriorsList)
             {
@@ -179,7 +180,7 @@ public class SquadController : CharacterTaskRunner
 
     private void CalculateWarriorCountForOneController()
     {
-        _warriorCountForOneCharacterAC = _maxSquadWarriorCount / warriors.Count / GameSettings.SquadWarriorViewCountForSlot;
+        _warriorCountForOneCharacterAC = _maxSquadWarriorCount / slotsWarriors.Count / GameSettings.SquadWarriorViewCountForSlot;
     }
 
     private void SetWarriorViews(List<List<KeyValuePair<WarriorModel, int>>> warriors)
@@ -198,7 +199,7 @@ public class SquadController : CharacterTaskRunner
                 warriorsCount += warriorViewCount.Value;
             }
 
-            bool isEven =  warriorsCount % 2 == 0;
+            bool isEven = warriorsCount % 2 == 0;
             float xStartPos = isEven ? GameSettings.SquadLineXDistance / 2 : 0;
             xStartPos = xStartPos - (math.floor(warriorsCount / 2) * GameSettings.SquadLineXDistance);
             float zStartPos = 0 - (i + 1) * GameSettings.SquadLineZDistance; //+ 1 - because heroes is first 
@@ -244,14 +245,11 @@ public class SquadController : CharacterTaskRunner
                 return;
 
             heroes[i].GetCharacterViewController().Hide();
-            bool active = i < GameSettings.SquadHeroCount;
-            if (active)
-            {
-                CharacterAnimController characterAnimController = characterAnimControllerPool.GetCharacterAnimController(heroes[i].CharacterModel);
-                Vector3 pos = new Vector3(heroesXStartPos + i * GameSettings.SquadLineXDistance, 0, 0);
-                _controllerSquadPosPairs.Add(characterAnimController, pos);
-                characterAnimController.transform.position = transform.position + transform.rotation * pos;
-            }
+
+            CharacterAnimController characterAnimController = characterAnimControllerPool.GetCharacterAnimController(heroes[i].CharacterModel);
+            Vector3 pos = new Vector3(heroesXStartPos + i * GameSettings.SquadLineXDistance, 0, 0);
+            _controllerSquadPosPairs.Add(characterAnimController, pos);
+            characterAnimController.transform.position = transform.position + transform.rotation * pos;
         }
     }
 

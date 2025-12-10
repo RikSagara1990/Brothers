@@ -22,6 +22,14 @@ public class TaskManager : MonoBehaviour
         _uiManager = uiManager;
     }
 
+    public SquadReturnTask CreateSquadReturnTask(List<Vector3> path, PlayerSquadController squadController)
+    {
+        SquadReturnTask task = new SquadReturnTask(path, squadController, _uiManager, _settlementController.characterBridgehead);
+        FileLogger.Log($"Create task : {task.GetLogInfo()}");
+        AddTask(task);
+        return task;
+    }
+
     public SquadWalkTask CreateSquadWalkTask(List<Vector3> path, SquadController squadController)
     {
         SquadWalkTask task = new SquadWalkTask(path, squadController, _uiManager);
