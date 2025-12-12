@@ -4,7 +4,7 @@ using Unity.Mathematics;
 using UnityEngine;
 using Zenject;
 
-public class SquadController : CharacterTaskRunner, ISelectableObject, IInvisibleUpdatingPosButton
+public class SquadController : CharacterTaskRunner, IInvisibleUpdatingPosButton
 {
     class WarriorValues
     {
@@ -153,14 +153,11 @@ public class SquadController : CharacterTaskRunner, ISelectableObject, IInvisibl
 
     public void ToSelectObject()
     {
-        _uiManager.clickEffect.transform.position = _panelPosition.position;
-        _uiManager.clickEffect.SetActive(true);
+
     }
 
     public void UnselectObject()
     {
-        if (_uiManager.clickEffect.transform.position == _panelPosition.position)
-            _uiManager.clickEffect.SetActive(false);
     }
 
     #endregion ISelectableObject

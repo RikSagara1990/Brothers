@@ -10,13 +10,20 @@ public class ObjectSelectedPanel : MonoBehaviour
     [SerializeField] List<Button> _buttons;
     [SerializeField] List<Image> _buttonIcons;
     private ISelectableObject _selectableObject;
-
     private CameraManager _cameraManager;
 
     [Inject]
     public void Construct(CameraManager cameraManager)
     {
         _cameraManager = cameraManager;
+    }
+
+    public bool IsOpen(ISelectableObject selectableObject = null)
+    {
+        if (selectableObject == null)
+            return gameObject.activeSelf;
+
+        return selectableObject == _selectableObject;
     }
 
     public void Show(ISelectableObject selectableObject)
@@ -38,8 +45,8 @@ public class ObjectSelectedPanel : MonoBehaviour
 
     public void Hide()
     {
-        _selectableObject = null;
         _selectableObject.UnselectObject();
+        _selectableObject = null;
         gameObject.SetActive(false);
         RemoveListeners();
     }
@@ -51,9 +58,10 @@ public class ObjectSelectedPanel : MonoBehaviour
         {
             if (i < buttonDatas.Count)
             {
+                SelectablePanelButtonData buttonData = buttonDatas[i];
                 _buttons[i].gameObject.SetActive(true);
-                _buttons[i].SetOnClick(() => buttonDatas[i].Action.Invoke());
-                _buttonIcons[i].sprite = buttonDatas[i].Icon;
+                _buttons[i].SetOnClick(() => buttonData.Action.Invoke());
+                _buttonIcons[i].sprite = buttonData.Icon;
             }
             else
             {

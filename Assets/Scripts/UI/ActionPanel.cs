@@ -39,9 +39,8 @@ public class ActionPanel : MonoBehaviour
     }
     public void Show(Vector3 position)
     {
-        position.y += _uiManager.clickEffectYOffset;
-        _uiManager.clickEffect.transform.position = position;
-        _uiManager.clickEffect.SetActive(true);
+        _uiManager.ClickEffectSetPosition(position);
+        _uiManager.ClickEffectSetActive(true);
 
         _uiManager.SetOpenedPanel(transform);
         gameObject.SetActive(true);
@@ -69,7 +68,7 @@ public class ActionPanel : MonoBehaviour
     public void Show(SquadController squadController)
     {
         gameObject.SetActive(true);
-        _uiManager.clickEffect.SetActive(true);
+        _uiManager.ClickEffectSetActive(true);
         ShowSquad(squadController);
     }
 
@@ -157,12 +156,12 @@ public class ActionPanel : MonoBehaviour
     private void Hide()
     {
         gameObject.SetActive(false);
-        _uiManager.clickEffect.SetActive(false);
+        _uiManager.ClickEffectSetActive(false);
     }
 
     private void Close()
     {
-        _uiManager.clickEffect.SetActive(false);
+        _uiManager.ClickEffectSetActive(false);
         gameObject.SetActive(false);
         _uiManager.ClosePanel(transform);
     }

@@ -32,8 +32,8 @@ public class UIManager : MonoBehaviour
     public Sprite OutsideIcon;
     public Sprite SquadReturnIcon;
     [Header("Selected effect")]
-    public GameObject clickEffect;
-    public float clickEffectYOffset = 1f;
+    [SerializeField] private GameObject _clickEffect;
+    [SerializeField] private float _clickEffectYOffset = 1f;
     [Space]
     public ManagerPanelPool ObjectPanelPool;
     public BuilldingPanel BuilldingPanel;
@@ -138,5 +138,16 @@ public class UIManager : MonoBehaviour
         _openedPanels.Remove(panel);
         if (_openedPanels.Count < 1)
             _inputManager.SetState(GameState.Game);
+    }
+
+    public void ClickEffectSetActive(bool active)
+    {
+        _clickEffect.SetActive(active);
+    }
+
+    public void ClickEffectSetPosition(Vector3 position)
+    {
+        position.y += _clickEffectYOffset;
+        _clickEffect.transform.position = position;
     }
 }

@@ -6,12 +6,14 @@ using Zenject;
 
 public class ObjectPanel : MonoBehaviour
 {
+    [SerializeField] private Image _buttonImage;
     [SerializeField] private Image _timerFillImage;
     [SerializeField] private Image _resourceImage;
     [SerializeField] private TextMeshProUGUI _timerTMPro;
     [SerializeField] private TextMeshProUGUI _countTMPro;
     [SerializeField] private Button _button;
     [SerializeField] private RectTransform _rectTransform;
+    [SerializeField] private Color _buttonStandartColot;
 
     private ITimerPanelObject _timerPanelObject;
     private ICustomInteractPanel _customInteractPanel;
@@ -29,7 +31,11 @@ public class ObjectPanel : MonoBehaviour
     public void OnDisable()
     {
         if (_interactInvisibleButton != null)
+        {
             _cameraManager.ZoomChanged -= UpdateSize;
+            if (_uiManager.ObjectSelectedPanel.IsOpen(_interactInvisibleButton))
+                _uiManager.ObjectSelectedPanel.Hide();
+        }
     }
 
     public void Initialize(IPanelObject panelObject)
@@ -49,6 +55,7 @@ public class ObjectPanel : MonoBehaviour
         _timerPanelObject = timerPanelObject;
         _interactInvisibleButton = null;
 
+        _buttonImage.color = _buttonStandartColot;
         _resourceImage.gameObject.SetActive(true);
         _resourceImage.sprite = timerPanelObject.GetPanelIcon();
         _timerTMPro.text = "";
@@ -64,6 +71,7 @@ public class ObjectPanel : MonoBehaviour
         _customInteractPanel = null;
         _interactInvisibleButton = null;
 
+        _buttonImage.color = _buttonStandartColot;
         _timerFillImage.fillAmount = 0;
         _resourceImage.gameObject.SetActive(true);
         _resourceImage.sprite = interactPanelObject.GetPanelIcon();
@@ -80,6 +88,7 @@ public class ObjectPanel : MonoBehaviour
         _interactInvisibleButton = null;
         _customInteractPanel = customInteractPanel;
 
+        _buttonImage.color = _buttonStandartColot;
         _timerPanelObject = null;
         _timerFillImage.fillAmount = 0;
         _resourceImage.gameObject.SetActive(true);
@@ -93,17 +102,17 @@ public class ObjectPanel : MonoBehaviour
 
     private void Initialize(IInteractInvisibleButton interactInvisibleButton)
     {
-        Debug.LogError("set");
         _timerPanelObject = null;
         _customInteractPanel = null;
         _timerPanelObject = null;
         _interactInvisibleButton = interactInvisibleButton;
+        _buttonImage.color = Color.clear;
         _timerFillImage.fillAmount = 0;
         _resourceImage.gameObject.SetActive(false);
         _timerTMPro.text = "";
         _countTMPro.text = "";
         _button.enabled = true;
-        _button.SetOnClick(() => interactInvisibleButton.Interact());
+        _button.SetOnClick(() => _uiManager.ObjectSelectedPanel.Show(interactInvisibleButton));
         UpdateSize();
         _cameraManager.ZoomChanged += UpdateSize;
     }

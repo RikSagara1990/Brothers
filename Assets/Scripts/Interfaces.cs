@@ -60,7 +60,7 @@ public interface ITimerPanelObject : IPanelObject
     public Sprite GetPanelIcon();
 }
 
-public interface IInteractInvisibleButton : IPanelObject
+public interface IInteractInvisibleButton : IPanelObject , ISelectableObject
 {
     public void Interact();
     public Vector2 GetButtonSize();

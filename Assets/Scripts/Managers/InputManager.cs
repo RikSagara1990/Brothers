@@ -148,6 +148,9 @@ public class InputManager : MonoBehaviour
         int hitCount = Physics.RaycastNonAlloc(ray, hits, Mathf.Infinity, _terrainLayer);
         if (hitCount > 0)
         {
+            if (_uiManager.ObjectSelectedPanel.IsOpen())
+                _uiManager.ObjectSelectedPanel.Hide();
+
             ManagerTerrainGrid.RuntimeNodeData runtimeNode = _managerTerrainGrid.GetRuntimeNodeDataByVector3(hits[0].point);
             if (runtimeNode == null)
                 return;

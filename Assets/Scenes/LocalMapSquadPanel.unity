@@ -14586,8 +14586,8 @@ MonoBehaviour:
   HomeIcon: {fileID: 21300000, guid: 76f8f5280b0139443b26fa228adaf782, type: 3}
   OutsideIcon: {fileID: 21300000, guid: 1d70c0df1bbaebe4eaade13e3b28a694, type: 3}
   SquadReturnIcon: {fileID: 21300000, guid: 0084757812927cb449e7d25876449ca3, type: 3}
-  clickEffect: {fileID: 1885364743}
-  clickEffectYOffset: 1
+  _clickEffect: {fileID: 1885364743}
+  _clickEffectYOffset: 1
   ObjectPanelPool: {fileID: 2073597242}
   BuilldingPanel: {fileID: 437327364}
   DialogPanel: {fileID: 657815439}
