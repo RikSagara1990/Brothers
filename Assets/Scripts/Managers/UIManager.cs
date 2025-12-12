@@ -5,6 +5,8 @@ using Zenject;
 
 public class UIManager : MonoBehaviour
 {
+    [Header("CanvasUi")]
+    public RectTransform CanvasUiRectTr;
     [Header("Resource icons")]
     [SerializeField] private Sprite _woodIcon;
     [SerializeField] private Sprite _foodIcon;
@@ -29,6 +31,9 @@ public class UIManager : MonoBehaviour
     public Sprite HomeIcon;
     public Sprite OutsideIcon;
     public Sprite SquadReturnIcon;
+    [Header("Selected effect")]
+    public GameObject clickEffect;
+    public float clickEffectYOffset = 1f;
     [Space]
     public ManagerPanelPool ObjectPanelPool;
     public BuilldingPanel BuilldingPanel;
@@ -36,6 +41,7 @@ public class UIManager : MonoBehaviour
     public CharacterPanel CharacterPanel;
     public ActionPanel ActionPanel;
     public List<SquadPanel> SquadPanels;
+    public ObjectSelectedPanel ObjectSelectedPanel;
     private InputManager _inputManager;
     private List<Transform> _openedPanels = new();
 

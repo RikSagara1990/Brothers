@@ -5,25 +5,23 @@ using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
 
-public class PlayerSquadController : SquadController, IUpdatePanelPositionObject
+public class PlayerSquadController : SquadController
 {
     public event Action<Sprite> ChangeStateEvent;
     private PlayerData _playerData;
     private SettlementController _settlementController;
     private SquadPanel _squadPanel;
-    private UIManager _uiManager;
     private ManagerTerrainGrid _managerTerrainGrid;
     private TaskManager _taskManager;
     private CharacterBridgehead _characterBridgehead;
     private bool _isOnBridgehead = true;
 
     [Inject]
-    public void Construct(SettlementController settlementController, PlayerData playerData, UIManager uiManager, ManagerTerrainGrid managerTerrainGrid, TaskManager taskManager)
+    public void Construct(SettlementController settlementController, PlayerData playerData, ManagerTerrainGrid managerTerrainGrid, TaskManager taskManager)
     {
         _playerData = playerData;
         _settlementController = settlementController;
         _characterBridgehead = _settlementController.characterBridgehead;
-        _uiManager = uiManager;
         _managerTerrainGrid = managerTerrainGrid;
         _taskManager = taskManager;
         transform.position = _characterBridgehead.transform.position;
@@ -49,45 +47,23 @@ public class PlayerSquadController : SquadController, IUpdatePanelPositionObject
     }
     #endregion CharacterTaskRunner
 
-    #region IUpdatePanelPositionObject
-    public void Interact()
+    #region ISelectableObject
+
+    public override List<SelectablePanelButtonData> GetSelectableButtonData()
     {
-        if (IsHaveTask() && _task.GetNameUid() == "SquadReturn")
-            return;
-
-        if (IsHaveTask())
-            RemoveTask(_task);
-
-        List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(GetPosition(), _characterBridgehead.transform.position, false);
-        _taskManager.CreateSquadReturnTask(path, this);
-        StartCoroutine(Extensions.InvokeWithPause(() => _uiManager.ObjectPanelPool.RemovePanelObject(this)));
+        List<SelectablePanelButtonData> buttonDatas = new();
+        if (_task == null || _task.GetNameUid() != "SquadReturn")
+        {
+            buttonDatas.Add(new SelectablePanelButtonData
+            {
+                Icon = _uiManager.OutsideIcon,
+                Action = ToReturn
+            });
+        }
+        return buttonDatas;
     }
 
-    public bool IsNeedShowPanel()
-    {
-        return gameObject.activeSelf;
-    }
-
-    public Vector3 GetPanelPosition()
-    {
-        return _panelPosition.position;
-    }
-
-    public Sprite GetPanelIcon()
-    {
-        if (!IsHaveTask())
-            return _uiManager.SquadReturnIcon;
-
-        if (_task.GetNameUid() == "SquadReturn")
-            return _uiManager.OutsideIcon;
-
-        return _uiManager.SquadReturnIcon;
-    }
-    public bool IsNeedToUpdatePosition()
-    {
-        return _isMoving;
-    }
-    #endregion IUpdatePanelPositionObject
+    #endregion ISelectableObject
 
     public override void SetTask(ITask task)
     {
@@ -171,7 +147,6 @@ public class PlayerSquadController : SquadController, IUpdatePanelPositionObject
     protected override void HideView()
     {
         base.HideView();
-        _uiManager.ObjectPanelPool.RemovePanelObject(this);
 
         if (_isOnBridgehead)
         {
@@ -210,6 +185,18 @@ public class PlayerSquadController : SquadController, IUpdatePanelPositionObject
         }
 
         base.ShowView(positionTr);
-        _uiManager.ObjectPanelPool.AddPanelObject(this);
+    }
+
+    private void ToReturn()
+    {
+        if (IsHaveTask() && _task.GetNameUid() == "SquadReturn")
+            return;
+
+        if (IsHaveTask())
+            RemoveTask(_task);
+
+        List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(GetPosition(), _characterBridgehead.transform.position, false);
+        _taskManager.CreateSquadReturnTask(path, this);
+        StartCoroutine(Extensions.InvokeWithPause(() => _uiManager.ObjectPanelPool.RemovePanelObject(this)));
     }
 }

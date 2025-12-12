@@ -2,8 +2,9 @@ using System.Collections.Generic;
 using GoldenBoy.FileLogger;
 using Unity.Mathematics;
 using UnityEngine;
+using Zenject;
 
-public class SquadController : CharacterTaskRunner
+public class SquadController : CharacterTaskRunner, ISelectableObject, IInvisibleUpdatingPosButton
 {
     class WarriorValues
     {
@@ -16,6 +17,7 @@ public class SquadController : CharacterTaskRunner
 
     [SerializeField] private CharacterAnimControllerPool characterAnimControllerPool;
     [SerializeField] protected Transform _panelPosition;
+    [SerializeField] protected Transform _selectedPosition;
 
     public List<HeroController> heroes = new();
     public List<List<KeyValuePair<WarriorModel, int>>> slotsWarriors = new();
@@ -36,6 +38,13 @@ public class SquadController : CharacterTaskRunner
     protected bool _active;
     protected bool _isInitialized;
     protected bool _isMoving;
+    protected UIManager _uiManager;
+
+    [Inject]
+    public void Construct(UIManager uiManager)
+    {
+        _uiManager = uiManager;
+    }
 
     #region CharacterTaskRunner
     public override void SetAction(ActionType actionType)
@@ -74,6 +83,7 @@ public class SquadController : CharacterTaskRunner
         _controllerSquadPosPairs.Clear();
 
         _active = false;
+        _uiManager.ObjectPanelPool.RemovePanelObject(this);
     }
 
     protected virtual void ShowView(Transform positionTr = null)
@@ -85,6 +95,7 @@ public class SquadController : CharacterTaskRunner
         SetWarriorViews(slotsWarriors);
         gameObject.SetActive(true);
         _active = true;
+        _uiManager.ObjectPanelPool.AddPanelObject(this);
     }
 
     public override string GetUID()
@@ -122,6 +133,65 @@ public class SquadController : CharacterTaskRunner
     }
 
     #endregion CharacterTaskRunner
+
+    #region ISelectableObject
+
+    public bool IsNeedToUpdateSelectedPanelPosition()
+    {
+        return _isMoving;
+    }
+
+    public virtual List<SelectablePanelButtonData> GetSelectableButtonData()
+    {
+        return null;
+    }
+
+    public Vector3 GetSelectablePanelPosition()
+    {
+        return _panelPosition.position;
+    }
+
+    public void ToSelectObject()
+    {
+        _uiManager.clickEffect.transform.position = _panelPosition.position;
+        _uiManager.clickEffect.SetActive(true);
+    }
+
+    public void UnselectObject()
+    {
+        if (_uiManager.clickEffect.transform.position == _panelPosition.position)
+            _uiManager.clickEffect.SetActive(false);
+    }
+
+    #endregion ISelectableObject
+
+    #region IInteractInvisibleButton
+    public void Interact()
+    {
+        _uiManager.ObjectSelectedPanel.Show(this);
+    }
+
+    public Vector2 GetButtonSize()
+    {
+        return _selectedPosition.localScale;
+    }
+
+    public bool IsNeedShowPanel()
+    {
+        return gameObject.activeSelf;
+    }
+
+    public Vector3 GetPanelPosition()
+    {
+        return _selectedPosition.position;
+    }
+
+    public bool IsNeedToUpdatePosition()
+    {
+        return _isMoving;
+    }
+
+    #endregion IInteractInvisibleButton
 
     public virtual void OnEnable()
     {

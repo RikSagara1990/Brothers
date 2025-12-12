@@ -16,8 +16,6 @@ public class ActionPanel : MonoBehaviour
     [SerializeField] HorizontalLayoutGroup _contentSizeFitter;
     [SerializeField] HorizontalLayoutGroup _horizontalLayoutGroup;
     [SerializeField] Button _hideButton;
-    [SerializeField] GameObject _clickEffect;
-    [SerializeField] float _clickEffectYOffset = 1f;
     [Header("Squad panel")]
     [SerializeField] RectTransform _squadPanel;
     [SerializeField] Slider _squadSlider;
@@ -41,9 +39,10 @@ public class ActionPanel : MonoBehaviour
     }
     public void Show(Vector3 position)
     {
-        position.y += _clickEffectYOffset;
-        _clickEffect.transform.position = position;
-        _clickEffect.SetActive(true);
+        position.y += _uiManager.clickEffectYOffset;
+        _uiManager.clickEffect.transform.position = position;
+        _uiManager.clickEffect.SetActive(true);
+
         _uiManager.SetOpenedPanel(transform);
         gameObject.SetActive(true);
         _image.sprite = _walkSpite;
@@ -70,7 +69,7 @@ public class ActionPanel : MonoBehaviour
     public void Show(SquadController squadController)
     {
         gameObject.SetActive(true);
-        _clickEffect.SetActive(true);
+        _uiManager.clickEffect.SetActive(true);
         ShowSquad(squadController);
     }
 
@@ -158,12 +157,12 @@ public class ActionPanel : MonoBehaviour
     private void Hide()
     {
         gameObject.SetActive(false);
-        _clickEffect.SetActive(false);
+        _uiManager.clickEffect.SetActive(false);
     }
 
     private void Close()
     {
-        _clickEffect.SetActive(false);
+        _uiManager.clickEffect.SetActive(false);
         gameObject.SetActive(false);
         _uiManager.ClosePanel(transform);
     }

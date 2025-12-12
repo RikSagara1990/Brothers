@@ -32,14 +32,22 @@ public interface ITask : IGetLogInformation
     public Sprite GetIcon();
 }
 
+public interface ISelectableObject
+{
+    public bool IsNeedToUpdateSelectedPanelPosition();
+    public List<SelectablePanelButtonData> GetSelectableButtonData();
+    public Vector3 GetSelectablePanelPosition();
+    public void ToSelectObject();
+    public void UnselectObject();
+}
+
 public interface IPanelObject
 {
     public bool IsNeedShowPanel();
     public UnityEngine.Vector3 GetPanelPosition();
-    public Sprite GetPanelIcon();
 }
 
-public interface IUpdatePanelPositionObject : IInteractPanelObject
+public interface IInvisibleUpdatingPosButton : IInteractInvisibleButton
 {
     public bool IsNeedToUpdatePosition();
 }
@@ -49,11 +57,19 @@ public interface ITimerPanelObject : IPanelObject
     public bool IsNeedToUpdate();
     public void GetUpdateValue(out float progress, out string remainingTime);
     public string GetInitializeLabel();
+    public Sprite GetPanelIcon();
+}
+
+public interface IInteractInvisibleButton : IPanelObject
+{
+    public void Interact();
+    public Vector2 GetButtonSize();
 }
 
 public interface IInteractPanelObject : IPanelObject
 {
     public void Interact();
+    public Sprite GetPanelIcon();
 }
 
 public interface ICustomInteractPanel : IInteractPanelObject

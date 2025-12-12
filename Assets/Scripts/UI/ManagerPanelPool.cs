@@ -8,7 +8,7 @@ public class ManagerPanelPool : MonoBehaviour
     [SerializeField] List<ObjectPanel> _objectPanelPool = new();
     private bool _isInitialized;
     private List<IPanelObject> _panelObjects = new();
-    private List<IUpdatePanelPositionObject> _updatePositionPanels = new();
+    private List<IInvisibleUpdatingPosButton> _updatePositionPanels = new();
     private Dictionary<IPanelObject, ObjectPanel> _currentActivePanel = new();
     private CameraManager _cameraManager;
 
@@ -40,9 +40,9 @@ public class ManagerPanelPool : MonoBehaviour
         _isInitialized = true;
     }
 
-    public void AddPanelObject(IUpdatePanelPositionObject panelObject)
+    public void AddPanelObject(IInvisibleUpdatingPosButton panelObject)
     {
-        if(!_updatePositionPanels.Contains(panelObject))
+        if (!_updatePositionPanels.Contains(panelObject))
             _updatePositionPanels.Add(panelObject);
 
         AddPanelObject(panelObject as IPanelObject);
@@ -163,9 +163,9 @@ public class ManagerPanelPool : MonoBehaviour
         }
     }
 
-    public void RemovePanelObject(IUpdatePanelPositionObject panelObject)
+    public void RemovePanelObject(IInvisibleUpdatingPosButton panelObject)
     {
-        if(_updatePositionPanels.Contains(panelObject))
+        if (_updatePositionPanels.Contains(panelObject))
             _updatePositionPanels.Remove(panelObject);
 
         RemovePanelObject(panelObject as IPanelObject);
@@ -193,7 +193,7 @@ public class ManagerPanelPool : MonoBehaviour
     {
         for (int i = 0; i < _updatePositionPanels.Count; i++)
         {
-            IUpdatePanelPositionObject panelObject = _updatePositionPanels[i];
+            IInvisibleUpdatingPosButton panelObject = _updatePositionPanels[i];
             if (panelObject.IsNeedToUpdatePosition())
             {
                 if (_currentActivePanel.ContainsKey(panelObject))

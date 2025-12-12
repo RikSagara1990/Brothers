@@ -11,6 +11,8 @@ public class CameraManager : MonoBehaviour
     [SerializeField] private float _maxOrthographicSize = 20f;
 
     public event Action MovedCamera;
+    public event Action ZoomChanged;
+    private float _standartOrthographicSize;
 
     public Camera Camera => _camera;
 
@@ -18,6 +20,7 @@ public class CameraManager : MonoBehaviour
     {
         if (!_camera)
             _camera = Camera.main;
+        _standartOrthographicSize = _camera.orthographicSize;
     }
 
     public void HandleEdgeScrolling(Vector2 inputPos)
@@ -68,7 +71,13 @@ public class CameraManager : MonoBehaviour
             float newSize = _camera.orthographicSize + zoomDelta * Time.deltaTime;
             _camera.orthographicSize = Mathf.Clamp(newSize, _minOrthographicSize, _maxOrthographicSize);
             MovedCamera?.Invoke();
+            ZoomChanged?.Invoke();
         }
+    }
+
+    public float GetCurrentZoonFactor()
+    {
+        return _standartOrthographicSize / _camera.orthographicSize;
     }
 
     public Bounds GetCameraVisibleBounds()

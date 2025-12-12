@@ -75,6 +75,12 @@ public class CharacterTalk
     public List<string> UidTexts;
 }
 
+public class SelectablePanelButtonData
+{
+    public Sprite Icon;
+    public Action Action;
+}
+
 
 
 

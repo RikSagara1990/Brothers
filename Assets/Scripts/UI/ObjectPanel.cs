@@ -2,6 +2,7 @@ using GoldenBoy.Extension;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Zenject;
 
 public class ObjectPanel : MonoBehaviour
 {
@@ -10,9 +11,26 @@ public class ObjectPanel : MonoBehaviour
     [SerializeField] private TextMeshProUGUI _timerTMPro;
     [SerializeField] private TextMeshProUGUI _countTMPro;
     [SerializeField] private Button _button;
+    [SerializeField] private RectTransform _rectTransform;
 
     private ITimerPanelObject _timerPanelObject;
     private ICustomInteractPanel _customInteractPanel;
+    private IInteractInvisibleButton _interactInvisibleButton;
+    private CameraManager _cameraManager;
+    private UIManager _uiManager;
+
+    [Inject]
+    public void Construct(CameraManager cameraManager, UIManager uiManager)
+    {
+        _cameraManager = cameraManager;
+        _uiManager = uiManager;
+    }
+
+    public void OnDisable()
+    {
+        if (_interactInvisibleButton != null)
+            _cameraManager.ZoomChanged -= UpdateSize;
+    }
 
     public void Initialize(IPanelObject panelObject)
     {
@@ -22,11 +40,14 @@ public class ObjectPanel : MonoBehaviour
             Initialize(customInteractPanel);
         else if (panelObject is IInteractPanelObject interactPanelObject)
             Initialize(interactPanelObject);
+        else if (panelObject is IInteractInvisibleButton interactInvisibleButton)
+            Initialize(interactInvisibleButton);
     }
 
     private void Initialize(ITimerPanelObject timerPanelObject)
     {
         _timerPanelObject = timerPanelObject;
+        _interactInvisibleButton = null;
 
         _resourceImage.gameObject.SetActive(true);
         _resourceImage.sprite = timerPanelObject.GetPanelIcon();
@@ -34,25 +55,29 @@ public class ObjectPanel : MonoBehaviour
         _countTMPro.text = timerPanelObject.GetInitializeLabel();
         _timerFillImage.fillAmount = 0;
         _button.enabled = false;
+        _rectTransform.localScale = Vector2.one;
     }
 
-    private void Initialize(IInteractPanelObject timerPanelObject)
+    private void Initialize(IInteractPanelObject interactPanelObject)
     {
         _timerPanelObject = null;
         _customInteractPanel = null;
+        _interactInvisibleButton = null;
 
         _timerFillImage.fillAmount = 0;
         _resourceImage.gameObject.SetActive(true);
-        _resourceImage.sprite = timerPanelObject.GetPanelIcon();
+        _resourceImage.sprite = interactPanelObject.GetPanelIcon();
         _timerTMPro.text = "";
         _countTMPro.text = "";
         _button.enabled = true;
-        _button.SetOnClick(() => timerPanelObject.Interact());
+        _button.SetOnClick(() => interactPanelObject.Interact());
+        _rectTransform.localScale = Vector2.one;
     }
 
     private void Initialize(ICustomInteractPanel customInteractPanel)
     {
         _timerPanelObject = null;
+        _interactInvisibleButton = null;
         _customInteractPanel = customInteractPanel;
 
         _timerPanelObject = null;
@@ -63,6 +88,24 @@ public class ObjectPanel : MonoBehaviour
         _countTMPro.text = customInteractPanel.GetLabel();
         _button.enabled = true;
         _button.SetOnClick(() => customInteractPanel.Interact());
+        _rectTransform.localScale = Vector2.one;
+    }
+
+    private void Initialize(IInteractInvisibleButton interactInvisibleButton)
+    {
+        Debug.LogError("set");
+        _timerPanelObject = null;
+        _customInteractPanel = null;
+        _timerPanelObject = null;
+        _interactInvisibleButton = interactInvisibleButton;
+        _timerFillImage.fillAmount = 0;
+        _resourceImage.gameObject.SetActive(false);
+        _timerTMPro.text = "";
+        _countTMPro.text = "";
+        _button.enabled = true;
+        _button.SetOnClick(() => interactInvisibleButton.Interact());
+        UpdateSize();
+        _cameraManager.ZoomChanged += UpdateSize;
     }
 
     private void Update()
@@ -81,6 +124,15 @@ public class ObjectPanel : MonoBehaviour
         _timerPanelObject.GetUpdateValue(out float progress, out string remainingTime);
         _timerFillImage.fillAmount = progress;
         _timerTMPro.text = remainingTime;
+    }
+
+    private void UpdateSize()
+    {
+        float zoomFactor = _cameraManager.GetCurrentZoonFactor();
+        Vector3 canvasScale = _uiManager.CanvasUiRectTr.localScale;
+        Vector2 buttonSize = _interactInvisibleButton.GetButtonSize();
+
+        _rectTransform.localScale = buttonSize * canvasScale * zoomFactor;
     }
 
     private void UpdateLabel()

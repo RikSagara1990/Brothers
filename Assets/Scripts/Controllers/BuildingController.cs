@@ -223,8 +223,8 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
     {
         if (_buildingComponent == null || _task is BuildTask)
             return _gameSettings.buildingIcon;
-        if (_buildingComponent is IPanelObject panelObject)
-            return panelObject.GetPanelIcon();
+        if (_buildingComponent is IInteractPanelObject interactPanelObject)
+            return interactPanelObject.GetPanelIcon();
         return null;
     }
 
