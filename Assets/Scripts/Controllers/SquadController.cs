@@ -35,6 +35,7 @@ public class SquadController : CharacterTaskRunner, IInvisibleUpdatingPosButton
     private Dictionary<CharacterAnimController, Vector3> _controllerSquadPosPairs = new();
     private int _warriorCountForOneCharacterAC;
     private Vector3 _previousPosition;
+    private bool IsSelected;
     protected bool _active;
     protected bool _isInitialized;
     protected bool _isMoving;
@@ -153,11 +154,13 @@ public class SquadController : CharacterTaskRunner, IInvisibleUpdatingPosButton
 
     public void ToSelectObject()
     {
-
+        _uiManager.ClickEffectSetPosition(_selectedPosition.position);
+        _uiManager.ClickEffectSetActive(true);
     }
 
     public void UnselectObject()
     {
+        _uiManager.ClickEffectSetActive(false);
     }
 
     #endregion ISelectableObject
@@ -357,6 +360,14 @@ public class SquadController : CharacterTaskRunner, IInvisibleUpdatingPosButton
         Vector3 currentPosition = transform.position;
         _isMoving = currentPosition != _previousPosition;
         _previousPosition = currentPosition;
+
+        UpdateSelectedPosition();
+    }
+
+    private void UpdateSelectedPosition()
+    {
+        if (_uiManager.ObjectSelectedPanel.IsOpen(this))
+            _uiManager.ClickEffectSetPosition(_selectedPosition.position);
     }
 
     private void UpdateCharacterPosition(CharacterAnimController characterAnimController)

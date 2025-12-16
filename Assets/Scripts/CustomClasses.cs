@@ -29,6 +29,11 @@ public enum Profession
     None, Lumberjack, Farmer, Miner, Instructor, Doctor, Builder
 }
 
+public enum LootType
+{
+    Resources, Boost, War, Heroes, Workers
+}
+
 public enum GameState
 {
     Game, CutScene, UI

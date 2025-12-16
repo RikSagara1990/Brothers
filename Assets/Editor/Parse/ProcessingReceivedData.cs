@@ -51,6 +51,11 @@ public static class ProcessingReceivedData
                 WarriorModel.ParseData(tableRaw);
                 continue;
             }
+            else if (objTypeNames[i] == "Loots")
+            {
+                LootModel.ParseData(tableRaw);
+                continue;
+            }
 
             if (table.Count == 0)
                 continue;

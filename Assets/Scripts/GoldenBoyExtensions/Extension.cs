@@ -356,20 +356,24 @@ namespace GoldenBoy.Extension
 
         public static List<T> AdjustObjectCount<T>(List<T> objects, int desiredCount, T prefab = null, Transform parent = null) where T : Component
         {
-            if (objects == null)
-                objects = new List<T>();
+            List<T> returnObjects = new(objects);
 
             if (parent == null && objects.Count > 0)
                 parent = objects[0].transform.parent;
 
-            int currentCount = objects.Count;
+            int currentCount = returnObjects.Count;
 
             if (currentCount > desiredCount)
             {
                 for (int i = desiredCount; i < currentCount; i++)
                 {
-                    if (objects[i] != null)
-                        objects[i].gameObject.SetActive(false);
+                    if (returnObjects[i] != null)
+                    {
+                        returnObjects[i].gameObject.SetActive(false);
+                        returnObjects.RemoveAt(i);
+                        currentCount--;
+                        i--;
+                    }
                 }
             }
             else if (currentCount < desiredCount)
@@ -381,24 +385,24 @@ namespace GoldenBoy.Extension
                 if (objectPrefab == null)
                 {
                     Debug.LogError("Cannot create new objects - no prefab provided and no existing objects to copy!");
-                    return objects;
+                    return returnObjects;
                 }
 
                 for (int i = currentCount; i < desiredCount; i++)
                 {
                     T newObj = UnityEngine.Object.Instantiate(objectPrefab, parent);
                     newObj.gameObject.SetActive(true);
-                    objects.Add(newObj);
+                    returnObjects.Add(newObj);
                 }
             }
 
-            for (int i = 0; i < desiredCount && i < objects.Count; i++)
+            for (int i = 0; i < desiredCount && i < returnObjects.Count; i++)
             {
-                if (objects[i] != null)
-                    objects[i].gameObject.SetActive(true);
+                if (returnObjects[i] != null)
+                    returnObjects[i].gameObject.SetActive(true);
             }
 
-            return objects;
+            return returnObjects;
         }
 
         public static List<T> GetComponentsInChildrenOnly<T>(this Transform parent) where T : Component

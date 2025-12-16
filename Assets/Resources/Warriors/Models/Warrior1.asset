@@ -17,6 +17,7 @@ MonoBehaviour:
   _icon: {fileID: 21300000, guid: ca5509ef77c532447ab7c69000e977cb, type: 3}
   _rare: 0
   _class: 3
+  _rang: 1
   _buildingRequirementLevel: 1
   _baseAttack: 12
   _baseDef: 8
@@ -24,7 +25,7 @@ MonoBehaviour:
   _baseWeight: 80
   _cost:
     keys: 000000000100000005000000
-    values: 640000003200000001000000
+    values: 64000000320000001e000000
   _improveCost:
     keys: 000000000100000005000000
     values: 64000000320000001e000000

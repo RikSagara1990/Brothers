@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using GoldenBoy.Extension;
+using GoldenBoy.FileLogger;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Zenject;
+using static ManagerTerrainGrid;
 
 public class ActionPanel : MonoBehaviour
 {
@@ -28,14 +30,18 @@ public class ActionPanel : MonoBehaviour
     private TaskManager _taskManager;
     private ManagerTerrainGrid _managerTerrainGrid;
     private SquadController _squadController;
+    private SettlementController _settlementController;
+    private CameraManager _cameraManager;
 
     [Inject]
-    public void Construct(TaskManager taskManager, UIManager uiManager, PlayerData playerData, ManagerTerrainGrid managerTerrainGrid)
+    public void Construct(TaskManager taskManager, UIManager uiManager, PlayerData playerData, ManagerTerrainGrid managerTerrainGrid, SettlementController settlementController, CameraManager cameraManager)
     {
         _taskManager = taskManager;
         _uiManager = uiManager;
         _playerData = playerData;
         _managerTerrainGrid = managerTerrainGrid;
+        _settlementController = settlementController;
+        _cameraManager = cameraManager;
     }
     public void Show(Vector3 position)
     {
@@ -63,6 +69,44 @@ public class ActionPanel : MonoBehaviour
         {
             Close();
         });
+    }
+
+    public void Show(EnemySquadControllerer enemySquadControllerer)
+    {
+        // List<RuntimeNodeData> pathToPosition = _managerTerrainGrid.GetPathOnNodes(_settlementController.characterBridgehead.transform.position, enemySquadControllerer.transform.position, false);
+        // if (pathToPosition == null)
+        // {
+        //     FileLogger.LogError($"Path for {enemySquadControllerer.gameObject} is not found!");
+        //     return;
+        // }
+
+        // for (int i = 0; i < pathToPosition.Count; i++)
+        // {
+        //     if (pathToPosition[i].ObjectOnNode != null && pathToPosition[i].ObjectOnNode is EnemySquadControllerer enemySquad)
+        //     {
+        //         _cameraManager.ShowPosition(enemySquad.GetPanelPosition(), 1f);
+        //         return;
+        //     }
+        // }
+
+        // enemySquadControllerer.ToSelectObject();
+        // _uiManager.SetOpenedPanel(transform);
+        // gameObject.SetActive(true);
+
+        // _image.sprite = _attackSpite;
+        // _label.SetUid("ActionPanelAttack");
+        // ShowPlayerSquad();
+        // for (int i = 1; i < _buttons.Count; i++)
+        //     _buttons[i].gameObject.SetActive(false);
+        // _buttonLabels[0].SetUid("ActionPanelMarch");
+        // _buttonLabels[0].SetPreferredSize();
+        // _buttons[0].SetOnClick(() =>
+        // {
+        //     List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(_squadController.GetPosition(), position, false);
+        //     if (path != null && path.Count > 0)
+        //         _taskManager.CreateSquadWalkTask(path, _squadController);
+        //     Close();
+        // });
     }
 
     public void Show(SquadController squadController)

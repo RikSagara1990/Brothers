@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4a05cf0427c94b448d2479130d09f59, type: 3}
+  m_Name: loot_workerCard_epic
+  m_EditorClassIdentifier: 
+  _uid: loot_workerCard_epic
+  _uidName: WorkerCard_Name
+  _type: 4
+  _lootStr: WorkerEpic
+  _costType: 0
+  _costValue: 0
+  _sellerUid: Shop
+  _dropRate: 2

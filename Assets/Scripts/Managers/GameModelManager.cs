@@ -29,6 +29,7 @@ public static class GameModelManager
         PreloadModels<ResourceSpawnModel>(ResourceSpawnModel.PathToResources);
         PreloadModels<HeroModel>(HeroModel.PathToResources);
         PreloadModels<WarriorModel>(WarriorModel.PathToResources);
+        PreloadModels<LootModel>(LootModel.PathToResources);
         Debug.Log("All models preloaded successfully!");
     }
 

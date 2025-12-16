@@ -17,6 +17,7 @@ MonoBehaviour:
   _icon: {fileID: 21300000, guid: ca5509ef77c532447ab7c69000e977cb, type: 3}
   _rare: 2
   _class: 3
+  _rang: 7
   _buildingRequirementLevel: 25
   _baseAttack: 100
   _baseDef: 70

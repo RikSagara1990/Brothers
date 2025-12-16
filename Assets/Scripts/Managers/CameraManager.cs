@@ -1,5 +1,7 @@
 using System;
+using System.Collections;
 using UnityEngine;
+using Zenject;
 
 public class CameraManager : MonoBehaviour
 {
@@ -13,8 +15,15 @@ public class CameraManager : MonoBehaviour
     public event Action MovedCamera;
     public event Action ZoomChanged;
     private float _standartOrthographicSize;
+    private InputManager _inputManager;
 
     public Camera Camera => _camera;
+
+    [Inject]
+    public void Construct(InputManager inputManager)
+    {
+        _inputManager = inputManager;
+    }
 
     void Awake()
     {
@@ -88,11 +97,16 @@ public class CameraManager : MonoBehaviour
         return new Bounds(cameraCenter, cameraWorldSize);
     }
 
-    public void ShowPosition(Vector3 worldPosition)
+    public void ShowPosition(Vector3 worldPosition, float time = 0f)
     {
         if (_camera == null)
             return;
 
+        if (time != 0)
+        {
+            StartCoroutine(MovingCoroutine(worldPosition, time));
+            return;
+        }
         Vector3 cameraPos = _camera.transform.position;
 
         cameraPos.x = worldPosition.x;
@@ -100,6 +114,29 @@ public class CameraManager : MonoBehaviour
 
         _camera.transform.position = cameraPos;
         MovedCamera?.Invoke();
+    }
+
+    private IEnumerator MovingCoroutine(Vector3 worldPosition, float time)
+    {
+
+        _inputManager.SetState(GameState.CutScene);
+        Vector3 startPosition = _camera.transform.position;
+        Vector3 targetCameraPosition = new Vector3(worldPosition.x, startPosition.y, worldPosition.z);
+        float elapsedTime = 0f;
+
+        while (elapsedTime < time)
+        {
+            elapsedTime += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsedTime / time);
+
+            _camera.transform.position = Vector3.Lerp(startPosition, targetCameraPosition, t);
+
+            yield return null;
+        }
+
+        _camera.transform.position = targetCameraPosition;
+        MovedCamera?.Invoke();
+        _inputManager.SetLastState();
     }
 
 #if UNITY_EDITOR
