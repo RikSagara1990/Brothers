@@ -49,9 +49,15 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _FogSize: 1
+    - _Alpha: 0.7
+    - _Contrast: 2.4
+    - _Fade_value: -0.5
+    - _FogSize: 2
+    - _NoiseValue: 3.6
+    - _Speed: 0.2
     m_Colors:
-    - _Color: {r: 0.8207547, g: 0.8207547, b: 0.8207547, a: 0}
+    - _Color: {r: 0.22256301, g: 0.2830189, b: 0.18600926, a: 0}
+    - _Color_1: {r: 0.7735849, g: 0.7735849, b: 0.7735849, a: 0}
     - _FogSpeed: {r: 0, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
