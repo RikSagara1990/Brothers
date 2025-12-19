@@ -236,4 +236,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CustomOccupieNode
   _localOccupiedGridPositions:
-  - {x: -1, y: 0}
+  - {x: 0, y: 0}

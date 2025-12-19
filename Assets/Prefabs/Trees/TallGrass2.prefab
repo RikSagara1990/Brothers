@@ -134,7 +134,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CustomOccupieNode
   _localOccupiedGridPositions:
-  - {x: -1, y: 0}
+  - {x: 0, y: 0}
 --- !u!1 &8228656839285094400
 GameObject:
   m_ObjectHideFlags: 0
