@@ -2,6 +2,157 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+public class AttackTask : ITask
+{
+    private SquadController _attackingSquad;
+    private SquadController _defendingSquad;
+    private UIManager _uiManager;
+    private TimeStamp _tampStamp;
+    private BattleData _battleData;
+    private int _currentHpIndex;
+    public AttackTask(DateTime StartTime, SquadController attackingSquad, SquadController defendingSquad, UIManager uiManager, GameSettings gameSettings)
+    {
+        _attackingSquad = attackingSquad;
+        _defendingSquad = defendingSquad;
+        _uiManager = uiManager;
+        _tampStamp.StartTime = StartTime;
+        _battleData = gameSettings.CalculateBattle(attackingSquad, defendingSquad);
+        double fightDuraction = _battleData.HealthLog.Count * GameSettings.AttackTimeInSecond;
+        _tampStamp.FinishTime = _tampStamp.StartTime.AddSeconds(fightDuraction);
+    }
+
+    public Sprite GetIcon()
+    {
+        return _uiManager.GetActionSprite(ActionType.Fight);
+    }
+
+    public string GetLogInfo()
+    {
+        return $"AttackTask: {_attackingSquad.GetUID()} to {_defendingSquad.GetUID()}";
+    }
+
+    public string GetNameUid()
+    {
+        return "AttackTask";
+    }
+
+    public float GetProgress()
+    {
+        if (IsFinished()) return 1f;
+
+        DateTime currentTime = DateTime.UtcNow;
+        TimeSpan totalTime = _tampStamp.Duration;
+        TimeSpan elapsedTime = currentTime - _tampStamp.FinishTime;
+
+        return Mathf.Clamp01((float)(elapsedTime.TotalSeconds / totalTime.TotalSeconds));
+    }
+
+    public double GetRemainingTimeInSecond()
+    {
+        TimeSpan remaining = _tampStamp.FinishTime - DateTime.UtcNow;
+        return Math.Max(0, remaining.TotalSeconds);
+    }
+
+    private bool IsNeedChangeHealth()
+    {
+        DateTime currentTime = DateTime.UtcNow;
+        double fightDuraction = _currentHpIndex + 1 * GameSettings.AttackTimeInSecond;
+        return currentTime > _tampStamp.StartTime.AddSeconds(fightDuraction);
+    }
+
+    private void ShowChangeHelath()
+    {
+        DateTime currentTime = DateTime.UtcNow;
+        double pastSeconds = (currentTime - _tampStamp.StartTime).TotalSeconds;
+        _currentHpIndex = (int)(pastSeconds / GameSettings.AttackTimeInSecond);
+
+    }
+
+    public bool IsFinished()
+    {
+        DateTime currentTime = DateTime.UtcNow;
+        return currentTime >= _tampStamp.FinishTime && _battleData == null;
+    }
+
+    public bool IsNeedToUpdateTimerPanel()
+    {
+        return false;
+    }
+
+    public void UpdateTask()
+    {
+        if (IsFinished())
+            return;
+
+        if (IsNeedChangeHealth())
+            ShowChangeHelath();
+    }
+}
+
+// public class PlayerAttackTask : ITask
+// {
+//     private PlayerSquadController _playerSquad;
+//     private SquadController _defendingSquad;
+//     private SquadWalkTask _walkTask;
+//     private UIManager _uiManager;
+//     private TimeStamp _tampStamp;
+//     private BattleData _battleData;
+//     public PlayerAttackTask(PlayerSquadController playerSquad, SquadController defendingSquad, List<Vector3> path, UIManager uiManager, GameSettings gameSettings)
+//     {
+//         _uiManager = uiManager;
+//         _playerSquad = playerSquad;
+//         _defendingSquad = defendingSquad;
+//         _walkTask = new(path, playerSquad, _uiManager);
+//         _tampStamp = new TimeStamp();
+//         _tampStamp.StartTime = _walkTask.GetFinishTime();
+//         _battleData = gameSettings.CalculateBattle(playerSquad, defendingSquad)
+//         _tampStamp.FinishTime = _tampStamp.StartTime.AddSeconds(GameSettings.FightTimeInSecond);
+//     }
+
+//     public Sprite GetIcon()
+//     {
+//         if (!_walkTask.IsFinished())
+//             return _walkTask.GetIcon();
+
+//         return _uiManager.GetActionSprite(ActionType.Fight);
+//     }
+
+//     public string GetLogInfo()
+//     {
+//         return $"PlayerAttackTask: {_playerSquad.GetUID()} to {_defendingSquad.GetUID()} in ";
+//     }
+
+//     public string GetNameUid()
+//     {
+//         return "PlayerAttackTask";
+//     }
+
+//     public float GetProgress()
+//     {
+//         throw new NotImplementedException();
+//     }
+
+//     public double GetRemainingTimeInSecond()
+//     {
+//         throw new NotImplementedException();
+//     }
+
+//     public bool IsFinished()
+//     {
+//         throw new NotImplementedException();
+//     }
+
+//     public bool IsNeedToUpdateTimerPanel()
+//     {
+//         throw new NotImplementedException();
+//     }
+
+//     public void UpdateTask()
+//     {
+//         throw new NotImplementedException();
+//     }
+// }
+
 public class SquadReturnTask : SquadWalkTask
 {
     private CharacterBridgehead _characterBridgehead;
@@ -97,6 +248,11 @@ public class SquadWalkTask : ITask
     {
         DateTime currentTime = DateTime.UtcNow;
         return currentTime >= _toPath.TimeStamp.FinishTime && !_squadController.IsHaveTask();
+    }
+
+    public DateTime GetFinishTime()
+    {
+        return _toPath.TimeStamp.FinishTime;
     }
 
     public bool IsNeedToUpdateTimerPanel()

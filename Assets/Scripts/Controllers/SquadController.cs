@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using GoldenBoy.FileLogger;
 using Unity.Mathematics;
@@ -12,6 +13,7 @@ public class SquadController : CharacterTaskRunner, IInvisibleUpdatingPosButton
         public int Count;
         public List<CharacterAnimController> CharacterAnimControllers;
     }
+    public Action <int, int>ChangeHealthEvent;
     public int MaxSquadWarriorCount => _maxSquadWarriorCount;
     public int CurrentSquadWarriorCount => _currentSquadWarriorCount;
 
@@ -403,5 +405,11 @@ public class SquadController : CharacterTaskRunner, IInvisibleUpdatingPosButton
         {
             characterAnimController.transform.position = Vector3.MoveTowards(currentPosition, targetPosition, GameSettings.CharacterSpeed * Time.fixedDeltaTime);
         }
+    }
+
+    public void ChangeHealth(int Health)
+    {
+        _currentHealth = Health;
+        ChangeHealthEvent?.Invoke(_currentHealth, MaxHealth);
     }
 }

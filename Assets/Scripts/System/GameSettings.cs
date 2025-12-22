@@ -22,6 +22,7 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
     [SerializeField] private float heroTankDefHpCoefficient = 0.75f;
     [SerializeField] private float heroRangerAtkCoefficient = 0.75f;
     [SerializeField] private float heroSupportHPDefCoefficient = 0.5f;
+    [SerializeField] private int battleSurvivorsRate = 20;
     public static float CharacterSpeed = 9;
     public static float SquadSpeedMultiplier = 0.3f;
     public static int SquadHeroCount = 3;
@@ -35,6 +36,7 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
     public const float WorkerCommonModifier = 1f;
     public const float BuildingResourceUpdateTIme = 1f;
     public const int MaxWarriorsCount = 100000;
+    public const float AttackTimeInSecond = 0.3f;
 
     public int CalculateBuildingTime(int constructionTime, int buildingLevel)
     {
@@ -91,22 +93,22 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
         return heroModel.GetBaseSquadCount + (heroController.Level * squadHeroMultiplyCount) + classBonus;
     }
 
-    private float GetHeroRareMultiply(HeroModel heroModel, HeroController heroController)
+    private float GetHeroRareMultiply(HeroModel heroModel, int level)
     {
         switch (heroModel.GetRareType)
         {
             case RareType.rare:
-                return heroRareMultiply * heroController.Level;
+                return heroRareMultiply * level;
             case RareType.epic:
-                return heroEpicMultiply * heroController.Level;
+                return heroEpicMultiply * level;
             default:
-                return heroCommonMultiply * heroController.Level;
+                return heroCommonMultiply * level;
         }
     }
 
-    public int GetHeroAttackStat(HeroModel heroModel, HeroController heroController)
+    public int GetHeroAttackStat(HeroModel heroModel, int level)
     {
-        float rareMultiply = GetHeroRareMultiply(heroModel, heroController);
+        float rareMultiply = GetHeroRareMultiply(heroModel, level);
 
         float classCoefficient = 0f;
         if (heroModel.GetClass == HeroClass.Ranged)
@@ -115,9 +117,9 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
         return (int)(heroModel.GetBaseAttack * (rareMultiply + classCoefficient));
     }
 
-    public int GetHeroDefStat(HeroModel heroModel, HeroController heroController)
+    public int GetHeroDefStat(HeroModel heroModel, int level)
     {
-        float rareMultiply = GetHeroRareMultiply(heroModel, heroController);
+        float rareMultiply = GetHeroRareMultiply(heroModel, level);
 
         float classCoefficient = 0f;
         if (heroModel.GetClass == HeroClass.Tank)
@@ -128,9 +130,9 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
         return (int)(heroModel.GetBaseDef * (rareMultiply + classCoefficient));
     }
 
-    public int GetHeroHpStat(HeroModel heroModel, HeroController heroController)
+    public int GetHeroHpStat(HeroModel heroModel, int level)
     {
-        float rareMultiply = GetHeroRareMultiply(heroModel, heroController);
+        float rareMultiply = GetHeroRareMultiply(heroModel, level);
 
         float classCoefficient = 0f;
         if (heroModel.GetClass == HeroClass.Tank)
@@ -166,15 +168,15 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
                 pairsModelIconsCount.RemoveAt(i);
             }
         }
-        
-        while (allWarriorIconsCount > GameSettings.SquadWarriorViewCountForSlot) 
+
+        while (allWarriorIconsCount > GameSettings.SquadWarriorViewCountForSlot)
         {
             int extraIconCount = allWarriorIconsCount - GameSettings.SquadWarriorViewCountForSlot;
             for (int i = pairsModelIconsCount.Count - 1; i > -1 && allWarriorIconsCount > GameSettings.SquadWarriorViewCountForSlot; i--)
             {
                 if (pairsModelIconsCount[i].Value == 1)
                     continue;
-        
+
                 KeyValuePair<WarriorModel, int> pairModelIconsCount = pairsModelIconsCount[i];
                 pairsModelIconsCount[i] = new KeyValuePair<WarriorModel, int>(pairModelIconsCount.Key, pairModelIconsCount.Value - 1);
                 allWarriorIconsCount -= 1;
@@ -182,5 +184,81 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
         }
 
         return pairsModelIconsCount;
+    }
+
+    public static float GetWarriorAttackMultiply(TypeBySquadTurn attackingType, TypeBySquadTurn defendingType)
+    {
+        if (attackingType == TypeBySquadTurn.Tank && defendingType == TypeBySquadTurn.Ranged)
+            return 1.5f;
+        else if (attackingType == TypeBySquadTurn.Ranged && defendingType == TypeBySquadTurn.Assault)
+            return 1.6f;
+        else if (attackingType == TypeBySquadTurn.Assault && defendingType == TypeBySquadTurn.Tank)
+            return 1.4f;
+
+        return 1f;
+    }
+
+    public BattleData CalculateBattle(SquadController attackingSquad, SquadController defendingSquad)
+    {
+        BattleSquadValue attackingSquadValue = new(attackingSquad, this);
+        BattleSquadValue defendingSquadValue = new(defendingSquad, this);
+        BattleData battleData = new();
+
+        int currentSlotTurn = 0;
+        int maxSlotIndex = 2; //3 heroes and 3 warrior slots
+        BattleSquadValue currentSquadTurn = attackingSquadValue;
+        BattleSquadValue winner = null;
+        while (winner == null)
+        {
+            if (currentSquadTurn == attackingSquadValue)
+            {
+                attackingSquadValue.ToAttack(defendingSquadValue, currentSlotTurn);
+                battleData.HealthLog.Add(defendingSquadValue.Health);
+                currentSquadTurn = defendingSquadValue;
+
+                if (defendingSquadValue.IsDefeat)
+                    winner = attackingSquadValue;
+            }
+            else
+            {
+                defendingSquadValue.ToAttack(attackingSquadValue, currentSlotTurn);
+                battleData.HealthLog.Add(defendingSquadValue.Health);
+                currentSlotTurn++;
+                currentSquadTurn = attackingSquadValue;
+
+                if (currentSlotTurn > maxSlotIndex)
+                    currentSlotTurn = 0;
+
+                if (attackingSquadValue.IsDefeat)
+                    winner = defendingSquadValue;
+            }
+        }
+
+
+        battleData.SurvivorsCharactersAttackingSquad = new();
+        foreach (BattleSlot battleSlot in attackingSquadValue.slotWarriorValuePair)
+        {
+            List<KeyValuePair<string, int>> survivorsCharacterCount = new();
+            foreach (BattleWarriorValue battleWarriorValue in battleSlot.WarriorsSlot)
+                survivorsCharacterCount.Add(new(battleWarriorValue.warriorModel.UID, battleWarriorValue.Count));
+            if (battleSlot.BattleHeroValue != null && battleSlot.BattleHeroValue.Health > 0)
+                survivorsCharacterCount.Add(new(battleSlot.BattleHeroValue.heroModel.UID, 1));
+
+            battleData.SurvivorsCharactersAttackingSquad.Add(survivorsCharacterCount);
+        }
+
+        battleData.SurvivorsCharactersDefendingSquad = new();
+        foreach (BattleSlot battleSlot in defendingSquadValue.slotWarriorValuePair)
+        {
+            List<KeyValuePair<string, int>> survivorsCharacterCount = new();
+            foreach (BattleWarriorValue battleWarriorValue in battleSlot.WarriorsSlot)
+                survivorsCharacterCount.Add(new(battleWarriorValue.warriorModel.UID, battleWarriorValue.Count));
+            if (battleSlot.BattleHeroValue != null && battleSlot.BattleHeroValue.Health > 0)
+                survivorsCharacterCount.Add(new(battleSlot.BattleHeroValue.heroModel.UID, 1));
+
+            battleData.SurvivorsCharactersDefendingSquad.Add(survivorsCharacterCount);
+        }
+
+        return battleData;
     }
 }

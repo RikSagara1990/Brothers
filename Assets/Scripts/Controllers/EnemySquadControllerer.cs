@@ -19,7 +19,6 @@ public class EnemySquadControllerer : SquadController
     }
     [SerializeField] private List<HeroValue> heroValues;
     [SerializeField] private List<List<WarriorValue>> warriorValues = new(3);
-
     private GameSettings _gameSettings;
 
     [Inject]

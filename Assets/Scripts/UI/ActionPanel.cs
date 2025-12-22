@@ -18,6 +18,7 @@ public class ActionPanel : MonoBehaviour
     [SerializeField] HorizontalLayoutGroup _contentSizeFitter;
     [SerializeField] HorizontalLayoutGroup _horizontalLayoutGroup;
     [SerializeField] Button _hideButton;
+    [SerializeField] float _standartSize = 510f;
     [Header("Squad panel")]
     [SerializeField] RectTransform _squadPanel;
     [SerializeField] Slider _squadSlider;
@@ -25,6 +26,15 @@ public class ActionPanel : MonoBehaviour
     [SerializeField] Button _squadLeftArrow, _squadRightArrow, _squadButton;
     [SerializeField] List<Image> _squadHeroIcons;
     [SerializeField] GameObject _squadCreate;
+    [Header("Enemy panel")]
+    [SerializeField] GameObject _enemyPanel;
+    [SerializeField] List<Image> _enemyHeroes;
+    [SerializeField] List<TextMeshProUGUI> _enemyHeroLevels;
+    [SerializeField] List<List<Image>> _enemyWarriors;
+    [SerializeField] List<TextMeshProUGUI> _enemyWarriorCounts;
+    [Header("Loot panel")]
+    [SerializeField] RectTransform _lootPanel;
+    [SerializeField] List<LootPanel> _loots;
     private UIManager _uiManager;
     private PlayerData _playerData;
     private TaskManager _taskManager;
@@ -50,6 +60,9 @@ public class ActionPanel : MonoBehaviour
 
         _uiManager.SetOpenedPanel(transform);
         gameObject.SetActive(true);
+        _enemyPanel.gameObject.SetActive(false);
+        _lootPanel.gameObject.SetActive(false);
+        _image.gameObject.SetActive(true);
         _image.sprite = _walkSpite;
         _label.SetUid("ActionPanelMarch");
         ShowPlayerSquad();
@@ -71,42 +84,87 @@ public class ActionPanel : MonoBehaviour
         });
     }
 
-    public void Show(EnemySquadControllerer enemySquadControllerer)
+    public void Show(EnemySquadControllerer enemySquadController)
     {
-        // List<RuntimeNodeData> pathToPosition = _managerTerrainGrid.GetPathOnNodes(_settlementController.characterBridgehead.transform.position, enemySquadControllerer.transform.position, false);
-        // if (pathToPosition == null)
-        // {
-        //     FileLogger.LogError($"Path for {enemySquadControllerer.gameObject} is not found!");
-        //     return;
-        // }
+        List<RuntimeNodeData> pathToPosition = _managerTerrainGrid.GetPathOnNodes(_settlementController.characterBridgehead.transform.position, enemySquadController.transform.position);
+        if (pathToPosition == null)
+        {
+            FileLogger.LogError($"Path for {enemySquadController.gameObject} is not found!");
+            return;
+        }
 
-        // for (int i = 0; i < pathToPosition.Count; i++)
-        // {
-        //     if (pathToPosition[i].ObjectOnNode != null && pathToPosition[i].ObjectOnNode is EnemySquadControllerer enemySquad)
-        //     {
-        //         _cameraManager.ShowPosition(enemySquad.GetPanelPosition(), 1f);
-        //         return;
-        //     }
-        // }
+        for (int i = 0; i < pathToPosition.Count; i++)
+        {
+            if (pathToPosition[i].ObjectOnNode != null && pathToPosition[i].ObjectOnNode is EnemySquadControllerer enemySquad)
+            {
+                _cameraManager.ShowPosition(enemySquad.GetPanelPosition(), 1f);
+                return;
+            }
+        }
 
-        // enemySquadControllerer.ToSelectObject();
-        // _uiManager.SetOpenedPanel(transform);
-        // gameObject.SetActive(true);
+        List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(pathToPosition, enemySquadController.transform.position, false);
+        enemySquadController.ToSelectObject();
+        _uiManager.SetOpenedPanel(transform);
+        gameObject.SetActive(true);
+        _image.gameObject.SetActive(false);
+        _label.SetUid("");
+        ShowEnemySquad(enemySquadController);
+        ShowPlayerSquad();
+        //add loots
+        for (int i = 1; i < _buttons.Count; i++)
+            _buttons[i].gameObject.SetActive(false);
+        _buttonLabels[0].SetUid("ActionPanelMarch");
+        _buttonLabels[0].SetPreferredSize();
+        _buttons[0].SetOnClick(() =>
+        {
+            _taskManager.CreateSquadWalkTask(path, _squadController);
+            Close();
+        });
+    }
 
-        // _image.sprite = _attackSpite;
-        // _label.SetUid("ActionPanelAttack");
-        // ShowPlayerSquad();
-        // for (int i = 1; i < _buttons.Count; i++)
-        //     _buttons[i].gameObject.SetActive(false);
-        // _buttonLabels[0].SetUid("ActionPanelMarch");
-        // _buttonLabels[0].SetPreferredSize();
-        // _buttons[0].SetOnClick(() =>
-        // {
-        //     List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(_squadController.GetPosition(), position, false);
-        //     if (path != null && path.Count > 0)
-        //         _taskManager.CreateSquadWalkTask(path, _squadController);
-        //     Close();
-        // });
+    private void ShowEnemySquad(EnemySquadControllerer enemySquadController)
+    {
+        _enemyPanel.SetActive(true);
+        for (int i = 0; i < _enemyHeroes.Count; i++)
+        {
+            HeroController heroController = enemySquadController.heroes[i];
+            if (heroController == null)
+            {
+                _enemyHeroes[i].gameObject.SetActive(false);
+                _enemyHeroLevels[i].text = "";
+            }
+            else
+            {
+                _enemyHeroes[i].gameObject.SetActive(true);
+                _enemyHeroes[i].sprite = heroController.CharacterModel.GetIcon;
+                _enemyHeroLevels[i].text = heroController.Level.ToString();
+            }
+        }
+        for (int i = 0; i < _enemyWarriors.Count; i++)
+        {
+            List<Image> enemyWarriorSlot = _enemyWarriors[i];
+            List<KeyValuePair<WarriorModel, int>> slotWarriors = enemySquadController.slotsWarriors[i];
+            int warriorCount = 0;
+            for (int x = 0; x < enemyWarriorSlot.Count; x++)
+            {
+                if (slotWarriors.Count > x)
+                {
+                    enemyWarriorSlot[x].gameObject.SetActive(true);
+                    enemyWarriorSlot[x].sprite = slotWarriors[x].Key.GetIcon;
+                    warriorCount += slotWarriors[x].Value;
+                }
+                else
+                {
+                    enemyWarriorSlot[x].gameObject.SetActive(false);
+                }
+            }
+            _enemyWarriorCounts[i].text = warriorCount > 0 ? warriorCount.ToString() : "";
+        }
+    }
+
+    private void ShowLoots()
+    {
+        
     }
 
     public void Show(SquadController squadController)
@@ -194,6 +252,7 @@ public class ActionPanel : MonoBehaviour
         _contentSizeFitter.CalculateLayoutInputHorizontal();
         Vector2 size = _rectTransform.sizeDelta;
         size.x = _squadPanel.gameObject.activeSelf ? _squadPanel.sizeDelta.x : _horizontalLayoutGroup.preferredWidth;
+        size.y = _standartSize +  (_lootPanel.gameObject.activeSelf ? _lootPanel.sizeDelta.y : 0);
         _rectTransform.sizeDelta = size;
     }
 

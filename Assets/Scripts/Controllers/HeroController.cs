@@ -30,9 +30,9 @@ public class HeroController : ICharacter
 
     private void UpdateStats()
     {
-        _attack = _gameSettings.GetHeroAttackStat(_heroModel, this);
-        _def = _gameSettings.GetHeroDefStat(_heroModel, this);
-        _hp = _gameSettings.GetHeroHpStat(_heroModel, this);
+        _attack = _gameSettings.GetHeroAttackStat(_heroModel, Level);
+        _def = _gameSettings.GetHeroDefStat(_heroModel, Level);
+        _hp = _gameSettings.GetHeroHpStat(_heroModel, Level);
         _squadCount = _gameSettings.GetSquadCount(_heroModel, this);
     }
 
