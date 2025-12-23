@@ -46,6 +46,9 @@ public class HeroController : ICharacter
         if (_characterAnimController != null)
             return _characterAnimController;
 
+        if (_mainAnimControllerPool == null)
+            return null;
+
         _characterAnimController = _mainAnimControllerPool.GetCharacterAnimController(_heroModel);
         _characterAnimController.TeleportToPosition(_settlementController.GetMainBuildingExitPos());
         return _characterAnimController;

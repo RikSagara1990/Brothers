@@ -94,6 +94,25 @@ public class LootPanel
     public TextMeshProUGUI Count;
 }
 
+[Serializable]
+class HeroValue
+{
+    public HeroModel HeroModel;
+    public int Level;
+}
+[Serializable]
+class WarriorValue
+{
+    public WarriorModel WarriorModel;
+    public int Count;
+}
+
+[Serializable]
+class SlotValue
+{
+    public HeroValue heroValue;
+    public List<WarriorValue> warriorValues;
+}
 
 #region BattleData
 public class BattleData
@@ -265,7 +284,7 @@ public class BattleSquadValue
 {
     public bool IsDefeat;
     public List<BattleSlot> slotWarriorValuePair;
-    public int Health; 
+    public int Health;
     public BattleSquadValue(SquadController squadController, GameSettings gameSettings)
     {
         Health = squadController.Health;

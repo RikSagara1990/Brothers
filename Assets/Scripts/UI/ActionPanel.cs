@@ -30,7 +30,9 @@ public class ActionPanel : MonoBehaviour
     [SerializeField] GameObject _enemyPanel;
     [SerializeField] List<Image> _enemyHeroes;
     [SerializeField] List<TextMeshProUGUI> _enemyHeroLevels;
-    [SerializeField] List<List<Image>> _enemyWarriors;
+    [SerializeField] List<Image> _enemyWarriorsSlot1;
+    [SerializeField] List<Image> _enemyWarriorsSlot2;
+    [SerializeField] List<Image> _enemyWarriorsSlot3;
     [SerializeField] List<TextMeshProUGUI> _enemyWarriorCounts;
     [Header("Loot panel")]
     [SerializeField] RectTransform _lootPanel;
@@ -120,6 +122,10 @@ public class ActionPanel : MonoBehaviour
             _taskManager.CreateSquadWalkTask(path, _squadController);
             Close();
         });
+        _hideButton.SetOnClick(() =>
+        {
+            Close();
+        });
     }
 
     private void ShowEnemySquad(EnemySquadControllerer enemySquadController)
@@ -140,31 +146,46 @@ public class ActionPanel : MonoBehaviour
                 _enemyHeroLevels[i].text = heroController.Level.ToString();
             }
         }
-        for (int i = 0; i < _enemyWarriors.Count; i++)
+        int warriorCountForOneIcon = enemySquadController.MaxSquadWarriorCount / enemySquadController.slotsWarriors.Count / _enemyWarriorsSlot1.Count;
+
+        for (int i = 0; i < enemySquadController.slotsWarriors.Count; i++)
         {
-            List<Image> enemyWarriorSlot = _enemyWarriors[i];
-            List<KeyValuePair<WarriorModel, int>> slotWarriors = enemySquadController.slotsWarriors[i];
-            int warriorCount = 0;
-            for (int x = 0; x < enemyWarriorSlot.Count; x++)
-            {
-                if (slotWarriors.Count > x)
-                {
-                    enemyWarriorSlot[x].gameObject.SetActive(true);
-                    enemyWarriorSlot[x].sprite = slotWarriors[x].Key.GetIcon;
-                    warriorCount += slotWarriors[x].Value;
-                }
-                else
-                {
-                    enemyWarriorSlot[x].gameObject.SetActive(false);
-                }
-            }
-            _enemyWarriorCounts[i].text = warriorCount > 0 ? warriorCount.ToString() : "";
+            if (i == 0)
+                ShowWarriors(_enemyWarriorsSlot1, enemySquadController.slotsWarriors[i], i, warriorCountForOneIcon);
+            else if (i == 1)
+                ShowWarriors(_enemyWarriorsSlot2, enemySquadController.slotsWarriors[i], i, warriorCountForOneIcon);
+            else if (i == 2)
+                ShowWarriors(_enemyWarriorsSlot3, enemySquadController.slotsWarriors[i], i, warriorCountForOneIcon);
         }
+    }
+
+    private void ShowWarriors(List<Image> warriorsIcons, List<KeyValuePair<WarriorModel, int>> slowWarriors, int slotIndex, int countForOneIcon)
+    {
+        List<KeyValuePair<WarriorModel, int>> warriorIconCount = GameSettings.CalculateWarriorViewCount(slowWarriors, countForOneIcon);
+        int warriorCount = 0;
+
+        int iconIndex = 0;
+        foreach (KeyValuePair<WarriorModel, int> pairModelIconsCount in warriorIconCount)
+        {
+            for (int i = 0; i < pairModelIconsCount.Value; i++)
+            {
+                warriorsIcons[iconIndex].gameObject.SetActive(true);
+                warriorsIcons[iconIndex].sprite = pairModelIconsCount.Key.GetIcon;
+                iconIndex++;
+            }
+        }
+        for (int i = iconIndex; i < warriorsIcons.Count; i++)
+            warriorsIcons[i].gameObject.SetActive(false);
+
+        for (int x = 0; x < slowWarriors.Count; x++)
+            warriorCount += slowWarriors[x].Value;
+
+        _enemyWarriorCounts[slotIndex].text = warriorCount > 0 ? warriorCount.ToString() : "";
     }
 
     private void ShowLoots()
     {
-        
+
     }
 
     public void Show(SquadController squadController)
@@ -252,7 +273,7 @@ public class ActionPanel : MonoBehaviour
         _contentSizeFitter.CalculateLayoutInputHorizontal();
         Vector2 size = _rectTransform.sizeDelta;
         size.x = _squadPanel.gameObject.activeSelf ? _squadPanel.sizeDelta.x : _horizontalLayoutGroup.preferredWidth;
-        size.y = _standartSize +  (_lootPanel.gameObject.activeSelf ? _lootPanel.sizeDelta.y : 0);
+        size.y = _standartSize + (_lootPanel.gameObject.activeSelf ? _lootPanel.sizeDelta.y : 0);
         _rectTransform.sizeDelta = size;
     }
 

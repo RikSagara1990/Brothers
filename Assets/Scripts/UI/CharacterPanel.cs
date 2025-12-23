@@ -176,7 +176,6 @@ public class CharacterPanel : MonoBehaviour
             }
         }
         for (int i = iconIndex; i < warriorButton.Icons.Count; i++)
-
             warriorButton.Icons[iconIndex].gameObject.SetActive(false);
 
         int warriorCount = 0;

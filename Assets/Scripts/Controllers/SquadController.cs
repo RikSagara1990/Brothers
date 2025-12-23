@@ -13,7 +13,7 @@ public class SquadController : CharacterTaskRunner, IInvisibleUpdatingPosButton
         public int Count;
         public List<CharacterAnimController> CharacterAnimControllers;
     }
-    public Action <int, int>ChangeHealthEvent;
+    public Action<int, int> ChangeHealthEvent;
     public int MaxSquadWarriorCount => _maxSquadWarriorCount;
     public int CurrentSquadWarriorCount => _currentSquadWarriorCount;
 
@@ -197,10 +197,10 @@ public class SquadController : CharacterTaskRunner, IInvisibleUpdatingPosButton
 
     public virtual void OnEnable()
     {
-        if (heroes == null || heroes.Count == 0)
+        if (heroes == null || heroes.Count == 0 && slotsWarriors == null || slotsWarriors.Count == 0)
         {
             gameObject.SetActive(false);
-            FileLogger.LogError($"Can't Initialize SquadController on {this} because missing Heroes");
+            FileLogger.LogError($"Can't Initialize SquadController on {this} because missing Heroes and Warriors");
             return;
         }
 
@@ -316,7 +316,9 @@ public class SquadController : CharacterTaskRunner, IInvisibleUpdatingPosButton
             if (heroes[i] == null)
                 return;
 
-            heroes[i].GetCharacterViewController().Hide();
+            CharacterAnimController worldCharacterAnimController = heroes[i].GetCharacterViewController();
+            if (worldCharacterAnimController)
+                worldCharacterAnimController.Hide();
 
             CharacterAnimController characterAnimController = characterAnimControllerPool.GetCharacterAnimController(heroes[i].CharacterModel);
             Vector3 pos = new Vector3(heroesXStartPos + i * GameSettings.SquadLineXDistance, 0, 0);
