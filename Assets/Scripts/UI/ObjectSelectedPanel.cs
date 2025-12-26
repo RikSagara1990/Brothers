@@ -60,7 +60,11 @@ public class ObjectSelectedPanel : MonoBehaviour
             {
                 SelectablePanelButtonData buttonData = buttonDatas[i];
                 _buttons[i].gameObject.SetActive(true);
-                _buttons[i].SetOnClick(() => buttonData.Action.Invoke());
+                _buttons[i].SetOnClick(() =>
+                {
+                    buttonData.Action.Invoke();
+                    StartCoroutine(Extensions.InvokeWithPause(() => Hide()));
+                });
                 _buttonIcons[i].sprite = buttonData.Icon;
             }
             else

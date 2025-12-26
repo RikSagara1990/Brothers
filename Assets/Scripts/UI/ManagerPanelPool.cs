@@ -4,6 +4,17 @@ using Zenject;
 
 public class ManagerPanelPool : MonoBehaviour
 {
+    [SerializeField] private ObjectInvisibleButtonPanel _objectInvisibleButtonPanelPrefab;
+    [SerializeField] private ObjectTimerPanel _objectTimerPanelPrefab;
+    [SerializeField] private ObjectButtonLabelPanel _objectButtonLabelPanelPrefab;
+    [SerializeField] private ObjectButtonPanel _objectButtonPanelPrefab;
+
+    private List<ObjectButtonPanel> _objectButtonPanelPool;
+    private List<ObjectButtonLabelPanel> _objectButtonLabelPanelPool;
+    private List<ObjectTimerPanel> _objectTimerPanelPool;
+    private List<ObjectInvisibleButtonPanel> _objectInvisibleButtonPanelPool;
+
+
     [SerializeField] private ObjectPanel _objectPanelPrefab;
     [SerializeField] List<ObjectPanel> _objectPanelPool = new();
     private bool _isInitialized;

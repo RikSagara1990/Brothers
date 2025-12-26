@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -43,6 +44,7 @@ public interface ISelectableObject
 
 public interface IPanelObject
 {
+    public PanelType GetPanelType();
     public bool IsNeedShowPanel();
     public UnityEngine.Vector3 GetPanelPosition();
 }
@@ -60,7 +62,15 @@ public interface ITimerPanelObject : IPanelObject
     public Sprite GetPanelIcon();
 }
 
-public interface IInteractInvisibleButton : IPanelObject , ISelectableObject
+public interface SquadHealthPanel : IPanelObject
+{
+    public bool IsNeedToUpdate();
+    public string GetInitializeLabel();
+    public Sprite GetPanelIcon();
+    public Action UpdateValueAction(float progress);
+}
+
+public interface IInteractInvisibleButton : IPanelObject, ISelectableObject
 {
     public void Interact();
     public Vector2 GetButtonSize();

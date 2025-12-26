@@ -10,16 +10,35 @@ public class TaskManager : MonoBehaviour
     private SettlementController _settlementController;
     private ManagerTerrainGrid _managerTerrainGrid;
     private UIManager _uiManager;
+    private GameSettings _gameSettings;
     [Inject] private DiContainer _container;
 
 
     [Inject]
-    public void Construct(PlayerData playerData, SettlementController settlementController, ManagerTerrainGrid managerTerrainGrid, UIManager uiManager)
+    public void Construct(PlayerData playerData, SettlementController settlementController, ManagerTerrainGrid managerTerrainGrid, UIManager uiManager, GameSettings gameSettings)
     {
         _playerData = playerData;
         _settlementController = settlementController;
         _managerTerrainGrid = managerTerrainGrid;
         _uiManager = uiManager;
+        _gameSettings = gameSettings;
+    }
+
+    public TaskQueue CreateTaskQueue(PlayerSquadController attackingSquad, SquadController defendingSquad, List<Vector3> path)
+    {
+        List<ITask> taskList = new();
+        SquadWalkTask squadWalkTask = new SquadWalkTask(path, attackingSquad, _uiManager);
+        taskList.Add(squadWalkTask);
+        AttackTask attackTask = new AttackTask(squadWalkTask.GetFinishTime(), attackingSquad, defendingSquad, _uiManager, _gameSettings);
+        taskList.Add(attackTask);
+        List<Vector3> returnPath = _managerTerrainGrid.GetPathOnVectors(path[path.Count -1], _settlementController.characterBridgehead.transform.position, false);
+        SquadReturnTask squadReturnTask = new SquadReturnTask(returnPath, attackingSquad, _uiManager, _settlementController.characterBridgehead);
+        taskList.Add(squadReturnTask);
+
+        TaskQueue taskQueue = new TaskQueue(taskList);
+        FileLogger.Log($"Create task : {taskQueue.GetLogInfo()}");
+        AddTask(taskQueue);
+        return taskQueue;
     }
 
     public SquadReturnTask CreateSquadReturnTask(List<Vector3> path, PlayerSquadController squadController)

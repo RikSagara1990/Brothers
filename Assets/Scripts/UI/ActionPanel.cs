@@ -41,7 +41,7 @@ public class ActionPanel : MonoBehaviour
     private PlayerData _playerData;
     private TaskManager _taskManager;
     private ManagerTerrainGrid _managerTerrainGrid;
-    private SquadController _squadController;
+    private PlayerSquadController _playerSquadController;
     private SettlementController _settlementController;
     private CameraManager _cameraManager;
 
@@ -74,9 +74,9 @@ public class ActionPanel : MonoBehaviour
         _buttonLabels[0].SetPreferredSize();
         _buttons[0].SetOnClick(() =>
         {
-            List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(_squadController.GetPosition(), position, false);
+            List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(_playerSquadController.GetPosition(), position, false);
             if (path != null && path.Count > 0)
-                _taskManager.CreateSquadWalkTask(path, _squadController);
+                _taskManager.CreateSquadWalkTask(path, _playerSquadController);
             Close();
         });
         UpdatePanelSize();
@@ -104,7 +104,10 @@ public class ActionPanel : MonoBehaviour
             }
         }
 
-        List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(pathToPosition, enemySquadController.transform.position, false);
+        for (int i = 0; i < 2; i++)
+            pathToPosition.RemoveAt(pathToPosition.Count - 1);
+
+        List<Vector3> path = _managerTerrainGrid.RuntimeNodeDataListToWorldPosList(pathToPosition, false);
         enemySquadController.ToSelectObject();
         _uiManager.SetOpenedPanel(transform);
         gameObject.SetActive(true);
@@ -119,7 +122,7 @@ public class ActionPanel : MonoBehaviour
         _buttonLabels[0].SetPreferredSize();
         _buttons[0].SetOnClick(() =>
         {
-            _taskManager.CreateSquadWalkTask(path, _squadController);
+            _taskManager.CreateTaskQueue(_playerSquadController, enemySquadController, path);
             Close();
         });
         _hideButton.SetOnClick(() =>
@@ -188,7 +191,7 @@ public class ActionPanel : MonoBehaviour
 
     }
 
-    public void Show(SquadController squadController)
+    public void Show(PlayerSquadController squadController)
     {
         gameObject.SetActive(true);
         _uiManager.ClickEffectSetActive(true);
@@ -197,7 +200,7 @@ public class ActionPanel : MonoBehaviour
 
     public void ShowPlayerSquad()
     {
-        List<SquadController> squadControllers = _playerData.Squads;
+        List<PlayerSquadController> squadControllers = _playerData.Squads;
         int indexNotEmptySquad = 0;
         if (squadControllers[0])
         {
@@ -210,7 +213,7 @@ public class ActionPanel : MonoBehaviour
         ShowSquad(squadControllers[indexNotEmptySquad]);
         _squadLeftArrow.SetOnClick(() =>
         {
-            int currentIndex = _playerData.Squads.IndexOf(_squadController) - 1;
+            int currentIndex = _playerData.Squads.IndexOf(_playerSquadController) - 1;
             if (currentIndex < 0)
                 currentIndex = _playerData.Squads.Count - 1;
             ShowSquad(_playerData.Squads[currentIndex]);
@@ -218,7 +221,7 @@ public class ActionPanel : MonoBehaviour
 
         _squadRightArrow.SetOnClick(() =>
         {
-            int currentIndex = _playerData.Squads.IndexOf(_squadController) + 1;
+            int currentIndex = _playerData.Squads.IndexOf(_playerSquadController) + 1;
             if (currentIndex >= _playerData.Squads.Count)
                 currentIndex = 0;
             ShowSquad(_playerData.Squads[currentIndex]);
@@ -227,13 +230,13 @@ public class ActionPanel : MonoBehaviour
         _squadButton.SetOnClick(() =>
         {
             Hide();
-            _uiManager.CharacterPanel.ChooseSquad(_squadController);
+            _uiManager.CharacterPanel.ChooseSquad(_playerSquadController);
         });
     }
 
-    private void ShowSquad(SquadController squadController)
+    private void ShowSquad(PlayerSquadController squadController)
     {
-        _squadController = squadController;
+        _playerSquadController = squadController;
 
         if (squadController.IsEmpty)
         {

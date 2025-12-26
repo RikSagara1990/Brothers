@@ -199,4 +199,10 @@ public class PlayerSquadController : SquadController
         _taskManager.CreateSquadReturnTask(path, this);
         StartCoroutine(Extensions.InvokeWithPause(() => _uiManager.ObjectPanelPool.RemovePanelObject(this)));
     }
+
+    public override void ChangeHealth(int Health)
+    {
+        _currentHealth = Health;
+        ChangeHealthEvent?.Invoke(_currentHealth, MaxHealth);
+    }
 }

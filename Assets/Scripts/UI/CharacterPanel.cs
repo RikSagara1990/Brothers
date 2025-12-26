@@ -723,7 +723,7 @@ public class CharacterPanel : MonoBehaviour
 
             _currentSquadController.Create(_currentSquadHeroes, warriors);
             if (_uiManager.IsOpenedPanel(_uiManager.ActionPanel.transform))
-                _uiManager.ActionPanel.Show(_currentSquadController);
+                _uiManager.ActionPanel.Show((PlayerSquadController)_currentSquadController);
 
             Close();
         });
@@ -918,6 +918,6 @@ public class CharacterPanel : MonoBehaviour
         _uiManager.ClosePanel(transform);
 
         if (_uiManager.IsOpenedPanel(_uiManager.ActionPanel.transform))
-            _uiManager.ActionPanel.Show(_currentSquadController);
+            _uiManager.ActionPanel.Show((PlayerSquadController)_currentSquadController);
     }
 }

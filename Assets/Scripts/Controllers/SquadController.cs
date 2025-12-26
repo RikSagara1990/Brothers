@@ -29,7 +29,7 @@ public class SquadController : CharacterTaskRunner, IInvisibleUpdatingPosButton
     public int Health => _currentHealth;
 
     private int _maxHealth;
-    private int _currentHealth;
+    protected int _currentHealth;
     private int _attack;
     private int _maxSquadWarriorCount = 0, _currentSquadWarriorCount = 0;
     private List<Dictionary<WarriorModel, WarriorValues>> _currentWarriorsCount = new(3);
@@ -37,6 +37,7 @@ public class SquadController : CharacterTaskRunner, IInvisibleUpdatingPosButton
     private Dictionary<CharacterAnimController, Vector3> _controllerSquadPosPairs = new();
     private int _warriorCountForOneCharacterAC;
     private Vector3 _previousPosition;
+    private SquadState _state = SquadState.Idle;
     private bool IsSelected;
     protected bool _active;
     protected bool _isInitialized;
@@ -409,9 +410,28 @@ public class SquadController : CharacterTaskRunner, IInvisibleUpdatingPosButton
         }
     }
 
-    public void ChangeHealth(int Health)
+    public virtual void ChangeHealth(int Health)
     {
         _currentHealth = Health;
         ChangeHealthEvent?.Invoke(_currentHealth, MaxHealth);
+        if (_currentHealth < 1)
+            HideView();
+    }
+
+    public virtual void ChangeState(SquadState newState)
+    {
+        if (_state == newState)
+            return;
+
+        if (!_active)
+        {
+            _state = newState;
+            return;
+        }
+
+        _state = newState;
+
+        if (!_active)
+            return;
     }
 }
