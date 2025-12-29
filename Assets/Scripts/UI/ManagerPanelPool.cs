@@ -6,10 +6,11 @@ public class ManagerPanelPool : MonoBehaviour
 {
     [SerializeField] private ObjectPanel _objectPanelPrefab;
     [SerializeField] List<ObjectPanel> _objectPanelPool = new();
+    [SerializeField] List<SquadPanel> _squadPanel = new();
     private bool _isInitialized;
     private List<IPanelObject> _panelObjects = new();
     private List<IInvisibleUpdatingPosButton> _updatePositionPanels = new();
-    private Dictionary<IPanelObject, ObjectPanel> _currentActivePanel = new();
+    private Dictionary<IPanelObject, List<ObjectPanel>> _currentActivePanel = new();
     private CameraManager _cameraManager;
 
     [Inject]
@@ -75,8 +76,11 @@ public class ManagerPanelPool : MonoBehaviour
         {
             if (!objectsToShow.Contains(kvp.Key))
             {
-                kvp.Value.gameObject.SetActive(false);
-                _objectPanelPool.Add(kvp.Value);
+                foreach (ObjectPanel objectPanel in kvp.Value)
+                {
+                    objectPanel.gameObject.SetActive(false);
+                    _objectPanelPool.Add(objectPanel);
+                }
                 objectsToRemove.Add(kvp.Key);
             }
         }
@@ -99,7 +103,7 @@ public class ManagerPanelPool : MonoBehaviour
             ObjectPanel panel = GetPooledPanel();
             if (panel != null)
             {
-                _currentActivePanel[panelObject] = panel;
+                _currentActivePanel[panelObject] = new() { panel };
                 panel.gameObject.SetActive(true);
 
                 SetPanelPosition(panel, panelObject.GetPanelPosition());
@@ -108,7 +112,8 @@ public class ManagerPanelPool : MonoBehaviour
         }
         else
         {
-            SetPanelPosition(_currentActivePanel[panelObject], panelObject.GetPanelPosition());
+            foreach (ObjectPanel objectPanel in _currentActivePanel[panelObject])
+                SetPanelPosition(objectPanel, panelObject.GetPanelPosition());
         }
     }
 
@@ -155,9 +160,11 @@ public class ManagerPanelPool : MonoBehaviour
 
             if (_currentActivePanel.ContainsKey(panelObject))
             {
-                ObjectPanel panel = _currentActivePanel[panelObject];
-                panel.gameObject.SetActive(false);
-                _objectPanelPool.Add(panel);
+                foreach (ObjectPanel objectPanel in _currentActivePanel[panelObject])
+                {
+                    objectPanel.gameObject.SetActive(false);
+                    _objectPanelPool.Add(objectPanel);
+                }
                 _currentActivePanel.Remove(panelObject);
             }
         }
@@ -197,7 +204,11 @@ public class ManagerPanelPool : MonoBehaviour
             if (panelObject.IsNeedToUpdatePosition())
             {
                 if (_currentActivePanel.ContainsKey(panelObject))
-                    SetPanelPosition(_currentActivePanel[panelObject], panelObject.GetPanelPosition());
+                {
+                    foreach (ObjectPanel objectPanel in _currentActivePanel[panelObject])
+                        SetPanelPosition(objectPanel, panelObject.GetPanelPosition());
+                }
+
             }
 
         }

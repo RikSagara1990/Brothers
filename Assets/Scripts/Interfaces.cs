@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -50,6 +51,13 @@ public interface IPanelObject
 public interface IInvisibleUpdatingPosButton : IInteractInvisibleButton
 {
     public bool IsNeedToUpdatePosition();
+}
+
+public interface ISquadPanel : IInvisibleUpdatingPosButton
+{
+    public Sprite GetSquadIcon();
+    public Quaternion GetRotation();
+    public Action<int, int> GetHealthEvent();
 }
 
 public interface ITimerPanelObject : IPanelObject

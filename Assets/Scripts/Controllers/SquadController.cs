@@ -3,9 +3,10 @@ using System.Collections.Generic;
 using GoldenBoy.FileLogger;
 using Unity.Mathematics;
 using UnityEngine;
+using UnityEngine.UIElements;
 using Zenject;
 
-public class SquadController : CharacterTaskRunner, IInvisibleUpdatingPosButton
+public class SquadController : CharacterTaskRunner, ISquadPanel
 {
     class WarriorValues
     {
@@ -191,6 +192,33 @@ public class SquadController : CharacterTaskRunner, IInvisibleUpdatingPosButton
     public bool IsNeedToUpdatePosition()
     {
         return _isMoving;
+    }
+
+    public Sprite GetSquadIcon()
+    {
+        foreach (HeroController hero in heroes)
+        {
+            if (hero != null)
+                return hero.CharacterModel.GetIcon;
+        }
+
+        foreach (List<KeyValuePair<WarriorModel, int>> warriors in slotsWarriors)
+        {
+            if (warriors.Count > 1)
+                return warriors[0].Key.GetIcon;
+        }
+
+        return null;
+    }
+
+    public Action<int, int> GetHealthEvent()
+    {
+        return this.ChangeHealthEvent;
+    }
+
+    public Quaternion GetRotation()
+    {
+        return transform.rotation;
     }
 
     #endregion IInteractInvisibleButton
