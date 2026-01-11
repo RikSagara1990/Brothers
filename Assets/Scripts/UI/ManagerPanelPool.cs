@@ -10,6 +10,7 @@ public class ManagerPanelPool : MonoBehaviour
     private bool _isInitialized;
     private List<IPanelObject> _panelObjects = new();
     private List<IInvisibleUpdatingPosButton> _updatePositionPanels = new();
+    private Dictionary<SquadPanel, GameObject> _currentSquadPanel = new();
     private Dictionary<IPanelObject, List<ObjectPanel>> _currentActivePanel = new();
     private CameraManager _cameraManager;
 
