@@ -15,6 +15,7 @@ public class AttackTask : ITask
         _attackingSquad = attackingSquad;
         _defendingSquad = defendingSquad;
         _uiManager = uiManager;
+        _tampStamp = new();
         _tampStamp.StartTime = StartTime;
         _battleData = gameSettings.CalculateBattle(attackingSquad, defendingSquad);
         double fightDuraction = _battleData.HealthLog.Count * GameSettings.AttackTimeInSecond;
@@ -62,16 +63,26 @@ public class AttackTask : ITask
 
     private void ShowChangeHelath()
     {
+        if (_currentHpIndex == 0)
+            SetSquadsRotation();
+
         DateTime currentTime = DateTime.UtcNow;
         double pastSeconds = (currentTime - _tampStamp.StartTime).TotalSeconds;
         _currentHpIndex = (int)(pastSeconds / GameSettings.AttackTimeInSecond);
+        SquadController changedSquad = _currentHpIndex % 2 == 0 ? _defendingSquad : _attackingSquad;
+        int health = _battleData.HealthLog[_currentHpIndex];
+        changedSquad.ChangeHealth(health);
+    }
 
+    private void SetSquadsRotation()
+    {
+        _attackingSquad.LookTo(_defendingSquad.transform.position);
+        _defendingSquad.LookTo(_attackingSquad.transform.position);
     }
 
     public bool IsFinished()
     {
-        DateTime currentTime = DateTime.UtcNow;
-        return currentTime >= _tampStamp.FinishTime && _battleData == null;
+        return _currentHpIndex == _battleData.HealthLog.Count - 1;
     }
 
     public bool IsNeedToUpdateTimerPanel()
@@ -89,69 +100,64 @@ public class AttackTask : ITask
     }
 }
 
-// public class PlayerAttackTask : ITask
-// {
-//     private PlayerSquadController _playerSquad;
-//     private SquadController _defendingSquad;
-//     private SquadWalkTask _walkTask;
-//     private UIManager _uiManager;
-//     private TimeStamp _tampStamp;
-//     private BattleData _battleData;
-//     public PlayerAttackTask(PlayerSquadController playerSquad, SquadController defendingSquad, List<Vector3> path, UIManager uiManager, GameSettings gameSettings)
-//     {
-//         _uiManager = uiManager;
-//         _playerSquad = playerSquad;
-//         _defendingSquad = defendingSquad;
-//         _walkTask = new(path, playerSquad, _uiManager);
-//         _tampStamp = new TimeStamp();
-//         _tampStamp.StartTime = _walkTask.GetFinishTime();
-//         _battleData = gameSettings.CalculateBattle(playerSquad, defendingSquad)
-//         _tampStamp.FinishTime = _tampStamp.StartTime.AddSeconds(GameSettings.FightTimeInSecond);
-//     }
+public class TaskQueue : ITask
+{
+    private List<ITask> _queue;
+    private int _currentIndex;
+    public TaskQueue(List<ITask> queue)
+    {
+        _queue = queue;
+        _currentIndex = 0;
+    }
 
-//     public Sprite GetIcon()
-//     {
-//         if (!_walkTask.IsFinished())
-//             return _walkTask.GetIcon();
+    public Sprite GetIcon()
+    {
+        return _queue[_currentIndex].GetIcon();
+    }
 
-//         return _uiManager.GetActionSprite(ActionType.Fight);
-//     }
+    public string GetLogInfo()
+    {
+        string logInfo = "TaskQueue: ";
+        foreach (ITask task in _queue)
+            logInfo += task.GetLogInfo();
 
-//     public string GetLogInfo()
-//     {
-//         return $"PlayerAttackTask: {_playerSquad.GetUID()} to {_defendingSquad.GetUID()} in ";
-//     }
+        return logInfo;
+    }
 
-//     public string GetNameUid()
-//     {
-//         return "PlayerAttackTask";
-//     }
+    public string GetNameUid()
+    {
+        string nameUid = "TaskQueue: ";
+        foreach (ITask task in _queue)
+            nameUid += task.GetNameUid();
 
-//     public float GetProgress()
-//     {
-//         throw new NotImplementedException();
-//     }
+        return nameUid;
+    }
 
-//     public double GetRemainingTimeInSecond()
-//     {
-//         throw new NotImplementedException();
-//     }
+    public float GetProgress()
+    {
+        return _queue[_currentIndex].GetProgress() / (_currentIndex / _queue.Count - 1);
+    }
 
-//     public bool IsFinished()
-//     {
-//         throw new NotImplementedException();
-//     }
+    public double GetRemainingTimeInSecond()
+    {
+        return _queue[_currentIndex].GetRemainingTimeInSecond();
+    }
 
-//     public bool IsNeedToUpdateTimerPanel()
-//     {
-//         throw new NotImplementedException();
-//     }
+    public bool IsFinished()
+    {
+        return _queue[_queue.Count - 1].IsFinished();
+    }
 
-//     public void UpdateTask()
-//     {
-//         throw new NotImplementedException();
-//     }
-// }
+    public bool IsNeedToUpdateTimerPanel()
+    {
+        return _queue[_currentIndex].IsNeedToUpdateTimerPanel();
+    }
+
+    public void UpdateTask()
+    {
+        _queue[_currentIndex].UpdateTask();
+    }
+}
 
 public class SquadReturnTask : SquadWalkTask
 {

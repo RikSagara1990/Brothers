@@ -205,10 +205,11 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
         BattleData battleData = new();
 
         int currentSlotTurn = 0;
-        int maxSlotIndex = 2; //3 heroes and 3 warrior slots
+        int maxSlotIndex = Math.Max(attackingSquadValue.slotWarriorValuePair.Count, defendingSquadValue.slotWarriorValuePair.Count);
         BattleSquadValue currentSquadTurn = attackingSquadValue;
         BattleSquadValue winner = null;
-        while (winner == null)
+        int count = 0;
+        while (winner == null && count < 50)
         {
             if (currentSquadTurn == attackingSquadValue)
             {
@@ -232,6 +233,7 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
                 if (attackingSquadValue.IsDefeat)
                     winner = defendingSquadValue;
             }
+            count++;
         }
 
 
