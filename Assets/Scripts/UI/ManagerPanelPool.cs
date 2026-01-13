@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEditor;
 using UnityEngine;
 using Zenject;
 
@@ -6,12 +7,13 @@ public class ManagerPanelPool : MonoBehaviour
 {
     [SerializeField] private ObjectPanel _objectPanelPrefab;
     [SerializeField] List<ObjectPanel> _objectPanelPool = new();
-    [SerializeField] List<SquadPanel> _squadPanel = new();
+    [SerializeField] private SquadWorldPanel _squadWorldPanelPrefab;
+    [SerializeField] List<SquadWorldPanel> _squadPanelPool = new();
     private bool _isInitialized;
     private List<IPanelObject> _panelObjects = new();
     private List<IInvisibleUpdatingPosButton> _updatePositionPanels = new();
-    private Dictionary<SquadPanel, GameObject> _currentSquadPanel = new();
-    private Dictionary<IPanelObject, List<ObjectPanel>> _currentActivePanel = new();
+    private Dictionary<SquadWorldPanel, GameObject> _currentSquadPanel = new();
+    private Dictionary<IPanelObject, WorldPanel> _currentActivePanel = new();
     private CameraManager _cameraManager;
 
     [Inject]
@@ -77,11 +79,9 @@ public class ManagerPanelPool : MonoBehaviour
         {
             if (!objectsToShow.Contains(kvp.Key))
             {
-                foreach (ObjectPanel objectPanel in kvp.Value)
-                {
-                    objectPanel.gameObject.SetActive(false);
-                    _objectPanelPool.Add(objectPanel);
-                }
+                kvp.Value.OnDisable();
+                SetPanelInPool(kvp.Value);
+
                 objectsToRemove.Add(kvp.Key);
             }
         }
@@ -97,14 +97,23 @@ public class ManagerPanelPool : MonoBehaviour
         }
     }
 
+    private void SetPanelInPool(WorldPanel worldPanel)
+    {
+
+        if (worldPanel.GetTypePanel() == WorldPanelType.Universal)
+            _objectPanelPool.Add((ObjectPanel)worldPanel);
+        else if (worldPanel.GetTypePanel() == WorldPanelType.Squad)
+            _squadPanelPool.Add((SquadWorldPanel)worldPanel);
+    }
+
     private void SetActivePanel(IPanelObject panelObject)
     {
         if (!_currentActivePanel.ContainsKey(panelObject))
         {
-            ObjectPanel panel = GetPooledPanel();
+            WorldPanel panel = GetPooledPanel(panelObject.Type);
             if (panel != null)
             {
-                _currentActivePanel[panelObject] = new() { panel };
+                _currentActivePanel[panelObject] = panel;
                 panel.gameObject.SetActive(true);
 
                 SetPanelPosition(panel, panelObject.GetPanelPosition());
@@ -113,8 +122,7 @@ public class ManagerPanelPool : MonoBehaviour
         }
         else
         {
-            foreach (ObjectPanel objectPanel in _currentActivePanel[panelObject])
-                SetPanelPosition(objectPanel, panelObject.GetPanelPosition());
+            SetPanelPosition(_currentActivePanel[panelObject], panelObject.GetPanelPosition());
         }
     }
 
@@ -140,17 +148,26 @@ public class ManagerPanelPool : MonoBehaviour
         return objectsToShow;
     }
 
-    private ObjectPanel GetPooledPanel()
+    private WorldPanel GetPooledPanel(WorldPanelType worldPanelType)
     {
-        if (_objectPanelPool.Count > 0)
+        if (worldPanelType == WorldPanelType.Universal)
+            return TakeFromPool(_objectPanelPool, _objectPanelPrefab);
+        else if (worldPanelType == WorldPanelType.Squad)
+            return TakeFromPool(_squadPanelPool, _squadWorldPanelPrefab);
+        return null;
+    }
+
+    public T TakeFromPool<T>(List<T> pool, T prefab) where T : Component
+    {
+        if (pool.Count > 0)
         {
-            ObjectPanel panel = _objectPanelPool[0];
-            _objectPanelPool.RemoveAt(0);
+            T panel = pool[0];
+            pool.RemoveAt(0);
             return panel;
         }
 
-        ObjectPanel newPanel = Instantiate(_objectPanelPrefab, transform);
-        return newPanel;
+        T newObject = Instantiate(prefab, transform);
+        return newObject;
     }
 
     public void RemovePanelObject(IPanelObject panelObject)
@@ -161,11 +178,8 @@ public class ManagerPanelPool : MonoBehaviour
 
             if (_currentActivePanel.ContainsKey(panelObject))
             {
-                foreach (ObjectPanel objectPanel in _currentActivePanel[panelObject])
-                {
-                    objectPanel.gameObject.SetActive(false);
-                    _objectPanelPool.Add(objectPanel);
-                }
+                _currentActivePanel[panelObject].gameObject.SetActive(false);
+                SetPanelInPool(_currentActivePanel[panelObject]);
                 _currentActivePanel.Remove(panelObject);
             }
         }
@@ -179,11 +193,11 @@ public class ManagerPanelPool : MonoBehaviour
         RemovePanelObject(panelObject as IPanelObject);
     }
 
-    private void SetPanelPosition(ObjectPanel panel, Vector3 worldPosition)
+    private void SetPanelPosition(WorldPanel panel, Vector3 worldPosition)
     {
         Vector3 screenPosition = Camera.main.WorldToScreenPoint(worldPosition);
 
-        RectTransform rectTransform = panel.GetComponent<RectTransform>();
+        RectTransform rectTransform = panel.GetRectTransform();
         rectTransform.position = screenPosition;
     }
 
@@ -205,13 +219,8 @@ public class ManagerPanelPool : MonoBehaviour
             if (panelObject.IsNeedToUpdatePosition())
             {
                 if (_currentActivePanel.ContainsKey(panelObject))
-                {
-                    foreach (ObjectPanel objectPanel in _currentActivePanel[panelObject])
-                        SetPanelPosition(objectPanel, panelObject.GetPanelPosition());
-                }
-
+                    SetPanelPosition(_currentActivePanel[panelObject], panelObject.GetPanelPosition());
             }
-
         }
     }
 }

@@ -46,6 +46,7 @@ public interface IPanelObject
 {
     public bool IsNeedShowPanel();
     public UnityEngine.Vector3 GetPanelPosition();
+    public WorldPanelType Type => WorldPanelType.Universal;
 }
 
 public interface IInvisibleUpdatingPosButton : IInteractInvisibleButton
@@ -55,9 +56,13 @@ public interface IInvisibleUpdatingPosButton : IInteractInvisibleButton
 
 public interface ISquadPanel : IInvisibleUpdatingPosButton
 {
-    public Sprite GetSquadIcon();
-    public Quaternion GetRotation();
-    public Action<int, int> GetHealthEvent();
+    public List<Sprite> GetSquadIcon();
+    public Transform GetSquadTransform();
+    public float GetHealthPercent();
+    event Action ChangeHealthEvent;
+    event Action StartBattleEvent;
+    event Action FinishBattleEvent;
+    public new WorldPanelType Type => WorldPanelType.Squad;
 }
 
 public interface ITimerPanelObject : IPanelObject

@@ -2,43 +2,23 @@ using GoldenBoy.Extension;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using Zenject;
 
-public class ObjectPanel : MonoBehaviour
+public class ObjectPanel : WorldPanel
 {
+    public override WorldPanelType GetTypePanel() => WorldPanelType.Universal;
+    
     [SerializeField] private Image _buttonImage;
     [SerializeField] private Image _timerFillImage;
     [SerializeField] private Image _resourceImage;
     [SerializeField] private TextMeshProUGUI _timerTMPro;
     [SerializeField] private TextMeshProUGUI _countTMPro;
     [SerializeField] private Button _button;
-    [SerializeField] private RectTransform _rectTransform;
     [SerializeField] private Color _buttonStandartColot;
 
     private ITimerPanelObject _timerPanelObject;
     private ICustomInteractPanel _customInteractPanel;
-    private IInteractInvisibleButton _interactInvisibleButton;
-    private CameraManager _cameraManager;
-    private UIManager _uiManager;
 
-    [Inject]
-    public void Construct(CameraManager cameraManager, UIManager uiManager)
-    {
-        _cameraManager = cameraManager;
-        _uiManager = uiManager;
-    }
-
-    public void OnDisable()
-    {
-        if (_interactInvisibleButton != null)
-        {
-            _cameraManager.ZoomChanged -= UpdateSize;
-            if (_uiManager.ObjectSelectedPanel.IsOpen(_interactInvisibleButton))
-                _uiManager.ObjectSelectedPanel.Hide();
-        }
-    }
-
-    public void Initialize(IPanelObject panelObject)
+    public override void Initialize(IPanelObject panelObject)
     {
         if (panelObject is ITimerPanelObject timerPanelObject)
             Initialize(timerPanelObject);
@@ -133,15 +113,6 @@ public class ObjectPanel : MonoBehaviour
         _timerPanelObject.GetUpdateValue(out float progress, out string remainingTime);
         _timerFillImage.fillAmount = progress;
         _timerTMPro.text = remainingTime;
-    }
-
-    private void UpdateSize()
-    {
-        float zoomFactor = _cameraManager.GetCurrentZoonFactor();
-        Vector3 canvasScale = _uiManager.CanvasUiRectTr.localScale;
-        Vector2 buttonSize = _interactInvisibleButton.GetButtonSize();
-
-        _rectTransform.localScale = buttonSize * canvasScale * zoomFactor;
     }
 
     private void UpdateLabel()

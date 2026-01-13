@@ -1,48 +1,70 @@
+using System.Collections.Generic;
 using GoldenBoy.Extension;
 using UnityEngine;
 using UnityEngine.UI;
-using Zenject;
 
-public class SquadWorldPanel : MonoBehaviour
+
+public class SquadWorldPanel : WorldPanel
 {
+    public override WorldPanelType GetTypePanel() => WorldPanelType.Squad;
+
     [SerializeField] private Button _button;
-    [SerializeField] private RectTransform _rectTransform;
-    
-    private IInteractInvisibleButton _interactInvisibleButton;
-    private CameraManager _cameraManager;
-    private UIManager _uiManager;
+    [SerializeField] private GameObject _healthPanel;
+    [SerializeField] private float _healthPositionOffset;
+    [SerializeField] private Image _health;
+    [SerializeField] private List<Image> _icons;
 
-    [Inject]
-    public void Construct(CameraManager cameraManager, UIManager uiManager)
+    private ISquadPanel _squadPanel;
+
+    public override void Initialize(IPanelObject panelObject)
     {
-        _cameraManager = cameraManager;
-        _uiManager = uiManager;
+        if (panelObject is ISquadPanel squadPanel)
+            Initialize(squadPanel);
     }
 
-    private void Initialize(IInteractInvisibleButton interactInvisibleButton)
+    private void Initialize(ISquadPanel squadPanel)
     {
-        _interactInvisibleButton = interactInvisibleButton;
-        _button.SetOnClick(() => _uiManager.ObjectSelectedPanel.Show(interactInvisibleButton));
+        _squadPanel = squadPanel;
+        _interactInvisibleButton = squadPanel;
+        _button.SetOnClick(() => _uiManager.ObjectSelectedPanel.Show(squadPanel));
         UpdateSize();
+        HideHealthPanel();
         _cameraManager.ZoomChanged += UpdateSize;
+        squadPanel.StartBattleEvent += ShowHealthPanel;
+        squadPanel.FinishBattleEvent += HideHealthPanel;
     }
 
-    public void OnDisable()
+    private void ShowHealthPanel()
     {
-        if (_interactInvisibleButton != null)
+        Transform squadTransform = _squadPanel.GetSquadTransform();
+        Vector3 healthWorldPos = squadTransform.position - squadTransform.forward * _healthPositionOffset;
+        _healthPanel.transform.position = Camera.main.WorldToScreenPoint(healthWorldPos);
+        _healthPanel.gameObject.SetActive(true);
+        List<Sprite> icons = _squadPanel.GetSquadIcon();
+        for (int i = 0; i < icons.Count; i++)
         {
-            _cameraManager.ZoomChanged -= UpdateSize;
-            if (_uiManager.ObjectSelectedPanel.IsOpen(_interactInvisibleButton))
-                _uiManager.ObjectSelectedPanel.Hide();
+            if (icons != null)
+            {
+                _icons[i].gameObject.SetActive(true);
+                _icons[i].sprite = icons[i];
+            }
+            else
+            {
+                _icons[i].gameObject.SetActive(false);
+            }
         }
+        UpdateHealth();
+        _squadPanel.ChangeHealthEvent += UpdateHealth;
     }
 
-    private void UpdateSize()
+    private void UpdateHealth()
     {
-        float zoomFactor = _cameraManager.GetCurrentZoonFactor();
-        Vector3 canvasScale = _uiManager.CanvasUiRectTr.localScale;
-        Vector2 buttonSize = _interactInvisibleButton.GetButtonSize();
+        _health.fillAmount = _squadPanel.GetHealthPercent();
+    }
 
-        _rectTransform.localScale = buttonSize * canvasScale * zoomFactor;
+    private void HideHealthPanel()
+    {
+        _healthPanel.gameObject.SetActive(false);
+        _squadPanel.ChangeHealthEvent -= UpdateHealth;
     }
 }
