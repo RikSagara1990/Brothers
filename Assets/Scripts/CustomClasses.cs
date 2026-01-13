@@ -54,6 +54,11 @@ public enum TypeBySquadTurn
     Hero = 0, Assault = 1, Tank = 3, Ranged = 4, Worker = 5
 }
 
+public enum WorldPanelType
+{
+    Universal, Squad
+}
+
 [Serializable]
 public class ImageWithText
 {

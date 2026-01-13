@@ -5,7 +5,7 @@ using Unity.Mathematics;
 using UnityEngine;
 using Zenject;
 
-public class SquadController : CharacterTaskRunner, IInvisibleUpdatingPosButton
+public class SquadController : CharacterTaskRunner, ISquadPanel
 {
     class WarriorValues
     {
@@ -13,7 +13,9 @@ public class SquadController : CharacterTaskRunner, IInvisibleUpdatingPosButton
         public int Count;
         public List<CharacterAnimController> CharacterAnimControllers;
     }
-    public Action<int, int> ChangeHealthEvent;
+    public event Action ChangeHealthEvent;
+    public event Action StartBattleEvent;
+    public event Action FinishBattleEvent;
     public int MaxSquadWarriorCount => _maxSquadWarriorCount;
     public int CurrentSquadWarriorCount => _currentSquadWarriorCount;
 
@@ -137,7 +139,7 @@ public class SquadController : CharacterTaskRunner, IInvisibleUpdatingPosButton
 
     #endregion CharacterTaskRunner
 
-    #region ISelectableObject
+    #region ISquadPanel
 
     public bool IsNeedToUpdateSelectedPanelPosition()
     {
@@ -165,9 +167,6 @@ public class SquadController : CharacterTaskRunner, IInvisibleUpdatingPosButton
         _uiManager.ClickEffectSetActive(false);
     }
 
-    #endregion ISelectableObject
-
-    #region IInteractInvisibleButton
     public void Interact()
     {
         _uiManager.ObjectSelectedPanel.Show(this);
@@ -193,7 +192,54 @@ public class SquadController : CharacterTaskRunner, IInvisibleUpdatingPosButton
         return _isMoving;
     }
 
-    #endregion IInteractInvisibleButton
+    public List<Sprite> GetSquadIcon()
+    {
+        List<Sprite> icons = new(3);
+        bool isHaveHero = false;
+        for (int i = 0; i < heroes.Count; i++)
+        {
+            if (heroes[i] == null)
+            {
+                icons[i] = null;
+            }
+
+            else
+            {
+                isHaveHero = true;
+                icons[i] = heroes[i].CharacterModel.GetIcon;
+            }
+
+        }
+
+        if (isHaveHero)
+            return icons;
+
+        int iconIndex = 0;
+        foreach (List<KeyValuePair<WarriorModel, int>> warriors in slotsWarriors)
+        {
+            if (warriors.Count > 1)
+            {
+                icons[iconIndex] = warriors[0].Key.GetIcon;
+                iconIndex++;
+            }
+        }
+
+        return icons;
+    }
+
+    public Transform GetSquadTransform()
+    {
+        return transform;
+    }
+
+    public float GetHealthPercent()
+    {
+        return Health / MaxHealth;
+    }
+
+    public WorldPanelType Type => WorldPanelType.Squad;
+
+    #endregion ISquadPanel
 
     public virtual void OnEnable()
     {
@@ -412,6 +458,15 @@ public class SquadController : CharacterTaskRunner, IInvisibleUpdatingPosButton
     public void ChangeHealth(int Health)
     {
         _currentHealth = Health;
-        ChangeHealthEvent?.Invoke(_currentHealth, MaxHealth);
+        ChangeHealthEvent?.Invoke();
+    }
+
+    public void StartBattle()
+    {
+        StartBattleEvent?.Invoke();
+    }
+    public void FinishBattle()
+    {
+        FinishBattleEvent?.Invoke();
     }
 }
