@@ -20,6 +20,8 @@ public class AttackTask : ITask
         _battleData = gameSettings.CalculateBattle(attackingSquad, defendingSquad);
         double fightDuraction = _battleData.HealthLog.Count * GameSettings.AttackTimeInSecond;
         _tampStamp.FinishTime = _tampStamp.StartTime.AddSeconds(fightDuraction);
+        _attackingSquad.StartBattle();
+        _defendingSquad.StartBattle();
     }
 
     public Sprite GetIcon()
@@ -72,6 +74,11 @@ public class AttackTask : ITask
         SquadController changedSquad = _currentHpIndex % 2 == 0 ? _defendingSquad : _attackingSquad;
         int health = _battleData.HealthLog[_currentHpIndex];
         changedSquad.ChangeHealth(health);
+        if (changedSquad.Health <= 0)
+        {
+            _attackingSquad.FinishBattle();
+            _defendingSquad.FinishBattle();
+        }
     }
 
     private void SetSquadsRotation()
