@@ -200,15 +200,14 @@ public class SquadController : CharacterTaskRunner, ISquadPanel
         {
             if (heroes[i] == null)
             {
-                icons[i] = null;
+                icons.Add(null);
             }
 
             else
             {
                 isHaveHero = true;
-                icons[i] = heroes[i].CharacterModel.GetIcon;
+                icons.Add(heroes[i].CharacterModel.GetIcon);
             }
-
         }
 
         if (isHaveHero)
@@ -234,7 +233,8 @@ public class SquadController : CharacterTaskRunner, ISquadPanel
 
     public float GetHealthPercent()
     {
-        return Health / MaxHealth;
+        Debug.LogError($"{transform.parent.name} GetHealthPercent Health: { Health} , MaxHealth {MaxHealth} , Percent {(float)Health / MaxHealth}");
+        return (float)Health / MaxHealth;
     }
 
     public WorldPanelType Type => WorldPanelType.Squad;
@@ -425,6 +425,12 @@ public class SquadController : CharacterTaskRunner, ISquadPanel
         Vector3 currentPosition = characterAnimController.transform.position;
         Vector3 targetPosition = GetCharacterPosition(characterAnimController);
 
+        if (characterAnimController.transform.localRotation != transform.localRotation)
+            characterAnimController.transform.localRotation = transform.localRotation;
+
+        if (currentPosition == targetPosition)
+            return;
+
         float distance = Vector3.Distance(currentPosition, targetPosition);
 
         float teleportThreshold = GameSettings.SquadLineXDistance * GameSettings.SquadLineZDistance * 3;
@@ -458,6 +464,7 @@ public class SquadController : CharacterTaskRunner, ISquadPanel
     public void ChangeHealth(int Health)
     {
         _currentHealth = Health;
+        Debug.LogError($"{transform.parent.name} ChangeHealth :{_currentHealth}");
         ChangeHealthEvent?.Invoke();
     }
 

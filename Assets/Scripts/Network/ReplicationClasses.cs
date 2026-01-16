@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GoldenBoy.FileLogger;
 using UnityEngine;
 
 public class AttackTask : ITask
@@ -9,7 +10,7 @@ public class AttackTask : ITask
     private UIManager _uiManager;
     private TimeStamp _tampStamp;
     private BattleData _battleData;
-    private int _currentHpIndex;
+    private int _currentStepIndex = -1;
     public AttackTask(DateTime StartTime, SquadController attackingSquad, SquadController defendingSquad, UIManager uiManager, GameSettings gameSettings)
     {
         _attackingSquad = attackingSquad;
@@ -18,10 +19,8 @@ public class AttackTask : ITask
         _tampStamp = new();
         _tampStamp.StartTime = StartTime;
         _battleData = gameSettings.CalculateBattle(attackingSquad, defendingSquad);
-        double fightDuraction = _battleData.HealthLog.Count * GameSettings.AttackTimeInSecond;
+        double fightDuraction = _battleData.battleSteps.Count * GameSettings.AttackTimeInSecond;
         _tampStamp.FinishTime = _tampStamp.StartTime.AddSeconds(fightDuraction);
-        _attackingSquad.StartBattle();
-        _defendingSquad.StartBattle();
     }
 
     public Sprite GetIcon()
@@ -37,6 +36,23 @@ public class AttackTask : ITask
     public string GetNameUid()
     {
         return "AttackTask";
+    }
+
+    public void StartTask()
+    {
+        if (_currentStepIndex != -1)
+            return;
+
+        _currentStepIndex = 0;
+        SetSquadsRotation();
+        _attackingSquad.StartBattle();
+        _defendingSquad.StartBattle();
+        FileLogger.Log($"StartBattle : {_tampStamp.StartTime}");
+    }
+
+    public bool IsStartTask()
+    {
+        return _currentStepIndex > 0;
     }
 
     public float GetProgress()
@@ -59,37 +75,42 @@ public class AttackTask : ITask
     private bool IsNeedChangeHealth()
     {
         DateTime currentTime = DateTime.UtcNow;
-        double fightDuraction = _currentHpIndex + 1 * GameSettings.AttackTimeInSecond;
+        double fightDuraction = _currentStepIndex + 1 * GameSettings.AttackTimeInSecond;
         return currentTime > _tampStamp.StartTime.AddSeconds(fightDuraction);
     }
 
-    private void ShowChangeHelath()
+    private void ShowBattleStep()
     {
-        if (_currentHpIndex == 0)
-            SetSquadsRotation();
-
         DateTime currentTime = DateTime.UtcNow;
         double pastSeconds = (currentTime - _tampStamp.StartTime).TotalSeconds;
-        _currentHpIndex = (int)(pastSeconds / GameSettings.AttackTimeInSecond);
-        SquadController changedSquad = _currentHpIndex % 2 == 0 ? _defendingSquad : _attackingSquad;
-        int health = _battleData.HealthLog[_currentHpIndex];
-        changedSquad.ChangeHealth(health);
-        if (changedSquad.Health <= 0)
+        _currentStepIndex = (int)(pastSeconds / GameSettings.AttackTimeInSecond);
+        BattleStep battleStep = _battleData.battleSteps[_currentStepIndex];
+        battleStep.SquadTarget.ChangeHealth(battleStep.SquadTarget.Health - battleStep.Damage);
+
+        if (_currentStepIndex == _battleData.battleSteps.Count - 1)
         {
             _attackingSquad.FinishBattle();
             _defendingSquad.FinishBattle();
+            FileLogger.Log($"Finish battle : {_tampStamp.StartTime}");
         }
     }
 
     private void SetSquadsRotation()
     {
-        _attackingSquad.LookTo(_defendingSquad.transform.position);
-        _defendingSquad.LookTo(_attackingSquad.transform.position);
+        Vector3 direction = (_defendingSquad.transform.position - _attackingSquad.transform.position).normalized;
+        _attackingSquad.LookTo(direction);
+        direction = (_attackingSquad.transform.position - _defendingSquad.transform.position).normalized;
+        _defendingSquad.LookTo(direction);
     }
 
     public bool IsFinished()
     {
-        return _currentHpIndex == _battleData.HealthLog.Count - 1;
+        return _currentStepIndex == _battleData.battleSteps.Count - 1;
+    }
+
+    public DateTime GetFinishTime()
+    {
+        return _tampStamp.FinishTime;
     }
 
     public bool IsNeedToUpdateTimerPanel()
@@ -102,19 +123,21 @@ public class AttackTask : ITask
         if (IsFinished())
             return;
 
+        if (!IsStartTask())
+            StartTask();
+
         if (IsNeedChangeHealth())
-            ShowChangeHelath();
+            ShowBattleStep();
     }
 }
 
 public class TaskQueue : ITask
 {
     private List<ITask> _queue;
-    private int _currentIndex;
+    private int _currentIndex = -1;
     public TaskQueue(List<ITask> queue)
     {
         _queue = queue;
-        _currentIndex = 0;
     }
 
     public Sprite GetIcon()
@@ -140,6 +163,20 @@ public class TaskQueue : ITask
         return nameUid;
     }
 
+    public void StartTask()
+    {
+        if (_currentIndex != -1)
+            return;
+
+        _currentIndex = 0;
+        _queue[_currentIndex].StartTask(); ;
+    }
+
+    public bool IsStartTask()
+    {
+        return _queue[0].IsStartTask();
+    }
+
     public float GetProgress()
     {
         return _queue[_currentIndex].GetProgress() / (_currentIndex / _queue.Count - 1);
@@ -155,6 +192,11 @@ public class TaskQueue : ITask
         return _queue[_queue.Count - 1].IsFinished();
     }
 
+    public DateTime GetFinishTime()
+    {
+        return _queue[_queue.Count - 1].GetFinishTime();
+    }
+
     public bool IsNeedToUpdateTimerPanel()
     {
         return _queue[_currentIndex].IsNeedToUpdateTimerPanel();
@@ -162,7 +204,23 @@ public class TaskQueue : ITask
 
     public void UpdateTask()
     {
+        if (IsFinished())
+            return;
+
+        if (!IsStartTask())
+            StartTask();
+
         _queue[_currentIndex].UpdateTask();
+
+        if (_queue[_currentIndex].IsFinished())
+        {
+            if (_currentIndex == _queue.Count - 1)
+                return;
+
+            _currentIndex++;
+            _queue[_currentIndex].StartTask();
+            FileLogger.Log($"next task in queue {_queue[_currentIndex].GetLogInfo()}");
+        }
     }
 }
 
@@ -170,16 +228,24 @@ public class SquadReturnTask : SquadWalkTask
 {
     private CharacterBridgehead _characterBridgehead;
     private PlayerSquadController _playerSquadController;
-    public SquadReturnTask(List<Vector3> path, PlayerSquadController squadController, UIManager uiManager, CharacterBridgehead characterBridgehead)
-        : base(path, squadController, uiManager)
+    public SquadReturnTask(List<Vector3> path, PlayerSquadController squadController, UIManager uiManager, CharacterBridgehead characterBridgehead, DateTime? startTime = null)
+        : base(path, squadController, uiManager, startTime != null ? startTime : null)
     {
         _squadController = squadController;
         _uiManager = uiManager;
         _characterBridgehead = characterBridgehead;
         _playerSquadController = squadController;
-        _toPath = new(path, GameSettings.CharacterSpeed);
         _squadController.transform.position = path[0];
+    }
+
+    public override void StartTask()
+    {
         _squadController.SetTask(this);
+    }
+
+    public override bool IsStartTask()
+    {
+        return _squadController.IsHaveTask(this);
     }
 
     public override string GetLogInfo()
@@ -222,12 +288,11 @@ public class SquadWalkTask : ITask
     protected PathTrack _toPath;
     protected UIManager _uiManager;
 
-    public SquadWalkTask(List<Vector3> path, SquadController squadController, UIManager uiManager)
+    public SquadWalkTask(List<Vector3> path, SquadController squadController, UIManager uiManager, DateTime? startTime = null)
     {
         _squadController = squadController;
         _uiManager = uiManager;
-        _toPath = new(path, GameSettings.CharacterSpeed);
-        _squadController.SetTask(this);
+        _toPath = new(path, GameSettings.CharacterSpeed, startTime != null ? startTime : null);
     }
 
     public virtual string GetLogInfo()
@@ -238,6 +303,16 @@ public class SquadWalkTask : ITask
     public virtual string GetNameUid()
     {
         return $"SquadWalk to {_toPath.Path[_toPath.Path.Count - 1]}";
+    }
+
+    public virtual void StartTask()
+    {
+        _squadController.SetTask(this);
+    }
+
+    public virtual bool IsStartTask()
+    {
+        return _squadController.IsHaveTask(this);
     }
 
     public float GetProgress()
@@ -278,6 +353,9 @@ public class SquadWalkTask : ITask
         if (IsFinished())
             return;
 
+        if (!IsStartTask())
+            StartTask();
+
         if (!_toPath.IsFinished())
         {
             _squadController.SetPositionWithRotation(_toPath.GetCurrentPosition());
@@ -313,7 +391,6 @@ public class TrainTask : ITask
         int durationBySeconds = warriorModel.GetCost[ResourcesEnum.seconds] * count;
         _tampStamp.FinishTime = _tampStamp.StartTime.AddSeconds(durationBySeconds);
         _uiManager = uiManager;
-        militaryYard.SetTask(this);
     }
     public string GetLogInfo()
     {
@@ -323,6 +400,16 @@ public class TrainTask : ITask
     public string GetNameUid()
     {
         return $"Train warriors";
+    }
+
+    public void StartTask()
+    {
+        _militaryYard.SetTask(this);
+    }
+
+    public bool IsStartTask()
+    {
+        return _militaryYard.IsHaveTask(this);
     }
 
     public float GetProgress()
@@ -348,6 +435,11 @@ public class TrainTask : ITask
         return currentTime >= _tampStamp.FinishTime && !_militaryYard.IsHaveTask(this);
     }
 
+    public DateTime GetFinishTime()
+    {
+        return _tampStamp.FinishTime;
+    }
+
     public bool IsNeedToUpdateTimerPanel()
     {
         return !IsFinished();
@@ -357,6 +449,9 @@ public class TrainTask : ITask
     {
         if (IsFinished())
             return;
+
+        if (!IsStartTask())
+            StartTask();
 
         if (DateTime.UtcNow < _tampStamp.FinishTime)
             return;
@@ -388,12 +483,21 @@ public class BuildTask : ITask
         _finishTime = _toPath.TimeStamp.FinishTime.AddSeconds(buildingController.GetUpdateTime());
         _uiManager = uiManager;
         _buildingController.SetTask(this);
-        _runner.SetTask(this);
     }
 
     public string GetLogInfo()
     {
         return $"Build Building: {_buildingController.UID}, Runner: {_runner.GetUID()}, ToPath: {_toPath.GetLogInfo()}. ";
+    }
+
+    public void StartTask()
+    {
+        _runner.SetTask(this);
+    }
+
+    public bool IsStartTask()
+    {
+        return _runner.IsHaveTask(this);
     }
 
     public float GetProgress()
@@ -413,6 +517,11 @@ public class BuildTask : ITask
         return currentTime >= _finishTime && _buildingController.GetCurrentLevel == _level;
     }
 
+    public DateTime GetFinishTime()
+    {
+        return _finishTime;
+    }
+
     private bool IsFinishedBuild()
     {
         DateTime currentTime = DateTime.UtcNow;
@@ -428,6 +537,9 @@ public class BuildTask : ITask
     {
         if (IsFinished())
             return;
+
+        if (!IsStartTask())
+            StartTask();
 
         if (!_toPath.IsFinished())
         {
@@ -491,7 +603,16 @@ public class ResourceTask : ITask
             fromPathList = pathFrom;
         }
         _fromPath = new(fromPathList, GameSettings.CharacterSpeed, miningFinishTime);
+    }
+
+    public void StartTask()
+    {
         _runner.SetTask(this);
+    }
+
+    public bool IsStartTask()
+    {
+        return _runner.IsHaveTask(this);
     }
 
     public string GetLogInfo()
@@ -508,6 +629,11 @@ public class ResourceTask : ITask
         TimeSpan elapsedTime = currentTime - _toPath.TimeStamp.FinishTime;
 
         return Mathf.Clamp01((float)(elapsedTime.TotalSeconds / totalTime.TotalSeconds));
+    }
+
+    public DateTime GetFinishTime()
+    {
+        return _fromPath.TimeStamp.FinishTime;
     }
 
     private bool IsFinishedMining()
@@ -538,6 +664,9 @@ public class ResourceTask : ITask
     {
         if (IsFinished())
             return;
+
+        if (!IsStartTask())
+            StartTask();
 
         if (!_toPath.IsFinished())
         {

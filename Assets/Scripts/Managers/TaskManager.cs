@@ -32,7 +32,7 @@ public class TaskManager : MonoBehaviour
         AttackTask attackTask = new AttackTask(squadWalkTask.GetFinishTime(), attackingSquad, defendingSquad, _uiManager, _gameSettings);
         taskList.Add(attackTask);
         List<Vector3> returnPath = _managerTerrainGrid.GetPathOnVectors(path[path.Count - 1], _settlementController.characterBridgehead.transform.position, false);
-        SquadReturnTask squadReturnTask = new SquadReturnTask(returnPath, attackingSquad, _uiManager, _settlementController.characterBridgehead);
+        SquadReturnTask squadReturnTask = new SquadReturnTask(returnPath, attackingSquad, _uiManager, _settlementController.characterBridgehead, attackTask.GetFinishTime());
         taskList.Add(squadReturnTask);
 
         TaskQueue taskQueue = new TaskQueue(taskList);

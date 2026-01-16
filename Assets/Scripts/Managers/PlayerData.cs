@@ -10,7 +10,7 @@ public class PlayerData : MonoBehaviour
     public event Action<SquadController> UpdateSquadEvent; 
     public List<WorkerController> GetWorkers => _workers;
     public int GetWarriorFreeSlots => _settlementController.towmComponent.GetMaxWarriorCount - GetAllWarriorCount();
-    public List<SquadController> Squads = new();
+    public List<PlayerSquadController> Squads = new();
 
     private Dictionary<ResourcesEnum, int> _currentResources = new();
     private List<WorkerController> _workers = new();
@@ -255,9 +255,9 @@ public class PlayerData : MonoBehaviour
             _warriorsCountPairs.Remove(model);
     }
 
-    public SquadController GetFreeSquad()
+    public PlayerSquadController GetFreeSquad()
     {
-        foreach (SquadController squad in Squads)
+        foreach (PlayerSquadController squad in Squads)
         {
             if(!squad.IsHaveTask())
             return squad;

@@ -485,13 +485,22 @@ public class ManagerTerrainGrid : MonoBehaviour
 
     public List<Vector3> GetPathOnVectors(List<RuntimeNodeData> pathToPosition, Vector3 toPosition, bool toUnitOneDirection)
     {
+        List<Vector3> path = RuntimeNodeDataListToWorldPosList(pathToPosition, false);
+
+        path[path.Count - 1] = new Vector3(toPosition.x, pathToPosition[path.Count - 1].TerrainNode.WorldPosition.y, toPosition.z);
+
+        if (!toUnitOneDirection)
+            return path;
+
+        return ToUniteVectorInOneDirection(path);
+    }
+
+    public List<Vector3> RuntimeNodeDataListToWorldPosList(List<RuntimeNodeData> pathToPosition, bool toUnitOneDirection)
+    {
         List<Vector3> path = new List<Vector3>();
         for (int i = 0; i < pathToPosition.Count; i++)
         {
-            if (i != pathToPosition.Count - 1)
-                path.Add(pathToPosition[i].TerrainNode.WorldPosition);
-            else
-                path.Add(new Vector3(toPosition.x, pathToPosition[i].TerrainNode.WorldPosition.y, toPosition.z));
+            path.Add(pathToPosition[i].TerrainNode.WorldPosition);
         }
 
         if (!toUnitOneDirection)

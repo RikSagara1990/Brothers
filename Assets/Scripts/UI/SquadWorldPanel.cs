@@ -43,7 +43,7 @@ public class SquadWorldPanel : WorldPanel
         List<Sprite> icons = _squadPanel.GetSquadIcon();
         for (int i = 0; i < icons.Count; i++)
         {
-            if (icons != null)
+            if (icons[i] != null)
             {
                 _icons[i].gameObject.SetActive(true);
                 _icons[i].sprite = icons[i];

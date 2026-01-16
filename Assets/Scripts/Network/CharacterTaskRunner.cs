@@ -53,4 +53,9 @@ public abstract class CharacterTaskRunner : MonoBehaviour
     {
         return _task != null;
     }
+
+    public bool IsHaveTask(ITask task)
+    {
+        return _task == task;
+    }
 }

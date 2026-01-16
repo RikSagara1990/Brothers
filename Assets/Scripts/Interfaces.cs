@@ -31,6 +31,9 @@ public interface ITask : IGetLogInformation
     public double GetRemainingTimeInSecond();
     public string GetNameUid();
     public Sprite GetIcon();
+    public void StartTask();
+    public bool IsStartTask();
+    public DateTime GetFinishTime();
 }
 
 public interface ISelectableObject
@@ -73,7 +76,7 @@ public interface ITimerPanelObject : IPanelObject
     public Sprite GetPanelIcon();
 }
 
-public interface IInteractInvisibleButton : IPanelObject , ISelectableObject
+public interface IInteractInvisibleButton : IPanelObject, ISelectableObject
 {
     public void Interact();
     public Vector2 GetButtonSize();
