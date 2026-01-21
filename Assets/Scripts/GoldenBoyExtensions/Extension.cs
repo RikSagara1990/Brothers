@@ -481,6 +481,12 @@ namespace GoldenBoy.Extension
             action?.Invoke();
         }
 
+        public static IEnumerator InvokeWithTime(Action action, float time)
+        {
+            yield return new WaitForSeconds(time);
+            action?.Invoke();
+        }
+
 
         public static class EditorMethodsWrapper
         {

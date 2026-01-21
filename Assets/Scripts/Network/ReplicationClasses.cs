@@ -25,7 +25,7 @@ public class AttackTask : ITask
 
     public Sprite GetIcon()
     {
-        return _uiManager.GetActionSprite(ActionType.Fight);
+        return _uiManager.GetActionSprite(ActionType.Attack);
     }
 
     public string GetLogInfo()
@@ -43,16 +43,16 @@ public class AttackTask : ITask
         if (_currentStepIndex != -1)
             return;
 
-        _currentStepIndex = 0;
         SetSquadsRotation();
         _attackingSquad.StartBattle();
         _defendingSquad.StartBattle();
         FileLogger.Log($"StartBattle : {_tampStamp.StartTime}");
+        ShowBattleStep();
     }
 
     public bool IsStartTask()
     {
-        return _currentStepIndex > 0;
+        return _currentStepIndex > -1;
     }
 
     public float GetProgress()
@@ -75,7 +75,7 @@ public class AttackTask : ITask
     private bool IsNeedChangeHealth()
     {
         DateTime currentTime = DateTime.UtcNow;
-        double fightDuraction = _currentStepIndex + 1 * GameSettings.AttackTimeInSecond;
+        double fightDuraction = (_currentStepIndex + 1) * GameSettings.AttackTimeInSecond;
         return currentTime > _tampStamp.StartTime.AddSeconds(fightDuraction);
     }
 
@@ -84,14 +84,25 @@ public class AttackTask : ITask
         DateTime currentTime = DateTime.UtcNow;
         double pastSeconds = (currentTime - _tampStamp.StartTime).TotalSeconds;
         _currentStepIndex = (int)(pastSeconds / GameSettings.AttackTimeInSecond);
-        BattleStep battleStep = _battleData.battleSteps[_currentStepIndex];
-        battleStep.SquadTarget.ChangeHealth(battleStep.SquadTarget.Health - battleStep.Damage);
 
-        if (_currentStepIndex == _battleData.battleSteps.Count - 1)
+        if (_currentStepIndex >= _battleData.battleSteps.Count)
         {
             _attackingSquad.FinishBattle();
             _defendingSquad.FinishBattle();
             FileLogger.Log($"Finish battle : {_tampStamp.StartTime}");
+            return;
+        }
+
+        BattleStep battleStep = _battleData.battleSteps[_currentStepIndex];
+        if (_currentStepIndex == _battleData.battleSteps.Count - 1)
+        {
+
+            battleStep.SquadTarget.ChangeHealth(0);
+            battleStep.SquadTurn.SetAction(ActionType.None);
+        }
+        else
+        {
+            battleStep.SquadTarget.ChangeHealth(battleStep.SquadTarget.Health - battleStep.Damage);
         }
     }
 
@@ -105,7 +116,10 @@ public class AttackTask : ITask
 
     public bool IsFinished()
     {
-        return _currentStepIndex == _battleData.battleSteps.Count - 1;
+        return _currentStepIndex >= _battleData.battleSteps.Count;
+
+        // DateTime currentTime = DateTime.UtcNow;
+        // return currentTime >= _tampStamp.FinishTime;
     }
 
     public DateTime GetFinishTime()

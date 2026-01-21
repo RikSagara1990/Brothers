@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GoldenBoy.Extension;
 using GoldenBoy.FileLogger;
 using Unity.Mathematics;
 using UnityEngine;
@@ -34,9 +35,11 @@ public class SquadController : CharacterTaskRunner, ISquadPanel
     private int _currentHealth;
     private int _attack;
     private int _maxSquadWarriorCount = 0, _currentSquadWarriorCount = 0;
+    private bool _isInBattle = false;
     private List<Dictionary<WarriorModel, WarriorValues>> _currentWarriorsCount = new(3);
     private Dictionary<WarriorModel, int> _currentWoundedWarriors = new();
     private Dictionary<CharacterAnimController, Vector3> _controllerSquadPosPairs = new();
+    private Dictionary<int, List<CharacterAnimController>> _slotIndexAnimControllersPairs = new();
     private int _warriorCountForOneCharacterAC;
     private Vector3 _previousPosition;
     private bool IsSelected;
@@ -55,7 +58,20 @@ public class SquadController : CharacterTaskRunner, ISquadPanel
     public override void SetAction(ActionType actionType)
     {
         foreach (CharacterAnimController characterAnimController in _controllerSquadPosPairs.Keys)
-            characterAnimController.SetAction(actionType);
+        {
+            if (actionType == ActionType.Dead)
+            {
+                float randomY = UnityEngine.Random.Range(0f, 360f);
+                characterAnimController.transform.rotation = Quaternion.Euler(0, randomY, 0);
+                float deadAnimTime = characterAnimController.GetCachedAnimationDuration("Dead");
+                characterAnimController.SetAction(actionType);
+                StartCoroutine(Extensions.InvokeWithTime(() => HideView(), deadAnimTime));
+            }
+            else
+            {
+                StartCoroutine(Extensions.InvokeWithTime(() => characterAnimController.SetAction(actionType), UnityEngine.Random.Range(0, 0.6f)));
+            }
+        }
     }
 
     public override void LookTo(Vector3 direction)
@@ -96,6 +112,7 @@ public class SquadController : CharacterTaskRunner, ISquadPanel
         if (positionTr)
             transform.position = positionTr.position;
 
+        _slotIndexAnimControllersPairs = new();
         SetHeroViews();
         SetWarriorViews(slotsWarriors);
         gameObject.SetActive(true);
@@ -226,15 +243,19 @@ public class SquadController : CharacterTaskRunner, ISquadPanel
         return icons;
     }
 
-    public Transform GetSquadTransform()
+    public Vector3 GetHealthPanelPosition()
     {
-        return transform;
+        return _selectedPosition.position - transform.forward * (GameSettings.SquadLineXDistance + 3f) * _slotIndexAnimControllersPairs.Count;
     }
 
     public float GetHealthPercent()
     {
-        Debug.LogError($"{transform.parent.name} GetHealthPercent Health: { Health} , MaxHealth {MaxHealth} , Percent {(float)Health / MaxHealth}");
         return (float)Health / MaxHealth;
+    }
+
+    public bool IsShowHealthPanel()
+    {
+        return _isInBattle;
     }
 
     public WorldPanelType Type => WorldPanelType.Squad;
@@ -335,8 +356,11 @@ public class SquadController : CharacterTaskRunner, ISquadPanel
                         CharacterAnimController characterAnimController = characterAnimControllerPool.GetCharacterAnimController(keyValuePair.Key);
                         warriorValues.CharacterAnimControllers.Add(characterAnimController);
                         Vector3 squadPosition = new Vector3(xStartPos + (activeViewCount * GameSettings.SquadLineXDistance), 0, zStartPos);
-                        Debug.Log(squadPosition);
                         _controllerSquadPosPairs.Add(characterAnimController, squadPosition);
+                        if (_slotIndexAnimControllersPairs.ContainsKey(i))
+                            _slotIndexAnimControllersPairs[i].Add(characterAnimController);
+                        else
+                            _slotIndexAnimControllersPairs.Add(i, new() { characterAnimController });
                         characterAnimController.transform.position = transform.TransformPoint(squadPosition);
                         activeViewCount++;
                     }
@@ -370,23 +394,13 @@ public class SquadController : CharacterTaskRunner, ISquadPanel
             Vector3 pos = new Vector3(heroesXStartPos + i * GameSettings.SquadLineXDistance, 0, 0);
             _controllerSquadPosPairs.Add(characterAnimController, pos);
             characterAnimController.transform.position = transform.position + transform.rotation * pos;
+
+            if (_slotIndexAnimControllersPairs.ContainsKey(i))
+                _slotIndexAnimControllersPairs[i].Add(characterAnimController);
+            else
+                _slotIndexAnimControllersPairs.Add(i, new() { characterAnimController });
         }
     }
-
-    // private void UpdateWarriorView(int slotIndex)
-    // {
-    //     Dictionary<WarriorModel, WarriorValues> currentWarriorViewsInSlot = _currentWarriorsCount[slotIndex];
-    //     int allWarriorIconsCount = 0;
-    //     foreach (KeyValuePair<WarriorModel, int> warriorsClot in warriors[0])
-    //     {
-    //         int characterACCount = warriorsClot.Value / warriorCountForOneCharacterAC;
-    //         if (characterACCount == 0)
-    //             characterACCount = 1;
-    //         pairsModelCharacterACCount.Add(new(warriorsClot.Key, characterACCount));
-    //         allWarriorIconsCount += characterACCount;
-    //     }
-    // }
-
 
     private Vector3 GetCharacterPosition(CharacterAnimController characterAnimController)
     {
@@ -398,11 +412,21 @@ public class SquadController : CharacterTaskRunner, ISquadPanel
 
     private void FixedUpdate()
     {
+        if (_currentHealth <= 0)
+            return;
+
         UpdateMoving();
         foreach (CharacterAnimController characterLocalPos in _controllerSquadPosPairs.Keys)
-        {
             UpdateCharacterPosition(characterLocalPos);
-        }
+    }
+
+    public void SetAction(ActionType actionType, int slotIndex)
+    {
+        if (!_slotIndexAnimControllersPairs.ContainsKey(slotIndex))
+            return;
+
+        foreach (CharacterAnimController characterAnimController in _slotIndexAnimControllersPairs[slotIndex])
+            StartCoroutine(Extensions.InvokeWithTime(() => characterAnimController.SetAction(actionType), UnityEngine.Random.Range(0, 0.6f)));
     }
 
     private void UpdateMoving()
@@ -425,11 +449,13 @@ public class SquadController : CharacterTaskRunner, ISquadPanel
         Vector3 currentPosition = characterAnimController.transform.position;
         Vector3 targetPosition = GetCharacterPosition(characterAnimController);
 
-        if (characterAnimController.transform.localRotation != transform.localRotation)
-            characterAnimController.transform.localRotation = transform.localRotation;
-
         if (currentPosition == targetPosition)
+        {
+            if (characterAnimController.transform.localRotation != transform.localRotation)
+                characterAnimController.transform.localRotation = transform.localRotation;
+
             return;
+        }
 
         float distance = Vector3.Distance(currentPosition, targetPosition);
 
@@ -438,7 +464,10 @@ public class SquadController : CharacterTaskRunner, ISquadPanel
         float minDistanceThreshold = 0.1f;
 
         if (distance <= minDistanceThreshold)
+        {
+            characterAnimController.transform.position = targetPosition;
             return;
+        }
 
         Vector3 direction = (targetPosition - currentPosition).normalized;
         characterAnimController.LookTo(direction);
@@ -446,6 +475,7 @@ public class SquadController : CharacterTaskRunner, ISquadPanel
         if (distance > teleportThreshold)
         {
             characterAnimController.transform.position = targetPosition;
+            characterAnimController.transform.localRotation = transform.localRotation;
         }
         else if (distance > accelerationThreshold)
         {
@@ -464,16 +494,22 @@ public class SquadController : CharacterTaskRunner, ISquadPanel
     public void ChangeHealth(int Health)
     {
         _currentHealth = Health;
-        Debug.LogError($"{transform.parent.name} ChangeHealth :{_currentHealth}");
         ChangeHealthEvent?.Invoke();
+
+        if (_currentHealth <= 0)
+            SetAction(ActionType.Dead);
     }
 
     public void StartBattle()
     {
         StartBattleEvent?.Invoke();
+        _isInBattle = true;
+        SetAction(ActionType.Attack);
     }
     public void FinishBattle()
     {
         FinishBattleEvent?.Invoke();
+        _isInBattle = false;
+        SetAction(ActionType.None);
     }
 }

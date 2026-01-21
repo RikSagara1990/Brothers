@@ -102,7 +102,7 @@ public class UIManager : MonoBehaviour
                 return _pickIcons;
             case ActionType.Mining:
                 return _miningIcons;
-            case ActionType.Fight:
+            case ActionType.Attack:
                 return _fightIcons;
             case ActionType.Building:
                 return _buildingIcons;

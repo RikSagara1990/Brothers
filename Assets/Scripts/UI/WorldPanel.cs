@@ -30,7 +30,7 @@ public abstract class WorldPanel : MonoBehaviour
 
     public virtual void Initialize(IPanelObject panelObject) { }
 
-    protected void UpdateSize()
+    protected virtual void UpdateSize()
     {
         float zoomFactor = _cameraManager.GetCurrentZoonFactor();
         Vector3 canvasScale = _uiManager.CanvasUiRectTr.localScale;

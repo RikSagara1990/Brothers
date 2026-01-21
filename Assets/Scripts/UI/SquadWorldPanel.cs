@@ -9,7 +9,7 @@ public class SquadWorldPanel : WorldPanel
     public override WorldPanelType GetTypePanel() => WorldPanelType.Squad;
 
     [SerializeField] private Button _button;
-    [SerializeField] private GameObject _healthPanel;
+    [SerializeField] private RectTransform _healthPanel;
     [SerializeField] private float _healthPositionOffset;
     [SerializeField] private Image _health;
     [SerializeField] private List<Image> _icons;
@@ -28,7 +28,10 @@ public class SquadWorldPanel : WorldPanel
         _interactInvisibleButton = squadPanel;
         _button.SetOnClick(() => _uiManager.ObjectSelectedPanel.Show(squadPanel));
         UpdateSize();
-        HideHealthPanel();
+        if (_squadPanel.IsShowHealthPanel())
+            ShowHealthPanel();
+        else
+            HideHealthPanel();
         _cameraManager.ZoomChanged += UpdateSize;
         squadPanel.StartBattleEvent += ShowHealthPanel;
         squadPanel.FinishBattleEvent += HideHealthPanel;
@@ -36,9 +39,7 @@ public class SquadWorldPanel : WorldPanel
 
     private void ShowHealthPanel()
     {
-        Transform squadTransform = _squadPanel.GetSquadTransform();
-        Vector3 healthWorldPos = squadTransform.position - squadTransform.forward * _healthPositionOffset;
-        _healthPanel.transform.position = Camera.main.WorldToScreenPoint(healthWorldPos);
+        _healthPanel.transform.position = Camera.main.WorldToScreenPoint(_squadPanel.GetHealthPanelPosition());
         _healthPanel.gameObject.SetActive(true);
         List<Sprite> icons = _squadPanel.GetSquadIcon();
         for (int i = 0; i < icons.Count; i++)
@@ -66,5 +67,13 @@ public class SquadWorldPanel : WorldPanel
     {
         _healthPanel.gameObject.SetActive(false);
         _squadPanel.ChangeHealthEvent -= UpdateHealth;
+    }
+
+    protected override void UpdateSize()
+    {
+        base.UpdateSize();
+
+        Vector2 parentScale = _rectTransform.localScale;
+        _healthPanel.localScale = new Vector2(1 / parentScale.x, 1 / parentScale.y);
     }
 }

@@ -25,6 +25,7 @@ public class WarriorModel : ScriptableObject, ICharacterModel
     public Sprite GetIcon => _icon;
     public string GetUidName => _uidName;
     public RareType GetRareType => _rare;
+    public TypeBySquadTurn GetAttackType => _class;
     #endregion ICharacterModel
 
     public string UID => _uid;

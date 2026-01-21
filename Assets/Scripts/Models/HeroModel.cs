@@ -21,6 +21,7 @@ public class HeroModel : ScriptableObject, ICharacterModel
     public Sprite GetIcon => _icon;
     public string GetUidName => _uidName;
     public RareType GetRareType => _rare;
+    public TypeBySquadTurn GetAttackType => TypeBySquadTurn.Tank;
     #endregion ICharacterModel
 
     public string UID => _uid;

@@ -16,10 +16,36 @@ public class CharacterAnimController : MonoBehaviour
     private string _currentViewName;
     private Coroutine _movingCoroutine;
     public bool IsHaveMovingCoroutine => _movingCoroutine != null;
+    private Dictionary<string, float> animationDurations = new Dictionary<string, float>();
 
     private void OnDisable()
     {
         SetAction(ActionType.None);
+    }
+
+    private void Awake()
+    {
+        CacheAnimationDurations();
+    }
+
+    private void CacheAnimationDurations()
+    {
+        if (_currentAnimator.runtimeAnimatorController == null) return;
+
+        AnimationClip[] clips = _currentAnimator.runtimeAnimatorController.animationClips;
+
+        foreach (AnimationClip clip in clips)
+        {
+            animationDurations[clip.name] = clip.length;
+        }
+    }
+
+    public float GetCachedAnimationDuration(string clipName)
+    {
+        if (animationDurations.TryGetValue(clipName, out float duration))
+            return duration;
+
+        return 0f;
     }
 
     public void Hide()
@@ -89,14 +115,32 @@ public class CharacterAnimController : MonoBehaviour
 
     public void SetAction(ActionType actionType)
     {
+        // if (actionType == ActionType.Attack)
+        // {
+        //     _currentAnimator.SetTrigger(_characterModel.GetAttackType.ToString() + actionType.ToString());
+        //     return;
+        // }
+
         if (_showingAction == actionType)
             return;
+
         if (_showingAction != ActionType.None)
-            _currentAnimator.SetBool(_showingAction.ToString(), false);
+        {
+            if (_showingAction == ActionType.Attack)
+                _currentAnimator.SetBool(_characterModel.GetAttackType.ToString() + _showingAction.ToString(), false);
+            else
+                _currentAnimator.SetBool(_showingAction.ToString(), false);
+        }
+
 
         _showingAction = actionType;
         if (actionType != ActionType.None)
-            _currentAnimator.SetBool(actionType.ToString(), true);
+        {
+            if (actionType == ActionType.Attack)
+                _currentAnimator.SetBool(_characterModel.GetAttackType.ToString() + actionType.ToString(), true);
+            else
+                _currentAnimator.SetBool(actionType.ToString(), true);
+        }
     }
 
     public void LookTo(Vector3 direction)

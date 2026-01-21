@@ -41,7 +41,7 @@ public enum GameState
 
 public enum ActionType
 {
-    None = 0, Move = 1, Pick = 2, Mining = 3, Fight = 4, Building = 5, SquadMovement = 6
+    None = 0, Move = 1, Pick = 2, Mining = 3, Attack = 4, Building = 5, SquadMovement = 6, Dead = 7
 }
 
 public enum BuildingType
@@ -185,7 +185,7 @@ public class BattleWarriorValue
             takenDamage = 0;
             return;
         }
-        
+
         takenDamage = incomingDamage;
         if (incomingDamage > warriorModel.GetBaseHp)
         {
@@ -359,7 +359,6 @@ public class BattleHeroValue
 
 public class BattleSquadValue
 {
-    public bool IsDefeat;
     public List<BattleSlot> BattleSlots = new();
     public int Health;
     public bool IsHaveSlot(int slotIndex) => BattleSlots.Count > slotIndex;
@@ -382,13 +381,13 @@ public class BattleSquadValue
         UpdateHealth();
     }
 
-    public void ToAttack(BattleSquadValue target, int slotTurn, out int takenDamage, out int targetSlotsIndex)
+    public bool ToAttack(BattleSquadValue target, int slotTurn, out int takenDamage, out int targetSlotsIndex)
     {
         if (BattleSlots.Count <= slotTurn)
         {
             takenDamage = 0;
-            targetSlotsIndex = 0;
-            return;
+            targetSlotsIndex = -1;
+            return false;
         }
 
         int targetWarriorSlotIndex = slotTurn;
@@ -400,6 +399,7 @@ public class BattleSquadValue
         target.TakeDamage(damage, targetWarriorSlotIndex, out int takenDamageByTarget, out int damagedSlotsIndex);
         takenDamage = takenDamageByTarget;
         targetSlotsIndex = damagedSlotsIndex;
+        return true;
     }
 
 
@@ -410,10 +410,7 @@ public class BattleSquadValue
         BattleSlot battleSlot = BattleSlots[damagedSlotsIndex];
         takenDamage = battleSlot.TakeDamage(damage);
         if (battleSlot.WarriorsCount < 1 && (battleSlot.BattleHeroValue == null || battleSlot.BattleHeroValue.Health < 1))
-        {
             BattleSlots.Remove(battleSlot);
-            IsDefeat = BattleSlots.Count == 0;
-        }
         UpdateHealth();
     }
 

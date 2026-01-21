@@ -127,8 +127,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _rectTransform: {fileID: 5542747079491192003}
   _button: {fileID: 7453469830046170840}
-  _healthPanel: {fileID: 4474502021850840080}
-  _healthPositionOffset: 10
+  _healthPanel: {fileID: 2369470815824576285}
+  _healthPositionOffset: 25
   _health: {fileID: 2230808281288470547}
   _icons:
   - {fileID: 7893508494530796215}
@@ -266,7 +266,6 @@ GameObject:
   - component: {fileID: 1171638588567809574}
   - component: {fileID: 1152879171836749978}
   - component: {fileID: 2449897775123942220}
-  - component: {fileID: 3390442902329502424}
   - component: {fileID: 7453469830046170840}
   m_Layer: 5
   m_Name: InvisibleButton
@@ -315,7 +314,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0.3882353}
+  m_Color: {r: 0, g: 0, b: 0, a: 0}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -332,26 +331,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &3390442902329502424
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5844911534571226350}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 23d218415b57b544abe3a5057332a148, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TimerWindow
-  _rectTransform: {fileID: 1171638588567809574}
-  _buttonImage: {fileID: 2449897775123942220}
-  _timerFillImage: {fileID: 0}
-  _resourceImage: {fileID: 0}
-  _timerTMPro: {fileID: 0}
-  _countTMPro: {fileID: 0}
-  _button: {fileID: 7453469830046170840}
-  _buttonStandartColot: {r: 0, g: 0, b: 0, a: 0.5019608}
 --- !u!114 &7453469830046170840
 MonoBehaviour:
   m_ObjectHideFlags: 0

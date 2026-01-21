@@ -65,7 +65,7 @@ public class EnemySquadControllerer : SquadController
         {
             buttonDatas.Add(new SelectablePanelButtonData
             {
-                Icon = _uiManager.GetActionSprite(ActionType.Fight),
+                Icon = _uiManager.GetActionSprite(ActionType.Attack),
                 Action = () => _uiManager.ActionPanel.Show(this)
             });
         }

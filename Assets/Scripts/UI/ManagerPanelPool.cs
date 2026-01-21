@@ -74,21 +74,17 @@ public class ManagerPanelPool : MonoBehaviour
     {
         List<IPanelObject> objectsToShow = GetObjectsToShow();
 
-        List<IPanelObject> objectsToRemove = new List<IPanelObject>();
-        foreach (var kvp in _currentActivePanel)
+        HashSet<IPanelObject> objectsToRemove = new HashSet<IPanelObject>(_currentActivePanel.Keys);
+        foreach (IPanelObject panelObject in objectsToShow)
         {
-            if (!objectsToShow.Contains(kvp.Key))
-            {
-                kvp.Value.OnDisable();
-                SetPanelInPool(kvp.Value);
-
-                objectsToRemove.Add(kvp.Key);
-            }
+            if (objectsToRemove.Contains(panelObject))
+                objectsToRemove.Remove(panelObject);
         }
-
-        foreach (IPanelObject objectToRemove in objectsToRemove)
+        foreach (IPanelObject panelObject in objectsToRemove)
         {
-            _currentActivePanel.Remove(objectToRemove);
+            _currentActivePanel[panelObject].OnDisable();
+            SetPanelInPool(_currentActivePanel[panelObject]);
+            _currentActivePanel.Remove(panelObject);
         }
 
         foreach (IPanelObject panelObject in objectsToShow)
@@ -220,6 +216,8 @@ public class ManagerPanelPool : MonoBehaviour
             {
                 if (_currentActivePanel.ContainsKey(panelObject))
                     SetPanelPosition(_currentActivePanel[panelObject], panelObject.GetPanelPosition());
+                else if (IsPanelInCameraView(panelObject))
+                    SetActivePanel(panelObject);
             }
         }
     }

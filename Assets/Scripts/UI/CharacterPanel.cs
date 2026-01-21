@@ -860,7 +860,7 @@ public class CharacterPanel : MonoBehaviour
         else
         {
             BuildingController buildingController = _settlementController.towmComponent.GetBuildingController;
-            _warriorPanelInfo.SetUid($"UnitLimitReached #{buildingController.GetName}");
+            _warriorPanelInfo.SetUid($"#UnitLimitReached #{buildingController.GetName}");
         }
 
         _warriorPanelInfo.SetColor(Color.red);

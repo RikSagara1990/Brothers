@@ -25,11 +25,11 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
     [SerializeField] private float heroSupportHPDefCoefficient = 0.5f;
     [SerializeField] private int battleSurvivorsRate = 20;
     public static float CharacterSpeed = 9;
-    public static float SquadSpeedMultiplier = 0.3f;
+    public static float SquadSpeedMultiplier = 0.1f;
     public static int SquadHeroCount = 3;
     public static int SquadWarriorViewCountForSlot = 5;
-    public const float SquadLineXDistance = 3f;
-    public const float SquadLineZDistance = 3f;
+    public const float SquadLineXDistance = 5f;
+    public const float SquadLineZDistance = 5f;
     public const float TalkPause = 0.1f;
     public const int BaseProfessionExpirience = 50;
     public const float WorkerEpicModifier = 1.6f;
@@ -37,7 +37,7 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
     public const float WorkerCommonModifier = 1f;
     public const float BuildingResourceUpdateTIme = 1f;
     public const int MaxWarriorsCount = 100000;
-    public const float AttackTimeInSecond = 1f;
+    public const float AttackTimeInSecond = 2f;
 
     public int CalculateBuildingTime(int constructionTime, int buildingLevel)
     {
@@ -218,32 +218,37 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
         {
             if (currentSquadTurn == attackingSquadValue)
             {
-                attackingSquadValue.ToAttack(defendingSquadValue, currentSlotTurn, out int takenDamage, out int targetSlot);
-                battleData.battleSteps.Add(new() { SquadTurn = attackingSquad, SquadTarget = defendingSquad, AttackingSlotIndex = currentSlotTurn, TargetSlotIndex = targetSlot, Damage = takenDamage });
+                if (attackingSquadValue.ToAttack(defendingSquadValue, currentSlotTurn, out int takenDamage, out int targetSlot))
+                {
+                    battleData.battleSteps.Add(new() { SquadTurn = attackingSquad, SquadTarget = defendingSquad, AttackingSlotIndex = currentSlotTurn, TargetSlotIndex = targetSlot, Damage = takenDamage });
 
-                if (defendingSquadValue.IsDefeat)
-                    winner = attackingSquadValue;
+                    if (defendingSquadValue.Health <= 0)
+                        winner = attackingSquadValue;
 
-                battleLog.Add($"{attackingSquad.transform.parent.name} attacked {defendingSquad.transform.parent.name} with damage {takenDamage}");
-                battleLog.Add($"{defendingSquad.transform.parent.name} have health {defendingSquadValue.Health}");
+                    battleLog.Add($"{attackingSquad.transform.parent.name} attacked {defendingSquad.transform.parent.name} with damage {takenDamage}");
+                    battleLog.Add($"{defendingSquad.transform.parent.name} have health {defendingSquadValue.Health}");
+                }
 
                 currentSquadTurn = defendingSquadValue;
             }
             else
             {
-                defendingSquadValue.ToAttack(attackingSquadValue, currentSlotTurn, out int takenDamage, out int targetSlot);
-                battleData.battleSteps.Add(new() { SquadTurn = defendingSquad, SquadTarget = attackingSquad, AttackingSlotIndex = currentSlotTurn, TargetSlotIndex = targetSlot, Damage = takenDamage });
+                if (defendingSquadValue.ToAttack(attackingSquadValue, currentSlotTurn, out int takenDamage, out int targetSlot))
+                {
+                    battleData.battleSteps.Add(new() { SquadTurn = defendingSquad, SquadTarget = attackingSquad, AttackingSlotIndex = currentSlotTurn, TargetSlotIndex = targetSlot, Damage = takenDamage });
+
+                    if (attackingSquadValue.Health <= 0)
+                        winner = defendingSquadValue;
+
+                    battleLog.Add($"{defendingSquad.transform.parent.name} attacked {attackingSquad.transform.parent.name} with damage {takenDamage}");
+                    battleLog.Add($"{attackingSquad.transform.parent.name} have health {attackingSquadValue.Health}");
+                }
 
                 currentSlotTurn++;
 
                 if (currentSlotTurn > maxSlotIndex)
                     currentSlotTurn = 0;
 
-                if (attackingSquadValue.IsDefeat)
-                    winner = defendingSquadValue;
-
-                battleLog.Add($"{defendingSquad.transform.parent.name} attacked {attackingSquad.transform.parent.name} with damage {takenDamage}");
-                battleLog.Add($"{attackingSquad.transform.parent.name} have health {attackingSquadValue.Health}");
 
                 currentSquadTurn = attackingSquadValue;
             }

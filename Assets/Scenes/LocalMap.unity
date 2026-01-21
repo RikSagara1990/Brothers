@@ -87286,6 +87286,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 386158989590595224, guid: 2245d83bbe42c5341a7e526273acec2e, type: 3}
   m_PrefabInstance: {fileID: 1736096488}
   m_PrefabAsset: {fileID: 0}
+--- !u!224 &1739068696 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 2369470815824576285, guid: ca1febd09545e5c4197109abc6a91d2e, type: 3}
+  m_PrefabInstance: {fileID: 389389289003471229}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1739613397
 GameObject:
   m_ObjectHideFlags: 0
@@ -103430,6 +103435,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8681573883666295924, guid: ca1febd09545e5c4197109abc6a91d2e, type: 3}
+      propertyPath: _healthPanel
+      value: 
+      objectReference: {fileID: 1739068696}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

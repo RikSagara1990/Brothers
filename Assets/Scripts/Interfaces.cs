@@ -20,6 +20,7 @@ public interface ICharacterModel : IUidObject
     Sprite GetIcon { get; }
     string GetUidName { get; }
     RareType GetRareType { get; }
+    TypeBySquadTurn GetAttackType { get; }
 }
 
 public interface ITask : IGetLogInformation
@@ -60,11 +61,12 @@ public interface IInvisibleUpdatingPosButton : IInteractInvisibleButton
 public interface ISquadPanel : IInvisibleUpdatingPosButton
 {
     public List<Sprite> GetSquadIcon();
-    public Transform GetSquadTransform();
+    public Vector3 GetHealthPanelPosition();
     public float GetHealthPercent();
     event Action ChangeHealthEvent;
     event Action StartBattleEvent;
     event Action FinishBattleEvent;
+    public bool IsShowHealthPanel();
     public new WorldPanelType Type => WorldPanelType.Squad;
 }
 

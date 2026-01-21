@@ -20,6 +20,7 @@ public class WorkerModel : ScriptableObject, ICharacterModel
     public Sprite GetIcon => _icon;
     public string GetUidName => _uidName;
     public RareType GetRareType => _rare;
+    public TypeBySquadTurn GetAttackType => TypeBySquadTurn.Tank;
     #endregion ICharacter
     public int GetProfessionLevel(Profession profession) => _professions.ContainsKey(profession) ? _professions[profession] : 0;
 
