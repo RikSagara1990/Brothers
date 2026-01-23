@@ -11,7 +11,6 @@ public class TaskManager : MonoBehaviour
     private ManagerTerrainGrid _managerTerrainGrid;
     private UIManager _uiManager;
     private GameSettings _gameSettings;
-    [Inject] private DiContainer _container;
 
 
     [Inject]

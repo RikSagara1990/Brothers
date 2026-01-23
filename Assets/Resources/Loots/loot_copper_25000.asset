@@ -18,5 +18,5 @@ MonoBehaviour:
   _lootStr: copper(25000)
   _costType: 0
   _costValue: 0
-  _sellerUid: ShopBuilding_TradingYard
+  _sellerUid: ShopBuilding_TradingYard, Battle
   _dropRate: 1

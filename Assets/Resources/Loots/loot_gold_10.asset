@@ -18,5 +18,5 @@ MonoBehaviour:
   _lootStr: gold(10)
   _costType: 0
   _costValue: 0
-  _sellerUid: Shop
+  _sellerUid: Shop, Battle
   _dropRate: 5

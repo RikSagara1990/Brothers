@@ -30,6 +30,7 @@ public static class GameModelManager
         PreloadModels<HeroModel>(HeroModel.PathToResources);
         PreloadModels<WarriorModel>(WarriorModel.PathToResources);
         PreloadModels<LootModel>(LootModel.PathToResources);
+        PreloadModels<QuestModel>(QuestModel.PathToResources);
         Debug.Log("All models preloaded successfully!");
     }
 

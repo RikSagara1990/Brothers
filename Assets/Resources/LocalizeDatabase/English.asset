@@ -145,6 +145,31 @@ MonoBehaviour:
     - CharacterPanelAllWarriorsAreDeployed
     - ActionPanelMarch
     - ActionPanelCreateSquad
+    - food_Name
+    - wood_Name
+    - copper_Name
+    - any_Name
+    - iron_Name
+    - gold_Name
+    - Energy_Name
+    - AccelerationConstruction_Name
+    - AccelerationResearch_Name
+    - AccelerationTraining_Name
+    - AccelerationAny_Name
+    - AccelerationResource_Name
+    - "Ban\u0421ounterintelligence_Name"
+    - IncreasesAttack_Name
+    - IncreasesDefense_Name
+    - SettlementDefend_Name
+    - RandomSettlementMovement_Name
+    - FixedSettlementMovement_Name
+    - AcceleratingTreatment_Name
+    - HerosExperience_Name
+    - HeroCard_Name
+    - WorkerCard_Name
+    - WorkerExperience_Name
+    - ActionPanelAttack
+    - Quest0Name
     values:
     - Iron Mine
     - Gold Mine
@@ -277,3 +302,28 @@ MonoBehaviour:
     - All warriors are deployed
     - March
     - Create Squad
+    - Food
+    - Wood
+    - Copper
+    - Any resource from food, wood, copper
+    - Icon
+    - Gold
+    - Energy
+    - Acceleration of construction
+    - Acceleration of research
+    - Acceleration of training
+    - Acceleratio
+    - Acceleration of resource collection
+    - Ban on counterintelligence
+    - Increases the attack of all troops
+    - Strengthening the defense of all troops
+    - Defending the settlement
+    - Random settlement movement
+    - Fixed settlement movement
+    - Accelerating treatment
+    - Experience for heroes
+    - Hero card
+    - Worker card
+    - Experience for worker
+    - Attack
+    - Gather nearby resources

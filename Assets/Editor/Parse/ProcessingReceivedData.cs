@@ -56,6 +56,11 @@ public static class ProcessingReceivedData
                 LootModel.ParseData(tableRaw);
                 continue;
             }
+            else if (objTypeNames[i] == "Quests")
+            {
+                QuestModel.ParseData(tableRaw);
+                continue;
+            }
 
             if (table.Count == 0)
                 continue;

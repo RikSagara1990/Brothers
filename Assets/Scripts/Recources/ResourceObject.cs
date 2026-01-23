@@ -1,21 +1,22 @@
-using System.Collections.Generic;
 using GoldenBoy.Extension;
 using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
 
-public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPanelObject
+public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPanelObject, IUidObject
 {
+    [SerializeField] public string _uid;
     [SerializeField] ResourcesEnum _type;
     [SerializeField] Transform _workerPosition;
-    private ResourceSpawnModel _model;
+    [SerializeField] ResourceSpawnModel _model;
     private ManagerTerrainGrid.RuntimeNodeData _runtimeNode;
     private PlayerData _playerData;
     private ResourceTask _resourceTask = null;
     private TaskManager _taskManager;
     private ManagerTerrainGrid _managerTerrainGrid;
     private UIManager _uiManager;
-    public string UID => $"{_model.UID}({transform.position})";
+    private WorldObjectRegistrationManager _wordObjectRegistrationManager;
+    public string UID => _uid;
     public int MiningTime => _model.MiningTime;
     public ResourcesEnum Type => _type;
     public int ResourceCount => _model.Count;
@@ -23,12 +24,21 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
 
 
     [Inject]
-    public void Construct(PlayerData playerData, ManagerTerrainGrid managerTerrainGrid, TaskManager taskManager, UIManager uiManager)
+    public void Construct(PlayerData playerData, ManagerTerrainGrid managerTerrainGrid, TaskManager taskManager, UIManager uiManager, WorldObjectRegistrationManager wordObjectRegistrationManager)
     {
         _playerData = playerData;
         _managerTerrainGrid = managerTerrainGrid;
         _taskManager = taskManager;
         _uiManager = uiManager;
+        _wordObjectRegistrationManager = wordObjectRegistrationManager;
+    }
+
+    private void OnEnable()
+    {
+        if (_model != null)
+            Initialize(_model);
+        else
+            gameObject.SetActive(false);
     }
 
     public void Initialize(ResourceSpawnModel model)
@@ -36,6 +46,7 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
         _model = model;
         gameObject.SetActive(true);
         _managerTerrainGrid.SetActiveOccupiedNodeObject(this, true);
+        _wordObjectRegistrationManager.RegisterWordObject(this, this);
     }
 
     public ActionType GetActionType()
@@ -68,6 +79,7 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
         _managerTerrainGrid.SetActiveOccupiedNodeObject(this, false);
         gameObject.SetActive(false);
         _uiManager.ObjectPanelPool.RemovePanelObject(this);
+        _wordObjectRegistrationManager.UnregisterWordObject(this);
     }
 
     public bool IsExtracted()

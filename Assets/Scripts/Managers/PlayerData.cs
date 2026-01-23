@@ -36,17 +36,17 @@ public class PlayerData : MonoBehaviour
         yield return new WaitWhile(() => !_settlementController.IsInitialized());
         HeroModel defaultHero = GameModelManager.GetModel<HeroModel>("CommonHero1");
         AddHero(defaultHero, false);
-        AddResources(ResourcesEnum.copper, 5000);
-        AddResources(ResourcesEnum.food, 5000);
-        AddResources(ResourcesEnum.gold, 5000);
-        AddResources(ResourcesEnum.iron, 5000);
-        AddResources(ResourcesEnum.wood, 5000);
-        WarriorModel warriorModel = GameModelManager.GetModel<WarriorModel>("Archer1");
-        AddWarriors(warriorModel, 100);
-        warriorModel = GameModelManager.GetModel<WarriorModel>("Fighter1");
-        AddWarriors(warriorModel, 100);
-        warriorModel = GameModelManager.GetModel<WarriorModel>("Warrior1");
-        AddWarriors(warriorModel, 100);
+        // AddResources(ResourcesEnum.copper, 5000);
+        // AddResources(ResourcesEnum.food, 5000);
+        // AddResources(ResourcesEnum.gold, 5000);
+        // AddResources(ResourcesEnum.iron, 5000);
+        // AddResources(ResourcesEnum.wood, 5000);
+        // WarriorModel warriorModel = GameModelManager.GetModel<WarriorModel>("Archer1");
+        // AddWarriors(warriorModel, 100);
+        // warriorModel = GameModelManager.GetModel<WarriorModel>("Fighter1");
+        // AddWarriors(warriorModel, 100);
+        // warriorModel = GameModelManager.GetModel<WarriorModel>("Warrior1");
+        // AddWarriors(warriorModel, 100);
     }
 
     public void AddResources(ResourcesEnum resource, int count, bool silent = false)

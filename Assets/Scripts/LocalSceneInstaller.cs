@@ -11,6 +11,8 @@ public class LocalSceneInstaller : MonoInstaller
     [SerializeField] private UIManager _uiManager;
     [SerializeField] private InputManager _inputManager;
     [SerializeField] private CameraManager _cameraManager;
+    [SerializeField] private QuestManager _questManager;
+    [SerializeField] private WorldObjectRegistrationManager _worldObjectRegistrationManager;
 
 
     public override void InstallBindings()
@@ -29,6 +31,8 @@ public class LocalSceneInstaller : MonoInstaller
         BindIfNotNull(_playerData);
         BindIfNotNull(_mainAnimControllerPool);
         BindIfNotNull(_inputManager);
+        BindIfNotNull(_worldObjectRegistrationManager);
+        BindIfNotNull(_questManager);
     }
 
     private void BindIfNotNull<T>(T instance) where T : MonoBehaviour

@@ -11,7 +11,7 @@ public class SpawnRecourceManager : MonoBehaviour
 
     private void OnEnable()
     {
-        DisableAllPool();
+        //DisableAllPool();
     }
 
     private void DisableAllPool()
@@ -68,16 +68,16 @@ public class SpawnRecourceManager : MonoBehaviour
         return resourceObject;
     }
 
-    private void Update()
-    {
-        if (_currentTimeToSpawn <= 0)
-        {
-            SetResourcesForTest();
-            _currentTimeToSpawn = _spawnTime;
-        }
-        else
-        {
-            _currentTimeToSpawn -= Time.deltaTime;
-        }
-    }
+    // private void Update()
+    // {
+    //     if (_currentTimeToSpawn <= 0)
+    //     {
+    //         SetResourcesForTest();
+    //         _currentTimeToSpawn = _spawnTime;
+    //     }
+    //     else
+    //     {
+    //         _currentTimeToSpawn -= Time.deltaTime;
+    //     }
+    // }
 }

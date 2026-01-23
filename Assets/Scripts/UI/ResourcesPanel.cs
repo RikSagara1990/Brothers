@@ -1,6 +1,7 @@
 using Zenject;
 using TMPro;
 using UnityEngine;
+using GoldenBoy.Extension;
 public class ResourcePanel : MonoBehaviour
 {
     [SerializeField] ResourcesEnum resourceType;
@@ -57,6 +58,6 @@ public class ResourcePanel : MonoBehaviour
         if (_playerData == null)
             return;
 
-        textMeshProUGUI.text = _playerData.GetCurrentResource(resourceType).ToString();
+        textMeshProUGUI.text = _playerData.GetCurrentResource(resourceType).ToCompactString();
     }
 }

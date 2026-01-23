@@ -59,6 +59,11 @@ public enum WorldPanelType
     Universal, Squad
 }
 
+public enum QuestType
+{
+    ResourceSpawn
+}
+
 [Serializable]
 public class ImageWithText
 {
