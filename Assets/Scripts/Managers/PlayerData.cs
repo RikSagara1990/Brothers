@@ -7,26 +7,30 @@ using Zenject;
 public class PlayerData : MonoBehaviour
 {
     public event Action<ResourcesEnum, int> AddResourcesEvent, RemoveResourcesEvent;
-    public event Action<SquadController> UpdateSquadEvent; 
+    public event Action<SquadController> UpdateSquadEvent;
     public List<WorkerController> GetWorkers => _workers;
     public int GetWarriorFreeSlots => _settlementController.towmComponent.GetMaxWarriorCount - GetAllWarriorCount();
     public List<PlayerSquadController> Squads = new();
+    public bool IsInitialized() => _isInizialized;
 
     private Dictionary<ResourcesEnum, int> _currentResources = new();
     private List<WorkerController> _workers = new();
     private Dictionary<string, HeroController> _uidHeroPairs = new();
     private Dictionary<ICharacterModel, int> _warriorsCountPairs = new();
     private HashSet<ICharacterModel> _characterModels = new();
+    private bool _isInizialized;
     private MainAnimControllerPool _mainCharacterPool;
     private SettlementController _settlementController;
     private GameSettings _gameSettings;
+    private WorldObjectRegistrationManager _worldObjectRegistrationManager;
 
     [Inject]
-    public void Construct(MainAnimControllerPool mainAnimControllerPool, SettlementController settlementController, GameSettings gameSettings)
+    public void Construct(MainAnimControllerPool mainAnimControllerPool, SettlementController settlementController, GameSettings gameSettings, WorldObjectRegistrationManager worldObjectRegistrationManager)
     {
         _mainCharacterPool = mainAnimControllerPool;
         _settlementController = settlementController;
         _gameSettings = gameSettings;
+        _worldObjectRegistrationManager = worldObjectRegistrationManager;
 
         StartCoroutine(GetDefaultCharacter());
     }
@@ -36,6 +40,8 @@ public class PlayerData : MonoBehaviour
         yield return new WaitWhile(() => !_settlementController.IsInitialized());
         HeroModel defaultHero = GameModelManager.GetModel<HeroModel>("CommonHero1");
         AddHero(defaultHero, false);
+        WorkerModel workerModel = GameModelManager.GetModel<WorkerModel>("WorkerCommon1");
+        AddWorker(workerModel);
         // AddResources(ResourcesEnum.copper, 5000);
         // AddResources(ResourcesEnum.food, 5000);
         // AddResources(ResourcesEnum.gold, 5000);
@@ -47,6 +53,7 @@ public class PlayerData : MonoBehaviour
         // AddWarriors(warriorModel, 100);
         // warriorModel = GameModelManager.GetModel<WarriorModel>("Warrior1");
         // AddWarriors(warriorModel, 100);
+        _isInizialized = true;
     }
 
     public void AddResources(ResourcesEnum resource, int count, bool silent = false)
@@ -113,7 +120,7 @@ public class PlayerData : MonoBehaviour
 
     private void AddWorker(WorkerModel workerModel, bool silent = false)
     {
-        WorkerController workerController = new(_mainCharacterPool, workerModel, _settlementController, _gameSettings);
+        WorkerController workerController = new(_mainCharacterPool, workerModel, _settlementController, _gameSettings, _worldObjectRegistrationManager);
         _workers.Add(workerController);
         _characterModels.Add(workerModel);
         _settlementController.SetCharacterAsSettlement(workerController);
@@ -259,8 +266,8 @@ public class PlayerData : MonoBehaviour
     {
         foreach (PlayerSquadController squad in Squads)
         {
-            if(!squad.IsHaveTask())
-            return squad;
+            if (!squad.IsHaveTask())
+                return squad;
         }
         return null;
     }

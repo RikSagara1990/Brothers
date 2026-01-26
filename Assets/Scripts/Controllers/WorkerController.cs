@@ -15,6 +15,7 @@ public class WorkerController : CharacterTaskRunner, ICharacter, IInteractPanelO
     private UIManager _uiManager;
     private PlayerData _playerData;
     private GameSettings _gameSettings;
+    private WorldObjectRegistrationManager _worldObjectRegistrationManager;
     private Dictionary<Profession, int> _professionLevels = new Dictionary<Profession, int>();
     private Dictionary<Profession, int> _professionExperience = new Dictionary<Profession, int>();
     private bool _isHavePlayerThis => _playerData == null;
@@ -22,40 +23,48 @@ public class WorkerController : CharacterTaskRunner, ICharacter, IInteractPanelO
     public BuildingController CurrentBuilding => _currentBuilding;
 
     [Inject]
-    public void Construct(MainAnimControllerPool mainAnimControllerPool, PlayerData playerData, UIManager uiManager, GameSettings gameSettings)
+    public void Construct(MainAnimControllerPool mainAnimControllerPool, PlayerData playerData, UIManager uiManager, GameSettings gameSettings, WorldObjectRegistrationManager worldObjectRegistrationManager)
     {
         _mainAnimControllerPool = mainAnimControllerPool;
         _uiManager = uiManager;
         _playerData = playerData;
         _gameSettings = gameSettings;
+        _worldObjectRegistrationManager = worldObjectRegistrationManager;
         if (!_workerModel || !_characterAnimController)
         {
             FileLogger.LogError($"Can't Initialize CharacterAnimController on {this} because missing WorkerModel or CharacterAnimController");
             gameObject.SetActive(false);
             return;
         }
-        if (playerData.IsHaveCharacterModel(_workerModel))
-        {
-            gameObject.SetActive(false);
-            return;
-        }
 
-        InitializeNotPlayerCharacterController();
+        worldObjectRegistrationManager.StartCoroutine(InitializeNotPlayerCharacterController());
     }
 
-    private void InitializeNotPlayerCharacterController()
+    private IEnumerator InitializeNotPlayerCharacterController()
     {
+        yield return new WaitWhile(() => !_playerData.IsInitialized());
+
+        if (_playerData.IsHaveCharacterModel(_workerModel))
+        {
+            gameObject.SetActive(false);
+            yield break;
+        }
+
         _characterAnimController.Initialize(_workerModel, _mainAnimControllerPool);
         _characterAnimController.TeleportToPosition(transform.position);
         _uiManager.ObjectPanelPool.AddPanelObject(this);
+        _worldObjectRegistrationManager.RegisterWordObject(this, this);
+
     }
 
-    public WorkerController(MainAnimControllerPool mainAnimControllerPool, WorkerModel workerModel, SettlementController settlementController, GameSettings gameSettings)
+    public WorkerController(MainAnimControllerPool mainAnimControllerPool, WorkerModel workerModel, SettlementController settlementController, GameSettings gameSettings, WorldObjectRegistrationManager worldObjectRegistrationManager)
     {
         _mainAnimControllerPool = mainAnimControllerPool;
         _workerModel = workerModel;
         _settlementController = settlementController;
         _gameSettings = gameSettings;
+        _worldObjectRegistrationManager = worldObjectRegistrationManager;
+        _worldObjectRegistrationManager.RegisterWordObject(this, this);
         GetCharacterViewController();
         _characterAnimController.Initialize(_workerModel, mainAnimControllerPool);
     }

@@ -1,6 +1,7 @@
 using UnityEngine;
 using Zenject;
 
+[DefaultExecutionOrder(-100)]
 public class LocalSceneInstaller : MonoInstaller
 {
     [SerializeField] private ManagerTerrainGrid _managerTerrainGrid;
@@ -17,22 +18,22 @@ public class LocalSceneInstaller : MonoInstaller
 
     public override void InstallBindings()
     {
-        if (_managerTerrainGrid != null)
-        {
-            Container.Bind<ManagerTerrainGrid>()
-                .FromInstance(_managerTerrainGrid)
-                .AsSingle()
-                .NonLazy();
-        }
-        BindIfNotNull(_settlementController);
-        BindIfNotNull(_cameraManager);
-        BindIfNotNull(_uiManager);
-        BindIfNotNull(_taskManager);
-        BindIfNotNull(_playerData);
-        BindIfNotNull(_mainAnimControllerPool);
+        BindCriticalDependencies(_managerTerrainGrid);
+        BindCriticalDependencies(_settlementController);
+        BindCriticalDependencies(_cameraManager);
+        BindCriticalDependencies(_uiManager);
+        BindCriticalDependencies(_taskManager);
+        BindCriticalDependencies(_playerData);
+        BindCriticalDependencies(_mainAnimControllerPool);
         BindIfNotNull(_inputManager);
-        BindIfNotNull(_worldObjectRegistrationManager);
+        BindCriticalDependencies(_worldObjectRegistrationManager);
         BindIfNotNull(_questManager);
+    }
+
+    private void BindCriticalDependencies<T>(T instance) where T : MonoBehaviour
+    {
+        if (instance != null)
+            Container.Bind<T>().FromInstance(instance).AsSingle().NonLazy();
     }
 
     private void BindIfNotNull<T>(T instance) where T : MonoBehaviour

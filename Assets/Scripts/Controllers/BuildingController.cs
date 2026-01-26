@@ -36,6 +36,7 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         _cameraManager = cameraManager;
         _gameSettings = gameSettings;
         _uiManager = uiManager;
+        StartCoroutine(Initialize());
     }
 
     public void StartUpdate()
@@ -76,13 +77,16 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         _buildingView.SetView(_currentLevel, false);
     }
 
-    private void OnEnable()
-    {
-        StartCoroutine(Initialize());
-    }
+    // private void OnEnable()
+    // {
+    //     StartCoroutine(Initialize());
+    // }
 
     private IEnumerator Initialize()
     {
+        if (_initialized)
+            yield break;
+
         if (!_buildingModel)
         {
             Debug.LogError("Missing BuildingModel!");

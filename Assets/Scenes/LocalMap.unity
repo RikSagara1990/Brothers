@@ -47188,7 +47188,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1069780073
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -107182,6 +107182,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   rectTransform: {fileID: 4439903261641849670}
   jumpHeight: 50
+  _yOffset: 50
 --- !u!4 &8140943273000367350 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7032895268828526684, guid: bf027ae91cedc2f4dbd49576587ad0ca, type: 3}
