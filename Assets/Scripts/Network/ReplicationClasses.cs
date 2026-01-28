@@ -483,12 +483,12 @@ public class TrainTask : ITask
 public class BuildTask : ITask
 {
     private PathTrack _toPath;
-    private CharacterTaskRunner _runner;
+    private ITaskRunner _runner;
     private BuildingController _buildingController;
     private DateTime _finishTime;
     private int _level;
     private UIManager _uiManager;
-    public BuildTask(List<Vector3> path, CharacterTaskRunner worker, BuildingController buildingController, int level, UIManager uiManager)
+    public BuildTask(List<Vector3> path, ITaskRunner worker, BuildingController buildingController, int level, UIManager uiManager)
     {
         _runner = worker;
         _level = level;
@@ -596,10 +596,10 @@ public class BuildTask : ITask
 public class ResourceTask : ITask
 {
     private PathTrack _toPath, _fromPath;
-    private CharacterTaskRunner _runner;
+    private ITaskRunner _runner;
     private ResourceObject _resource;
     private UIManager _uiManager;
-    public ResourceTask(List<Vector3> path, CharacterTaskRunner worker, ResourceObject resource, UIManager uiManager, List<Vector3> pathFrom = null)
+    public ResourceTask(List<Vector3> path, ITaskRunner worker, ResourceObject resource, UIManager uiManager, List<Vector3> pathFrom = null)
     {
         _runner = worker;
         _resource = resource;

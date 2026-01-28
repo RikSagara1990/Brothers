@@ -1,14 +1,12 @@
-using System.Collections;
 using System.Collections.Generic;
 using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
 
-public class WorkerController : CharacterTaskRunner, ICharacter, IInteractPanelObject
+public class WorkerController : ITaskRunner, ICharacter//, IInteractPanelObject
 {
-    [SerializeField] private CharacterAnimController _characterAnimController;
-    [SerializeField] private WorkerModel _workerModel;
-    [SerializeField] private List<CharacterTalk> _dialog;
+    private CharacterAnimController _characterAnimController;
+    private WorkerModel _workerModel;
     private BuildingController _currentBuilding;
     private CharacterAnimControllerPool _mainAnimControllerPool;
     private SettlementController _settlementController;
@@ -21,65 +19,75 @@ public class WorkerController : CharacterTaskRunner, ICharacter, IInteractPanelO
     private bool _isHavePlayerThis => _playerData == null;
     public bool IsFree => !_currentBuilding && _task == null;
     public BuildingController CurrentBuilding => _currentBuilding;
+    protected ITask _task;
 
     [Inject]
-    public void Construct(MainAnimControllerPool mainAnimControllerPool, PlayerData playerData, UIManager uiManager, GameSettings gameSettings, WorldObjectRegistrationManager worldObjectRegistrationManager)
+    public void Construct(
+        WorkerModel workerModel,
+        CharacterAnimController characterAnimController,
+        MainAnimControllerPool mainAnimControllerPool,
+        PlayerData playerData,
+        UIManager uiManager,
+        GameSettings gameSettings,
+        WorldObjectRegistrationManager worldObjectRegistrationManager,
+        SettlementController settlementController)
     {
+        if (!workerModel)
+        {
+            FileLogger.LogError($"Can't Initialize workerController because missing WorkerModel");
+            return;
+        }
+
+        _workerModel = workerModel;
         _mainAnimControllerPool = mainAnimControllerPool;
         _uiManager = uiManager;
         _playerData = playerData;
         _gameSettings = gameSettings;
-        _worldObjectRegistrationManager = worldObjectRegistrationManager;
-        if (!_workerModel || !_characterAnimController)
-        {
-            FileLogger.LogError($"Can't Initialize CharacterAnimController on {this} because missing WorkerModel or CharacterAnimController");
-            gameObject.SetActive(false);
-            return;
-        }
-
-        worldObjectRegistrationManager.StartCoroutine(InitializeNotPlayerCharacterController());
-    }
-
-    private IEnumerator InitializeNotPlayerCharacterController()
-    {
-        yield return new WaitWhile(() => !_playerData.IsInitialized());
-
-        if (_playerData.IsHaveCharacterModel(_workerModel))
-        {
-            gameObject.SetActive(false);
-            yield break;
-        }
-
-        _characterAnimController.Initialize(_workerModel, _mainAnimControllerPool);
-        _characterAnimController.TeleportToPosition(transform.position);
-        _uiManager.ObjectPanelPool.AddPanelObject(this);
-        _worldObjectRegistrationManager.RegisterWordObject(this, this);
-
-    }
-
-    public WorkerController(MainAnimControllerPool mainAnimControllerPool, WorkerModel workerModel, SettlementController settlementController, GameSettings gameSettings, WorldObjectRegistrationManager worldObjectRegistrationManager)
-    {
-        _mainAnimControllerPool = mainAnimControllerPool;
-        _workerModel = workerModel;
         _settlementController = settlementController;
-        _gameSettings = gameSettings;
         _worldObjectRegistrationManager = worldObjectRegistrationManager;
-        _worldObjectRegistrationManager.RegisterWordObject(this, this);
-        GetCharacterViewController();
-        _characterAnimController.Initialize(_workerModel, mainAnimControllerPool);
+        if (characterAnimController != null)
+            _characterAnimController = characterAnimController;
+
+        GetCharacterViewController().Initialize(_workerModel, _mainAnimControllerPool);
+
+        // worldObjectRegistrationManager.StartCoroutine(InitializationWithWait());
     }
 
-    public IEnumerator Interaction()
-    {
-        if (_dialog != null)
-            yield return StartCoroutine(_uiManager.DialogPanel.ShowDialog(_dialog));
+    // private IEnumerator InitializationWithWait()
+    // {
+    //     yield return new WaitWhile(() => !_playerData.IsInitialized() && !_isInitialize);
 
-        if (!_isHavePlayerThis)
-        {
-            _playerData.AddWorker(this);
-            _uiManager.ObjectPanelPool.RemovePanelObject(this);
-        }
-    }
+    //     if (_isInitialize)
+    //         yield break;
+
+    //     // _characterAnimController.Initialize(_workerModel, _mainAnimControllerPool);
+    //     // _characterAnimController.TeleportToPosition(transform.position);
+    //     // _uiManager.ObjectPanelPool.AddPanelObject(this);
+    //     // _worldObjectRegistrationManager.RegisterWordObject(this, this);
+
+    //     // _isInitialize = true;
+
+    //     Initialize(_workerModel, transform.position, null);
+    // }
+
+    // public void Initialize(WorkerModel workerModel, Vector3 position, CharacterAnimController characterAnimController = null, SettlementController settlementController = null)
+    // {
+    //     _workerModel = workerModel;
+    //     _settlementController = settlementController;
+
+    //     if (_characterAnimController != null)
+    //     {
+    //         _characterAnimController.Initialize(_workerModel, _mainAnimControllerPool);
+    //         _characterAnimController.TeleportToPosition(position);
+    //     }
+
+    //     _worldObjectRegistrationManager.RegisterWordObject(this, this);
+
+    //     if (IsNeedShowPanel())
+    //         _uiManager.ObjectPanelPool.AddPanelObject(this);
+
+    //     _isInitialize = true;
+    // }
 
     public string GetCurrentTaskUid()
     {
@@ -124,18 +132,18 @@ public class WorkerController : CharacterTaskRunner, ICharacter, IInteractPanelO
         }
     }
 
-    #region TaskRunner
-    public override void SetAction(ActionType actionType)
+    #region ITaskRunner
+    public void SetAction(ActionType actionType)
     {
         if (_characterAnimController.GetCurrentAnimation != actionType)
             _characterAnimController.SetAction(actionType);
     }
 
-    public override void LookTo(Vector3 direction)
+    public void LookTo(Vector3 direction)
     {
         _characterAnimController.LookTo(direction);
     }
-    public override void SetPositionWithRotation(Vector3 vector3)
+    public void SetPositionWithRotation(Vector3 vector3)
     {
         Transform viewTr = _characterAnimController.transform;
         if (!IsLookToVector(vector3))
@@ -146,7 +154,7 @@ public class WorkerController : CharacterTaskRunner, ICharacter, IInteractPanelO
         _characterAnimController.TeleportToPosition(vector3, false);
     }
 
-    public override bool IsLookToVector(Vector3 vector3)
+    public bool IsLookToVector(Vector3 vector3)
     {
         Transform viewTr = _characterAnimController.transform;
         Vector3 viewPosition = viewTr.position;
@@ -156,7 +164,7 @@ public class WorkerController : CharacterTaskRunner, ICharacter, IInteractPanelO
         return angle == 0;
     }
 
-    public override Vector3 GetPosition()
+    public Vector3 GetPosition()
     {
         if (_currentBuilding)
             return _currentBuilding.GetExitPosition;
@@ -164,28 +172,48 @@ public class WorkerController : CharacterTaskRunner, ICharacter, IInteractPanelO
         return _characterAnimController.transform.position;
     }
 
-    public override void SetTask(ITask task)
+    public void SetTask(ITask task)
     {
         if (_settlementController)
             _settlementController.RemoveCharacterAsSettlement(this);
-        base.SetTask(task);
+
+        if (task == null)
+            return;
+
+        _task = task;
     }
 
-    public override void RemoveTask(ITask task)
+    public void RemoveTask(ITask task)
     {
-        base.RemoveTask(task);
+        if (_task != task)
+            return;
+
+        _task = null;
+
         if (_settlementController)
             _settlementController.SetCharacterAsSettlement(this);
     }
 
-    public override string GetUID() { return UID; }
+    public string GetUID() => UID;
 
-    #endregion TaskRunner
+    public bool IsHaveTask(ITask task = null)
+    {
+        if (task == null)
+            return _task != null;
+
+        return _task == task;
+    }
+
+    public void HideView()
+    {
+        _characterAnimController.Hide();
+    }
+    #endregion ITaskRunner
 
     #region ICharacter
-    public TypeBySquadTurn TypeBySquadTurn => _workerModel.TypeBySquadTurn;
+    public TypeBySquadTurn TypeBySquadTurn => _workerModel.GetTypeBySquadTurn();
     public string UID => _workerModel.UID;
-    public ICharacterModel CharacterModel => _workerModel;
+    public CharacterModel CharacterModel => _workerModel;
     public void SetSettlement(SettlementController settlementController)
     {
         if (_settlementController != settlementController)
@@ -202,25 +230,25 @@ public class WorkerController : CharacterTaskRunner, ICharacter, IInteractPanelO
     }
     #endregion ICharacter
 
-    #region IInteractPanelObject
-    public void Interact()
-    {
-        StartCoroutine(Interaction());
-    }
+    // #region IInteractPanelObject
+    // public void Interact()
+    // {
+    //     StartCoroutine(Interaction());
+    // }
 
-    public bool IsNeedShowPanel()
-    {
-        return !_isHavePlayerThis || _dialog != null;
-    }
+    // public bool IsNeedShowPanel()
+    // {
+    //     return !_isHavePlayerThis && _dialog != null;
+    // }
 
-    public Vector3 GetPanelPosition()
-    {
-        return _characterAnimController.GetPanelPosition();
-    }
+    // public Vector3 GetPanelPosition()
+    // {
+    //     return _characterAnimController.GetPanelPosition();
+    // }
 
-    public Sprite GetPanelIcon()
-    {
-        return _gameSettings.addCharacterIcon;
-    }
-    #endregion IInteractPanelObject
+    // public Sprite GetPanelIcon()
+    // {
+    //     return _gameSettings.addCharacterIcon;
+    // }
+    // #endregion IInteractPanelObject
 }

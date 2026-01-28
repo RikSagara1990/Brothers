@@ -247,7 +247,7 @@ public class CharacterPanel : MonoBehaviour
 
             for (int x = 0; x < playerWarriorsCopy.Count && warriorsCountForButton > 0; x++)
             {
-                if (playerWarriorsCopy[x].Key.TypeBySquadTurn != type)
+                if (playerWarriorsCopy[x].Key.GetTypeBySquadTurn() != type)
                     continue;
 
                 KeyValuePair<WarriorModel, int> playerWarrior = playerWarriorsCopy[x];
@@ -290,9 +290,9 @@ public class CharacterPanel : MonoBehaviour
                 KeyValuePair<WarriorModel, int> keyValuePair = playerWarriorsCopy[x];
 
                 int buttonIndex = 0;
-                if (playerWarriorsCopy[x].Key.TypeBySquadTurn == TypeBySquadTurn.Assault)
+                if (playerWarriorsCopy[x].Key.GetTypeBySquadTurn() == TypeBySquadTurn.Assault)
                     buttonIndex = 1;
-                else if (playerWarriorsCopy[x].Key.TypeBySquadTurn == TypeBySquadTurn.Ranged)
+                else if (playerWarriorsCopy[x].Key.GetTypeBySquadTurn() == TypeBySquadTurn.Ranged)
                     buttonIndex = 2;
 
                 WarriorButton warriorButton = _squadPanelWarriorButtons[buttonIndex];
@@ -361,7 +361,7 @@ public class CharacterPanel : MonoBehaviour
                 }
             }
         }
-        _playerWarriors = _playerWarriors.OrderBy(w => w.Key.TypeBySquadTurn)
+        _playerWarriors = _playerWarriors.OrderBy(w => w.Key.GetTypeBySquadTurn())
           .ThenBy(w => w.Key.Rang)
           .ToList();
 
@@ -606,7 +606,7 @@ public class CharacterPanel : MonoBehaviour
         _exitButton.SetOnClick(() => Close());
     }
 
-    private void ShowCharacter(ICharacterModel characterModel)
+    private void ShowCharacter(CharacterModel characterModel)
     {
         _characterPanel.SetActive(true);
         _characterImage.SetSpriteAndExpand(characterModel.GetIcon, 0.8f);

@@ -4,13 +4,9 @@ using UnityEngine;
 using static GoldenBoy.Extension.Extensions;
 
 [CreateAssetMenu(fileName = "New Warrior", menuName = "ScriptableObject/Warrior")]
-public class WarriorModel : ScriptableObject, ICharacterModel
+public class WarriorModel : CharacterModel
 {
     public const string PathToResources = "Warriors/Models";
-    [SerializeField] private string _uid;
-    [SerializeField] private string _uidName;
-    [SerializeField] private Sprite _icon;
-    [SerializeField] private RareType _rare;
     [SerializeField] private TypeBySquadTurn _class;
     [SerializeField] private int _rang;
     [SerializeField] private int _buildingRequirementLevel;
@@ -21,15 +17,6 @@ public class WarriorModel : ScriptableObject, ICharacterModel
     [SerializeField] private SerializedDictionary<ResourcesEnum, int> _cost;
     [SerializeField] private SerializedDictionary<ResourcesEnum, int> _improveCost;
 
-    #region ICharacterModel
-    public Sprite GetIcon => _icon;
-    public string GetUidName => _uidName;
-    public RareType GetRareType => _rare;
-    public TypeBySquadTurn GetAttackType => _class;
-    #endregion ICharacterModel
-
-    public string UID => _uid;
-    public TypeBySquadTurn TypeBySquadTurn => _class;
     public Dictionary<ResourcesEnum, int> GetCost => _cost;
     public int GetBaseAttack => _baseAttack;
     public int GetBaseDef => _baseDef;
@@ -37,7 +24,6 @@ public class WarriorModel : ScriptableObject, ICharacterModel
     public int GetBaseWeight => _baseWeight;
     public int GetRequirementLevel => _buildingRequirementLevel;
     public int Rang => _rang;
-
 
     public static void ParseData(List<Dictionary<string, object>> data)
     {
@@ -87,5 +73,15 @@ public class WarriorModel : ScriptableObject, ICharacterModel
             }
         }
 #endif
+    }
+
+    public override TypeBySquadTurn GetAttackType()
+    {
+        return _class;
+    }
+
+    public override TypeBySquadTurn GetTypeBySquadTurn()
+    {
+        return _class;
     }
 }

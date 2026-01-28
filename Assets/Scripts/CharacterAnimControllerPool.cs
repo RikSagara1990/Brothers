@@ -20,7 +20,7 @@ public class CharacterAnimControllerPool : MonoBehaviour
         }
         _isInitialized = true;
     }
-    public CharacterAnimController GetCharacterAnimController(ICharacterModel characterModel)
+    public CharacterAnimController GetCharacterAnimController(CharacterModel characterModel)
     {
         if (!_isInitialized)
             Initialize();

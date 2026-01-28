@@ -11,7 +11,7 @@ public class CharacterAnimController : MonoBehaviour
     private Vector3 _previousPosition;
     private bool _isMoving;
     private ActionType _showingAction = ActionType.None;
-    private ICharacterModel _characterModel;
+    private CharacterModel _characterModel;
     private CharacterAnimControllerPool _characterPool;
     private string _currentViewName;
     private Coroutine _movingCoroutine;
@@ -58,7 +58,7 @@ public class CharacterAnimController : MonoBehaviour
         gameObject.SetActive(false);
     }
 
-    public void Initialize(ICharacterModel characterModel, CharacterAnimControllerPool characterPool = null)
+    public void Initialize(CharacterModel characterModel, CharacterAnimControllerPool characterPool = null)
     {
         if (_characterPool == null)
             _characterPool = characterPool;
@@ -127,7 +127,7 @@ public class CharacterAnimController : MonoBehaviour
         if (_showingAction != ActionType.None)
         {
             if (_showingAction == ActionType.Attack)
-                _currentAnimator.SetBool(_characterModel.GetAttackType.ToString() + _showingAction.ToString(), false);
+                _currentAnimator.SetBool(_characterModel.GetAttackType().ToString() + _showingAction.ToString(), false);
             else
                 _currentAnimator.SetBool(_showingAction.ToString(), false);
         }
@@ -137,7 +137,7 @@ public class CharacterAnimController : MonoBehaviour
         if (actionType != ActionType.None)
         {
             if (actionType == ActionType.Attack)
-                _currentAnimator.SetBool(_characterModel.GetAttackType.ToString() + actionType.ToString(), true);
+                _currentAnimator.SetBool(_characterModel.GetAttackType().ToString() + actionType.ToString(), true);
             else
                 _currentAnimator.SetBool(actionType.ToString(), true);
         }

@@ -3351,7 +3351,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 98507529}
-  - component: {fileID: 98507528}
+  - component: {fileID: 98507530}
   m_Layer: 0
   m_Name: Worker (1)
   m_TagString: Untagged
@@ -3359,25 +3359,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &98507528
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 98507527}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1967f6a444a38ce4189ea35ebfaa8675, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WorkerController
-  _characterAnimController: {fileID: 1239033224}
-  _workerModel: {fileID: 11400000, guid: dc170c00ec64b194f8fbf1fb05713aa8, type: 2}
-  _dialog:
-  - UidCharacter: WorkerCommon2
-    UidTexts:
-    - WorkerCommon1_UnlockTalk1
-    - WorkerCommon1_UnlockTalk2
 --- !u!4 &98507529
 Transform:
   m_ObjectHideFlags: 0
@@ -3386,14 +3367,32 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 98507527}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 251.2, y: 7.1, z: 264}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1239033225}
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 237696201}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &98507530
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 98507527}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bcdd2791a0983db49a7b8737a0b0b499, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _characterAnimController: {fileID: 1239033224}
+  _characterModel: {fileID: 11400000, guid: dc170c00ec64b194f8fbf1fb05713aa8, type: 2}
+  _dialog:
+  - UidCharacter: WorkerCommon2
+    UidTexts:
+    - WorkerCommon1_UnlockTalk1
 --- !u!1001 &99962927
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14164,6 +14163,39 @@ RectTransform:
   m_AnchoredPosition: {x: 200, y: -75}
   m_SizeDelta: {x: 100, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &237696200
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 237696201}
+  m_Layer: 0
+  m_Name: Workers
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &237696201
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 237696200}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1069780074}
+  - {fileID: 98507529}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &239546220
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -24251,6 +24283,7 @@ MonoBehaviour:
   - {fileID: 341820175}
   - {fileID: 1206298186}
   - {fileID: 1392733796}
+  _workerControllersParent: {fileID: 237696201}
 --- !u!1 &474654479
 GameObject:
   m_ObjectHideFlags: 0
@@ -47181,33 +47214,14 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1069780074}
-  - component: {fileID: 1069780073}
+  - component: {fileID: 1069780075}
   m_Layer: 0
   m_Name: Worker
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
---- !u!114 &1069780073
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1069780072}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1967f6a444a38ce4189ea35ebfaa8675, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WorkerController
-  _characterAnimController: {fileID: 1783263546}
-  _workerModel: {fileID: 11400000, guid: fd8b40547aa84d147911135d1f6ecb0b, type: 2}
-  _dialog:
-  - UidCharacter: WorkerCommon1
-    UidTexts:
-    - WorkerCommon1_UnlockTalk1
-    - WorkerCommon1_UnlockTalk2
+  m_IsActive: 1
 --- !u!4 &1069780074
 Transform:
   m_ObjectHideFlags: 0
@@ -47216,14 +47230,32 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1069780072}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 339.7, y: 7.1, z: 269.8}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1783263547}
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 237696201}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1069780075
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1069780072}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bcdd2791a0983db49a7b8737a0b0b499, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _characterAnimController: {fileID: 1783263546}
+  _characterModel: {fileID: 11400000, guid: fd8b40547aa84d147911135d1f6ecb0b, type: 2}
+  _dialog:
+  - UidCharacter: WorkerCommon1
+    UidTexts:
+    - WorkerCommon1_UnlockTalk1
 --- !u!1 &1070192896
 GameObject:
   m_ObjectHideFlags: 0
@@ -107540,8 +107572,6 @@ SceneRoots:
   - {fileID: 803773832}
   - {fileID: 1886732994}
   - {fileID: 1675770746}
-  - {fileID: 1069780074}
-  - {fileID: 98507529}
   - {fileID: 1616310644}
   - {fileID: 251818463}
   - {fileID: 1811838330}
@@ -107561,3 +107591,4 @@ SceneRoots:
   - {fileID: 1515908748}
   - {fileID: 669081128}
   - {fileID: 4548558780570730655}
+  - {fileID: 237696201}

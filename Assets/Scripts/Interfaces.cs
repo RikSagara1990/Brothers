@@ -10,17 +10,23 @@ public interface IUidObject
 public interface ICharacter : IUidObject
 {
     TypeBySquadTurn TypeBySquadTurn { get; }
-    ICharacterModel CharacterModel { get; }
+    CharacterModel CharacterModel { get; }
     public CharacterAnimController GetCharacterViewController();
     public void SetSettlement(SettlementController settlementController);
 }
 
-public interface ICharacterModel : IUidObject
+public interface ITaskRunner
 {
-    Sprite GetIcon { get; }
-    string GetUidName { get; }
-    RareType GetRareType { get; }
-    TypeBySquadTurn GetAttackType { get; }
+    public void SetAction(ActionType actionType);
+    public string GetUID();
+    public void LookTo(Vector3 direction);
+    public void HideView();
+    public bool IsLookToVector(Vector3 vector3);
+    public void SetPositionWithRotation(Vector3 vector3);
+    public Vector3 GetPosition();
+    public  void SetTask(ITask task);
+    public void RemoveTask(ITask task);
+    public bool IsHaveTask(ITask task = null);
 }
 
 public interface ITask : IGetLogInformation

@@ -1,11 +1,21 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Zenject;
 
 public class MainAnimControllerPool : CharacterAnimControllerPool
 {
     [SerializeField] private CharacterAnimController _characterAnimControllersPrefab;
     [SerializeField] private SquadController _squadControllersPrefab;
     [SerializeField] private List<SquadController> _squadControllersPool;
+    [SerializeField] private Transform _workerControllersParent;
+
+    private DiContainer _container;
+
+    [Inject]
+    public void Construct(DiContainer container)
+    {
+        _container = container;
+    }
 
     protected override CharacterAnimController GetDisableCharacterAnimController()
     {
@@ -32,25 +42,49 @@ public class MainAnimControllerPool : CharacterAnimControllerPool
 
     public SquadController GetDisableSquadController()
     {
-        foreach (SquadController squadControllerFromPool in _squadControllersPool)
-        {
-            if (!squadControllerFromPool.gameObject.activeSelf)
-                return squadControllerFromPool;
-        }
-
-        SquadController squadController = Instantiate<SquadController>(_squadControllersPrefab, this.transform);
-        _squadControllersPool.Add(squadController);
-        return squadController;
+        return GetObjectFromPool(_squadControllersPool, _squadControllersPrefab);
     }
 
     public void DisableSquadController(SquadController squadController)
     {
-        if (!_squadControllersPool.Contains(squadController))
+        ReturnToPool(squadController, _squadControllersPool);
+    }
+
+    private T GetObjectFromPool<T>(List<T> pool, T prefab) where T : MonoBehaviour
+    {
+        foreach (T item in pool)
         {
-            _squadControllersPool.Add(squadController);
-            squadController.transform.SetParent(transform);
+            if (!item.gameObject.activeSelf)
+                return item;
         }
 
-        squadController.gameObject.SetActive(false);
+        T newItem = Instantiate(prefab, transform);
+        pool.Add(newItem);
+        return newItem;
+    }
+
+    private void ReturnToPool<T>(T item, List<T> pool) where T : MonoBehaviour
+    {
+        if (!pool.Contains(item))
+            pool.Add(item);
+
+        item.transform.SetParent(transform);
+        item.gameObject.SetActive(false);
+    }
+
+    public WorkerController CreateWorkerController(WorkerModel workerModel, CharacterAnimController characterAnimController = null)
+    {
+        if (characterAnimController == null)
+        {
+            characterAnimController = GetDisableCharacterAnimController();
+        }
+
+
+         WorkerController   worker = _container.Instantiate<WorkerController>(
+                new object[] { workerModel, characterAnimController });
+
+        //worker.Initialize(workerModel, position, settlementController);
+
+        return worker;
     }
 }

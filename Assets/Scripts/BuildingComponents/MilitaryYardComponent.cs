@@ -48,7 +48,7 @@ public class MilitaryYardComponent : BuildingComponent, IInteractPanelObject
         _warriors = GameModelManager.GetAllModels<WarriorModel>();
         for (int i = 0; i < _warriors.Count; i++)
         {
-            if (_warriors[i].TypeBySquadTurn != _production.Key)
+            if (_warriors[i].GetTypeBySquadTurn() != _production.Key)
             {
                 _warriors.RemoveAt(i);
                 i--;

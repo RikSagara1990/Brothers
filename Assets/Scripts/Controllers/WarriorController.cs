@@ -21,9 +21,9 @@ public class WarriorController : ICharacter
 
     #region ICharacter
 
-    public ICharacterModel CharacterModel => Model;
+    public CharacterModel CharacterModel => Model;
     public string UID => Model.UID;
-    public TypeBySquadTurn TypeBySquadTurn => Model.TypeBySquadTurn;
+    public TypeBySquadTurn TypeBySquadTurn => Model.GetTypeBySquadTurn();
 
     public CharacterAnimController GetCharacterViewController()
     {

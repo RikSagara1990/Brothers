@@ -4,28 +4,15 @@ using UnityEngine;
 using static GoldenBoy.Extension.Extensions;
 
 [CreateAssetMenu(fileName = "New Hero", menuName = "ScriptableObject/Hero")]
-public class HeroModel : ScriptableObject, ICharacterModel
+public class HeroModel : CharacterModel
 {
     public const string PathToResources = "Heroes/Models";
-    [SerializeField] private string _uid;
-    [SerializeField] private string _uidName;
-    [SerializeField] private Sprite _icon;
-    [SerializeField] private RareType _rare;
     [SerializeField] private HeroClass _class;
     [SerializeField] private int _baseAttack;
     [SerializeField] private int _baseDef;
     [SerializeField] private int _baseHp;
     [SerializeField] private int _squadCount;
-
-    #region ICharacterModel
-    public Sprite GetIcon => _icon;
-    public string GetUidName => _uidName;
-    public RareType GetRareType => _rare;
-    public TypeBySquadTurn GetAttackType => TypeBySquadTurn.Tank;
-    #endregion ICharacterModel
-
-    public string UID => _uid;
-    public TypeBySquadTurn TypeBySquadTurn => TypeBySquadTurn.Hero;
+    
     public int GetBaseSquadCount => _squadCount;
     public int GetBaseAttack => _baseAttack;
     public int GetBaseDef => _baseDef;
@@ -66,5 +53,15 @@ public class HeroModel : ScriptableObject, ICharacterModel
             }
         }
 #endif
+    }
+
+    public override TypeBySquadTurn GetAttackType()
+    {
+        return TypeBySquadTurn.Tank;
+    }
+
+    public override TypeBySquadTurn GetTypeBySquadTurn()
+    {
+        return TypeBySquadTurn.Hero;
     }
 }

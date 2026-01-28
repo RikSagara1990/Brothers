@@ -57,10 +57,10 @@ public class CharacterBridgehead : MonoBehaviour
 
     public void RemoveCharacter(KeyValuePair<WarriorModel, int> warriors)
     {
-        if (!_currentWarriorCountByType.ContainsKey(warriors.Key.TypeBySquadTurn))
+        if (!_currentWarriorCountByType.ContainsKey(warriors.Key.GetTypeBySquadTurn()))
             return;
 
-        Dictionary<WarriorModel, int> currentWarriorsByType = _currentWarriorCountByType[warriors.Key.TypeBySquadTurn];
+        Dictionary<WarriorModel, int> currentWarriorsByType = _currentWarriorCountByType[warriors.Key.GetTypeBySquadTurn()];
         if (!currentWarriorsByType.ContainsKey(warriors.Key))
             return;
 
@@ -134,15 +134,15 @@ public class CharacterBridgehead : MonoBehaviour
     public void SetWarriors(KeyValuePair<WarriorModel, int> warriorCountPair)
     {
         Debug.Log($"Set warriors in Bridgehead with uid {warriorCountPair.Key.UID} with count {warriorCountPair.Value}");
-        if (!_currentWarriorCountByType.ContainsKey(warriorCountPair.Key.TypeBySquadTurn))
+        if (!_currentWarriorCountByType.ContainsKey(warriorCountPair.Key.GetTypeBySquadTurn()))
         {
-            _currentWarriorCountByType.Add(warriorCountPair.Key.TypeBySquadTurn, new());
-            _currentWarriorCountByType[warriorCountPair.Key.TypeBySquadTurn].Add(warriorCountPair.Key, warriorCountPair.Value);
+            _currentWarriorCountByType.Add(warriorCountPair.Key.GetTypeBySquadTurn(), new());
+            _currentWarriorCountByType[warriorCountPair.Key.GetTypeBySquadTurn()].Add(warriorCountPair.Key, warriorCountPair.Value);
         }
 
         else
         {
-            Dictionary<WarriorModel, int> currentWarriorsByType = _currentWarriorCountByType[warriorCountPair.Key.TypeBySquadTurn];
+            Dictionary<WarriorModel, int> currentWarriorsByType = _currentWarriorCountByType[warriorCountPair.Key.GetTypeBySquadTurn()];
             if (currentWarriorsByType.ContainsKey(warriorCountPair.Key))
                 currentWarriorsByType[warriorCountPair.Key] += warriorCountPair.Value;
             else

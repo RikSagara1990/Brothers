@@ -10,7 +10,7 @@ public class CharacterButton : MonoBehaviour
     [SerializeField] private LocalizeText _description;
     [SerializeField] private Button _button;
 
-    public void Initialize(ICharacterModel characterModel, string descriptionUid, UnityEngine.Events.UnityAction clickAction, bool isAvailable = true)
+    public void Initialize(CharacterModel characterModel, string descriptionUid, UnityEngine.Events.UnityAction clickAction, bool isAvailable = true)
     {
         _icon.sprite = characterModel.GetIcon;
         _icon.color = isAvailable ? Color.white : Color.gray;

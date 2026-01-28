@@ -15,7 +15,7 @@ public class DialogPanel : MonoBehaviour
     [SerializeField] RectTransform _textPanelRt;
     [SerializeField] RectTransform _namePanelRt;
 
-    private Dictionary<string, ICharacterModel> _uidCharacterModelPairs;
+    private Dictionary<string, CharacterModel> _uidCharacterModelPairs;
     private bool _isContinue = false;
     private UIManager _uiManager;
 
@@ -32,7 +32,7 @@ public class DialogPanel : MonoBehaviour
             if (_uidCharacterModelPairs.ContainsKey(characterTalk.UidCharacter))
                 continue;
 
-            ICharacterModel character = GameModelManager.GetModel<ICharacterModel>(characterTalk.UidCharacter);
+            CharacterModel character = GameModelManager.GetModel<CharacterModel>(characterTalk.UidCharacter);
             if (character != null)
                 _uidCharacterModelPairs.Add(characterTalk.UidCharacter, character);
         }
@@ -49,7 +49,7 @@ public class DialogPanel : MonoBehaviour
             CharacterTalk talk = dialog[i];
             if (!_uidCharacterModelPairs.ContainsKey(talk.UidCharacter))
                 continue;
-            ICharacterModel character = _uidCharacterModelPairs[talk.UidCharacter];
+            CharacterModel character = _uidCharacterModelPairs[talk.UidCharacter];
             _characterIcon.SetSpriteAndExpand(character.GetIcon);
             _nameLocalize.SetUid(character.GetUidName);
             _nameLocalize.SetPreferredSize();

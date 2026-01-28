@@ -37,9 +37,9 @@ public class HeroController : ICharacter
     }
 
     #region ICharacter
-    public TypeBySquadTurn TypeBySquadTurn => _heroModel.TypeBySquadTurn;
+    public TypeBySquadTurn TypeBySquadTurn => _heroModel.GetTypeBySquadTurn();
     public string UID => _heroModel.UID;
-    public ICharacterModel CharacterModel => _heroModel;
+    public CharacterModel CharacterModel => _heroModel;
 
     public CharacterAnimController GetCharacterViewController()
     {

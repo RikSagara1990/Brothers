@@ -74,11 +74,11 @@ public static class GameModelManager
                 }
             }
         }
-        else if (typeof(ICharacterModel).IsAssignableFrom(type))
+        else if (typeof(CharacterModel).IsAssignableFrom(type))
         {
             foreach (var kvp in _modelsCache)
             {
-                if (typeof(ICharacterModel).IsAssignableFrom(kvp.Key) && kvp.Value.TryGetValue(uid, out var model))
+                if (typeof(CharacterModel).IsAssignableFrom(kvp.Key) && kvp.Value.TryGetValue(uid, out var model))
                 {
                     return model as T;
                 }

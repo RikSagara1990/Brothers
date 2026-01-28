@@ -322,7 +322,7 @@ public class BattleSlot
                 {
                     BattleWarriorValue targetWarriorValue = target.Warriors[i];
                     float percentWarriorinSquad = target.WarriorPercent[i];
-                    float attackMultiply = GameSettings.GetWarriorAttackMultiply(battleWarriorValue.warriorModel.TypeBySquadTurn, targetWarriorValue.warriorModel.TypeBySquadTurn);
+                    float attackMultiply = GameSettings.GetWarriorAttackMultiply(battleWarriorValue.warriorModel.GetTypeBySquadTurn(), targetWarriorValue.warriorModel.GetTypeBySquadTurn());
                     attackMultiplyToAll += attackMultiply * percentWarriorinSquad;
                 }
             }

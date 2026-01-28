@@ -5,23 +5,10 @@ using UnityEngine;
 using static GoldenBoy.Extension.Extensions;
 
 [CreateAssetMenu(fileName = "New Worker", menuName = "ScriptableObject/Worker")]
-public class WorkerModel : ScriptableObject, ICharacterModel
+public class WorkerModel : CharacterModel
 {
     public const string PathToResources = "Workers/Models";
-    [SerializeField] private string _uid;
-    [SerializeField] private string _uidName;
-    [SerializeField] private Sprite _icon;
-    [SerializeField] private RareType _rare;
     [SerializeField] private SerializedDictionary<Profession, int> _professions;
-    public TypeBySquadTurn TypeBySquadTurn => TypeBySquadTurn.Worker;
-    public string UID => _uid;
-
-    #region ICharacter
-    public Sprite GetIcon => _icon;
-    public string GetUidName => _uidName;
-    public RareType GetRareType => _rare;
-    public TypeBySquadTurn GetAttackType => TypeBySquadTurn.Tank;
-    #endregion ICharacter
     public int GetProfessionLevel(Profession profession) => _professions.ContainsKey(profession) ? _professions[profession] : 0;
 
     public static void ParseData(List<Dictionary<string, object>> data)
@@ -59,5 +46,15 @@ public class WorkerModel : ScriptableObject, ICharacterModel
             }
         }
 #endif
+    }
+
+    public override TypeBySquadTurn GetAttackType()
+    {
+        return TypeBySquadTurn.Tank;
+    }
+
+    public override TypeBySquadTurn GetTypeBySquadTurn()
+    {
+        return TypeBySquadTurn.Worker;
     }
 }
