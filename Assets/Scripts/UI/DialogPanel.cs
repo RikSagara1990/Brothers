@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using GoldenBoy.Extension;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
 using Zenject;
@@ -12,7 +13,9 @@ public class DialogPanel : MonoBehaviour
     [SerializeField] LocalizeText _textLocalize;
     [SerializeField] LocalizeText _nameLocalize;
     [SerializeField] Button _continueButton;
+    [SerializeField] Image _textBackground;
     [SerializeField] RectTransform _textPanelRt;
+    [SerializeField] Image _nameBackground;
     [SerializeField] RectTransform _namePanelRt;
 
     private Dictionary<string, CharacterModel> _uidCharacterModelPairs;
@@ -53,17 +56,28 @@ public class DialogPanel : MonoBehaviour
             _characterIcon.SetSpriteAndExpand(character.GetIcon);
             _nameLocalize.SetUid(character.GetUidName);
             _nameLocalize.SetPreferredSize();
+            _nameBackground.SetNativeSize();
             Vector2 sizeNametPanel = _namePanelRt.sizeDelta;
-            sizeNametPanel.x = _nameLocalize.GetPreferredWeight();
-            _namePanelRt.sizeDelta = sizeNametPanel;
+            float namePW = _nameLocalize.GetPreferredWeight();
+            if (namePW > sizeNametPanel.x)
+            {
+                sizeNametPanel.x = namePW;
+                _namePanelRt.sizeDelta = sizeNametPanel;
+            }
             foreach (string uidText in talk.UidTexts)
             {
                 _textLocalize.SetUid(uidText);
                 _textLocalize.SetPreferredSize();
+                _textBackground.SetNativeSize();
                 Vector2 sizeTextPanel = _textPanelRt.sizeDelta;
-                sizeTextPanel.x = _textLocalize.GetPreferredWeight();
-                sizeTextPanel.y = _textLocalize.GetPreferredHeight();
+                float textPW = _textLocalize.GetPreferredWeight();
+                if (textPW > sizeTextPanel.x)
+                    sizeTextPanel.x = textPW;
+                float textPH = _textLocalize.GetPreferredHeight();
+                if (textPH > sizeTextPanel.y)
+                    sizeTextPanel.y = textPH;
                 _textPanelRt.sizeDelta = sizeTextPanel;
+
                 _isContinue = false;
 
                 yield return new WaitForSeconds(GameSettings.TalkPause);
