@@ -8,7 +8,7 @@ public class Quest
     private WorldObjectRegistrationManager _wordObjectRegistrationManager;
     private PlayerData _playerData;
     private bool _isTakeAward = false;
-    private List<string> _conditions;
+    private HashSet<string> _conditions;
 
     public Quest(QuestManager questManager, QuestModel questModel, WorldObjectRegistrationManager wordObjectRegistrationManager, PlayerData playerData)
     {
@@ -16,7 +16,7 @@ public class Quest
         _questModel = questModel;
         _wordObjectRegistrationManager = wordObjectRegistrationManager;
         _playerData = playerData;
-        _conditions = new List<string>(_questModel.Conditions);
+        _conditions = new HashSet<string>(_questModel.Conditions);
         Subscribe();
     }
 
@@ -64,11 +64,9 @@ public class Quest
 
     public void CheckConditions(string eventString)
     {
-        foreach (string condition in _conditions)
-        {
-            if (condition == eventString)
-                _conditions.Remove(condition);
-        }
+        if (_conditions.Contains(eventString))
+            _conditions.Remove(eventString);
+
         if (_conditions.Count == 0)
         {
             Unsubscribe();

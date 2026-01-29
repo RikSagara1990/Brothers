@@ -248,6 +248,7 @@ MonoBehaviour:
   _type: 0
   _workerPosition: {fileID: 3790825222754835304}
   _model: {fileID: 11400000, guid: 0da28b78204155140bb2c1dda0901933, type: 2}
+  PanelOffset: {x: 0, y: 15, z: 0}
 --- !u!1 &6713984422313045978
 GameObject:
   m_ObjectHideFlags: 0

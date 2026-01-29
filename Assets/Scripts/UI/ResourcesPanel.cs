@@ -4,8 +4,9 @@ using UnityEngine;
 using GoldenBoy.Extension;
 public class ResourcePanel : MonoBehaviour
 {
-    [SerializeField] ResourcesEnum resourceType;
-    [SerializeField] TextMeshProUGUI textMeshProUGUI;
+    [SerializeField] private ResourcesEnum _resourceType;
+    [SerializeField] private TextMeshProUGUI _textMeshProUGUI;
+    [SerializeField] private FadeOutRisingObject _fadeOutRisingObject;
     private PlayerData _playerData;
 
     [Inject]
@@ -35,22 +36,34 @@ public class ResourcePanel : MonoBehaviour
     {
         if (_playerData == null)
             return;
-        _playerData.AddResourcesEvent += CheckChangedResource;
-        _playerData.RemoveResourcesEvent += CheckChangedResource;
+        _playerData.AddResourcesEvent += ShowAddingResource;
+        _playerData.RemoveResourcesEvent += ShowRemovingResource;
     }
 
     private void RemoveListeners()
     {
         if (_playerData == null)
             return;
-        _playerData.AddResourcesEvent -= CheckChangedResource;
-        _playerData.RemoveResourcesEvent -= CheckChangedResource;
+        _playerData.AddResourcesEvent -= ShowAddingResource;
+        _playerData.RemoveResourcesEvent -= ShowRemovingResource;
     }
 
-    private void CheckChangedResource(ResourcesEnum resource, int count)
+    private void ShowAddingResource(ResourcesEnum resource, int count)
     {
-        if (resource == resourceType)
+        if (_resourceType == resource)
+        {
+            _fadeOutRisingObject.ShowAddingValue(count.ToCompactString());
             UpdateResourcePanel();
+        }
+    }
+
+    private void ShowRemovingResource(ResourcesEnum resource, int count)
+    {
+        if (_resourceType == resource)
+        {
+            _fadeOutRisingObject.ShowRemovingValue(count.ToCompactString());
+            UpdateResourcePanel();
+        }
     }
 
     private void UpdateResourcePanel()
@@ -58,6 +71,6 @@ public class ResourcePanel : MonoBehaviour
         if (_playerData == null)
             return;
 
-        textMeshProUGUI.text = _playerData.GetCurrentResource(resourceType).ToCompactString();
+        _textMeshProUGUI.text = _playerData.GetCurrentResource(_resourceType).ToCompactString();
     }
 }

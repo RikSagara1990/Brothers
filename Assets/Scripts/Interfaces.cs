@@ -27,6 +27,7 @@ public interface ITaskRunner
     public  void SetTask(ITask task);
     public void RemoveTask(ITask task);
     public bool IsHaveTask(ITask task = null);
+    public void SetPath(List<Vector3> pathPoints);
 }
 
 public interface ITask : IGetLogInformation

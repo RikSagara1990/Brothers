@@ -144,7 +144,7 @@ public class PlayerSquadController : SquadController
         ChangeStateEvent?.Invoke(_uiManager.HomeIcon);
     }
 
-    protected override void HideView()
+    public override void HideView()
     {
         base.HideView();
 

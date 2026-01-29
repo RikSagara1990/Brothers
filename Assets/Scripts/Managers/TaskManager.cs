@@ -62,6 +62,7 @@ public class TaskManager : MonoBehaviour
         if (workerController == null)
         {
             FileLogger.Log($"You haven't free workers");
+            _uiManager.CharacterPanel.Show();
             return null;
         }
         Vector3 startPos = workerController.GetPosition();
@@ -72,9 +73,19 @@ public class TaskManager : MonoBehaviour
             FileLogger.Log($"You can't go to {gameObject.name}");
             return null;
         }
-        Vector3 resourceBuildingExit = _settlementController.GetResourcesBuildingExit;
-        List<Vector3> fromPath = _managerTerrainGrid.GetPathOnVectors(toPos, resourceBuildingExit, true);
-        ResourceTask task = new ResourceTask(path, workerController, resource, _uiManager, fromPath);
+
+        ResourceTask task;
+        if (_settlementController.IsPointInBounds(toPos))
+        {
+            task = new ResourceTask(path, workerController, resource, _uiManager);
+        }
+        else
+        {
+            Vector3 resourceBuildingExit = _settlementController.GetResourcesBuildingExit;
+            List<Vector3> fromPath = _managerTerrainGrid.GetPathOnVectors(toPos, resourceBuildingExit, true);
+            task = new ResourceTask(path, workerController, resource, _uiManager, fromPath);
+        }
+
         FileLogger.Log($"Create task : {task.GetLogInfo()}");
         AddTask(task);
         return task;

@@ -16,7 +16,6 @@ public class WorkerController : ITaskRunner, ICharacter//, IInteractPanelObject
     private WorldObjectRegistrationManager _worldObjectRegistrationManager;
     private Dictionary<Profession, int> _professionLevels = new Dictionary<Profession, int>();
     private Dictionary<Profession, int> _professionExperience = new Dictionary<Profession, int>();
-    private bool _isHavePlayerThis => _playerData == null;
     public bool IsFree => !_currentBuilding && _task == null;
     public BuildingController CurrentBuilding => _currentBuilding;
     protected ITask _task;
@@ -207,6 +206,12 @@ public class WorkerController : ITaskRunner, ICharacter//, IInteractPanelObject
     public void HideView()
     {
         _characterAnimController.Hide();
+    }
+
+    public void SetPath(List<Vector3> pathPoints)
+    {
+        CharacterAnimController characterAnimController = GetCharacterViewController();
+        characterAnimController.SetPath(pathPoints);
     }
     #endregion ITaskRunner
 

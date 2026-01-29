@@ -6,7 +6,7 @@ using Unity.Mathematics;
 using UnityEngine;
 using Zenject;
 
-public class SquadController : CharacterTaskRunner, ISquadPanel
+public class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
 {
     class WarriorValues
     {
@@ -46,6 +46,7 @@ public class SquadController : CharacterTaskRunner, ISquadPanel
     protected bool _active;
     protected bool _isInitialized;
     protected bool _isMoving;
+    protected ITask _task;
     protected UIManager _uiManager;
 
     [Inject]
@@ -54,8 +55,21 @@ public class SquadController : CharacterTaskRunner, ISquadPanel
         _uiManager = uiManager;
     }
 
-    #region CharacterTaskRunner
-    public override void SetAction(ActionType actionType)
+    protected virtual void ShowView(Transform positionTr = null)
+    {
+        if (positionTr)
+            transform.position = positionTr.position;
+
+        _slotIndexAnimControllersPairs = new();
+        SetHeroViews();
+        SetWarriorViews(slotsWarriors);
+        gameObject.SetActive(true);
+        _active = true;
+        _uiManager.ObjectPanelPool.AddPanelObject(this);
+    }
+
+    #region ITaskRunner
+    public void SetAction(ActionType actionType)
     {
         foreach (CharacterAnimController characterAnimController in _controllerSquadPosPairs.Keys)
         {
@@ -74,7 +88,7 @@ public class SquadController : CharacterTaskRunner, ISquadPanel
         }
     }
 
-    public override void LookTo(Vector3 direction)
+    public void LookTo(Vector3 direction)
     {
         if (direction == Vector3.zero) return;
 
@@ -95,7 +109,7 @@ public class SquadController : CharacterTaskRunner, ISquadPanel
             _controllerSquadPosPairs = newPositions;
         }
     }
-    protected override void HideView()
+    public virtual void HideView()
     {
         foreach (CharacterAnimController characterAnimController in _controllerSquadPosPairs.Keys)
         {
@@ -107,20 +121,7 @@ public class SquadController : CharacterTaskRunner, ISquadPanel
         _uiManager.ObjectPanelPool.RemovePanelObject(this);
     }
 
-    protected virtual void ShowView(Transform positionTr = null)
-    {
-        if (positionTr)
-            transform.position = positionTr.position;
-
-        _slotIndexAnimControllersPairs = new();
-        SetHeroViews();
-        SetWarriorViews(slotsWarriors);
-        gameObject.SetActive(true);
-        _active = true;
-        _uiManager.ObjectPanelPool.AddPanelObject(this);
-    }
-
-    public override string GetUID()
+    public string GetUID()
     {
         string uids = "";
         foreach (HeroController hero in heroes)
@@ -141,20 +142,64 @@ public class SquadController : CharacterTaskRunner, ISquadPanel
         return uids;
     }
 
-    public override void SetTask(ITask task)
+    public virtual void SetTask(ITask task)
     {
-        base.SetTask(task);
+        if (task == null)
+            return;
+
+        _task = task;
 
         if (!IsActive)
             ShowView();
     }
 
-    public override void RemoveTask(ITask task)
+    public virtual void RemoveTask(ITask task)
     {
-        base.RemoveTask(task);
+        if (_task != task)
+            return;
+
+        _task = null;
     }
 
-    #endregion CharacterTaskRunner
+    public bool IsHaveTask(ITask task = null)
+    {
+        if (task == null)
+            return _task != null;
+
+        return _task == task;
+    }
+
+    public bool IsLookToVector(Vector3 vector3)
+    {
+        Vector3 viewPosition = transform.position;
+        Vector3 currentForward = transform.forward;
+        Vector3 directionToNext = (vector3 - viewPosition).normalized;
+        float angle = Vector3.Angle(currentForward, directionToNext);
+        return angle == 0;
+    }
+
+    public void SetPositionWithRotation(Vector3 vector3)
+    {
+        if (!IsLookToVector(vector3))
+        {
+            Vector3 direction = (vector3 - transform.position).normalized;
+            LookTo(direction);
+        }
+        transform.position = vector3;
+    }
+
+    public virtual Vector3 GetPosition()
+    {
+        return transform.position;
+    }
+
+    public void SetPath(List<Vector3> pathPoints)
+    {
+        //todo
+        Debug.LogError("SquadController SetPath not implemented");
+    }
+
+    #endregion ITaskRunner
 
     #region ISquadPanel
 

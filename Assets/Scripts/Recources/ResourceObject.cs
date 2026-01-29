@@ -9,7 +9,7 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
     [SerializeField] ResourcesEnum _type;
     [SerializeField] Transform _workerPosition;
     [SerializeField] ResourceSpawnModel _model;
-    private ManagerTerrainGrid.RuntimeNodeData _runtimeNode;
+    [SerializeField] Vector3 PanelOffset = Vector3.up * 15;
     private PlayerData _playerData;
     private ResourceTask _resourceTask = null;
     private TaskManager _taskManager;
@@ -21,6 +21,7 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
     public ResourcesEnum Type => _type;
     public int ResourceCount => _model.Count;
     public Vector3 WorkingPosition => _workerPosition ? _workerPosition.position : transform.position;
+
 
 
     [Inject]
@@ -127,7 +128,7 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
 
     public Vector3 GetPanelPosition()
     {
-        return transform.position;
+        return transform.position + PanelOffset;
     }
     public bool IsNeedToUpdate()
     {

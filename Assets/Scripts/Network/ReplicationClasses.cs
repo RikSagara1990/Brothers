@@ -596,6 +596,7 @@ public class BuildTask : ITask
 public class ResourceTask : ITask
 {
     private PathTrack _toPath, _fromPath;
+    private DateTime _miningFinishTime;
     private ITaskRunner _runner;
     private ResourceObject _resource;
     private UIManager _uiManager;
@@ -605,18 +606,11 @@ public class ResourceTask : ITask
         _resource = resource;
         _uiManager = uiManager;
         _toPath = new(path, GameSettings.CharacterSpeed);
-        DateTime miningFinishTime = _toPath.TimeStamp.FinishTime.AddSeconds(resource.MiningTime);
-        List<Vector3> fromPathList;
+        _miningFinishTime = _toPath.TimeStamp.FinishTime.AddSeconds(resource.MiningTime);
         if (pathFrom == null)
-        {
-            fromPathList = new List<Vector3>(path);
-            fromPathList.Reverse();
-        }
+            _fromPath = null;
         else
-        {
-            fromPathList = pathFrom;
-        }
-        _fromPath = new(fromPathList, GameSettings.CharacterSpeed, miningFinishTime);
+            _fromPath = new(pathFrom, GameSettings.CharacterSpeed, _miningFinishTime);
     }
 
     public void StartTask()
@@ -631,7 +625,10 @@ public class ResourceTask : ITask
 
     public string GetLogInfo()
     {
-        return $"Resource: {_resource.UID}, Runner: {_runner.GetUID()}, ToPath: {_toPath.GetLogInfo()}, FromPath: {_fromPath.GetLogInfo()}. ";
+        if (_fromPath != null)
+            return $"Resource: {_resource.UID}, Runner: {_runner.GetUID()}, ToPath: {_toPath.GetLogInfo()}, FromPath: {_fromPath.GetLogInfo()}. ";
+        else
+            return $"Resource: {_resource.UID}, Runner: {_runner.GetUID()}, ToPath: {_toPath.GetLogInfo()}. ";
     }
 
     public float GetProgress()
@@ -639,7 +636,11 @@ public class ResourceTask : ITask
         if (IsFinished()) return 1f;
 
         DateTime currentTime = DateTime.UtcNow;
-        TimeSpan totalTime = _fromPath.TimeStamp.StartTime - _toPath.TimeStamp.FinishTime;
+        TimeSpan totalTime;
+        if (_fromPath != null)
+            totalTime = _fromPath.TimeStamp.StartTime - _toPath.TimeStamp.FinishTime;
+        else
+            totalTime = _miningFinishTime - _toPath.TimeStamp.FinishTime;
         TimeSpan elapsedTime = currentTime - _toPath.TimeStamp.FinishTime;
 
         return Mathf.Clamp01((float)(elapsedTime.TotalSeconds / totalTime.TotalSeconds));
@@ -647,13 +648,13 @@ public class ResourceTask : ITask
 
     public DateTime GetFinishTime()
     {
-        return _fromPath.TimeStamp.FinishTime;
+        return _fromPath != null ? _fromPath.TimeStamp.FinishTime : _miningFinishTime;
     }
 
     private bool IsFinishedMining()
     {
         DateTime currentTime = DateTime.UtcNow;
-        return currentTime >= _fromPath.TimeStamp.StartTime;
+        return currentTime >= _miningFinishTime;
     }
 
     private bool IsMining()
@@ -664,7 +665,7 @@ public class ResourceTask : ITask
     public bool IsFinished()
     {
         DateTime currentTime = DateTime.UtcNow;
-        return _resource.IsExtracted() && !_runner.IsHaveTask() && currentTime >= _fromPath.TimeStamp.FinishTime;
+        return _resource.IsExtracted() && !_runner.IsHaveTask() && (_fromPath == null || currentTime >= _fromPath.TimeStamp.FinishTime);
     }
 
     private ActionType GetActionType()
@@ -697,7 +698,7 @@ public class ResourceTask : ITask
             _runner.SetAction(GetActionType());
             _resource.Extract();
         }
-        else if (!_fromPath.IsFinished())
+        else if (_fromPath != null &&!_fromPath.IsFinished())
         {
             _runner.SetPositionWithRotation(_fromPath.GetCurrentPosition());
             return;
@@ -710,7 +711,7 @@ public class ResourceTask : ITask
 
     public double GetRemainingTimeInSecond()
     {
-        TimeSpan remaining = _fromPath.TimeStamp.StartTime - DateTime.UtcNow;
+        TimeSpan remaining = _miningFinishTime - DateTime.UtcNow;
         return Math.Max(0, remaining.TotalSeconds);
     }
 
@@ -726,7 +727,10 @@ public class ResourceTask : ITask
 
     public Sprite GetIcon()
     {
-        return _uiManager.GetResourceSprite(_resource.Type);
+        if (!IsFinishedMining())
+            return _uiManager.GetResourceSprite(_resource.Type);
+        else
+            return _uiManager.SquadReturnIcon;
     }
 }
 
