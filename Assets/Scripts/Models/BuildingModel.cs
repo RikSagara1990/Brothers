@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using GoldenBoy.Extension;
 using UnityEditor;
 using UnityEngine;
@@ -28,6 +29,32 @@ public class BuildingModel : ScriptableObject, IUidObject
     public string GetDescription => _uidDescription;
     public int GetProductionCost => _productionCost;
     public string GetProduction => _production;
+
+    public List<StringIntPair> GetRequirementsByLevel(int level)
+    {
+        if(_requirementsByLevel.Count == 0)
+            return null;
+
+        if (_requirementsByLevel.ContainsKey(level))
+        {
+            _requirementsByLevel.TryGetValue(level, out StringIntPairList stringIntPairList);
+            return stringIntPairList.List;
+        }
+
+        KeyValuePair<int, StringIntPairList> lastRequirements = _requirementsByLevel.Last();
+        List<StringIntPair> requirements = new List<StringIntPair>();
+        int diferentLevels = level - lastRequirements.Key;
+        foreach (StringIntPair requirement in lastRequirements.Value.List)
+        {
+            requirements.Add(new StringIntPair
+            {
+                String = requirement.String,
+                Value = requirement.Value + diferentLevels
+            });
+        }
+
+        return requirements;
+    }
 
     public static void ParseData(List<Dictionary<string, object>> data)
     {

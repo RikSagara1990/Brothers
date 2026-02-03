@@ -41,6 +41,17 @@ public class SettlementController : MonoBehaviour
         return null;
     }
 
+    public BuildingController GetBuildingController(string buildingUid)
+    {
+        foreach (BuildingController buildingController in _buildingControllers)
+        {
+            if (buildingController.UID == buildingUid)
+                return buildingController;
+        }
+
+        return null;
+    }
+
     private void OnEnable()
     {
         _managerTerrainGrid.UpdateRuntimeNodeData += UpdateResidentsPaths;

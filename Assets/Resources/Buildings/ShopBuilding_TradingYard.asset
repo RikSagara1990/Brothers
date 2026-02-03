@@ -25,3 +25,7 @@ MonoBehaviour:
   _type: 2
   _requirementsByLevel:
     keys: 01000000
+    values:
+    - List:
+      - String: ProtectiveBuilding_Tower
+        Value: 1

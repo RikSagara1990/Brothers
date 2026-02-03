@@ -25,3 +25,7 @@ MonoBehaviour:
   _type: 1
   _requirementsByLevel:
     keys: 01000000
+    values:
+    - List:
+      - String: ResourceBuilding_IronMine
+        Value: 1

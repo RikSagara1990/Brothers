@@ -25,3 +25,9 @@ MonoBehaviour:
   _type: 0
   _requirementsByLevel:
     keys: 01000000
+    values:
+    - List:
+      - String: ResourceBuilding_Sawmill
+        Value: 1
+      - String: ResourceBuilding_Farm
+        Value: 1

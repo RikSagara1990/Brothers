@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
@@ -352,6 +353,13 @@ namespace GoldenBoy.Extension
             int remainingSeconds = seconds % 60;
 
             return $"{hours:D2}:{minutes:D2}:{remainingSeconds:D2}";
+        }
+
+        public static void ChangeImageAlpha(this Image image, float alpha)
+        {
+            Color color = image.color;
+            color.a = alpha;
+            image.color = color;
         }
 
         public static List<T> AdjustObjectCount<T>(List<T> objects, int desiredCount, T prefab = null, Transform parent = null) where T : Component

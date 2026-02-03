@@ -80,7 +80,7 @@ public class BuilldingPanel : MonoBehaviour
         foreach (BuildingTypeButton buildingTypeButton in _buildingTypeButtons)
         {
             Color color = buildingTypeButton.Icon.color;
-            color.a = buildingTypeButton.BuildingType == buildingType ? 1 : 0.3f;
+            color.a = buildingTypeButton.BuildingType == buildingType ? 1 : 0f;
             buildingTypeButton.Icon.color = color;
         }
     }

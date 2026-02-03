@@ -13,7 +13,8 @@ public class CostPanel : MonoBehaviour
     public LocalizeText Description;
     public List<ImageWithText> Resources;
     public LocalizeText Time;
-    public GameObject LockParent;
+    public Image LockParent;
+    public GameObject LockIcon;
     public List<LocalizeText> LocksNames;
     public List<TextMeshProUGUI> LocksLevels;
 
@@ -33,17 +34,28 @@ public class CostPanel : MonoBehaviour
         Name.SetUid(costPanelObject.GetPurchaseNameUid());
         if (Description != null)
             Description.SetUid(costPanelObject.GetPurchaseDescriptionUid());
-        if (costPanelObject.IsAvailablePurchase())
+
+        List<KeyValuePair<string, int>> lockRequirements = costPanelObject.GetLockNameRequirements();
+
+        if (lockRequirements == null || lockRequirements.Count == 0)
         {
+            LockIcon.SetActive(false);
             Dictionary<ResourcesEnum, int> cost = costPanelObject.GetPurchaseCost();
             if (_playerData.IsHaveResource(cost))
             {
-                LockParent.SetActive(false);
+                LockParent.gameObject.SetActive(false);
+                Button.interactable = true;
             }
             else
             {
-                LockParent.SetActive(true);
+                LockParent.gameObject.SetActive(true);
+                LockParent.ChangeImageAlpha(0.8f);
                 LockParent.transform.SetSiblingIndex(Name.transform.GetSiblingIndex() + 1);
+
+                Button.interactable = false;
+
+                for (int i = 0; i < LocksNames.Count; i++)
+                    LocksNames[i].transform.parent.gameObject.SetActive(false);
             }
 
             int indexSetedResources = 0;
@@ -71,14 +83,31 @@ public class CostPanel : MonoBehaviour
             {
                 Time.SetUid("");
             }
-            Button.interactable = true;
+
             Button.SetOnClick(clickAction);
         }
         else
         {
+            LockIcon.SetActive(true);
             LockParent.transform.SetAsLastSibling();
-            LockParent.SetActive(true);
+            LockParent.gameObject.SetActive(true);
+
+            LockParent.ChangeImageAlpha(1f);
             Button.interactable = false;
+
+            for (int i = 0; i < LocksNames.Count; i++)
+            {
+                if (i >= lockRequirements.Count)
+                {
+                    LocksNames[i].transform.parent.gameObject.SetActive(false);
+                }
+                else
+                {
+                    LocksNames[i].transform.parent.gameObject.SetActive(true);
+                    LocksNames[i].SetUid(lockRequirements[i].Key);
+                    LocksLevels[i].text = lockRequirements[i].Value.ToString();
+                }
+            }
         }
     }
 }

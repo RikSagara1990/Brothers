@@ -29,13 +29,15 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
     private WorkerController _currentWorker;
     protected GameSettings _gameSettings;
     protected UIManager _uiManager;
+    private SettlementController _settlementController;
 
     [Inject]
-    public void Construct(CameraManager cameraManager, GameSettings gameSettings, UIManager uiManager)
+    public void Construct(CameraManager cameraManager, GameSettings gameSettings, UIManager uiManager, SettlementController settlementController)
     {
         _cameraManager = cameraManager;
         _gameSettings = gameSettings;
         _uiManager = uiManager;
+        _settlementController = settlementController;
         StartCoroutine(Initialize());
     }
 
@@ -174,7 +176,6 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         return _buildingView.GetPrefabForLv(_currentLevel).MainSpriteRendere.sprite;
     }
 
-
     #region ICostPanelObject
     public Sprite GetPurchaseIcon()
     {
@@ -199,9 +200,20 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         return GetUpdateCost();
     }
 
-    public bool IsAvailablePurchase()
+    public List<KeyValuePair<string, int>> GetLockNameRequirements()
     {
-        return false;
+        List<KeyValuePair<string, int>> uidNameLevelLockers = new();
+        List<StringIntPair> requirements = _buildingModel.GetRequirementsByLevel(_currentLevel < 0 ? 1 : _currentLevel + 1);
+        foreach (StringIntPair requirement in requirements)
+        {
+            BuildingController buildingController = _settlementController.GetBuildingController(requirement.String);
+            if (buildingController == null)
+                return null;
+            if (buildingController._currentLevel < requirement.Value)
+                uidNameLevelLockers.Add(new(buildingController.GetName, requirement.Value));
+        }
+
+        return uidNameLevelLockers;
     }
     #endregion ICostPanelObject
 

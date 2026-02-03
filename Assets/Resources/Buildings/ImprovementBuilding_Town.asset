@@ -25,3 +25,16 @@ MonoBehaviour:
   _type: 2
   _requirementsByLevel:
     keys: 0200000003000000
+    values:
+    - List:
+      - String: ProtectiveBuilding_Wall
+        Value: 1
+      - String: MedicalBuilding_Hospital
+        Value: 1
+    - List:
+      - String: MilitaryBuilding_RetinueYard
+        Value: 1
+      - String: ShopBuilding_TradingYard
+        Value: 1
+      - String: ShopBuilding_Church
+        Value: 1

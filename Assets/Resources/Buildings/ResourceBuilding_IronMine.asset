@@ -25,3 +25,7 @@ MonoBehaviour:
   _type: 0
   _requirementsByLevel:
     keys: 01000000
+    values:
+    - List:
+      - String: ImprovementBuilding_Town
+        Value: 2
