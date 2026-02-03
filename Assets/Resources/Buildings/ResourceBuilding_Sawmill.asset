@@ -23,3 +23,5 @@ MonoBehaviour:
   _production: wood(300)
   _profession: 1
   _type: 0
+  _requirementsByLevel:
+    keys: 01000000

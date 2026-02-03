@@ -23,3 +23,5 @@ MonoBehaviour:
   _production: Ranged(10)
   _profession: 4
   _type: 1
+  _requirementsByLevel:
+    keys: 01000000

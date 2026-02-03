@@ -23,3 +23,5 @@ MonoBehaviour:
   _production: resourceProtection(wood(5000),copper(5000),food(5000),iron(50),gold(20)
   _profession: 0
   _type: 2
+  _requirementsByLevel:
+    keys: 01000000

@@ -23,3 +23,5 @@ MonoBehaviour:
   _production: Atk(20)
   _profession: 0
   _type: 1
+  _requirementsByLevel:
+    keys: 01000000

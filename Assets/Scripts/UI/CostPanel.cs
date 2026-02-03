@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using System.Linq;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Zenject;
@@ -13,6 +13,9 @@ public class CostPanel : MonoBehaviour
     public LocalizeText Description;
     public List<ImageWithText> Resources;
     public LocalizeText Time;
+    public GameObject LockParent;
+    public List<LocalizeText> LocksNames;
+    public List<TextMeshProUGUI> LocksLevels;
 
     private PlayerData _playerData;
     private UIManager _uiManager;
@@ -28,34 +31,54 @@ public class CostPanel : MonoBehaviour
     {
         Icon.sprite = costPanelObject.GetPurchaseIcon();
         Name.SetUid(costPanelObject.GetPurchaseNameUid());
-        Description.SetUid(costPanelObject.GetPurchaseDescriptionUid());
-        Dictionary<ResourcesEnum, int> cost = costPanelObject.GetPurchaseCost();
-        int indexSetedResources = 0;
-        foreach (KeyValuePair<ResourcesEnum, int> costItem in cost)
+        if (Description != null)
+            Description.SetUid(costPanelObject.GetPurchaseDescriptionUid());
+        if (costPanelObject.IsAvailablePurchase())
         {
-            if (costItem.Key == ResourcesEnum.seconds)
-                continue;
+            Dictionary<ResourcesEnum, int> cost = costPanelObject.GetPurchaseCost();
+            if (_playerData.IsHaveResource(cost))
+            {
+                LockParent.SetActive(false);
+            }
+            else
+            {
+                LockParent.SetActive(true);
+                LockParent.transform.SetSiblingIndex(Name.transform.GetSiblingIndex() + 1);
+            }
 
-            ImageWithText resourcePanel = Resources[indexSetedResources];
-            resourcePanel.SetActive(true);
-            resourcePanel.Image.sprite = uiManager.GetResourceSprite(costItem.Key);
-            resourcePanel.Text.text = costItem.Value.ToCompactString();
-            resourcePanel.Text.color = _playerData.IsHaveResource(costItem.Key, costItem.Value) ? Color.white : Color.red;
-            indexSetedResources++;
-        }
-        for (int i = indexSetedResources; i < Resources.Count; i++)
-            Resources[i].SetActive(false);
+            int indexSetedResources = 0;
+            foreach (KeyValuePair<ResourcesEnum, int> costItem in cost)
+            {
+                if (costItem.Key == ResourcesEnum.seconds)
+                    continue;
 
-        if (cost.ContainsKey(ResourcesEnum.seconds))
-        {
-            int timeCostInSecond = cost[ResourcesEnum.seconds];
-            Time.SetUid($"#Time {timeCostInSecond.ToTimeString()}");
+                ImageWithText resourcePanel = Resources[indexSetedResources];
+                resourcePanel.SetActive(true);
+                resourcePanel.Image.sprite = uiManager.GetResourceSprite(costItem.Key);
+                resourcePanel.Text.text = costItem.Value.ToCompactString();
+                resourcePanel.Text.color = _playerData.IsHaveResource(costItem.Key, costItem.Value) ? _uiManager.textColorNormal : _uiManager.textColorWarning;
+                indexSetedResources++;
+            }
+            for (int i = indexSetedResources; i < Resources.Count; i++)
+                Resources[i].SetActive(false);
+
+            if (cost.ContainsKey(ResourcesEnum.seconds))
+            {
+                int timeCostInSecond = cost[ResourcesEnum.seconds];
+                Time.SetUid($"#Time {timeCostInSecond.ToTimeString()}");
+            }
+            else
+            {
+                Time.SetUid("");
+            }
+            Button.interactable = true;
+            Button.SetOnClick(clickAction);
         }
         else
         {
-            Time.SetUid("");
+            LockParent.transform.SetAsLastSibling();
+            LockParent.SetActive(true);
+            Button.interactable = false;
         }
-
-        Button.SetOnClick(clickAction);
     }
 }

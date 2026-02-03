@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: SpawnWood
   m_EditorClassIdentifier: Assembly-CSharp::ResourceSpawnModel
   _uid: SpawnWood
-  _miningTime: 5
+  _miningTime: 10
   _type: 0
-  _count: 3000
+  _count: 1500

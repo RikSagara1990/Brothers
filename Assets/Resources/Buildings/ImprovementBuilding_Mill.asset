@@ -23,3 +23,5 @@ MonoBehaviour:
   _production: ResourceBuilding_Farm.Production(1.080)
   _profession: 2
   _type: 2
+  _requirementsByLevel:
+    keys: 01000000

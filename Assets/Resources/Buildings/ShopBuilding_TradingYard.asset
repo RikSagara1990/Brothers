@@ -23,3 +23,5 @@ MonoBehaviour:
   _production: openResourceShop,openLootShop
   _profession: 0
   _type: 2
+  _requirementsByLevel:
+    keys: 01000000

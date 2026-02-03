@@ -34,6 +34,9 @@ public class UIManager : MonoBehaviour
     [Header("Selected effect")]
     [SerializeField] private GameObject _clickEffect;
     [SerializeField] private float _clickEffectYOffset = 1f;
+    [Header("Style")]
+    public Color textColorNormal;
+    public Color textColorWarning;
     [Space]
     public ManagerPanelPool ObjectPanelPool;
     public BuilldingPanel BuilldingPanel;

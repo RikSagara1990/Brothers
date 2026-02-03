@@ -198,6 +198,11 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
     {
         return GetUpdateCost();
     }
+
+    public bool IsAvailablePurchase()
+    {
+        return false;
+    }
     #endregion ICostPanelObject
 
     #region ITimerPanelObject

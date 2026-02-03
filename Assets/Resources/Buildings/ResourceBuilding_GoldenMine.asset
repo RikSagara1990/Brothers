@@ -23,3 +23,5 @@ MonoBehaviour:
   _production: gold(0.5)
   _profession: 3
   _type: 0
+  _requirementsByLevel:
+    keys: 01000000

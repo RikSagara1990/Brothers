@@ -61,7 +61,7 @@ public enum WorldPanelType
 
 public enum QuestType
 {
-    ResourceSpawn
+    ResourceSpawn, Building
 }
 
 [Serializable]
@@ -124,6 +124,19 @@ class SlotValue
     public List<WarriorValue> warriorValues;
 }
 
+[Serializable]
+public class StringIntPair
+{
+    public string String;
+    public int Value;
+}
+
+[Serializable]
+public class StringIntPairList
+{
+    public List<StringIntPair> List = new List<StringIntPair>();
+}
+
 #region BattleData
 public class BattleData
 {
@@ -184,7 +197,7 @@ public class BattleWarriorValue
     {
         int def = warriorModel.GetBaseDef * Count;
         incomingDamage -= def;
-        if(incomingDamage < 0)
+        if (incomingDamage < 0)
         {
             overflowDamage = 0;
             takenDamage = 0;
@@ -204,7 +217,7 @@ public class BattleWarriorValue
             Count--;
             HealthLeftOneWarrior += warriorModel.GetBaseHp;
         }
-      
+
         overflowDamage = Health < 0 ? Health * -1 : 0;
     }
 }

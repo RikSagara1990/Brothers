@@ -23,3 +23,5 @@ MonoBehaviour:
   _production: Warriors(100)
   _profession: 6
   _type: 2
+  _requirementsByLevel:
+    keys: 0200000003000000

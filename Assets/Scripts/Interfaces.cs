@@ -121,4 +121,5 @@ public interface IPurchasePanelObject
     public string GetPurchaseNameUid();
     public string GetPurchaseDescriptionUid();
     public Dictionary<ResourcesEnum, int> GetPurchaseCost();
+    public bool IsAvailablePurchase();
 }

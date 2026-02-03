@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using GoldenBoy.Extension;
 using UnityEditor;
@@ -17,6 +18,7 @@ public class BuildingModel : ScriptableObject, IUidObject
     [SerializeField] private string _production;
     [SerializeField] private Profession _profession = Profession.None;
     [SerializeField] private BuildingType _type;
+    [SerializeField] private SerializedDictionary<int, StringIntPairList> _requirementsByLevel;
 
     public string UID => _uid;
     public int GetBaseLevel => _baseLevel;
@@ -55,6 +57,55 @@ public class BuildingModel : ScriptableObject, IUidObject
                 if (!string.IsNullOrEmpty(professionStr))
                     buildingModel._profession = Extensions.ParseEnum<Profession>(professionStr);
                 buildingModel._type = Extensions.ParseEnum<BuildingType>((string)row["Type"]);
+
+                buildingModel._requirementsByLevel.Clear();
+                string requirementsStr = (string)row["Requirements"];
+                if (!string.IsNullOrEmpty(requirementsStr))
+                {
+                    string[] levelBlocks = requirementsStr.Split(';', StringSplitOptions.RemoveEmptyEntries);
+
+                    foreach (string block in levelBlocks)
+                    {
+                        string trimmedBlock = block.Trim();
+                        int openBracketIndex = trimmedBlock.IndexOf('(');
+                        if (openBracketIndex == -1) continue;
+                        string levelStr = trimmedBlock.Substring(0, openBracketIndex).Trim();
+                        int closeBracketIndex = trimmedBlock.LastIndexOf(')');
+                        if (closeBracketIndex == -1 || closeBracketIndex <= openBracketIndex) continue;
+                        string content = trimmedBlock.Substring(openBracketIndex + 1, closeBracketIndex - openBracketIndex - 1);
+                        if (int.TryParse(levelStr, out int level))
+                        {
+                            StringIntPairList requirements = new();
+                            string[] items = content.Split(',', StringSplitOptions.RemoveEmptyEntries);
+                            foreach (string item in items)
+                            {
+                                string trimmed = item.Trim();
+
+                                int bracketIndex = trimmed.IndexOf('(');
+                                if (bracketIndex > 0 && trimmed.EndsWith(")"))
+                                {
+                                    string buildingName = trimmed.Substring(0, bracketIndex);
+                                    string valueStr = trimmed.Substring(bracketIndex + 1, trimmed.Length - bracketIndex - 2);
+
+                                    if (int.TryParse(valueStr, out int value))
+                                    {
+                                        requirements.List.Add(new StringIntPair
+                                        {
+                                            String = buildingName,
+                                            Value = value
+                                        });
+                                    }
+                                }
+                            }
+                            if (requirements.List.Count > 0)
+                            {
+                                buildingModel._requirementsByLevel.Add(level, requirements);
+                            }
+                        }
+
+                    }
+                }
+
                 EditorUtility.SetDirty(buildingModel);
             }
             catch (System.Exception e)

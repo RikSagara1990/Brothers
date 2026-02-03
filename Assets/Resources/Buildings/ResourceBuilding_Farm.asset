@@ -23,3 +23,5 @@ MonoBehaviour:
   _production: food(200)
   _profession: 2
   _type: 0
+  _requirementsByLevel:
+    keys: 01000000
