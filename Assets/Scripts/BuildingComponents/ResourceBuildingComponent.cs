@@ -118,5 +118,10 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
         return _buildingController.GetPanelPosition();
     }
 
+    public Vector3 GetPosition()
+    {
+        return transform.position;
+    }
+
     #endregion ICustomInteractPanel
 }

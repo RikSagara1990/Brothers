@@ -32,7 +32,7 @@ public class Quest
             }
         }
 
-        return false;
+        return true;
     }
 
     public bool IsTakeAward()

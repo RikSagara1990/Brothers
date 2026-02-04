@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Zenject;
@@ -29,10 +30,11 @@ public class QuestManager : MonoBehaviour
 
     private void SetCurrentQuests()
     {
+        //yield return new WaitWhile(() => !_wordObjectRegistrationManager.IsInitialized());
         currentQuests.Clear();
         List<QuestModel> quests = GameModelManager.GetAllModels<QuestModel>();
 
-        int maxIndex = 10 - currentQuestIndex % 10;
+        int maxIndex = 7 - currentQuestIndex % 7;
         for (int i = 0; i < 11; i++)
         {
             QuestModel questModel = GameModelManager.GetModel<QuestModel>("Quest" + (i + currentQuestIndex));

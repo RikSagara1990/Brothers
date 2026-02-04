@@ -74,6 +74,11 @@ public class MilitaryYardComponent : BuildingComponent, IInteractPanelObject
         return _buildingController.GetPanelPosition();
     }
 
+    public Vector3 GetPosition()
+    {
+        return transform.position;
+    }
+
     public void Interact()
     {
         _uiManager.CharacterPanel.Show(this);

@@ -57,6 +57,7 @@ public interface IPanelObject
 {
     public bool IsNeedShowPanel();
     public UnityEngine.Vector3 GetPanelPosition();
+    public UnityEngine.Vector3 GetPosition();
     public WorldPanelType Type => WorldPanelType.Universal;
 }
 

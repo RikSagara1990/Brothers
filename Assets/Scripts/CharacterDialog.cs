@@ -91,6 +91,11 @@ public class CharacterDialog : MonoBehaviour, IInteractPanelObject
         return _characterAnimController.GetPanelPosition();
     }
 
+    public Vector3 GetPosition()
+    {
+        return _characterAnimController.transform.position;
+    }
+
     public Sprite GetPanelIcon()
     {
         return _gameSettings.addCharacterIcon;

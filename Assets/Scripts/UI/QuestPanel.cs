@@ -10,17 +10,20 @@ public class QuestPanel : MonoBehaviour
     [SerializeField] private Color _questTextComplitedColor;
     [SerializeField] private Color _questTextNormalColor;
     [SerializeField] private Hint _hint;
+    [SerializeField] private Button _openQuestsButton;
 
     private WorldObjectRegistrationManager _wordObjectRegistrationManager;
     private QuestManager _questManager;
     private CameraManager _cameraManager;
+    private UIManager _uiManager;
 
     [Inject]
-    public void Construct(WorldObjectRegistrationManager wordObjectRegistrationManager, QuestManager questManager, CameraManager cameraManager)
+    public void Construct(WorldObjectRegistrationManager wordObjectRegistrationManager, QuestManager questManager, CameraManager cameraManager, UIManager uiManager)
     {
         _questManager = questManager;
         _wordObjectRegistrationManager = wordObjectRegistrationManager;
         _cameraManager = cameraManager;
+        _uiManager = uiManager;
     }
 
     private void OnEnable()
@@ -28,6 +31,8 @@ public class QuestPanel : MonoBehaviour
         _questManager.UpdateFirstQuestEvent += ShowQuest;
         if (_questManager.currentQuests.Count > 0)
             ShowQuest(_questManager.currentQuests[0]);
+
+        _openQuestsButton.SetOnClick(() => _uiManager.QuestsPanel.Show());
     }
 
     private void OnDisable()
@@ -36,7 +41,6 @@ public class QuestPanel : MonoBehaviour
     }
     private void ShowQuest(Quest quest)
     {
-        Debug.LogError($"Show quest {quest?.QuestModel.UID}");
         if (quest == null)
         {
             _questText.SetUid("");
@@ -65,7 +69,7 @@ public class QuestPanel : MonoBehaviour
                     IPanelObject panelObject = _wordObjectRegistrationManager.GetPanelObject(condition);
                     if (panelObject != null)
                     {
-                        _cameraManager.ShowPosition(panelObject.GetPanelPosition());
+                        _cameraManager.ShowPosition(panelObject.GetPosition());
                         _hint.Show(panelObject);
                     }
                 }

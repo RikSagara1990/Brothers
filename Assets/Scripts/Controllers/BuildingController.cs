@@ -258,5 +258,12 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
     {
         return _panelPosition.position;
     }
+
+    public Vector3 GetPosition()
+    {
+        return transform.position;
+    }
+
+
     #endregion ITimerPanelObject
 }

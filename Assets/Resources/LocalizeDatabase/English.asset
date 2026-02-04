@@ -132,7 +132,6 @@ MonoBehaviour:
     - ShortLevel
     - Time
     - WorkerCommon1_UnlockTalk1
-    - WorkerCommon1_UnlockTalk2
     - Building
     - ResourceExtraction
     - No any characters!
@@ -170,6 +169,9 @@ MonoBehaviour:
     - WorkerExperience_Name
     - ActionPanelAttack
     - Quest0Name
+    - QuestPanelLabel
+    - WorkerCommon2_UnlockTalk2
+    - Quest1Name
     values:
     - Iron Mine
     - Gold Mine
@@ -289,7 +291,6 @@ MonoBehaviour:
     - Lv
     - Time
     - I got lost, but I managed to reach this forest edge.
-    - I will join your settlement and help with the work.
     - Building
     - Resource extraction
     - No any characters!
@@ -327,3 +328,6 @@ MonoBehaviour:
     - Experience for worker
     - Attack
     - Gather nearby resources
+    - Quests
+    - I will join your settlement and help with the work.
+    - Build a level 1 farm.

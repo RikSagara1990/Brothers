@@ -130,6 +130,11 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
     {
         return transform.position + PanelOffset;
     }
+
+    public Vector3 GetPosition()
+    {
+        return transform.position;
+    }
     public bool IsNeedToUpdate()
     {
         return _resourceTask.IsNeedToUpdateTimerPanel();
