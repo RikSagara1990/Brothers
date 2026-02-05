@@ -234,26 +234,4 @@ public class WorkerController : ITaskRunner, ICharacter//, IInteractPanelObject
         return _characterAnimController;
     }
     #endregion ICharacter
-
-    // #region IInteractPanelObject
-    // public void Interact()
-    // {
-    //     StartCoroutine(Interaction());
-    // }
-
-    // public bool IsNeedShowPanel()
-    // {
-    //     return !_isHavePlayerThis && _dialog != null;
-    // }
-
-    // public Vector3 GetPanelPosition()
-    // {
-    //     return _characterAnimController.GetPanelPosition();
-    // }
-
-    // public Sprite GetPanelIcon()
-    // {
-    //     return _gameSettings.addCharacterIcon;
-    // }
-    // #endregion IInteractPanelObject
 }

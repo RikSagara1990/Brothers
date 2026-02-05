@@ -80,7 +80,8 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
         _managerTerrainGrid.SetActiveOccupiedNodeObject(this, false);
         gameObject.SetActive(false);
         _uiManager.ObjectPanelPool.RemovePanelObject(this);
-        _wordObjectRegistrationManager.UnregisterWordObject(this);
+        _wordObjectRegistrationManager.SetEventInRegisterWordObject(this, QuestAction.Extracted);
+        FileLogger.Log($"Extract Resource {type} Count : {count} in ObjectOnNode {gameObject.name}");
     }
 
     public bool IsExtracted()
@@ -135,6 +136,8 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
     {
         return transform.position;
     }
+
+    public bool IsActive => gameObject.activeSelf;
     public bool IsNeedToUpdate()
     {
         return _resourceTask.IsNeedToUpdateTimerPanel();

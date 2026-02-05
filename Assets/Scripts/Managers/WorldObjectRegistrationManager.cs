@@ -4,26 +4,15 @@ using UnityEngine;
 
 public class WorldObjectRegistrationManager : MonoBehaviour
 {
-    public Action<String> RegisterWordObjectEvent;
-    public Action<String> UnregisterWordObjectEvent;
+    public Action<string, QuestAction> ObjectUidWithActionEvent;
     private Dictionary<string, IPanelObject> _registeredWordObjects = new();
 
     public void RegisterWordObject(IUidObject uidObject, IPanelObject panelObject)
     {
         if (!_registeredWordObjects.ContainsKey(uidObject.UID))
-        {
             _registeredWordObjects.Add(uidObject.UID, panelObject);
-            RegisterWordObjectEvent?.Invoke(uidObject.UID);
-        }
-    }
-
-    public void UnregisterWordObject(IUidObject uidObject)
-    {
-        if (_registeredWordObjects.ContainsKey(uidObject.UID))
-        {
-            _registeredWordObjects.Remove(uidObject.UID);
-            UnregisterWordObjectEvent?.Invoke(uidObject.UID);
-        }
+            
+        ObjectUidWithActionEvent?.Invoke(uidObject.UID, QuestAction.Registered);
     }
 
     public IPanelObject GetPanelObject(string uidObject)
@@ -35,8 +24,8 @@ public class WorldObjectRegistrationManager : MonoBehaviour
         return null;
     }
 
-    public bool IsHaveObject(string uidObject)
+    public void SetEventInRegisterWordObject(IUidObject uidObject, QuestAction questAction)
     {
-        return _registeredWordObjects.ContainsKey(uidObject);
+        ObjectUidWithActionEvent?.Invoke(uidObject.UID, questAction);
     }
 }

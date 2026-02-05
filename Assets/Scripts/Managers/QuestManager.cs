@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Zenject;
@@ -8,15 +7,17 @@ public class QuestManager : MonoBehaviour
 {
     public List<Quest> currentQuests = new();
     public Action<Quest> UpdateFirstQuestEvent;
-    private int currentQuestIndex = 0;
 
+    private DiContainer _container;
+    private int currentQuestIndex = 0;
     private WorldObjectRegistrationManager _wordObjectRegistrationManager;
     private PlayerData _playerData;
     private QuestPanel _questPanel;
 
     [Inject]
-    public void Construct(WorldObjectRegistrationManager wordObjectRegistrationManager, PlayerData playerData)
+    public void Construct(DiContainer container, WorldObjectRegistrationManager wordObjectRegistrationManager, PlayerData playerData)
     {
+        _container = container;
         _wordObjectRegistrationManager = wordObjectRegistrationManager;
         _playerData = playerData;
         SetCurrentQuests();
@@ -30,7 +31,6 @@ public class QuestManager : MonoBehaviour
 
     private void SetCurrentQuests()
     {
-        //yield return new WaitWhile(() => !_wordObjectRegistrationManager.IsInitialized());
         currentQuests.Clear();
         List<QuestModel> quests = GameModelManager.GetAllModels<QuestModel>();
 
@@ -40,7 +40,21 @@ public class QuestManager : MonoBehaviour
             QuestModel questModel = GameModelManager.GetModel<QuestModel>("Quest" + (i + currentQuestIndex));
             if (questModel != null)
             {
-                Quest quest = new Quest(this, questModel, _wordObjectRegistrationManager, _playerData);
+                Quest quest;
+                switch (questModel.QuestType)
+                {
+                    case QuestType.ResourceSpawn:
+                        quest = _container.Instantiate<ResourceQuest>(new object[] { questModel }); ;
+                        break;
+
+                    case QuestType.Building:
+                        quest = _container.Instantiate<BuildingQuest>(new object[] { questModel });
+                        break;
+
+                    default:
+                        continue;
+                }
+
                 if (quest.IsCompleted())
                 {
                     currentQuests.Insert(0, quest);
@@ -62,19 +76,19 @@ public class QuestManager : MonoBehaviour
 
     public void UpdateQuestQueue(Quest quest)
     {
-        if (quest.IsCompleted())
+        if (quest.IsCompleted() && !quest.IsTakeAward())
         {
             currentQuests.Remove(quest);
             currentQuests.Insert(0, quest);
             UpdateFirstQuestEvent?.Invoke(quest);
         }
-        else if (quest.IsTakeAward())
+        else if (quest.IsCompleted() && quest.IsTakeAward())
         {
             bool isFirstQuest = currentQuests.IndexOf(quest) == 0;
             currentQuests.Remove(quest);
             currentQuests.Add(quest);
             if (isFirstQuest)
-                UpdateFirstQuestEvent?.Invoke(quest);
+                UpdateFirstQuestEvent?.Invoke(currentQuests[0]);
         }
     }
 }

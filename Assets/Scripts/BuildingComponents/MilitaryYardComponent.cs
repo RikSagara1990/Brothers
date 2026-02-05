@@ -93,5 +93,7 @@ public class MilitaryYardComponent : BuildingComponent, IInteractPanelObject
     {
         return _icon;
     }
+
+    public bool IsActive => _currentLevel > 0;
     #endregion IInteractPanelObject
 }

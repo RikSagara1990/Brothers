@@ -123,5 +123,7 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
         return transform.position;
     }
 
+    public bool IsActive => _buildingController.GetCurrentLevel > 0;
+
     #endregion ICustomInteractPanel
 }

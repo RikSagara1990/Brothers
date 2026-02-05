@@ -9,7 +9,6 @@ public class QuestPanel : MonoBehaviour
     [SerializeField] private LocalizeText _questText;
     [SerializeField] private Color _questTextComplitedColor;
     [SerializeField] private Color _questTextNormalColor;
-    [SerializeField] private Hint _hint;
     [SerializeField] private Button _openQuestsButton;
 
     private WorldObjectRegistrationManager _wordObjectRegistrationManager;
@@ -63,17 +62,7 @@ public class QuestPanel : MonoBehaviour
             if (quest.IsCompleted() && !quest.IsTakeAward())
                 quest.TakeAward();
             else
-            {
-                foreach (string condition in questModel.Conditions)
-                {
-                    IPanelObject panelObject = _wordObjectRegistrationManager.GetPanelObject(condition);
-                    if (panelObject != null)
-                    {
-                        _cameraManager.ShowPosition(panelObject.GetPosition());
-                        _hint.Show(panelObject);
-                    }
-                }
-            }
+                quest.ShowHint();
         });
     }
 }

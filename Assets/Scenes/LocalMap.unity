@@ -53495,7 +53495,6 @@ RectTransform:
   m_Children:
   - {fileID: 1350325759}
   - {fileID: 1336685828}
-  - {fileID: 1767091403}
   - {fileID: 1156886745}
   m_Father: {fileID: 1762222811}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -53602,7 +53601,6 @@ MonoBehaviour:
   _questText: {fileID: 1336685831}
   _questTextComplitedColor: {r: 1, g: 0.80982494, b: 0, a: 1}
   _questTextNormalColor: {r: 1, g: 1, b: 1, a: 1}
-  _hint: {fileID: 8107883409310813071}
   _openQuestsButton: {fileID: 1156886746}
 --- !u!1 &840001321
 GameObject:
@@ -81800,6 +81798,7 @@ MonoBehaviour:
   - {fileID: 1094793007}
   ObjectSelectedPanel: {fileID: 1022341567}
   QuestsPanel: {fileID: 945473906}
+  Hint: {fileID: 8107883409310813071}
 --- !u!1 &1317504481
 GameObject:
   m_ObjectHideFlags: 0
@@ -117431,6 +117430,7 @@ RectTransform:
   - {fileID: 1901765493}
   - {fileID: 246079124}
   - {fileID: 2087611966}
+  - {fileID: 1767091403}
   - {fileID: 838036827}
   - {fileID: 945473902}
   m_Father: {fileID: 879489094}
@@ -117603,12 +117603,12 @@ Transform:
   m_GameObject: {fileID: 1767091402}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: -1158.3934, y: 347.99997, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4439903261641849670}
-  m_Father: {fileID: 838036827}
+  m_Father: {fileID: 1762222811}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1768428084
 GameObject:

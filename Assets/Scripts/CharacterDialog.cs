@@ -100,5 +100,7 @@ public class CharacterDialog : MonoBehaviour, IInteractPanelObject
     {
         return _gameSettings.addCharacterIcon;
     }
+
+    public bool IsActive => gameObject.activeSelf;
     #endregion IInteractPanelObject
 }

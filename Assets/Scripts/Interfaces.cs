@@ -52,13 +52,14 @@ public interface ISelectableObject
     public void ToSelectObject();
     public void UnselectObject();
 }
-
+    
 public interface IPanelObject
 {
     public bool IsNeedShowPanel();
     public UnityEngine.Vector3 GetPanelPosition();
     public UnityEngine.Vector3 GetPosition();
     public WorldPanelType Type => WorldPanelType.Universal;
+    public bool IsActive { get;}
 }
 
 public interface IInvisibleUpdatingPosButton : IInteractInvisibleButton

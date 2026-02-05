@@ -5,7 +5,7 @@ using UnityEngine;
 using Zenject;
 using static GoldenBoy.Extension.Extensions;
 
-public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanelObject
+public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanelObject, IUidObject
 {
     [SerializeField] private BuildingModel _buildingModel;
     [SerializeField] private BuildingView _buildingView;
@@ -29,15 +29,18 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
     private WorkerController _currentWorker;
     protected GameSettings _gameSettings;
     protected UIManager _uiManager;
+    protected WorldObjectRegistrationManager _wordObjectRegistrationManager;
     private SettlementController _settlementController;
 
     [Inject]
-    public void Construct(CameraManager cameraManager, GameSettings gameSettings, UIManager uiManager, SettlementController settlementController)
+    public void Construct(CameraManager cameraManager, GameSettings gameSettings, UIManager uiManager, SettlementController settlementController, WorldObjectRegistrationManager wordObjectRegistrationManager)
     {
         _cameraManager = cameraManager;
         _gameSettings = gameSettings;
         _uiManager = uiManager;
         _settlementController = settlementController;
+        _wordObjectRegistrationManager = wordObjectRegistrationManager;
+        _wordObjectRegistrationManager.RegisterWordObject(this, this);
         StartCoroutine(Initialize());
     }
 
@@ -62,6 +65,7 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         if (Level > -1)
         {
             _buildingView.SetActiveOccupiedNode(true);
+            _wordObjectRegistrationManager.SetEventInRegisterWordObject(this, QuestAction.Upgraded);
             FileLogger.Log($"Set active occupiedNodes for Building {_buildingModel.UID} Level : {_currentLevel}");
         }
     }
@@ -263,6 +267,8 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
     {
         return transform.position;
     }
+
+    public bool IsActive => _currentLevel > 0;
 
 
     #endregion ITimerPanelObject

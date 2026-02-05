@@ -64,6 +64,11 @@ public enum QuestType
     ResourceSpawn, Building
 }
 
+public enum QuestAction
+{
+    Upgraded, Extracted, Registered
+}
+
 [Serializable]
 public class ImageWithText
 {
