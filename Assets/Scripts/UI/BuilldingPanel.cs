@@ -29,6 +29,7 @@ public class BuilldingPanel : MonoBehaviour
     [SerializeField] List<BuildingTypeButton> _buildingTypeButtons = new();
     [SerializeField] GameObject _confirmationPanel;
     [SerializeField] Button __confirmationPanelAcceptButton, __confirmationPanelCancelButton;
+    [SerializeField] HorizontalLayoutGroup _layoutGroup;
 
     private SettlementController _settlementController;
     private TaskManager _taskManager;
@@ -46,7 +47,7 @@ public class BuilldingPanel : MonoBehaviour
         _playerData = playerData;
     }
 
-    public void Show(BuildingType buildingType = BuildingType.Resource)
+    public void Show(BuildingType buildingType = BuildingType.Resource, BuildingController selectedBuildingController = null)
     {
         Initialize();
         _uiManager.SetOpenedPanel(transform);
@@ -59,6 +60,20 @@ public class BuilldingPanel : MonoBehaviour
         {
             BuildingController buildingController = buildingControllers[i];
             buildingButtons[i].Initialize(buildingController, _uiManager, () => ShowConfirmationPanel(buildingController));
+        }
+
+        if (selectedBuildingController)
+        {
+            int indexButton = buildingControllers.IndexOf(selectedBuildingController);
+            if (indexButton != -1)
+            {
+                _layoutGroup.CalculateLayoutInputHorizontal();
+                _layoutGroup.SetLayoutHorizontal();
+                CostPanel targetPanel = buildingButtons[indexButton];
+                Vector3 panelPos = targetPanel.transform.position;
+                panelPos.y += targetPanel.RectTransform.rect.height * 0.5f * _uiManager.CanvasUiRectTr.localScale.y;
+                _uiManager.Hint.Show(panelPos);
+            }
         }
     }
 

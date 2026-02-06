@@ -5386,6 +5386,7 @@ MonoBehaviour:
   - {fileID: 1131532706}
   - {fileID: 1055392205}
   - {fileID: 1367416404}
+  RectTransform: {fileID: 95894701}
 --- !u!114 &95894703
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6972,6 +6973,7 @@ MonoBehaviour:
   - {fileID: 1242151440}
   - {fileID: 1789076269}
   - {fileID: 732095492}
+  RectTransform: {fileID: 118598308}
 --- !u!114 &118598310
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15261,6 +15263,7 @@ MonoBehaviour:
   - {fileID: 1550100352}
   - {fileID: 1989219756}
   - {fileID: 1415382620}
+  RectTransform: {fileID: 175894834}
 --- !u!114 &175894836
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -30567,6 +30570,7 @@ MonoBehaviour:
   - {fileID: 504906391}
   - {fileID: 1600945226}
   - {fileID: 1306849973}
+  RectTransform: {fileID: 431117135}
 --- !u!114 &431117137
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -32255,6 +32259,7 @@ MonoBehaviour:
   - {fileID: 78202710}
   - {fileID: 321998795}
   - {fileID: 2064379844}
+  RectTransform: {fileID: 464383295}
 --- !u!114 &464383297
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -40840,6 +40845,7 @@ MonoBehaviour:
   - {fileID: 1108206138}
   - {fileID: 51472416}
   - {fileID: 894208676}
+  RectTransform: {fileID: 615481625}
 --- !u!114 &615481627
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -41302,6 +41308,7 @@ MonoBehaviour:
   - {fileID: 1890069959}
   - {fileID: 1314929160}
   - {fileID: 1518532450}
+  RectTransform: {fileID: 618839103}
 --- !u!114 &618839105
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -44016,6 +44023,7 @@ MonoBehaviour:
   - {fileID: 94887727}
   - {fileID: 1814649570}
   - {fileID: 75844956}
+  RectTransform: {fileID: 666201113}
 --- !u!114 &666201115
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -46381,6 +46389,7 @@ MonoBehaviour:
   - {fileID: 607128796}
   - {fileID: 84088055}
   - {fileID: 438138803}
+  RectTransform: {fileID: 706991611}
 --- !u!114 &706991613
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -50475,7 +50484,7 @@ RectTransform:
   m_Father: {fileID: 797282468}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0.2991448, y: 1}
+  m_AnchorMax: {x: 0.28409445, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 20, y: 20}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -57285,6 +57294,7 @@ MonoBehaviour:
   - {fileID: 2092795171}
   - {fileID: 1453626976}
   - {fileID: 894705480}
+  RectTransform: {fileID: 894952869}
 --- !u!114 &894952871
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -68664,6 +68674,7 @@ MonoBehaviour:
   - {fileID: 1872459489}
   - {fileID: 1434601153}
   - {fileID: 533394495}
+  RectTransform: {fileID: 1093849909}
 --- !u!114 &1093849911
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -71843,7 +71854,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -0.00024414062, y: -60.19995}
+  m_AnchoredPosition: {x: 0, y: -60.19995}
   m_SizeDelta: {x: 160, y: 440}
   m_Pivot: {x: 1, y: 1}
 --- !u!114 &1142651793
@@ -75978,6 +75989,7 @@ MonoBehaviour:
   - {fileID: 479868854}
   - {fileID: 1728547746}
   - {fileID: 1282482609}
+  RectTransform: {fileID: 1212239719}
 --- !u!114 &1212239721
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -93824,6 +93836,7 @@ MonoBehaviour:
   - {fileID: 1419969529}
   - {fileID: 936801969}
   - {fileID: 970679991}
+  RectTransform: {fileID: 1365213453}
 --- !u!114 &1365213455
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -97484,6 +97497,7 @@ MonoBehaviour:
   - {fileID: 1167933208}
   - {fileID: 1939884411}
   - {fileID: 2121445301}
+  RectTransform: {fileID: 1424445581}
 --- !u!114 &1424445583
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -112119,6 +112133,7 @@ MonoBehaviour:
   - {fileID: 1820856071}
   - {fileID: 546559971}
   - {fileID: 99943867}
+  RectTransform: {fileID: 1634811075}
 --- !u!114 &1634811077
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -121226,7 +121241,7 @@ MonoBehaviour:
   m_HandleRect: {fileID: 781779017}
   m_Direction: 0
   m_Value: 0
-  m_Size: 0.2991448
+  m_Size: 0.28409445
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
@@ -122106,7 +122121,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 5624.713, y: 0}
+  m_SizeDelta: {x: 5745.5, y: 0}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &1839341235
 MonoBehaviour:
@@ -128824,6 +128839,7 @@ MonoBehaviour:
   - {fileID: 787413946}
   - {fileID: 49122072}
   - {fileID: 471100275}
+  RectTransform: {fileID: 1988554219}
 --- !u!114 &1988554221
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -131672,6 +131688,7 @@ MonoBehaviour:
   - {fileID: 159039677}
   - {fileID: 537811092}
   - {fileID: 1611752147}
+  RectTransform: {fileID: 2055675901}
 --- !u!114 &2055675903
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -133646,6 +133663,7 @@ MonoBehaviour:
   - {fileID: 410205328}
   - {fileID: 888057922}
   - {fileID: 714970737}
+  RectTransform: {fileID: 2086004405}
 --- !u!114 &2086004407
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -133815,6 +133833,7 @@ MonoBehaviour:
   _confirmationPanel: {fileID: 1311693757}
   __confirmationPanelAcceptButton: {fileID: 825896375}
   __confirmationPanelCancelButton: {fileID: 1936066106}
+  _layoutGroup: {fileID: 1839341236}
 --- !u!222 &2087611968
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -134308,6 +134327,7 @@ MonoBehaviour:
   - {fileID: 791813878}
   - {fileID: 834098099}
   - {fileID: 1360969795}
+  RectTransform: {fileID: 2090453320}
 --- !u!114 &2090453322
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -5,6 +5,7 @@ public class BuildingQuest : Quest
 {
     private string _buildingUid;
     private int _requiredLevel;
+    private BuildingController _buildingController;
     protected override void Initialize(QuestModel questModel)
     {
         int bracketIndex = questModel.Conditions[0].IndexOf('(');
@@ -33,12 +34,25 @@ public class BuildingQuest : Quest
     }
     public override bool IsCompleted()
     {
-        BuildingController buildingController = _settlementController.GetBuildingController(_buildingUid);
-        return buildingController.GetCurrentLevel >= _requiredLevel;
+        if (!_buildingController)
+            _buildingController = _settlementController.GetBuildingController(_buildingUid);
+        return _buildingController.GetCurrentLevel >= _requiredLevel;
     }
 
     public override void ShowHint()
     {
+        if (!_buildingController)
+            _buildingController = _settlementController.GetBuildingController(_buildingUid);
+
+        if (_buildingController.GetCurrentLevel >= 1)
+        {
+            _cameraManager.ShowPosition(_buildingController.GetPosition());
+            _uiManager.Hint.Show(_buildingController);
+        }
+        else
+        {
+            _uiManager.BuilldingPanel.Show(_buildingController.BuildingType, _buildingController);
+        }
         return;
     }
 }

@@ -17,6 +17,7 @@ public class CostPanel : MonoBehaviour
     public GameObject LockIcon;
     public List<LocalizeText> LocksNames;
     public List<TextMeshProUGUI> LocksLevels;
+    public RectTransform RectTransform;
 
     private PlayerData _playerData;
     private UIManager _uiManager;

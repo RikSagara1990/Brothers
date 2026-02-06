@@ -10,6 +10,7 @@ public class Hint : MonoBehaviour
 
     private Sequence _animationSequence;
     private IPanelObject _panelObject;
+    private Vector3 _targetPos;
     private CameraManager _cameraManager;
 
     [Inject]
@@ -25,6 +26,15 @@ public class Hint : MonoBehaviour
         UpdatePosition();
         ShowJumpingAnimation();
         _cameraManager.MovedCamera += UpdatePosition;
+    }
+
+    public void Show(Vector3 uiPosition)
+    {
+        _panelObject = null;
+        gameObject.SetActive(true);
+        _targetPos = uiPosition;
+        UpdatePosition();
+        ShowJumpingAnimation();
     }
 
     public void ShowJumpingAnimation()
@@ -44,9 +54,12 @@ public class Hint : MonoBehaviour
 
     private void UpdatePosition()
     {
-        Vector3 panelPosition = Camera.main.WorldToScreenPoint(_panelObject.GetPanelPosition());
+        if (_panelObject != null)
+            _targetPos = Camera.main.WorldToScreenPoint(_panelObject.GetPanelPosition());
+
+        Vector3 panelPosition = _targetPos;
         panelPosition.y += _yOffset;
-        transform.parent.position = panelPosition;
+        transform.parent.position = _targetPos;
     }
 
     private void Hide()
@@ -55,7 +68,8 @@ public class Hint : MonoBehaviour
             _animationSequence.Kill();
 
         gameObject.SetActive(false);
-         _cameraManager.MovedCamera -= UpdatePosition;
+        if (_panelObject != null)
+            _cameraManager.MovedCamera -= UpdatePosition;
     }
 
     private void OnDisable()
