@@ -30,16 +30,14 @@ public class FadeOutRisingObject : MonoBehaviour
         countText.color = addingColor;
         countText.text = countStr;
 
-        transform.localPosition = _initialPosition;
-        Color color = image.color;
-        color.a = 1f;
-        image.color = color;
+        transform.DOComplete();
+
+       Vector3 startPos = _initialPosition;
+        transform.localPosition = startPos;
 
         Sequence sequence = DOTween.Sequence();
 
-        sequence.Join(transform.DOLocalMoveY(riseHeight, riseDuration).SetEase(riseEase));
-
-        //sequence.Join(image.DOFade(0f, fadeDuration));
+        sequence.Join(transform.DOLocalMoveY(riseHeight, riseDuration).SetEase(riseEase).From(startPos));
 
         sequence.OnComplete(() => gameObject.SetActive(false));
     }
@@ -47,22 +45,19 @@ public class FadeOutRisingObject : MonoBehaviour
     public void ShowRemovingValue(string countStr)
     {
         if (_initialPosition == Vector3.zero)
-            _initialPosition = transform.localPosition + Vector3.up * riseHeight;
+            _initialPosition = transform.localPosition;
 
         gameObject.SetActive(true);
         countText.color = removingColor;
         countText.text = countStr;
 
-        transform.localPosition = _initialPosition;
-        Color color = image.color;
-        color.a = 1f;
-        image.color = color;
+        transform.DOComplete();
+
+        Vector3 startPos = _initialPosition + Vector3.up * riseHeight;
+        transform.localPosition = startPos;
 
         Sequence sequence = DOTween.Sequence();
-
-        sequence.Join(transform.DOLocalMoveY(_initialPosition.y, riseDuration).SetEase(riseEase));
-
-        //sequence.Join(image.DOFade(0f, fadeDuration));
+        sequence.Join(transform.DOLocalMoveY(_initialPosition.y, riseDuration).SetEase(riseEase).From(startPos));
 
         sequence.OnComplete(() => gameObject.SetActive(false));
     }
