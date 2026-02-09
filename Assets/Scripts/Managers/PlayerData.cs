@@ -42,11 +42,11 @@ public class PlayerData : MonoBehaviour
         AddHero(defaultHero, false);
         WorkerModel workerModel = GameModelManager.GetModel<WorkerModel>("WorkerCommon1");
         AddWorker(workerModel);
-        // AddResources(ResourcesEnum.copper, 5000);
-        // AddResources(ResourcesEnum.food, 5000);
-        // AddResources(ResourcesEnum.gold, 5000);
-        // AddResources(ResourcesEnum.iron, 5000);
-        // AddResources(ResourcesEnum.wood, 5000);
+        AddResources(ResourcesEnum.copper, 5000);
+        AddResources(ResourcesEnum.food, 5000);
+        AddResources(ResourcesEnum.gold, 5000);
+        AddResources(ResourcesEnum.iron, 5000);
+        AddResources(ResourcesEnum.wood, 5000);
         // WarriorModel warriorModel = GameModelManager.GetModel<WarriorModel>("Archer1");
         // AddWarriors(warriorModel, 100);
         // warriorModel = GameModelManager.GetModel<WarriorModel>("Fighter1");

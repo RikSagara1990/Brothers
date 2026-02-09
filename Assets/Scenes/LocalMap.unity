@@ -117437,6 +117437,7 @@ RectTransform:
   m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 838036827}
   - {fileID: 419433126}
   - {fileID: 4814992}
   - {fileID: 1497228974}
@@ -117446,7 +117447,6 @@ RectTransform:
   - {fileID: 246079124}
   - {fileID: 2087611966}
   - {fileID: 1767091403}
-  - {fileID: 838036827}
   - {fileID: 945473902}
   m_Father: {fileID: 879489094}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

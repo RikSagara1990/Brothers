@@ -32,12 +32,9 @@ public class FadeOutRisingObject : MonoBehaviour
 
         transform.DOComplete();
 
-       Vector3 startPos = _initialPosition;
-        transform.localPosition = startPos;
-
         Sequence sequence = DOTween.Sequence();
 
-        sequence.Join(transform.DOLocalMoveY(riseHeight, riseDuration).SetEase(riseEase).From(startPos));
+        sequence.Join(transform.DOLocalMoveY(riseHeight, riseDuration).SetEase(riseEase).From(_initialPosition));
 
         sequence.OnComplete(() => gameObject.SetActive(false));
     }
@@ -53,11 +50,8 @@ public class FadeOutRisingObject : MonoBehaviour
 
         transform.DOComplete();
 
-        Vector3 startPos = _initialPosition + Vector3.up * riseHeight;
-        transform.localPosition = startPos;
-
         Sequence sequence = DOTween.Sequence();
-        sequence.Join(transform.DOLocalMoveY(_initialPosition.y, riseDuration).SetEase(riseEase).From(startPos));
+        sequence.Join(transform.DOLocalMoveY(_initialPosition.y, riseDuration).SetEase(riseEase).From(riseHeight));
 
         sequence.OnComplete(() => gameObject.SetActive(false));
     }
