@@ -2,10 +2,11 @@ using System.Collections;
 using System.Collections.Generic;
 using GoldenBoy.FileLogger;
 using UnityEngine;
+using UnityEngine.UIElements;
 using Zenject;
 using static GoldenBoy.Extension.Extensions;
 
-public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanelObject, IUidObject
+public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanelObject, IUidObject, ISelectableObject
 {
     [SerializeField] private BuildingModel _buildingModel;
     [SerializeField] private BuildingView _buildingView;
@@ -20,8 +21,10 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
     public string GetName => _buildingModel.GetName;
     public string GetDescription => _buildingModel.GetDescription;
     public Dictionary<ResourcesEnum, int> Cost => _buildingModel.GetBaseCost;
+    public BuildingModel model => _buildingModel;
     public bool IsMaxLevel => _currentLevel == _gameSettings.MaxBuildingLv;
     public Vector3 GetExitPosition => _buildingView.GetExitPosition;
+    public WorkerController GetCurrentWorker => _currentWorker;
     private CameraManager _cameraManager;
     protected int _currentLevel = -1;
     protected ITask _task;
@@ -41,6 +44,7 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         _settlementController = settlementController;
         _wordObjectRegistrationManager = wordObjectRegistrationManager;
         _wordObjectRegistrationManager.RegisterWordObject(this, this);
+        _buildingView.SetBuildingController(this);
         StartCoroutine(Initialize());
     }
 
@@ -177,7 +181,33 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
 
     public Sprite GetIcon()
     {
+        if (_currentLevel < 0)
+            return _buildingView.GetPrefabForLv(1).MainSpriteRendere.sprite;
         return _buildingView.GetPrefabForLv(_currentLevel).MainSpriteRendere.sprite;
+    }
+
+    public string GetDescriptionUid()
+    {
+        string DescriptionUid = $"#{_buildingModel.GetDescription} \n ";
+        if (BuildingType == BuildingType.Resource && _buildingComponent is ResourceBuildingComponent resourceBuildingComponent)
+        {
+            if (_currentLevel > 0)
+            {
+                DescriptionUid += $"#BuildUpdatePanelProductivity : ";
+                KeyValuePair<ResourcesEnum, int> production = resourceBuildingComponent.GetProduction(_currentLevel);
+                DescriptionUid += $"<color=\"green\"> {production.Value} #{production.Key} </color>\n";
+                DescriptionUid += $"#BuildUpdatePanelNextLevelProductivity : ";
+                KeyValuePair<ResourcesEnum, int> nextProduction = resourceBuildingComponent.GetProduction(_currentLevel + 1);
+                DescriptionUid += $"<color=\"green\"> {nextProduction.Value} #{nextProduction.Key} </color>\n";
+            }
+            else
+            {
+                DescriptionUid += $"#BuildUpdatePanelNextLevelProductivity : ";
+                KeyValuePair<ResourcesEnum, int> nextProduction = resourceBuildingComponent.GetProduction(1);
+                DescriptionUid += $"<color=\"green\"> {nextProduction.Value} #{nextProduction.Key} </color>\n";
+            }
+        }
+        return DescriptionUid;
     }
 
     #region ICostPanelObject
@@ -204,17 +234,17 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         return GetUpdateCost();
     }
 
-    public List<KeyValuePair<string, int>> GetLockNameRequirements()
+    public List<KeyValuePair<IPurchasePanelObject, int>> GetLockNameRequirements()
     {
-        List<KeyValuePair<string, int>> uidNameLevelLockers = new();
+        List<KeyValuePair<IPurchasePanelObject, int>> uidNameLevelLockers = new();
         List<StringIntPair> requirements = _buildingModel.GetRequirementsByLevel(_currentLevel < 0 ? 1 : _currentLevel + 1);
         foreach (StringIntPair requirement in requirements)
         {
             BuildingController buildingController = _settlementController.GetBuildingController(requirement.String);
             if (buildingController == null)
-                return null;
+                continue;
             if (buildingController._currentLevel < requirement.Value)
-                uidNameLevelLockers.Add(new(buildingController.GetName, requirement.Value));
+                uidNameLevelLockers.Add(new(buildingController, requirement.Value));
         }
 
         return uidNameLevelLockers;
@@ -269,7 +299,39 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
     }
 
     public bool IsActive => _currentLevel > 0;
-
-
     #endregion ITimerPanelObject
+
+    #region ISelectableObject
+
+    public bool IsNeedToUpdateSelectedPanelPosition()
+    {
+        return false;
+    }
+    public List<SelectablePanelButtonData> GetSelectableButtonData()
+    {
+        List<SelectablePanelButtonData> buttonDatas = new();
+        if (_state != State.Update)
+        {
+            buttonDatas.Add(new SelectablePanelButtonData
+            {
+                Icon = _uiManager.BuildingUpgradeIcon,
+                Action = () => _uiManager.BuildUpdatePanel.Show(this)
+            });
+        }
+        return buttonDatas;
+    }
+    public Vector3 GetSelectablePanelPosition()
+    {
+        return _buildingView.GetSelectEffectPosition + Vector3.down * 10;
+    }
+    public void ToSelectObject()
+    {
+        _uiManager.ClickEffectSetPosition(_buildingView.GetSelectEffectPosition);
+        _uiManager.ClickEffectSetActive(true);
+    }
+    public void UnselectObject()
+    {
+        _uiManager.ClickEffectSetActive(false);
+    }
+    #endregion ISelectableObject
 }

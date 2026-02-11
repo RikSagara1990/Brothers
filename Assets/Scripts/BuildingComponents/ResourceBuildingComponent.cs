@@ -5,7 +5,8 @@ using UnityEngine;
 
 public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
 {
-    private KeyValuePair<ResourcesEnum, int> _production;
+    private KeyValuePair<ResourcesEnum, int> _baseProduction;
+    private int _currentProductCount;
     private DateTime _lastTimeExtractResource;
     private float _delayForUpdateCount;
     private int _panelValue;
@@ -18,9 +19,30 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
 
         _currentValue = 0;
         _lastTimeExtractResource = DateTime.UtcNow;
+        GetBaseProduction();
+        _currentProductCount = CalculateCurrentProduction(_buildingController.GetCurrentLevel);
+    }
+
+    private void GetBaseProduction()
+    {
+        if (_baseProduction.Value != 0)
+            return;
+
         Extensions.TryStringToEnumCount<ResourcesEnum>(_buildingModel.GetProduction, out ResourcesEnum resourcesType, out int count);
-        _production = new KeyValuePair<ResourcesEnum, int>(resourcesType, count);
+        _baseProduction = new KeyValuePair<ResourcesEnum, int>(resourcesType, count);
         _delayForUpdateCount = GameSettings.BuildingResourceUpdateTIme;
+    }
+
+    private int CalculateCurrentProduction(int Level)
+    {
+        GetBaseProduction();
+        return GameSettings.CalculateIncreasedResourceExtraction(_baseProduction.Value, Level);
+    }
+
+    public KeyValuePair<ResourcesEnum, int> GetProduction(int Level)
+    {
+        GetBaseProduction();
+        return new KeyValuePair<ResourcesEnum, int>(_baseProduction.Key, CalculateCurrentProduction(Level));
     }
 
     public override void SetStartTime(DateTime startTime)
@@ -51,7 +73,7 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
     public void CalculateProductionCount()
     {
         double lostSeconds = (DateTime.UtcNow - _lastTimeExtractResource).TotalSeconds;
-        _currentValue = (int)(_production.Value * (lostSeconds / _buildingModel.GetProductionCost));
+        _currentValue = (int)(_currentProductCount * (lostSeconds / _buildingModel.GetProductionCost));
     }
 
     private void SetActiveResourcePanel(bool active)
@@ -66,7 +88,7 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
         else
         {
             CalculateProductionCount();
-            _playerData.AddResources(_production.Key, _currentValue, true);
+            _playerData.AddResources(_baseProduction.Key, _currentValue, true);
             _uiManager.ObjectPanelPool.RemovePanelObject(this);
             _panelValue = 0;
         }
@@ -87,7 +109,7 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
     public void ExtractResource()
     {
         CalculateProductionCount();
-        _playerData.AddResources(_production.Key, _currentValue);
+        _playerData.AddResources(_baseProduction.Key, _currentValue);
         _lastTimeExtractResource = DateTime.UtcNow;
         SetActiveResourcePanel(false);
     }
@@ -99,7 +121,7 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
 
     public Sprite GetPanelIcon()
     {
-        return _uiManager.GetResourceSprite(_production.Key);
+        return _uiManager.GetResourceSprite(_baseProduction.Key);
     }
 
     public string GetLabel()

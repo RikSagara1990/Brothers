@@ -172,6 +172,17 @@ MonoBehaviour:
     - QuestPanelLabel
     - WorkerCommon2_UnlockTalk2
     - Quest1Name
+    - Quest2Name
+    - BuildUpdatePanelProductivity
+    - BuildUpdatePanelNextLevelProductivity
+    - BuildUpdatePanelWorker
+    - wood
+    - food
+    - copper
+    - iron
+    - gold
+    - BuildUpdatePanelBuild
+    - BuildUpdatePanelBuilding
     values:
     - Iron Mine
     - Gold Mine
@@ -331,3 +342,14 @@ MonoBehaviour:
     - Quests
     - I will join your settlement and help with the work.
     - Build a level 1 farm.
+    - Build a level 1 sawmill.
+    - Productivity
+    - Productivity on the next level
+    - Worker
+    - wood
+    - food
+    - copper
+    - iron
+    - gold
+    - Build
+    - is building

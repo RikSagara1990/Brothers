@@ -36,7 +36,7 @@ public class CostPanel : MonoBehaviour
         if (Description != null)
             Description.SetUid(costPanelObject.GetPurchaseDescriptionUid());
 
-        List<KeyValuePair<string, int>> lockRequirements = costPanelObject.GetLockNameRequirements();
+        List<KeyValuePair<IPurchasePanelObject, int>> lockRequirements = costPanelObject.GetLockNameRequirements();
 
         if (lockRequirements == null || lockRequirements.Count == 0)
         {
@@ -69,7 +69,7 @@ public class CostPanel : MonoBehaviour
                 resourcePanel.SetActive(true);
                 resourcePanel.Image.sprite = uiManager.GetResourceSprite(costItem.Key);
                 resourcePanel.Text.text = costItem.Value.ToCompactString();
-                resourcePanel.Text.color = _playerData.IsHaveResource(costItem.Key, costItem.Value) ? _uiManager.textColorNormal : _uiManager.textColorWarning;
+                resourcePanel.Text.color = _playerData.IsHaveResource(costItem.Key, costItem.Value) ? _uiManager.textColorNormalWhite : _uiManager.textColorWarning;
                 indexSetedResources++;
             }
             for (int i = indexSetedResources; i < Resources.Count; i++)
@@ -105,7 +105,7 @@ public class CostPanel : MonoBehaviour
                 else
                 {
                     LocksNames[i].transform.parent.gameObject.SetActive(true);
-                    LocksNames[i].SetUid(lockRequirements[i].Key);
+                    LocksNames[i].SetUid(lockRequirements[i].Key.GetPurchaseNameUid());
                     LocksLevels[i].text = lockRequirements[i].Value.ToString();
                 }
             }

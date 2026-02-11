@@ -123,5 +123,5 @@ public interface IPurchasePanelObject
     public string GetPurchaseNameUid();
     public string GetPurchaseDescriptionUid();
     public Dictionary<ResourcesEnum, int> GetPurchaseCost();
-    public List<KeyValuePair<string, int>> GetLockNameRequirements();
+    public List<KeyValuePair<IPurchasePanelObject, int>> GetLockNameRequirements();
 }

@@ -112,13 +112,8 @@ public class BuilldingPanel : MonoBehaviour
         __confirmationPanelAcceptButton.SetOnClick(() =>
         {
             HideConfirmationPanel();
-            ITask task = _taskManager.CreateBuildingTask(buildingController, buildingController.GetCurrentLevel + 1);
+            _taskManager.CreateBuildingTask(buildingController, buildingController.GetCurrentLevel + 1);
             buildingController.HidePriview();
-            if (task != null)
-            {
-                _playerData.RemoveResource(cost);
-                buildingController.SetTask(task);
-            }
 
             Close();
         });

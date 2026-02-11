@@ -31,11 +31,14 @@ public class UIManager : MonoBehaviour
     public Sprite HomeIcon;
     public Sprite OutsideIcon;
     public Sprite SquadReturnIcon;
+    [Header("Build selected icons")]
+    public Sprite BuildingUpgradeIcon;
     [Header("Selected effect")]
     [SerializeField] private GameObject _clickEffect;
     [SerializeField] private float _clickEffectYOffset = 1f;
     [Header("Style")]
-    public Color textColorNormal;
+    public Color textColorNormalWhite;
+    public Color textColorNormalBlack;
     public Color textColorWarning;
     [Space]
     public ManagerPanelPool ObjectPanelPool;
@@ -46,6 +49,7 @@ public class UIManager : MonoBehaviour
     public List<SquadPanel> SquadPanels;
     public ObjectSelectedPanel ObjectSelectedPanel;
     public QuestsPanel QuestsPanel;
+    public BuildUpdatePanel BuildUpdatePanel;
     public Hint Hint;
     private InputManager _inputManager;
     private List<Transform> _openedPanels = new();

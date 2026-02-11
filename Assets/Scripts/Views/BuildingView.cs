@@ -3,7 +3,7 @@ using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
 
-public class BuildingView : MonoBehaviour, IOccupiedNodeObject
+public class BuildingView : MonoBehaviour, IOccupiedNodeObject, IInteractableObject
 {
     #region CustomClass
     [System.Serializable]
@@ -23,13 +23,17 @@ public class BuildingView : MonoBehaviour, IOccupiedNodeObject
     private ParticleSystem _dustEffect, _buildEffect;
     private PrefabForLv _currentPrefab;
     private ManagerTerrainGrid _managerTerrainGrid;
-    public Vector3 GetExitPosition => _currentPrefab.ExitPosition.position;
+    private UIManager _uiManager;
+    private BuildingController _buildingController;
+    public Vector3 GetExitPosition => _currentPrefab != null ? _currentPrefab.ExitPosition.position : _viewsForLevel[0].ExitPosition.position;
+    public Vector3 GetSelectEffectPosition => _buildEffect.transform.position;
 
 
     [Inject]
-    public void Construct(ManagerTerrainGrid managerTerrainGrid)
+    public void Construct(ManagerTerrainGrid managerTerrainGrid, UIManager uiManager)
     {
         _managerTerrainGrid = managerTerrainGrid;
+        _uiManager = uiManager;
     }
 
     public void SetView(int Level, bool PlayAnimation)
@@ -114,6 +118,16 @@ public class BuildingView : MonoBehaviour, IOccupiedNodeObject
         _dustEffect.gameObject.SetActive(false);
     }
 
+    public void SetMaterial(Material material)
+    {
+        _currentPrefab.MainSpriteRendere.material = material;
+    }
+
+    public void SetBuildingController(BuildingController buildingController)
+    {
+        _buildingController = buildingController;
+    }
+
     #region IOccupiedNodeObject
     public List<Vector2Int> GetLocalOccupiedGridPositios()
     {
@@ -145,9 +159,11 @@ public class BuildingView : MonoBehaviour, IOccupiedNodeObject
         return GetCurrentPrefab().ParentGO.transform.position;
     }
     #endregion IOccupiedNodeObject
-
-    public void SetMaterial(Material material)
+    #region IInteractableObject
+    public void Interact()
     {
-        _currentPrefab.MainSpriteRendere.material = material;
+        if (_buildingController && _buildingController.GetCurrentLevel > 0)
+            _uiManager.ObjectSelectedPanel.Show(_buildingController);
     }
+    #endregion IInteractableObject
 }

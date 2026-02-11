@@ -199,6 +199,11 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
         return 1f;
     }
 
+    public static int CalculateIncreasedResourceExtraction(int baseCount, int buildingLevel)
+    {
+        return (int)Math.Floor(baseCount * Math.Pow(1.25, buildingLevel - 1));
+    }
+
     public BattleData CalculateBattle(SquadController attackingSquad, SquadController defendingSquad)
     {
         BattleSquadValue attackingSquadValue = new(attackingSquad, this);

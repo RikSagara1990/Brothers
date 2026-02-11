@@ -19,5 +19,5 @@ MonoBehaviour:
   _showHint: 1
   _questType: 1
   _award:
-    keys: 000000000200000001000000
-    values: b80b0000d0070000e8030000
+    keys: 0000000002000000
+    values: 08070000401f0000

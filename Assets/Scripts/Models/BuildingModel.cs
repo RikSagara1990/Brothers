@@ -29,6 +29,7 @@ public class BuildingModel : ScriptableObject, IUidObject
     public string GetDescription => _uidDescription;
     public int GetProductionCost => _productionCost;
     public string GetProduction => _production;
+    public Profession GetWorkerProfession => _profession;
 
     public List<StringIntPair> GetRequirementsByLevel(int level)
     {
