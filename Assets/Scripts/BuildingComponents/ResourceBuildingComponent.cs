@@ -11,6 +11,7 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
     private float _delayForUpdateCount;
     private int _panelValue;
     private int _currentValue;
+    private int _lostValue;
     private bool _isActivePanel => _panelValue > 0;
 
     public override void Enable()
@@ -20,7 +21,7 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
         _currentValue = 0;
         _lastTimeExtractResource = DateTime.UtcNow;
         GetBaseProduction();
-        _currentProductCount = CalculateCurrentProduction(_buildingController.GetCurrentLevel);
+        UpdateCurrentProduction();
     }
 
     private void GetBaseProduction()
@@ -33,7 +34,15 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
         _delayForUpdateCount = GameSettings.BuildingResourceUpdateTIme;
     }
 
-    private int CalculateCurrentProduction(int Level)
+    private void UpdateCurrentProduction()
+    {
+        _currentProductCount = CalculateProduction(_buildingController.GetCurrentLevel);
+        WorkerController buildingWorker = _buildingController.GetCurrentWorker;
+        if(buildingWorker != null)
+            _currentProductCount = (int)(_currentProductCount + (buildingWorker.GetProfessionLevel(_buildingModel.GetWorkerProfession) * GameSettings.ProfessionProductMultiply * _currentProductCount));
+    }
+
+    private int CalculateProduction(int Level)
     {
         GetBaseProduction();
         return GameSettings.CalculateIncreasedResourceExtraction(_baseProduction.Value, Level);
@@ -42,7 +51,7 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
     public KeyValuePair<ResourcesEnum, int> GetProduction(int Level)
     {
         GetBaseProduction();
-        return new KeyValuePair<ResourcesEnum, int>(_baseProduction.Key, CalculateCurrentProduction(Level));
+        return new KeyValuePair<ResourcesEnum, int>(_baseProduction.Key, CalculateProduction(Level));
     }
 
     public override void SetStartTime(DateTime startTime)
@@ -99,6 +108,13 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
         Interact();
     }
 
+    public override void UpdateWorker()
+    {
+        _lostValue = _currentValue;
+        _lastTimeExtractResource = DateTime.UtcNow;
+        UpdateCurrentProduction();
+    }
+
     #region ICustomInteractPanel
 
     public void Interact()
@@ -109,14 +125,15 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
     public void ExtractResource()
     {
         CalculateProductionCount();
-        _playerData.AddResources(_baseProduction.Key, _currentValue);
+        _playerData.AddResources(_baseProduction.Key, _currentValue + _lostValue);
+        _lostValue = 0;
         _lastTimeExtractResource = DateTime.UtcNow;
         SetActiveResourcePanel(false);
     }
 
     public bool IsNeedToUpdate()
     {
-        return _panelValue != _currentValue; ;
+        return _panelValue != _currentValue + _lostValue;
     }
 
     public Sprite GetPanelIcon()
@@ -127,12 +144,12 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
     public string GetLabel()
     {
         _panelValue = _currentValue;
-        return _currentValue.ToCompactString();
+        return (_currentValue + _lostValue).ToCompactString();
     }
 
     public bool IsNeedShowPanel()
     {
-        return _currentValue > 0;
+        return _currentValue + _lostValue > 0;
     }
 
     public UnityEngine.Vector3 GetPanelPosition()

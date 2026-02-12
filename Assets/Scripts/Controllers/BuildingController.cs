@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using GoldenBoy.FileLogger;
 using UnityEngine;
-using UnityEngine.UIElements;
 using Zenject;
 using static GoldenBoy.Extension.Extensions;
 
@@ -223,8 +222,10 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         if(workerController == null)
             return;
 
-        if (workerController.CurrentBuilding != null)
+        if (workerController.CurrentBuilding != this)
             workerController.SetWorkerInBuilding(this);
+
+        _buildingComponent.UpdateWorker();
     }
 
     #region ICostPanelObject

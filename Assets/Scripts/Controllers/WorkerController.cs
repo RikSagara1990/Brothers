@@ -16,7 +16,7 @@ public class WorkerController : ITaskRunner, ICharacter//, IInteractPanelObject
     private WorldObjectRegistrationManager _worldObjectRegistrationManager;
     private Dictionary<Profession, int> _professionLevels = new Dictionary<Profession, int>();
     private Dictionary<Profession, int> _professionExperience = new Dictionary<Profession, int>();
-    public bool IsFree => !_currentBuilding && _task == null;
+    public bool IsFree => _currentBuilding == null && _task == null;
     public BuildingController CurrentBuilding => _currentBuilding;
     protected ITask _task;
 
@@ -143,6 +143,8 @@ public class WorkerController : ITaskRunner, ICharacter//, IInteractPanelObject
 
         if (buildingController.GetCurrentWorker != this)
             buildingController.SetWorker(this);
+
+        HideView();
     }
 
     #region ITaskRunner
