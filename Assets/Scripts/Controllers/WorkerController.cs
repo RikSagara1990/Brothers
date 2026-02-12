@@ -131,6 +131,20 @@ public class WorkerController : ITaskRunner, ICharacter//, IInteractPanelObject
         }
     }
 
+    public void SetWorkerInBuilding(BuildingController buildingController = null)
+    {
+        if (_currentBuilding != null)
+            _currentBuilding.SetWorker(null);
+
+        _currentBuilding = buildingController;
+
+        if(buildingController == null)
+            return;
+
+        if (buildingController.GetCurrentWorker != this)
+            buildingController.SetWorker(this);
+    }
+
     #region ITaskRunner
     public void SetAction(ActionType actionType)
     {

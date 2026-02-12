@@ -1,10 +1,10 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using GoldenBoy.Extension;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UI;
 using Zenject;
 
@@ -27,6 +27,7 @@ public class CharacterPanel : MonoBehaviour
         public Button Button;
         public TextMeshProUGUI CountText;
     }
+    public event Action<ICharacter> SelectedCharacterEvent;
 
     [SerializeField] private List<CharacterButton> _characterButtons;
     [SerializeField] private GameObject _characterPanel;
@@ -64,6 +65,9 @@ public class CharacterPanel : MonoBehaviour
     [SerializeField] private Color _selectedColor = Color.red;
     [SerializeField] private Color _unselectedColor = Color.yellow;
     [SerializeField] private Slider _squadPanelSliderOtherCount;
+    [Header("Action panel")]
+    [SerializeField] private Button _actionButton;
+    [SerializeField] private LocalizeText _actionButtonLocalizeText;
 
 
     private CharacterButton _selectedButton;
@@ -81,6 +85,7 @@ public class CharacterPanel : MonoBehaviour
     private Image _squadSelectedButtonFrame;
     private int _maxSquadWarriorCount, _currentSquadWarriorCount;
     private SquadController _currentSquadController;
+    private ICharacter _selectedCharacter;
 
     private int freeSlotsCount;
 
@@ -568,7 +573,7 @@ public class CharacterPanel : MonoBehaviour
         _exitButton.SetOnClick(() => Close());
     }
 
-    public void Show()
+    public void Show(List<WorkerController> workersControllers, Profession showProfession = Profession.None)
     {
         _uiManager.SetOpenedPanel(transform);
         gameObject.SetActive(true);
@@ -577,16 +582,17 @@ public class CharacterPanel : MonoBehaviour
         _buyingPanel.SetActive(false);
         _characterPanel.SetActive(true);
         _warriorPanel.SetActive(false);
+        UpdateSelectedCharacterButton();
 
         _militaryYard = null;
 
-        List<WorkerController> workersControllers = _playerData.GetWorkers;
         List<CharacterButton> characterButtons = Extensions.AdjustObjectCount(_characterButtons, workersControllers.Count);
         for (int i = 0; i < workersControllers.Count; i++)
         {
             WorkerController workerController = workersControllers[i];
             CharacterButton characterButton = characterButtons[i];
-            characterButtons[i].Initialize(workerController.CharacterModel, workerController.GetCurrentTaskUid(), () =>
+            string taskStr = $"<color=\"red\">{workerController.GetCurrentTaskUid()}</color>";
+            characterButtons[i].Initialize(workerController.CharacterModel, taskStr, () =>
             {
                 if (_selectedButton == characterButton)
                     return;
@@ -594,8 +600,9 @@ public class CharacterPanel : MonoBehaviour
                 if (_selectedButton != null)
                     _selectedButton.SetActiveFrame(false);
                 _selectedButton = characterButton;
+                _selectedCharacter = workerController;
                 ShowCharacter(workerController.CharacterModel);
-                ShowCharacterStats(workerController);
+                ShowCharacterStats(workerController, showProfession);
             });
         }
 
@@ -604,6 +611,20 @@ public class CharacterPanel : MonoBehaviour
             characterButtons[0].OnClickInvoke();
 
         _exitButton.SetOnClick(() => Close());
+    }
+
+    private void UpdateSelectedCharacterButton()
+    {
+        if (SelectedCharacterEvent != null)
+        {
+            _actionButton.gameObject.SetActive(true);
+
+            _actionButton.SetOnClick(() =>
+            {
+                SelectedCharacterEvent?.Invoke(_selectedCharacter);
+                Close();
+            });
+        }
     }
 
     private void ShowCharacter(CharacterModel characterModel)
@@ -622,7 +643,7 @@ public class CharacterPanel : MonoBehaviour
             _characterName.SetUid("");
     }
 
-    private void ShowCharacterStats(WorkerController workerController)
+    private void ShowCharacterStats(WorkerController workerController, Profession showProfession)
     {
         if (!_characterImage.gameObject.activeSelf)
             _characterImage.gameObject.SetActive(true);
@@ -633,10 +654,15 @@ public class CharacterPanel : MonoBehaviour
             if (profession == Profession.None)
                 continue;
 
-            int level = workerController.GetProfessionLevel(profession);
+            string professionLevelStr;
+            if (profession == showProfession)
+                professionLevelStr = $"<color=\"green\">{workerController.GetProfessionLevel(profession)}</color>";
+            else
+                professionLevelStr = workerController.GetProfessionLevel(profession).ToString();
+
             float progress = workerController.GetProfessionProgress(profession);
             Sprite icon = _uiManager.GetProfessionSprite(profession);
-            _statsSliders[indexSetedSlidder].Initialize(icon, level.ToString(), progress);
+            _statsSliders[indexSetedSlidder].Initialize(icon, professionLevelStr, progress);
             indexSetedSlidder++;
         }
 
@@ -912,10 +938,14 @@ public class CharacterPanel : MonoBehaviour
             _squadSelectedButtonFrame = null;
         }
 
+        _actionButton.gameObject.SetActive(false);
 
         _squadPanelSliderOtherCount.gameObject.SetActive(false);
         gameObject.SetActive(false);
         _uiManager.ClosePanel(transform);
+
+        SelectedCharacterEvent = null;
+        _actionButton.gameObject.SetActive(false);
 
         if (_uiManager.IsOpenedPanel(_uiManager.ActionPanel.transform))
             _uiManager.ActionPanel.Show((PlayerSquadController)_currentSquadController);

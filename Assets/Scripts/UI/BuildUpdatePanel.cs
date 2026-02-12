@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using GoldenBoy.Extension;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UI;
 using Zenject;
 
@@ -61,7 +63,7 @@ public class BuildUpdatePanel : MonoBehaviour
 
     private void ShowWorkerInformation()
     {
-        if (_buildingController.GetCurrentLevel < 1)
+        if (_buildingController.GetCurrentLevel < 1 || _buildingController.model.GetWorkerProfession == Profession.None)
         {
             _workerImage.gameObject.SetActive(false);
             _workerDescription.SetUid("");
@@ -81,33 +83,48 @@ public class BuildUpdatePanel : MonoBehaviour
             _workerDescription.SetUid("");
             _statsSliders[0].transform.parent.gameObject.SetActive(false);
             _addWorkerImage.gameObject.SetActive(true);
-            return;
         }
-
-        _workerImage.gameObject.SetActive(true);
-        _workerImage.sprite = workerController.CharacterModel.GetIcon;
-        _workerDescription.SetUid(workerController.CharacterModel.GetUidName);
-        _statsSliders[0].transform.parent.gameObject.SetActive(true);
-        _addWorkerImage.gameObject.SetActive(false);
-
-        int indexSetedSlidder = 0;
-        foreach (Profession profession in Enum.GetValues(typeof(Profession)))
+        else
         {
-            if (profession == Profession.None)
-                continue;
+            _workerImage.gameObject.SetActive(true);
+            _workerImage.sprite = workerController.CharacterModel.GetIcon;
+            float productMultiply = workerController.GetProfessionLevel(_buildingController.model.GetWorkerProfession) * GameSettings.ProfessionProductMultiply;
+            string description = $"#{workerController.CharacterModel.GetUidName} \n #BuildUpdatePanelProductivity <color=\"green\">+ {productMultiply}%</color>";
+            _workerDescription.SetUid(description);
+            _statsSliders[0].transform.parent.gameObject.SetActive(true);
+            _addWorkerImage.gameObject.SetActive(false);
 
-            string levelStr = workerController.GetProfessionLevel(profession).ToString();
-            if (profession == _buildingController.model.GetWorkerProfession)
-                levelStr = $"<color=\"green\">{levelStr}</color>>";
-            float progress = workerController.GetProfessionProgress(profession);
-            Sprite icon = _uiManager.GetProfessionSprite(profession);
-            _statsSliders[indexSetedSlidder].Initialize(icon, levelStr, progress);
-            indexSetedSlidder++;
+            int indexSetedSlidder = 0;
+            foreach (Profession profession in Enum.GetValues(typeof(Profession)))
+            {
+                if (profession == Profession.None)
+                    continue;
+
+                string levelStr = workerController.GetProfessionLevel(profession).ToString();
+                if (profession == _buildingController.model.GetWorkerProfession)
+                    levelStr = $"<color=\"green\">{levelStr}</color>";
+                float progress = workerController.GetProfessionProgress(profession);
+                Sprite icon = _uiManager.GetProfessionSprite(profession);
+                _statsSliders[indexSetedSlidder].Initialize(icon, levelStr, progress);
+                indexSetedSlidder++;
+            }
         }
 
         _workerButton.SetOnClick(() =>
         {
-            //_uiManager.CharacterPanel.Show(_buildingController.model.GetWorkerProfession);
+
+            _uiManager.CharacterPanel.SelectedCharacterEvent += (character) =>
+            {
+                if (character is WorkerController selectedWorkerController)
+                {
+                    _buildingController.SetWorker(selectedWorkerController);
+                    Show(_buildingController);
+                }
+            };
+
+            List<WorkerController> workersControllers = _playerData.GetWorkers.FindAll(worker => worker.IsHaveTask() == false);
+            workersControllers = workersControllers.OrderByDescending(worker => worker.GetProfessionLevel(_buildingController.model.GetWorkerProfession)).ToList();
+            _uiManager.CharacterPanel.Show(workersControllers, _buildingController.model.GetWorkerProfession);
             Close();
         });
     }

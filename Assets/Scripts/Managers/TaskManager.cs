@@ -62,7 +62,7 @@ public class TaskManager : MonoBehaviour
         if (workerController == null)
         {
             FileLogger.Log($"You haven't free workers");
-            _uiManager.CharacterPanel.Show();
+            _uiManager.CharacterPanel.Show(_playerData.GetWorkers);
             return null;
         }
         Vector3 startPos = workerController.GetPosition();
@@ -97,7 +97,7 @@ public class TaskManager : MonoBehaviour
         if (workerController == null)
         {
             FileLogger.Log($"You haven't free workers");
-            _uiManager.CharacterPanel.Show();
+            _uiManager.CharacterPanel.Show(_playerData.GetWorkers);
             return null;
         }
         Vector3 startPos = workerController.GetPosition();

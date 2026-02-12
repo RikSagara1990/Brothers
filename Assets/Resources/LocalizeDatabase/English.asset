@@ -183,6 +183,7 @@ MonoBehaviour:
     - gold
     - BuildUpdatePanelBuild
     - BuildUpdatePanelBuilding
+    - CharacterPanelSelectButton
     values:
     - Iron Mine
     - Gold Mine
@@ -353,3 +354,4 @@ MonoBehaviour:
     - gold
     - Build
     - is building
+    - Select

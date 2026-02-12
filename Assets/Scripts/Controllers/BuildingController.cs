@@ -210,6 +210,23 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         return DescriptionUid;
     }
 
+    public void SetWorker(WorkerController workerController = null)
+    {
+        if(_currentWorker == workerController)
+            return;
+
+        if (_currentWorker != null)
+            _currentWorker.SetWorkerInBuilding(null);
+
+        _currentWorker = workerController;
+
+        if(workerController == null)
+            return;
+
+        if (workerController.CurrentBuilding != null)
+            workerController.SetWorkerInBuilding(this);
+    }
+
     #region ICostPanelObject
     public Sprite GetPurchaseIcon()
     {

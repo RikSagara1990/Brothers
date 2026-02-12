@@ -11,15 +11,17 @@ public class ControlPanel : MonoBehaviour
     private UIManager _uiManager;
     private CameraManager _cameraManager;
     private SettlementController _settlementController;
+    private PlayerData _playerData;
 
     private bool _isInitialized;
 
     [Inject]
-    public void Construct(UIManager uiManager, CameraManager cameraManager, SettlementController settlementController)
+    public void Construct(UIManager uiManager, CameraManager cameraManager, SettlementController settlementController, PlayerData playerData)
     {
         _uiManager = uiManager;
         _cameraManager = cameraManager;
         _settlementController = settlementController;
+        _playerData = playerData;
     }
 
     private bool _initialized;
@@ -32,7 +34,7 @@ public class ControlPanel : MonoBehaviour
 
     private void Initialized()
     {
-        _charactersButton.SetOnClick(() => _uiManager.CharacterPanel.Show());
+        _charactersButton.SetOnClick(() => _uiManager.CharacterPanel.Show(_playerData.GetWorkers));
         _buildingButton.SetOnClick(() => _uiManager.BuilldingPanel.Show());
         _mapButton.SetOnClick(() => _cameraManager.ShowPosition(_settlementController.GetMainBuildingExitPos()));
     }

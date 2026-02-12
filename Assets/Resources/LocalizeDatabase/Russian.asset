@@ -183,6 +183,7 @@ MonoBehaviour:
     - gold
     - BuildUpdatePanelBuild
     - BuildUpdatePanelBuilding
+    - CharacterPanelSelectButton
     values:
     - "\u0416\u0435\u043B\u0435\u0437\u043D\u044B\u0439 \u0440\u0443\u0434\u043D\u0438\u043A"
     - "\u0417\u043E\u043B\u043E\u0442\u043E\u0439 \u0440\u0443\u0434\u043D\u0438\u043A"
@@ -389,3 +390,4 @@ MonoBehaviour:
     - "\u0437\u043E\u043B\u043E\u0442\u043E"
     - "\u0421\u0442\u0440\u043E\u0438\u0442\u044C"
     - "\u0441\u0442\u0440\u043E\u0438\u0442\u0441\u044F "
+    - "\u0412\u044B\u0431\u0440\u0430\u0442\u044C"
