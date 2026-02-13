@@ -258,7 +258,7 @@ public class SettlementController : MonoBehaviour
         return towmComponent.GetBuildingController.GetExitPosition;
     }
 
-    private void GetRandomPathInBound(ICharacter character)
+    public void GetRandomPathInBound(ICharacter character)
     {
         List<Vector3> path = new();
         int pathLenght = Random.Range(3, 5);

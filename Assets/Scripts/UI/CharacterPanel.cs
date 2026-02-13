@@ -591,7 +591,8 @@ public class CharacterPanel : MonoBehaviour
         {
             WorkerController workerController = workersControllers[i];
             CharacterButton characterButton = characterButtons[i];
-            string taskStr = $"<color=\"red\">{workerController.GetCurrentTaskUid()}</color>";
+
+            string taskStr = workerController.IsFree ? "" : $"<color=\"red\"> #{workerController.GetCurrentTaskUid()} </color>";
             characterButtons[i].Initialize(workerController.CharacterModel, taskStr, () =>
             {
                 if (_selectedButton == characterButton)

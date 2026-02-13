@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using GoldenBoy.FileLogger;
 using UnityEngine;
+using UnityEngine.Events;
 
 public class CharacterAnimController : MonoBehaviour
 {
@@ -163,18 +164,18 @@ public class CharacterAnimController : MonoBehaviour
         gameObject.transform.position = position;
     }
 
-    public void SetPath(List<List<Vector3>> path, bool loop = false, bool pauseBetween = false)
+    public void SetPath(List<List<Vector3>> path, bool loop = false, bool pauseBetween = false, UnityAction afterAction = null)
     {
         StopMoving();
 
-        _movingCoroutine = StartCoroutine(PathAnimation(path, loop, pauseBetween));
+        _movingCoroutine = StartCoroutine(PathAnimation(path, loop, pauseBetween, afterAction));
     }
 
-    public void SetPath(List<Vector3> path, bool loop = false)
+    public void SetPath(List<Vector3> path, bool loop = false, UnityAction afterAction = null)
     {
         StopMoving();
 
-        _movingCoroutine = StartCoroutine(PathAnimation(new() { path }, loop, false));
+        _movingCoroutine = StartCoroutine(PathAnimation(new() { path }, loop, false, afterAction));
     }
 
     public void StopMoving()
@@ -186,7 +187,7 @@ public class CharacterAnimController : MonoBehaviour
         _movingCoroutine = null;
     }
 
-    private IEnumerator PathAnimation(List<List<Vector3>> path, bool loop = false, bool pauseBetween = false)
+    private IEnumerator PathAnimation(List<List<Vector3>> path, bool loop = false, bool pauseBetween = false, UnityAction afterAction = null)
     {
         for (int x = 0; x < path.Count; x++)
         {
@@ -208,6 +209,7 @@ public class CharacterAnimController : MonoBehaviour
             }
         }
         _movingCoroutine = null;
+        afterAction?.Invoke();
     }
 
     private IEnumerator MoveToPath(List<Vector3> path, bool moveForvard)

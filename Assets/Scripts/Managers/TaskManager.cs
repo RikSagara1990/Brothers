@@ -93,7 +93,11 @@ public class TaskManager : MonoBehaviour
 
     public BuildTask CreateBuildingTask(BuildingController buildingController, int level)
     {
-        WorkerController workerController = _playerData.GetFreeWorker();
+        WorkerController workerController = _settlementController.GetBuildingController("ImprovementBuilding_Town").GetCurrentWorker;
+
+        if (workerController == null || workerController.IsHaveTask())
+            workerController = _playerData.GetFreeWorker();
+
         if (workerController == null)
         {
             FileLogger.Log($"You haven't free workers");
