@@ -5,18 +5,23 @@ using Zenject;
 
 public class CharacterBridgehead : MonoBehaviour
 {
-    [SerializeField] private List<CharacterAnimController> _characterAnimControllersPool = new();
-    [SerializeField] private List<CharacterAnimController> _heroAnimControllersPool = new();
+    [SerializeField] private List<CharacterAnimController> _warriorAnimControllers = new();
+    [SerializeField] private List<Transform> _warriorPositions = new();
+    [SerializeField] private List<Transform> _heroPositions = new();
     private bool _isInitialized;
     private Dictionary<TypeBySquadTurn, Dictionary<WarriorModel, int>> _currentWarriorCountByType = new();
     private List<HeroController> _currentHeroController = new();
     private SettlementController _settlementController;
+    private ManagerTerrainGrid _managerTerrainGrid;
+    private MainAnimControllerPool _mainAnimControllerPool;
     private int _maxWarriorCount, _currentWarriorsCount;
 
     [Inject]
-    public void Construct(SettlementController settlementController)
+    public void Construct(SettlementController settlementController, ManagerTerrainGrid managerTerrainGrid, MainAnimControllerPool mainAnimControllerPool)
     {
         _settlementController = settlementController;
+        _managerTerrainGrid = managerTerrainGrid;
+        _mainAnimControllerPool = mainAnimControllerPool;
     }
 
     private void OnDisable()
@@ -27,7 +32,7 @@ public class CharacterBridgehead : MonoBehaviour
 
     private void Initialize()
     {
-        foreach (CharacterAnimController characterViewController in _characterAnimControllersPool)
+        foreach (CharacterAnimController characterViewController in _warriorAnimControllers)
         {
             characterViewController.gameObject.SetActive(false);
         }
@@ -46,9 +51,9 @@ public class CharacterBridgehead : MonoBehaviour
         return _currentHeroController.Count < 3;
     }
 
-    public void SetCharacter(ICharacter character)
+    public void SetCharacter(CharacterBaseController character)
     {
-        character.GetCharacterViewController().Hide();
+        // character.DisableCharacterViewController();
         if (character is HeroController heroController)
             SetHeroes(heroController);
         else if (character is WarriorController warriorController)
@@ -74,14 +79,17 @@ public class CharacterBridgehead : MonoBehaviour
 
     public void SetHeroes(HeroController heroController)
     {
-        if(heroController == null)
-            return; 
-            
-        if (_currentHeroController.Contains(heroController) || _currentHeroController.Count >= 3)
+        if (heroController == null)
             return;
 
+        if (_currentHeroController.Contains(heroController) || _currentHeroController.Count >= 3)
+        {
+            heroController.DisableCharacterViewController();
+            return;
+        }
+
         _currentHeroController.Add(heroController);
-        UpdateHeros();
+        heroController.ToMove(_heroPositions[_currentHeroController.Count - 1].position);
     }
 
     public void RemoveHeroes(HeroController heroController)
@@ -89,27 +97,17 @@ public class CharacterBridgehead : MonoBehaviour
         if (!_currentHeroController.Contains(heroController))
         {
             _settlementController.RemoveCharacterAsSettlement(heroController);
-            CharacterAnimController characterAnimController = heroController.GetCharacterViewController();
-            characterAnimController.Hide();
+            heroController.DisableCharacterViewController();
             return;
         }
 
         _currentHeroController.Remove(heroController);
-        UpdateHeros();
-    }
-
-    private void UpdateHeros()
-    {
-        for (int i = 0; i < _heroAnimControllersPool.Count; i++)
-        {
-            if (_currentHeroController.Count > i)
-                _heroAnimControllersPool[i].Initialize(_currentHeroController[i].CharacterModel, null);
-        }
-        UpdateHeroes();
     }
 
     private void SetWarriors(WarriorController warriorController)
     {
+        warriorController.DisableCharacterViewController();
+
         Debug.Log($"Set warriors in Bridgehead with uid {warriorController.UID} with count {warriorController.Count}");
         if (!_currentWarriorCountByType.ContainsKey(warriorController.TypeBySquadTurn))
         {
@@ -158,7 +156,7 @@ public class CharacterBridgehead : MonoBehaviour
     {
         int viewIndex = 0;
 
-        int warriorsMaxCount = _currentWarriorsCount > _settlementController.towmComponent.GetMaxWarriorCount ? _currentWarriorsCount : _settlementController.towmComponent.GetMaxWarriorCount;
+        int warriorsMaxCount = GetMaxWarriorsCount();
         foreach (TypeBySquadTurn typeBySquadTurn in Enum.GetValues(typeof(TypeBySquadTurn)))
         {
             if (!_currentWarriorCountByType.ContainsKey(typeBySquadTurn))
@@ -166,31 +164,38 @@ public class CharacterBridgehead : MonoBehaviour
 
             foreach (KeyValuePair<WarriorModel, int> warriorCountPair in _currentWarriorCountByType[typeBySquadTurn])
             {
-                int countViews = (int)Math.Ceiling((double)warriorCountPair.Value / warriorsMaxCount * _characterAnimControllersPool.Count);
+                int countViews = (int)Math.Ceiling((double)warriorCountPair.Value / warriorsMaxCount * _warriorPositions.Count);
 
                 for (int i = 0; i < countViews; i++)
                 {
-                    if (viewIndex < _characterAnimControllersPool.Count)
+                    if (viewIndex < _warriorAnimControllers.Count)
                     {
-                        _characterAnimControllersPool[viewIndex].Initialize(warriorCountPair.Key);
-                        viewIndex++;
+                        _warriorAnimControllers[viewIndex].Initialize(warriorCountPair.Key);
                     }
+                    else
+                    {
+                        CharacterAnimController animController = _mainAnimControllerPool.GetCharacterAnimController(warriorCountPair.Key);
+                        animController.TeleportToPosition(_warriorPositions[viewIndex].position, false);
+                        animController.LookTo(transform.forward);
+                        _warriorAnimControllers.Add(animController);
+                    }
+                    viewIndex++;
                 }
             }
         }
 
-        for (int i = viewIndex; i < _characterAnimControllersPool.Count; i++)
-            _characterAnimControllersPool[i].Hide();
+        if (_warriorAnimControllers.Count > viewIndex)
+        {
+            for (int i = _warriorAnimControllers.Count - 1; i > viewIndex; i--)
+            {
+                _warriorAnimControllers[i].gameObject.SetActive(false);
+                _warriorAnimControllers.RemoveAt(i);
+            }
+        }
     }
 
-    private void UpdateHeroes()
+    private int GetMaxWarriorsCount()
     {
-        for (int i = 0; i < _heroAnimControllersPool.Count; i++)
-        {
-            if (_currentHeroController.Count > i)
-                _heroAnimControllersPool[i].Initialize(_currentHeroController[i].CharacterModel);
-            else
-                _heroAnimControllersPool[i].Hide();
-        }
+        return _settlementController.towmComponent.GetMaxWarriorCount;
     }
 }

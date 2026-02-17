@@ -123,7 +123,7 @@ public class PlayerData : MonoBehaviour
         WorkerController workerController =  _mainCharacterPool.CreateWorkerController(workerModel);
         _workers.Add(workerController);
         _characterModels.Add(workerModel);
-        CharacterAnimController characterAnimController = workerController.GetCharacterViewController();
+        CharacterAnimController characterAnimController = workerController.EnableCharacterViewController();
         characterAnimController.TeleportToPosition(_settlementController.GetRandomPositionInBounds());
 
         _settlementController.SetCharacterAsSettlement(workerController);
@@ -151,7 +151,7 @@ public class PlayerData : MonoBehaviour
             _uidHeroPairs.Add(heroModel.UID, heroController);
         }
 
-        heroController.GetCharacterViewController().TeleportToPosition(_settlementController.GetRandomPositionInBounds());
+        heroController.EnableCharacterViewController().TeleportToPosition(_settlementController.GetRandomPositionInBounds());
         _settlementController.SetCharacterAsSettlement(heroController, silent);
     }
 
@@ -197,7 +197,7 @@ public class PlayerData : MonoBehaviour
 
         if (militaryYard)
         {
-            warriorController.GetCharacterViewController().TeleportToPosition(militaryYard.GetBuildingController.GetExitPosition);
+            warriorController.EnableCharacterViewController().TeleportToPosition(militaryYard.GetBuildingController.GetExitPosition);
             _settlementController.SetCharacterAsSettlement(warriorController, false);
         }
         else

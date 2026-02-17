@@ -1,13 +1,7 @@
-using UnityEngine;
-
-public class WarriorController : ICharacter
+public class WarriorController : CharacterBaseController
 {
     public WarriorModel Model;
-    [SerializeField] private CharacterAnimController _characterAnimController;
     public int Count;
-
-    private CharacterAnimControllerPool _mainAnimControllerPool;
-    private SettlementController _settlementController;
     private CharacterBridgehead _characterBridgehead;
 
     public WarriorController(MainAnimControllerPool mainAnimControllerPool, WarriorModel warriorModel, int count, SettlementController settlementController)
@@ -21,24 +15,9 @@ public class WarriorController : ICharacter
 
     #region ICharacter
 
-    public CharacterModel CharacterModel => Model;
-    public string UID => Model.UID;
-    public TypeBySquadTurn TypeBySquadTurn => Model.GetTypeBySquadTurn();
-
-    public CharacterAnimController GetCharacterViewController()
-    {
-        if (_characterAnimController != null)
-            return _characterAnimController;
-
-        _characterAnimController = _mainAnimControllerPool.GetCharacterAnimController(Model);
-        return _characterAnimController;
-    }
-
-    public void SetSettlement(SettlementController settlementController)
-    {
-        if (_settlementController != settlementController)
-            _settlementController = settlementController;
-    }
+    public override CharacterModel CharacterModel => Model;
+    public override TypeBySquadTurn TypeBySquadTurn => Model.GetTypeBySquadTurn();
+    
     #endregion ICharacter
 
 }

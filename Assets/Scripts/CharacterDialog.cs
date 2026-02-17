@@ -49,7 +49,7 @@ public class CharacterDialog : MonoBehaviour, IInteractPanelObject
 
     public void Initialize()
     {
-        _characterAnimController.Initialize(_characterModel, _mainAnimControllerPool);
+        _characterAnimController.Initialize(_characterModel);
         _characterAnimController.TeleportToPosition(transform.position);
         _worldObjectRegistrationManager.RegisterWordObject(_characterModel, this);
         _uiManager.ObjectPanelPool.AddPanelObject(this);
@@ -73,7 +73,7 @@ public class CharacterDialog : MonoBehaviour, IInteractPanelObject
         if (_characterModel.GetTypeBySquadTurn() == TypeBySquadTurn.Worker && _characterModel is WorkerModel workerModel)
         {
             WorkerController worker = _mainAnimControllerPool.CreateWorkerController(workerModel, _characterAnimController);
-            CharacterAnimController characterAnimController = worker.GetCharacterViewController();
+            CharacterAnimController characterAnimController = worker.EnableCharacterViewController();
             if (characterAnimController != _characterAnimController)
                 characterAnimController.TeleportToPosition(transform.position);
 

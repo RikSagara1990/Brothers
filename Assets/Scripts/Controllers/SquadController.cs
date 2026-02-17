@@ -19,8 +19,6 @@ public class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
     public event Action FinishBattleEvent;
     public int MaxSquadWarriorCount => _maxSquadWarriorCount;
     public int CurrentSquadWarriorCount => _currentSquadWarriorCount;
-
-    [SerializeField] private CharacterAnimControllerPool characterAnimControllerPool;
     [SerializeField] protected Transform _panelPosition;
     [SerializeField] protected Transform _selectedPosition;
 
@@ -48,11 +46,13 @@ public class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
     protected bool _isMoving;
     protected ITask _task;
     protected UIManager _uiManager;
+    protected MainAnimControllerPool _mainAnimControllerPool;
 
     [Inject]
-    public void Construct(UIManager uiManager)
+    public void Construct(UIManager uiManager, MainAnimControllerPool mainAnimControllerPool)
     {
         _uiManager = uiManager;
+        _mainAnimControllerPool = mainAnimControllerPool;
     }
 
     protected virtual void ShowView(Transform positionTr = null)
@@ -398,7 +398,7 @@ public class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
                 {
                     for (int x = 0; x < warriorViewCountDict[keyValuePair.Key]; x++)
                     {
-                        CharacterAnimController characterAnimController = characterAnimControllerPool.GetCharacterAnimController(keyValuePair.Key);
+                        CharacterAnimController characterAnimController = _mainAnimControllerPool.GetCharacterAnimController(keyValuePair.Key);
                         warriorValues.CharacterAnimControllers.Add(characterAnimController);
                         Vector3 squadPosition = new Vector3(xStartPos + (activeViewCount * GameSettings.SquadLineXDistance), 0, zStartPos);
                         _controllerSquadPosPairs.Add(characterAnimController, squadPosition);
@@ -431,19 +431,16 @@ public class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
             if (heroes[i] == null)
                 return;
 
-            CharacterAnimController worldCharacterAnimController = heroes[i].GetCharacterViewController();
-            if (worldCharacterAnimController)
-                worldCharacterAnimController.Hide();
-
-            CharacterAnimController characterAnimController = characterAnimControllerPool.GetCharacterAnimController(heroes[i].CharacterModel);
+            CharacterAnimController animController = heroes[i].EnableCharacterViewController();
             Vector3 pos = new Vector3(heroesXStartPos + i * GameSettings.SquadLineXDistance, 0, 0);
-            _controllerSquadPosPairs.Add(characterAnimController, pos);
-            characterAnimController.transform.position = transform.position + transform.rotation * pos;
+            _controllerSquadPosPairs.Add(animController, pos);
+            // animController.transform.position = transform.position + transform.rotation * pos;
+            animController.StopMoving();
 
             if (_slotIndexAnimControllersPairs.ContainsKey(i))
-                _slotIndexAnimControllersPairs[i].Add(characterAnimController);
+                _slotIndexAnimControllersPairs[i].Add(animController);
             else
-                _slotIndexAnimControllersPairs.Add(i, new() { characterAnimController });
+                _slotIndexAnimControllersPairs.Add(i, new() { animController });
         }
     }
 

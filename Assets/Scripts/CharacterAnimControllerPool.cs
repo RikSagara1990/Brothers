@@ -20,13 +20,13 @@ public class CharacterAnimControllerPool : MonoBehaviour
         }
         _isInitialized = true;
     }
-    public CharacterAnimController GetCharacterAnimController(CharacterModel characterModel)
+    public CharacterAnimController GetCharacterAnimController(CharacterModel characterModel, CharacterBaseController controller = null)
     {
         if (!_isInitialized)
             Initialize();
 
         CharacterAnimController characterViewController = GetDisableCharacterAnimController();
-        characterViewController.Initialize(characterModel, this);
+        characterViewController.Initialize(characterModel, controller);
         return characterViewController;
     }
 

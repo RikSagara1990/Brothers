@@ -4,7 +4,6 @@ using System.Linq;
 using GoldenBoy.Extension;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.UI;
 using Zenject;
 
@@ -27,7 +26,7 @@ public class CharacterPanel : MonoBehaviour
         public Button Button;
         public TextMeshProUGUI CountText;
     }
-    public event Action<ICharacter> SelectedCharacterEvent;
+    public event Action<CharacterBaseController> SelectedCharacterEvent;
 
     [SerializeField] private List<CharacterButton> _characterButtons;
     [SerializeField] private GameObject _characterPanel;
@@ -85,7 +84,7 @@ public class CharacterPanel : MonoBehaviour
     private Image _squadSelectedButtonFrame;
     private int _maxSquadWarriorCount, _currentSquadWarriorCount;
     private SquadController _currentSquadController;
-    private ICharacter _selectedCharacter;
+    private CharacterBaseController _selectedCharacter;
 
     private int freeSlotsCount;
 

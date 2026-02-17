@@ -1,16 +1,12 @@
 using System.Collections.Generic;
 using GoldenBoy.FileLogger;
 using UnityEngine;
-using UnityEngine.Events;
 using Zenject;
 
-public class WorkerController : ITaskRunner, ICharacter//, IInteractPanelObject
+public class WorkerController : CharacterBaseController, ITaskRunner
 {
-    private CharacterAnimController _characterAnimController;
     private WorkerModel _workerModel;
     private BuildingController _currentBuilding;
-    private CharacterAnimControllerPool _mainAnimControllerPool;
-    private SettlementController _settlementController;
     private UIManager _uiManager;
     private PlayerData _playerData;
     private GameSettings _gameSettings;
@@ -51,18 +47,12 @@ public class WorkerController : ITaskRunner, ICharacter//, IInteractPanelObject
         if (characterAnimController != null)
         {
             _characterAnimController = characterAnimController;
-            _characterAnimController.Initialize(_workerModel, _mainAnimControllerPool);
+            _characterAnimController.Initialize(_workerModel);
         }
         else
         {
-            GetCharacterViewController();
+            EnableCharacterViewController();
         }
-
-
-
-        //GetCharacterViewController().Initialize(_workerModel, _mainAnimControllerPool);
-
-        // worldObjectRegistrationManager.StartCoroutine(InitializationWithWait());
     }
 
     public string GetCurrentTaskUid()
@@ -112,7 +102,7 @@ public class WorkerController : ITaskRunner, ICharacter//, IInteractPanelObject
     {
         if (_currentBuilding != null)
         {
-            CharacterAnimController animController = GetCharacterViewController();
+            CharacterAnimController animController = EnableCharacterViewController();
             animController.TeleportToPosition(GetPosition());
             _settlementController.GetRandomPathInBound(this);
         }
@@ -127,8 +117,8 @@ public class WorkerController : ITaskRunner, ICharacter//, IInteractPanelObject
             buildingController.SetWorker(this);
 
         List<Vector3> pathPoints = _managerTerrainGrid.GetPathOnVectors(_characterAnimController.transform.position, buildingController.GetExitPosition, true);
-        CharacterAnimController characterAnimController = GetCharacterViewController();
-        characterAnimController.SetPath(pathPoints, false, HideView);
+        CharacterAnimController characterAnimController = EnableCharacterViewController();
+        characterAnimController.SetPath(pathPoints, false, DisableCharacterViewController);
     }
 
     #region ITaskRunner
@@ -144,7 +134,7 @@ public class WorkerController : ITaskRunner, ICharacter//, IInteractPanelObject
     }
     public void SetPositionWithRotation(Vector3 vector3)
     {
-        Transform viewTr = GetCharacterViewController().transform;
+        Transform viewTr = EnableCharacterViewController().transform;
         if (!IsLookToVector(vector3))
         {
             Vector3 direction = (vector3 - viewTr.position).normalized;
@@ -155,7 +145,7 @@ public class WorkerController : ITaskRunner, ICharacter//, IInteractPanelObject
 
     public bool IsLookToVector(Vector3 vector3)
     {
-        Transform viewTr = GetCharacterViewController().transform;
+        Transform viewTr = EnableCharacterViewController().transform;
         Vector3 viewPosition = viewTr.position;
         Vector3 currentForward = viewTr.forward;
         Vector3 directionToNext = (vector3 - viewPosition).normalized;
@@ -163,12 +153,12 @@ public class WorkerController : ITaskRunner, ICharacter//, IInteractPanelObject
         return angle == 0;
     }
 
-    public Vector3 GetPosition()
+    public override Vector3 GetPosition()
     {
         if (_currentBuilding && (_characterAnimController == null || !_characterAnimController.gameObject.activeSelf))
             return _currentBuilding.GetExitPosition;
 
-        return GetCharacterViewController().transform.position;
+        return base.GetPosition();
     }
 
     public void SetTask(ITask task)
@@ -212,34 +202,18 @@ public class WorkerController : ITaskRunner, ICharacter//, IInteractPanelObject
 
     public void HideView()
     {
-        _characterAnimController.Hide();
-        _characterAnimController = null;
+        DisableCharacterViewController();
     }
 
     public void SetPath(List<Vector3> pathPoints)
     {
-        CharacterAnimController characterAnimController = GetCharacterViewController();
+        CharacterAnimController characterAnimController = EnableCharacterViewController();
         characterAnimController.SetPath(pathPoints);
     }
     #endregion ITaskRunner
 
     #region ICharacter
-    public TypeBySquadTurn TypeBySquadTurn => _workerModel.GetTypeBySquadTurn();
-    public string UID => _workerModel.UID;
-    public CharacterModel CharacterModel => _workerModel;
-    public void SetSettlement(SettlementController settlementController)
-    {
-        if (_settlementController != settlementController)
-            _settlementController = settlementController;
-    }
-
-    public CharacterAnimController GetCharacterViewController()
-    {
-        if (_characterAnimController != null)
-            return _characterAnimController;
-
-        _characterAnimController = _mainAnimControllerPool.GetCharacterAnimController(_workerModel);
-        return _characterAnimController;
-    }
+    public override TypeBySquadTurn TypeBySquadTurn => _workerModel.GetTypeBySquadTurn();
+    public override CharacterModel CharacterModel => _workerModel;
     #endregion ICharacter
 }

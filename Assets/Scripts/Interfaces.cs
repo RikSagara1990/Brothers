@@ -7,12 +7,10 @@ public interface IUidObject
     string UID { get; }
 }
 
-public interface ICharacter : IUidObject
+public interface IAnimControllerRunner
 {
-    TypeBySquadTurn TypeBySquadTurn { get; }
-    CharacterModel CharacterModel { get; }
-    public CharacterAnimController GetCharacterViewController();
-    public void SetSettlement(SettlementController settlementController);
+    public void ClearAnimController();
+    public void HideView();
 }
 
 public interface ITaskRunner

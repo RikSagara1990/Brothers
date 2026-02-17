@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using GoldenBoy.FileLogger;
 using UnityEngine;
 using UnityEngine.Events;
+using Zenject;
 
 public class CharacterAnimController : MonoBehaviour
 {
@@ -13,15 +14,32 @@ public class CharacterAnimController : MonoBehaviour
     private bool _isMoving;
     private ActionType _showingAction = ActionType.None;
     private CharacterModel _characterModel;
-    private CharacterAnimControllerPool _characterPool;
+    private MainAnimControllerPool _mainAnimControllerPool;
     private string _currentViewName;
     private Coroutine _movingCoroutine;
     public bool IsHaveMovingCoroutine => _movingCoroutine != null;
-    private Dictionary<string, float> animationDurations = new Dictionary<string, float>();
+    private Dictionary<string, float> _animationDurations = new Dictionary<string, float>();
+    private CharacterBaseController _currentCharacterController;
+
+    [Inject]
+    public void Construct(MainAnimControllerPool mainAnimControllerPool)
+    {
+        _mainAnimControllerPool = mainAnimControllerPool;
+    }
 
     private void OnDisable()
     {
         SetAction(ActionType.None);
+        StopMoving();
+        _characterModel = null;
+        if (_currentCharacterController != null)
+        {
+            CharacterBaseController character = _currentCharacterController;
+            _currentCharacterController = null;
+            character.DisableCharacterViewController();
+        }
+
+        _mainAnimControllerPool.DisableCharacterAnimController(this);
     }
 
     private void Awake()
@@ -37,35 +55,42 @@ public class CharacterAnimController : MonoBehaviour
 
         foreach (AnimationClip clip in clips)
         {
-            animationDurations[clip.name] = clip.length;
+            _animationDurations[clip.name] = clip.length;
         }
     }
 
     public float GetCachedAnimationDuration(string clipName)
     {
-        if (animationDurations.TryGetValue(clipName, out float duration))
+        if (_animationDurations.TryGetValue(clipName, out float duration))
             return duration;
 
         return 0f;
     }
 
-    public void Hide()
-    {
-        SetAction(ActionType.None);
-        StopMoving();
-        _characterModel = null;
-        if (_characterPool)
-            _characterPool.DisableCharacterAnimController(this);
-        gameObject.SetActive(false);
-    }
+    // public void Hide()
+    // {
 
-    public void Initialize(CharacterModel characterModel, CharacterAnimControllerPool characterPool = null)
+    //     SetAction(ActionType.None);
+    //     StopMoving();
+    //     _characterModel = null;
+    //     if (_currentCharacterController != null)
+    //     {
+    //         _currentCharacterController.GiveCharacterViewController();
+    //         _currentCharacterController = null;
+    //     }
+
+    //     if (_characterPool)
+    //         _characterPool.DisableCharacterAnimController(this);
+    //     gameObject.SetActive(false);
+    // }
+
+    public void Initialize(CharacterModel characterModel, CharacterBaseController character = null)
     {
-        if (_characterPool == null)
-            _characterPool = characterPool;
         _characterModel = characterModel;
         if (!_currentAnimator)
             _currentAnimator = GetComponent<Animator>();
+        if (character != null)
+            _currentCharacterController = character;
         SetView();
         gameObject.SetActive(true);
     }
