@@ -77,8 +77,19 @@ public class MainAnimControllerPool : CharacterAnimControllerPool
         if (characterAnimController == null)
             characterAnimController = GetDisableCharacterAnimController();
 
-         WorkerController worker = _container.Instantiate<WorkerController>(
-                new object[] { workerModel, characterAnimController });
+        WorkerController worker = _container.Instantiate<WorkerController>(
+               new object[] { workerModel, characterAnimController });
+
+        return worker;
+    }
+
+    public HeroController CreateWorkerController(WorkerModel workerModel, CharacterAnimController characterAnimController = null)
+    {
+        if (characterAnimController == null)
+            characterAnimController = GetDisableCharacterAnimController();
+
+        WorkerController worker = _container.Instantiate<WorkerController>(
+               new object[] { workerModel, characterAnimController });
 
         return worker;
     }

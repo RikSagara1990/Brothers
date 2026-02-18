@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Zenject;
 
-public abstract class CharacterBaseController : IUidObject
+public abstract class CharacterBaseController : IUidObject, IAnimControllerRunner
 {
     [SerializeField] protected CharacterAnimController _characterAnimController;
     public abstract TypeBySquadTurn TypeBySquadTurn { get; }
@@ -31,12 +31,13 @@ public abstract class CharacterBaseController : IUidObject
             _settlementController = settlementController;
     }
 
-    public void DisableCharacterViewController()
+    public void ClearAnimController()
     {
         if (_characterAnimController == null)
             return;
 
-        _characterAnimController.gameObject.SetActive(false);
+        if (_characterAnimController.gameObject.activeSelf)
+            _characterAnimController.gameObject.SetActive(false);
         _characterAnimController = null;
     }
 
@@ -52,7 +53,7 @@ public abstract class CharacterBaseController : IUidObject
     {
         if (_managerTerrainGrid == null)
             return;
-        
+
         List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(GetPosition(), position, true);
         CharacterAnimController characterAnimController = EnableCharacterViewController();
         characterAnimController.SetPath(path);

@@ -19,7 +19,7 @@ public class CharacterAnimController : MonoBehaviour
     private Coroutine _movingCoroutine;
     public bool IsHaveMovingCoroutine => _movingCoroutine != null;
     private Dictionary<string, float> _animationDurations = new Dictionary<string, float>();
-    private CharacterBaseController _currentCharacterController;
+    private IAnimControllerRunner _currentControllerRunner;
 
     [Inject]
     public void Construct(MainAnimControllerPool mainAnimControllerPool)
@@ -32,11 +32,11 @@ public class CharacterAnimController : MonoBehaviour
         SetAction(ActionType.None);
         StopMoving();
         _characterModel = null;
-        if (_currentCharacterController != null)
+        if (_currentControllerRunner != null)
         {
-            CharacterBaseController character = _currentCharacterController;
-            _currentCharacterController = null;
-            character.DisableCharacterViewController();
+            IAnimControllerRunner runner = _currentControllerRunner;
+            _currentControllerRunner = null;
+            runner.ClearAnimController();
         }
 
         _mainAnimControllerPool.DisableCharacterAnimController(this);
@@ -67,30 +67,15 @@ public class CharacterAnimController : MonoBehaviour
         return 0f;
     }
 
-    // public void Hide()
-    // {
-
-    //     SetAction(ActionType.None);
-    //     StopMoving();
-    //     _characterModel = null;
-    //     if (_currentCharacterController != null)
-    //     {
-    //         _currentCharacterController.GiveCharacterViewController();
-    //         _currentCharacterController = null;
-    //     }
-
-    //     if (_characterPool)
-    //         _characterPool.DisableCharacterAnimController(this);
-    //     gameObject.SetActive(false);
-    // }
-
-    public void Initialize(CharacterModel characterModel, CharacterBaseController character = null)
+    public void Initialize(CharacterModel characterModel, IAnimControllerRunner runner)
     {
         _characterModel = characterModel;
         if (!_currentAnimator)
             _currentAnimator = GetComponent<Animator>();
-        if (character != null)
-            _currentCharacterController = character;
+        if (_currentControllerRunner != null)
+            _currentControllerRunner.ClearAnimController();
+        if (runner != null)
+            _currentControllerRunner = runner;
         SetView();
         gameObject.SetActive(true);
     }

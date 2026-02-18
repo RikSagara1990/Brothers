@@ -10,7 +10,6 @@ public interface IUidObject
 public interface IAnimControllerRunner
 {
     public void ClearAnimController();
-    public void HideView();
 }
 
 public interface ITaskRunner

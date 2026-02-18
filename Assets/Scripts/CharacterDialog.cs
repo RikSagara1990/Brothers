@@ -4,7 +4,7 @@ using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
 
-public class CharacterDialog : MonoBehaviour, IInteractPanelObject
+public class CharacterDialog : MonoBehaviour, IInteractPanelObject, IAnimControllerRunner
 {
     [SerializeField] private CharacterAnimController _characterAnimController;
     [SerializeField] private CharacterModel _characterModel;
@@ -49,11 +49,22 @@ public class CharacterDialog : MonoBehaviour, IInteractPanelObject
 
     public void Initialize()
     {
-        _characterAnimController.Initialize(_characterModel);
+        _characterAnimController.Initialize(_characterModel, this);
         _characterAnimController.TeleportToPosition(transform.position);
         _worldObjectRegistrationManager.RegisterWordObject(_characterModel, this);
         _uiManager.ObjectPanelPool.AddPanelObject(this);
     }
+
+    #region IAnimControllerRunner
+    public void ClearAnimController()
+    {
+        if (_characterAnimController == null)
+            return;
+
+        _characterAnimController.gameObject.SetActive(false);
+        _characterAnimController = null;
+    }
+    #endregion IAnimControllerRunner
 
     #region IInteractPanelObject
     public void Interact()

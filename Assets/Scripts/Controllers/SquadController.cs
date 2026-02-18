@@ -31,7 +31,6 @@ public class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
 
     private int _maxHealth;
     private int _currentHealth;
-    private int _attack;
     private int _maxSquadWarriorCount = 0, _currentSquadWarriorCount = 0;
     private bool _isInBattle = false;
     private List<Dictionary<WarriorModel, WarriorValues>> _currentWarriorsCount = new(3);
@@ -40,7 +39,6 @@ public class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
     private Dictionary<int, List<CharacterAnimController>> _slotIndexAnimControllersPairs = new();
     private int _warriorCountForOneCharacterAC;
     private Vector3 _previousPosition;
-    private bool IsSelected;
     protected bool _active;
     protected bool _isInitialized;
     protected bool _isMoving;

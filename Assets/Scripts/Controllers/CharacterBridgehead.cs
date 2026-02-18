@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Zenject;
 
-public class CharacterBridgehead : MonoBehaviour
+public class CharacterBridgehead : MonoBehaviour, IAnimControllerRunner
 {
     [SerializeField] private List<CharacterAnimController> _warriorAnimControllers = new();
     [SerializeField] private List<Transform> _warriorPositions = new();
@@ -84,7 +84,7 @@ public class CharacterBridgehead : MonoBehaviour
 
         if (_currentHeroController.Contains(heroController) || _currentHeroController.Count >= 3)
         {
-            heroController.DisableCharacterViewController();
+            heroController.ClearAnimController();
             return;
         }
 
@@ -97,7 +97,7 @@ public class CharacterBridgehead : MonoBehaviour
         if (!_currentHeroController.Contains(heroController))
         {
             _settlementController.RemoveCharacterAsSettlement(heroController);
-            heroController.DisableCharacterViewController();
+            heroController.ClearAnimController();
             return;
         }
 
@@ -106,7 +106,7 @@ public class CharacterBridgehead : MonoBehaviour
 
     private void SetWarriors(WarriorController warriorController)
     {
-        warriorController.DisableCharacterViewController();
+        warriorController.ClearAnimController();
 
         Debug.Log($"Set warriors in Bridgehead with uid {warriorController.UID} with count {warriorController.Count}");
         if (!_currentWarriorCountByType.ContainsKey(warriorController.TypeBySquadTurn))
@@ -170,7 +170,7 @@ public class CharacterBridgehead : MonoBehaviour
                 {
                     if (viewIndex < _warriorAnimControllers.Count)
                     {
-                        _warriorAnimControllers[viewIndex].Initialize(warriorCountPair.Key);
+                        _warriorAnimControllers[viewIndex].Initialize(warriorCountPair.Key, this);
                     }
                     else
                     {
@@ -198,4 +198,14 @@ public class CharacterBridgehead : MonoBehaviour
     {
         return _settlementController.towmComponent.GetMaxWarriorCount;
     }
+
+    #region IAnimControllerRunner
+    public void ClearAnimController()
+    {
+        foreach (CharacterAnimController characterAnimController in _warriorAnimControllers)
+            characterAnimController.gameObject.SetActive(false);
+
+        _warriorAnimControllers.Clear();
+    }
+    #endregion IAnimControllerRunner
 }

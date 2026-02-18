@@ -7,11 +7,7 @@ public class WorkerController : CharacterBaseController, ITaskRunner
 {
     private WorkerModel _workerModel;
     private BuildingController _currentBuilding;
-    private UIManager _uiManager;
-    private PlayerData _playerData;
     private GameSettings _gameSettings;
-    private WorldObjectRegistrationManager _worldObjectRegistrationManager;
-    private ManagerTerrainGrid _managerTerrainGrid;
     private Dictionary<Profession, int> _professionLevels = new Dictionary<Profession, int>();
     private Dictionary<Profession, int> _professionExperience = new Dictionary<Profession, int>();
     public bool IsFree => _currentBuilding == null && _task == null;
@@ -23,10 +19,7 @@ public class WorkerController : CharacterBaseController, ITaskRunner
         WorkerModel workerModel,
         CharacterAnimController characterAnimController,
         MainAnimControllerPool mainAnimControllerPool,
-        PlayerData playerData,
-        UIManager uiManager,
         GameSettings gameSettings,
-        WorldObjectRegistrationManager worldObjectRegistrationManager,
         SettlementController settlementController,
         ManagerTerrainGrid managerTerrainGrid)
     {
@@ -38,16 +31,13 @@ public class WorkerController : CharacterBaseController, ITaskRunner
 
         _workerModel = workerModel;
         _mainAnimControllerPool = mainAnimControllerPool;
-        _uiManager = uiManager;
-        _playerData = playerData;
         _gameSettings = gameSettings;
         _settlementController = settlementController;
-        _worldObjectRegistrationManager = worldObjectRegistrationManager;
         _managerTerrainGrid = managerTerrainGrid;
         if (characterAnimController != null)
         {
             _characterAnimController = characterAnimController;
-            _characterAnimController.Initialize(_workerModel);
+            _characterAnimController.Initialize(_workerModel, this);
         }
         else
         {
@@ -118,7 +108,7 @@ public class WorkerController : CharacterBaseController, ITaskRunner
 
         List<Vector3> pathPoints = _managerTerrainGrid.GetPathOnVectors(_characterAnimController.transform.position, buildingController.GetExitPosition, true);
         CharacterAnimController characterAnimController = EnableCharacterViewController();
-        characterAnimController.SetPath(pathPoints, false, DisableCharacterViewController);
+        characterAnimController.SetPath(pathPoints, false, ()=>ClearAnimController());
     }
 
     #region ITaskRunner
@@ -202,7 +192,7 @@ public class WorkerController : CharacterBaseController, ITaskRunner
 
     public void HideView()
     {
-        DisableCharacterViewController();
+        ClearAnimController();
     }
 
     public void SetPath(List<Vector3> pathPoints)
