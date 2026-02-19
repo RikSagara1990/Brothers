@@ -9,7 +9,7 @@ public interface IUidObject
 
 public interface IAnimControllerRunner
 {
-    public void ClearAnimController();
+    public void ClearAnimController(CharacterAnimController characterAnimController);
 }
 
 public interface ITaskRunner

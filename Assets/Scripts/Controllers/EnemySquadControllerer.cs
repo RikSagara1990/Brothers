@@ -14,12 +14,13 @@ public class EnemySquadControllerer : SquadController
     {
         _gameSettings = gameSettings;
         _managerTerrainGrid = managerTerrainGrid;
+
     }
 
     public override void OnEnable()
     {
         transform.position = _managerTerrainGrid.Vector3ToTerrainPos(transform.position);
-        
+
         if (slotsValue.Count == 0)
         {
             HideView();
@@ -39,7 +40,7 @@ public class EnemySquadControllerer : SquadController
         {
             if (slotsValue[i].heroValue.HeroModel != null && slotsValue[i].heroValue.Level != 0)
             {
-                HeroController heroController = new(mainAnimControllerPool: null, slotsValue[i].heroValue.HeroModel, settlementController: null, _gameSettings);
+                HeroController heroController = _mainAnimControllerPool.CreateHeroController(slotsValue[i].heroValue.HeroModel);
                 heroes[i] = heroController;
             }
 

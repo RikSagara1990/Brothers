@@ -1,12 +1,16 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using Zenject;
 
-public class MainAnimControllerPool : CharacterAnimControllerPool
+public class MainAnimControllerPool : MonoBehaviour
 {
     [SerializeField] private CharacterAnimController _characterAnimControllersPrefab;
+    private HashSet<CharacterAnimController> _freeCharacterAnimControllersPool = new();
+    [SerializeField] private Transform _freeControllersParent;
+    [SerializeField] private Transform _busyControllersParent;
     [SerializeField] private SquadController _squadControllersPrefab;
-    [SerializeField] private List<SquadController> _squadControllersPool;
+    private HashSet<SquadController> _squadControllersPool;
     [SerializeField] private Transform _workerControllersParent;
 
     private DiContainer _container;
@@ -17,53 +21,59 @@ public class MainAnimControllerPool : CharacterAnimControllerPool
         _container = container;
     }
 
-    protected override CharacterAnimController GetDisableCharacterAnimController()
+    public CharacterAnimController GetCharacterAnimController(CharacterModel characterModel, CharacterBaseController controller = null)
     {
-        CharacterAnimController characterAnimController = base.GetDisableCharacterAnimController();
-
-        if (characterAnimController)
-            return characterAnimController;
-
-        characterAnimController = Instantiate<CharacterAnimController>(_characterAnimControllersPrefab, this.transform);
-        _characterAnimControllersPool.Add(characterAnimController);
-        return characterAnimController;
+        CharacterAnimController characterViewController = GetFreeCharacterAnimController();
+        characterViewController.Initialize(characterModel, controller);
+        return characterViewController;
     }
 
-    public override void DisableCharacterAnimController(CharacterAnimController characterAnimController)
+    private CharacterAnimController GetFreeCharacterAnimController()
     {
-        if (!_characterAnimControllersPool.Contains(characterAnimController))
+        if (_freeCharacterAnimControllersPool.Count > 0)
         {
-            _characterAnimControllersPool.Add(characterAnimController);
-            characterAnimController.transform.SetParent(transform);
+            CharacterAnimController characterAnimController = _freeCharacterAnimControllersPool.First();
+            _freeCharacterAnimControllersPool.Remove(characterAnimController);
+            characterAnimController.transform.SetParent(_busyControllersParent, false);
+            return characterAnimController;
         }
 
-        base.DisableCharacterAnimController(characterAnimController);
+        CharacterAnimController newCharacterAnimController = _container.InstantiatePrefabForComponent<CharacterAnimController>(_characterAnimControllersPrefab, this.transform);
+        newCharacterAnimController.transform.SetParent(_busyControllersParent, false);
+        return newCharacterAnimController;
     }
 
-    public SquadController GetDisableSquadController()
+    public void SetInFreeCharacterAnimControllers(CharacterAnimController characterAnimController)
+    {
+        if (!_freeCharacterAnimControllersPool.Contains(characterAnimController))
+            _freeCharacterAnimControllersPool.Add(characterAnimController);
+
+        characterAnimController.transform.SetParent(_freeControllersParent, false);
+    }
+
+    private SquadController GetDisableSquadController()
     {
         return GetObjectFromPool(_squadControllersPool, _squadControllersPrefab);
     }
 
-    public void DisableSquadController(SquadController squadController)
+    private void DisableSquadController(SquadController squadController)
     {
         ReturnToPool(squadController, _squadControllersPool);
     }
 
-    private T GetObjectFromPool<T>(List<T> pool, T prefab) where T : MonoBehaviour
+    private T GetObjectFromPool<T>(HashSet<T> pool, T prefab) where T : MonoBehaviour
     {
-        foreach (T item in pool)
+        if (pool.Count > 0)
         {
-            if (!item.gameObject.activeSelf)
-                return item;
+            T poolObject = pool.First();
+            pool.Remove(poolObject);
+            return poolObject;
         }
 
-        T newItem = Instantiate(prefab, transform);
-        pool.Add(newItem);
-        return newItem;
+        return _container.InstantiatePrefabForComponent<T>(prefab, transform);
     }
 
-    private void ReturnToPool<T>(T item, List<T> pool) where T : MonoBehaviour
+    private void ReturnToPool<T>(T item, HashSet<T> pool) where T : MonoBehaviour
     {
         if (!pool.Contains(item))
             pool.Add(item);
@@ -75,7 +85,7 @@ public class MainAnimControllerPool : CharacterAnimControllerPool
     public WorkerController CreateWorkerController(WorkerModel workerModel, CharacterAnimController characterAnimController = null)
     {
         if (characterAnimController == null)
-            characterAnimController = GetDisableCharacterAnimController();
+            characterAnimController = GetFreeCharacterAnimController();
 
         WorkerController worker = _container.Instantiate<WorkerController>(
                new object[] { workerModel, characterAnimController });
@@ -83,14 +93,22 @@ public class MainAnimControllerPool : CharacterAnimControllerPool
         return worker;
     }
 
-    public HeroController CreateWorkerController(WorkerModel workerModel, CharacterAnimController characterAnimController = null)
+    public HeroController CreateHeroController(HeroModel heroModel, CharacterAnimController characterAnimController = null)
     {
         if (characterAnimController == null)
-            characterAnimController = GetDisableCharacterAnimController();
+            characterAnimController = GetFreeCharacterAnimController();
 
-        WorkerController worker = _container.Instantiate<WorkerController>(
-               new object[] { workerModel, characterAnimController });
+        HeroController hero = _container.Instantiate<HeroController>(
+               new object[] { heroModel, characterAnimController });
 
-        return worker;
+        return hero;
+    }
+
+    public WarriorController CreateWarriorController(WarriorModel warriorModel, int count)
+    {
+        WarriorController warrior = _container.Instantiate<WarriorController>(
+               new object[] { warriorModel, count });
+
+        return warrior;
     }
 }

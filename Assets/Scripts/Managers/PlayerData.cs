@@ -120,10 +120,10 @@ public class PlayerData : MonoBehaviour
 
     private void AddWorker(WorkerModel workerModel)
     {
-        WorkerController workerController =  _mainCharacterPool.CreateWorkerController(workerModel);
+        WorkerController workerController = _mainCharacterPool.CreateWorkerController(workerModel);
         _workers.Add(workerController);
         _characterModels.Add(workerModel);
-        CharacterAnimController characterAnimController = workerController.EnableCharacterViewController();
+        CharacterAnimController characterAnimController = workerController.EnableView();
         characterAnimController.TeleportToPosition(_settlementController.GetRandomPositionInBounds());
 
         _settlementController.SetCharacterAsSettlement(workerController);
@@ -146,12 +146,12 @@ public class PlayerData : MonoBehaviour
         }
         else
         {
-            heroController = new(_mainCharacterPool, heroModel, _settlementController, _gameSettings);
+            heroController = _mainCharacterPool.CreateHeroController(heroModel);
             _characterModels.Add(heroModel);
             _uidHeroPairs.Add(heroModel.UID, heroController);
         }
 
-        heroController.EnableCharacterViewController().TeleportToPosition(_settlementController.GetRandomPositionInBounds());
+        heroController.EnableView().TeleportToPosition(_settlementController.GetRandomPositionInBounds());
         _settlementController.SetCharacterAsSettlement(heroController, silent);
     }
 
@@ -189,7 +189,7 @@ public class PlayerData : MonoBehaviour
 
     public void AddWarriors(WarriorModel warriorModel, int count, MilitaryYardComponent militaryYard = null)
     {
-        WarriorController warriorController = new(_mainCharacterPool, warriorModel, count, _settlementController);
+        WarriorController warriorController = _mainCharacterPool.CreateWarriorController(warriorModel, count);
         if (_warriorsCountPairs.ContainsKey(warriorModel))
             _warriorsCountPairs[warriorModel] += count;
         else
@@ -197,7 +197,7 @@ public class PlayerData : MonoBehaviour
 
         if (militaryYard)
         {
-            warriorController.EnableCharacterViewController().TeleportToPosition(militaryYard.GetBuildingController.GetExitPosition);
+            warriorController.EnableView().TeleportToPosition(militaryYard.GetBuildingController.GetExitPosition);
             _settlementController.SetCharacterAsSettlement(warriorController, false);
         }
         else

@@ -429,7 +429,7 @@ public class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
             if (heroes[i] == null)
                 return;
 
-            CharacterAnimController animController = heroes[i].EnableCharacterViewController();
+            CharacterAnimController animController = heroes[i].EnableView();
             Vector3 pos = new Vector3(heroesXStartPos + i * GameSettings.SquadLineXDistance, 0, 0);
             _controllerSquadPosPairs.Add(animController, pos);
             // animController.transform.position = transform.position + transform.rotation * pos;

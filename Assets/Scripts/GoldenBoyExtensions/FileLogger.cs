@@ -18,14 +18,14 @@ namespace GoldenBoy.FileLogger
         private static void Initialize()
         {
             if (!Application.isPlaying) return;
-            
+
             m_logPath = Path.Combine(Application.persistentDataPath, "game_logs.html");
             File.WriteAllText(m_logPath, "=== Game Log Started ===\n");
             m_cts = new CancellationTokenSource();
             RunLogger(m_cts.Token).Forget();
-            
+
             _isInitialized = true;
-            
+
             Application.quitting += Dispose;
         }
 
@@ -48,7 +48,7 @@ namespace GoldenBoy.FileLogger
                 }
             }
         }
-        
+
         private static string LogToHtmlCode(string message, LogType logType)
         {
             string color = GetColorStrByType(logType);
@@ -68,10 +68,13 @@ namespace GoldenBoy.FileLogger
             }
         }
 
-        public static void Log(string message)
+        public static void Log(string message, GameObject gameObject = null)
         {
-            Debug.Log(message);
-            
+            if (gameObject)
+                Debug.LogWarning(message, gameObject);
+            else
+                Debug.LogWarning(message);
+
             if (_isInitialized)
             {
                 string htmlCode = LogToHtmlCode(message, LogType.Log);
@@ -79,10 +82,13 @@ namespace GoldenBoy.FileLogger
             }
         }
 
-        public static void LogWarning(string warning)
+        public static void LogWarning(string warning, GameObject gameObject = null)
         {
-            Debug.LogWarning(warning);
-            
+            if (gameObject)
+                Debug.LogWarning(warning, gameObject);
+            else
+                Debug.LogWarning(warning);
+
             if (_isInitialized)
             {
                 string htmlCode = LogToHtmlCode(warning, LogType.Warning);
@@ -90,21 +96,24 @@ namespace GoldenBoy.FileLogger
             }
         }
 
-        public static void LogError(string error)
+        public static void LogError(string error, GameObject gameObject = null)
         {
-            Debug.LogError(error);
-            
+            if (gameObject)
+                Debug.LogError(error, gameObject);
+            else
+                Debug.LogError(error);
+
             if (_isInitialized)
             {
                 string htmlCode = LogToHtmlCode(error, LogType.Error);
                 m_logQueue.Enqueue(htmlCode);
             }
         }
-        
+
         public static async UniTask Flush()
         {
             if (!_isInitialized) return;
-            
+
             while (m_logQueue.TryDequeue(out var log))
             {
                 try
@@ -117,11 +126,11 @@ namespace GoldenBoy.FileLogger
                 }
             }
         }
-        
+
         public static void Dispose()
         {
             if (!_isInitialized) return;
-            
+
             m_cts?.Cancel();
             m_cts?.Dispose();
             Flush().Forget();

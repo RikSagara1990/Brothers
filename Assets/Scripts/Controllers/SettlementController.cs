@@ -106,7 +106,7 @@ public class SettlementController : MonoBehaviour
 
     private void SetCharacterInBridgehead(CharacterBaseController character, bool silent)
     {
-        CharacterAnimController characterAnimController = character.EnableCharacterViewController();
+        CharacterAnimController characterAnimController = character.EnableView();
         if (silent)
         {
             characterAnimController.transform.position = _managerTerrainGrid.Vector3ToTerrainPos(characterBridgehead.transform.position);
@@ -133,7 +133,7 @@ public class SettlementController : MonoBehaviour
 
         _settlementViewResidents.Add(character);
         character.SetSettlement(this);
-        CharacterAnimController characterAnimController = character.EnableCharacterViewController();
+        CharacterAnimController characterAnimController = character.EnableView();
 
         if (silent)
             characterAnimController.transform.position = GetRandomPositionInBounds();
@@ -155,7 +155,7 @@ public class SettlementController : MonoBehaviour
             for (int i = 0; i < _characterMoveToSettlement.Count; i++)
             {
                 CharacterBaseController character = _characterMoveToSettlement[i];
-                CharacterAnimController characterAnimController = _characterMoveToSettlement[i].EnableCharacterViewController();
+                CharacterAnimController characterAnimController = _characterMoveToSettlement[i].EnableView();
                 if (!characterAnimController.gameObject.activeSelf)
                 {
                     _characterMoveToSettlement.RemoveAt(i);
@@ -173,7 +173,7 @@ public class SettlementController : MonoBehaviour
             for (int i = 0; i < _characterMoveToBridgehead.Count; i++)
             {
                 CharacterBaseController character = _characterMoveToBridgehead[i];
-                CharacterAnimController characterAnimController = _characterMoveToBridgehead[i].EnableCharacterViewController();
+                CharacterAnimController characterAnimController = _characterMoveToBridgehead[i].EnableView();
                 if (!characterAnimController.gameObject.activeSelf)
                 {
                     _characterMoveToBridgehead.RemoveAt(i);
@@ -198,7 +198,7 @@ public class SettlementController : MonoBehaviour
             return;
 
         _settlementViewResidents.Remove(character);
-        CharacterAnimController characterAnimController = character.EnableCharacterViewController();
+        CharacterAnimController characterAnimController = character.EnableView();
         if (_characterMoveToSettlement.Contains(character))
             _characterMoveToSettlement.Remove(character);
         if (characterAnimController.IsHaveMovingCoroutine)
@@ -266,7 +266,7 @@ public class SettlementController : MonoBehaviour
             path.Add(GetRandomPositionInBounds());
 
         List<List<Vector3>> gridPath = new();
-        CharacterAnimController characterAnimController = character.EnableCharacterViewController();
+        CharacterAnimController characterAnimController = character.EnableView();
 
         if (_charactersPaths.ContainsKey(character))
             _charactersPaths.Remove(character);
@@ -308,7 +308,7 @@ public class SettlementController : MonoBehaviour
     {
         Debug.Log("GetPathToSettlement");
 
-        CharacterAnimController characterAnimController = character.EnableCharacterViewController();
+        CharacterAnimController characterAnimController = character.EnableView();
         List<Vector3> pathToSettlement = ManagerTerrainGrid.Instance.GetPathOnVectors(characterAnimController.transform.position, GetRandomPositionInBounds(), true);
         characterAnimController.SetPath(pathToSettlement);
         _characterMoveToSettlement.Add(character);
@@ -331,7 +331,7 @@ public class SettlementController : MonoBehaviour
 
     private IEnumerator WaitAvailablePosition(CharacterBaseController character)
     {
-        CharacterAnimController characterAnimController = character.EnableCharacterViewController();
+        CharacterAnimController characterAnimController = character.EnableView();
         RuntimeNodeData runtimeNode = _managerTerrainGrid.GetRuntimeNodeDataByVector3(characterAnimController.transform.position);
         while (runtimeNode == null || !runtimeNode.IsWalkable)
         {

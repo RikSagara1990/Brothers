@@ -27,6 +27,8 @@ public class CharacterDialog : MonoBehaviour, IInteractPanelObject, IAnimControl
         if (_characterModel == null || !_characterAnimController)
         {
             FileLogger.LogError($"Can't Initialize CharacterAnimController on {this} because missing CharacterModel or CharacterAnimController");
+            if (_characterAnimController)
+                _characterAnimController.Disable();
             gameObject.SetActive(false);
             return;
         }
@@ -40,6 +42,8 @@ public class CharacterDialog : MonoBehaviour, IInteractPanelObject, IAnimControl
 
         if (_playerData.IsHaveCharacterModel(_characterModel) || _dialog.Count == 0)
         {
+            _characterAnimController.Disable();
+            yield return null;
             gameObject.SetActive(false);
             yield break;
         }
@@ -56,12 +60,11 @@ public class CharacterDialog : MonoBehaviour, IInteractPanelObject, IAnimControl
     }
 
     #region IAnimControllerRunner
-    public void ClearAnimController()
+    public void ClearAnimController(CharacterAnimController characterAnimController)
     {
-        if (_characterAnimController == null)
+        if (_characterAnimController != characterAnimController)
             return;
 
-        _characterAnimController.gameObject.SetActive(false);
         _characterAnimController = null;
     }
     #endregion IAnimControllerRunner
@@ -84,7 +87,7 @@ public class CharacterDialog : MonoBehaviour, IInteractPanelObject, IAnimControl
         if (_characterModel.GetTypeBySquadTurn() == TypeBySquadTurn.Worker && _characterModel is WorkerModel workerModel)
         {
             WorkerController worker = _mainAnimControllerPool.CreateWorkerController(workerModel, _characterAnimController);
-            CharacterAnimController characterAnimController = worker.EnableCharacterViewController();
+            CharacterAnimController characterAnimController = worker.EnableView();
             if (characterAnimController != _characterAnimController)
                 characterAnimController.TeleportToPosition(transform.position);
 

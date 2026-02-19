@@ -84,7 +84,7 @@ public class CharacterBridgehead : MonoBehaviour, IAnimControllerRunner
 
         if (_currentHeroController.Contains(heroController) || _currentHeroController.Count >= 3)
         {
-            heroController.ClearAnimController();
+            heroController.DisableView();
             return;
         }
 
@@ -97,7 +97,7 @@ public class CharacterBridgehead : MonoBehaviour, IAnimControllerRunner
         if (!_currentHeroController.Contains(heroController))
         {
             _settlementController.RemoveCharacterAsSettlement(heroController);
-            heroController.ClearAnimController();
+            heroController.DisableView();
             return;
         }
 
@@ -106,7 +106,7 @@ public class CharacterBridgehead : MonoBehaviour, IAnimControllerRunner
 
     private void SetWarriors(WarriorController warriorController)
     {
-        warriorController.ClearAnimController();
+        warriorController.DisableView();
 
         Debug.Log($"Set warriors in Bridgehead with uid {warriorController.UID} with count {warriorController.Count}");
         if (!_currentWarriorCountByType.ContainsKey(warriorController.TypeBySquadTurn))
@@ -200,12 +200,12 @@ public class CharacterBridgehead : MonoBehaviour, IAnimControllerRunner
     }
 
     #region IAnimControllerRunner
-    public void ClearAnimController()
+    public void ClearAnimController(CharacterAnimController characterAnimController)
     {
-        foreach (CharacterAnimController characterAnimController in _warriorAnimControllers)
-            characterAnimController.gameObject.SetActive(false);
+        if (!_warriorAnimControllers.Contains(characterAnimController))
+            return;
 
-        _warriorAnimControllers.Clear();
+        _warriorAnimControllers.Remove(characterAnimController);
     }
     #endregion IAnimControllerRunner
 }

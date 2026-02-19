@@ -20,6 +20,7 @@ public class CharacterAnimController : MonoBehaviour
     public bool IsHaveMovingCoroutine => _movingCoroutine != null;
     private Dictionary<string, float> _animationDurations = new Dictionary<string, float>();
     private IAnimControllerRunner _currentControllerRunner;
+    private GameObject _runnerGO;
 
     [Inject]
     public void Construct(MainAnimControllerPool mainAnimControllerPool)
@@ -29,17 +30,23 @@ public class CharacterAnimController : MonoBehaviour
 
     private void OnDisable()
     {
+        if (_currentControllerRunner != null || _characterModel != null)
+            FileLogger.LogWarning("Error disabling characterAnimController", gameObject);
+    }
+
+    public void Disable()
+    {
         SetAction(ActionType.None);
         StopMoving();
         _characterModel = null;
         if (_currentControllerRunner != null)
         {
-            IAnimControllerRunner runner = _currentControllerRunner;
+            _currentControllerRunner.ClearAnimController(this);
             _currentControllerRunner = null;
-            runner.ClearAnimController();
         }
 
-        _mainAnimControllerPool.DisableCharacterAnimController(this);
+        _mainAnimControllerPool.SetInFreeCharacterAnimControllers(this);
+        gameObject.SetActive(false);
     }
 
     private void Awake()
@@ -73,9 +80,14 @@ public class CharacterAnimController : MonoBehaviour
         if (!_currentAnimator)
             _currentAnimator = GetComponent<Animator>();
         if (_currentControllerRunner != null)
-            _currentControllerRunner.ClearAnimController();
+            _currentControllerRunner.ClearAnimController(this);
         if (runner != null)
+        {
             _currentControllerRunner = runner;
+            if(runner is MonoBehaviour monoBehaviour)
+            _runnerGO = monoBehaviour.gameObject;
+        }
+
         SetView();
         gameObject.SetActive(true);
     }
@@ -126,12 +138,6 @@ public class CharacterAnimController : MonoBehaviour
 
     public void SetAction(ActionType actionType)
     {
-        // if (actionType == ActionType.Attack)
-        // {
-        //     _currentAnimator.SetTrigger(_characterModel.GetAttackType.ToString() + actionType.ToString());
-        //     return;
-        // }
-
         if (_showingAction == actionType)
             return;
 

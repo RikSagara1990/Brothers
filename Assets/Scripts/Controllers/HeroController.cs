@@ -1,3 +1,6 @@
+using GoldenBoy.FileLogger;
+using Zenject;
+
 public class HeroController : CharacterBaseController
 {
     public int Level => _level;
@@ -12,14 +15,28 @@ public class HeroController : CharacterBaseController
     private int _level = 1;
     private GameSettings _gameSettings;
 
-    public HeroController(MainAnimControllerPool mainAnimControllerPool, HeroModel heroModel, SettlementController settlementController, GameSettings gameSettings)
+    [Inject]
+    public void Construct(
+    HeroModel heroModel,
+    CharacterAnimController characterAnimController,
+    GameSettings gameSettings)
     {
-        _mainAnimControllerPool = mainAnimControllerPool;
+        if (!heroModel)
+        {
+            FileLogger.LogError($"Can't Initialize heroController because missing HeroModel");
+            return;
+        }
+
         _heroModel = heroModel;
-        _settlementController = settlementController;
         _gameSettings = gameSettings;
         UpdateStats();
-        EnableCharacterViewController();
+        if (characterAnimController != null)
+        {
+            _characterAnimController = characterAnimController;
+            _characterAnimController.Initialize(_heroModel, this);
+        }
+
+        EnableView();
     }
 
     private void UpdateStats()

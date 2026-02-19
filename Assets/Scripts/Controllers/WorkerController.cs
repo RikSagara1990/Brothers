@@ -41,7 +41,7 @@ public class WorkerController : CharacterBaseController, ITaskRunner
         }
         else
         {
-            EnableCharacterViewController();
+            EnableView();
         }
     }
 
@@ -92,7 +92,7 @@ public class WorkerController : CharacterBaseController, ITaskRunner
     {
         if (_currentBuilding != null)
         {
-            CharacterAnimController animController = EnableCharacterViewController();
+            CharacterAnimController animController = EnableView();
             animController.TeleportToPosition(GetPosition());
             _settlementController.GetRandomPathInBound(this);
         }
@@ -107,8 +107,8 @@ public class WorkerController : CharacterBaseController, ITaskRunner
             buildingController.SetWorker(this);
 
         List<Vector3> pathPoints = _managerTerrainGrid.GetPathOnVectors(_characterAnimController.transform.position, buildingController.GetExitPosition, true);
-        CharacterAnimController characterAnimController = EnableCharacterViewController();
-        characterAnimController.SetPath(pathPoints, false, ()=>ClearAnimController());
+        CharacterAnimController characterAnimController = EnableView();
+        characterAnimController.SetPath(pathPoints, false, ()=>DisableView());
     }
 
     #region ITaskRunner
@@ -124,7 +124,7 @@ public class WorkerController : CharacterBaseController, ITaskRunner
     }
     public void SetPositionWithRotation(Vector3 vector3)
     {
-        Transform viewTr = EnableCharacterViewController().transform;
+        Transform viewTr = EnableView().transform;
         if (!IsLookToVector(vector3))
         {
             Vector3 direction = (vector3 - viewTr.position).normalized;
@@ -135,7 +135,7 @@ public class WorkerController : CharacterBaseController, ITaskRunner
 
     public bool IsLookToVector(Vector3 vector3)
     {
-        Transform viewTr = EnableCharacterViewController().transform;
+        Transform viewTr = EnableView().transform;
         Vector3 viewPosition = viewTr.position;
         Vector3 currentForward = viewTr.forward;
         Vector3 directionToNext = (vector3 - viewPosition).normalized;
@@ -192,12 +192,12 @@ public class WorkerController : CharacterBaseController, ITaskRunner
 
     public void HideView()
     {
-        ClearAnimController();
+        DisableView();
     }
 
     public void SetPath(List<Vector3> pathPoints)
     {
-        CharacterAnimController characterAnimController = EnableCharacterViewController();
+        CharacterAnimController characterAnimController = EnableView();
         characterAnimController.SetPath(pathPoints);
     }
     #endregion ITaskRunner

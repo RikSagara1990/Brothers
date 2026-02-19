@@ -13,7 +13,15 @@ public abstract class CharacterBaseController : IUidObject, IAnimControllerRunne
     protected MainAnimControllerPool _mainAnimControllerPool;
     protected ManagerTerrainGrid _managerTerrainGrid;
 
-    public virtual CharacterAnimController EnableCharacterViewController()
+    [Inject]
+    public void Construct(SettlementController settlementController, MainAnimControllerPool mainAnimControllerPool, ManagerTerrainGrid managerTerrainGrid)
+    {
+        _settlementController = settlementController;
+        _mainAnimControllerPool = mainAnimControllerPool;
+        _managerTerrainGrid = managerTerrainGrid;
+    }
+
+    public virtual CharacterAnimController EnableView()
     {
         if (_characterAnimController != null)
             return _characterAnimController;
@@ -25,20 +33,15 @@ public abstract class CharacterBaseController : IUidObject, IAnimControllerRunne
         return _characterAnimController;
     }
 
+    public void DisableView()
+    {
+        _characterAnimController.Disable();
+    }
+
     public void SetSettlement(SettlementController settlementController)
     {
         if (_settlementController != settlementController)
             _settlementController = settlementController;
-    }
-
-    public void ClearAnimController()
-    {
-        if (_characterAnimController == null)
-            return;
-
-        if (_characterAnimController.gameObject.activeSelf)
-            _characterAnimController.gameObject.SetActive(false);
-        _characterAnimController = null;
     }
 
     public virtual Vector3 GetPosition()
@@ -55,7 +58,17 @@ public abstract class CharacterBaseController : IUidObject, IAnimControllerRunne
             return;
 
         List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(GetPosition(), position, true);
-        CharacterAnimController characterAnimController = EnableCharacterViewController();
+        CharacterAnimController characterAnimController = EnableView();
         characterAnimController.SetPath(path);
     }
+
+    #region IAnimControllerRunner
+    public void ClearAnimController(CharacterAnimController characterAnimController)
+    {
+        if (_characterAnimController != characterAnimController)
+            return;
+
+        _characterAnimController = null;
+    }
+    #endregion IAnimControllerRunner
 }
