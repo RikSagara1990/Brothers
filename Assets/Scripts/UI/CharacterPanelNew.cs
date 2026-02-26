@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using GoldenBoy.Extension;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
 using Zenject;
@@ -11,7 +12,7 @@ public class CharacterPanelNew : MonoBehaviour
     public class CharacterButton : MonoBehaviour
     {
         public Image Icon;
-        public Image Frame;
+        public Image SelectedImage;
         public GameObject Bookmark;
         public Image BookmarkIcon;
         public Button Button;
@@ -20,8 +21,18 @@ public class CharacterPanelNew : MonoBehaviour
 
         public void Initialize(UIManager uiManager, CharacterBaseController character, UnityEngine.Events.UnityAction clickAction)
         {
+            if (character == null)
+            {
+                Hide();
+                return;
+            }
+            else
+            {
+                Show();
+            }
+
             Icon.sprite = character.CharacterModel.GetIcon;
-            Frame.ChangeImageAlpha(0);
+            SelectedImage.ChangeImageAlpha(0);
 
             if (character.TypeBySquadTurn == TypeBySquadTurn.Hero && character is HeroController heroController)
             {
@@ -63,10 +74,29 @@ public class CharacterPanelNew : MonoBehaviour
                 clickAction();
             });
         }
+
+        public void Hide()
+        {
+            foreach (GameObject child in transform)
+                child.SetActive(false);
+            Button.interactable = false;
+        }
+
+        public void Show()
+        {
+            foreach (GameObject child in transform)
+                child.SetActive(true);
+            Button.interactable = true;
+        }
     }
 
     public event Action<CharacterBaseController> SelectedCharacterEvent;
     [SerializeField] private List<CharacterButton> _characterButtons;
+    [SerializeField] private CharacterButton _firstFackeCharacterButtons;
+    [SerializeField] private CharacterButton _lostFackeCharacterButtons;
+    [SerializeField] private ScrollRect _characterScrollRect;
+    [SerializeField] private RectTransform _viewPort;
+    [SerializeField] private Vector3 _characterButtonScale = new Vector3(0.2f, 0.2f, 0.2f);
     [Header("Description")]
     [SerializeField] private LocalizeText _currentAction;
     [SerializeField] private List<IconCountSlider> _professions;
@@ -82,6 +112,8 @@ public class CharacterPanelNew : MonoBehaviour
     private GameSettings _gameSettings;
     private TaskManager _taskManager;
     private SettlementController _settlementController;
+    private CharacterButton _selectedButton;
+
 
     [Inject]
     public void Construct(UIManager uiManager, PlayerData playerData, GameSettings gameSettings, TaskManager taskManager, SettlementController settlementController)
@@ -98,31 +130,59 @@ public class CharacterPanelNew : MonoBehaviour
         _uiManager.SetOpenedPanel(transform);
         gameObject.SetActive(true);
 
-        List<CharacterButton> characterButtons = Extensions.AdjustObjectCount(_characterButtons, workersControllers.Count);
+        List<CharacterButton> characterButtons = Extensions.AdjustObjectCount(_characterButtons, workersControllers.Count + 4);
         for (int i = 0; i < workersControllers.Count; i++)
         {
-            WorkerController workerController = workersControllers[i];
             CharacterButton characterButton = characterButtons[i];
-
-            string taskStr = workerController.IsFree ? "" : $"<color=\"red\"> #{workerController.GetCurrentTaskUid()} </color>";
-            characterButtons[i].Initialize(workersControllers, taskStr, () =>
+            //for invisible 4 buttons - need scroll every botton for middle
+            WorkerController workerController = i < 1 || i > workersControllers.Count + 2 ? null : workersControllers[i];
+            characterButtons[i].Initialize(_uiManager, workerController, () =>
             {
-                if (_selectedButton == characterButton)
-                    return;
 
-                if (_selectedButton != null)
-                    _selectedButton.SetActiveFrame(false);
-                _selectedButton = characterButton;
-                _selectedCharacter = workerController;
-                ShowCharacter(workerController.CharacterModel);
-                ShowCharacterStats(workerController, showProfession);
             });
         }
 
-        ShowNoCharacter(workersControllers == null || workersControllers.Count == 0);
-        if (characterButtons.Count > 0)
-            characterButtons[0].OnClickInvoke();
+        _characterScrollRect.onValueChanged.AddListener(GetMiddleCharacterButton);
+    }
 
-        _exitButton.SetOnClick(() => Close());
+    private void GetMiddleCharacterButton(Vector2 scrollPosition)
+    {
+        Vector2 viewportCenterLocal = transform.InverseTransformPoint(_characterScrollRect.viewport.position);
+        viewportCenterLocal = _characterScrollRect.content.InverseTransformPoint(_characterScrollRect.viewport.position);
+        CharacterButton middleButton = null;
+        float closestDistance = float.MaxValue;
+
+        foreach (CharacterButton button in _characterButtons)
+        {
+            if ( button.transform.position.x < _firstFackeCharacterButtons.transform.position.x ||
+            button.transform.position.x > _lostFackeCharacterButtons.transform.position.x )
+            {
+                button.Hide();
+                continue;
+            }
+            Vector2 itemLocalPosition = _characterScrollRect.content.InverseTransformPoint(button.transform.position);
+
+            float distance = Mathf.Abs(viewportCenterLocal.x - itemLocalPosition.x);
+
+            if (distance < closestDistance)
+            {
+                closestDistance = distance;
+                this._selectedButton = button;
+            }
+            button.SelectedImage.ChangeImageAlpha(0);
+            button.RectTransform.localScale = Vector3.one - _characterButtonScale;
+        }
+
+        if (middleButton != _selectedButton)
+        {
+            _selectedButton.SelectedImage.ChangeImageAlpha(0);
+            _selectedButton = middleButton;
+        }
+
+        float width = middleButton.RectTransform.sizeDelta.x;
+        middleButton.SelectedImage.ChangeImageAlpha(closestDistance / width * -1);
+        int indexClosesButton = _characterButtons.IndexOf(_selectedButton);
+        middleButton.RectTransform.localScale = Vector3.Lerp(Vector3.one - _characterButtonScale, Vector3.one + _characterButtonScale, )
+
     }
 }
