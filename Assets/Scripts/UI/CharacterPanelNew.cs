@@ -18,6 +18,7 @@ public class CharacterPanelNew : MonoBehaviour
         public Button Button;
         public LocalizeText Label;
         public RectTransform RectTransform;
+        public CharacterBaseController CharacterBaseController;
 
         public void Initialize(UIManager uiManager, CharacterBaseController character, UnityEngine.Events.UnityAction clickAction)
         {
@@ -149,13 +150,15 @@ public class CharacterPanelNew : MonoBehaviour
     {
         Vector2 viewportCenterLocal = transform.InverseTransformPoint(_characterScrollRect.viewport.position);
         viewportCenterLocal = _characterScrollRect.content.InverseTransformPoint(_characterScrollRect.viewport.position);
+        Vector2 firstItemLocalPosition = _characterScrollRect.content.InverseTransformPoint(_firstFackeCharacterButtons.transform.position);
+        float fullDistance = Mathf.Abs(viewportCenterLocal.x - firstItemLocalPosition.x);
         CharacterButton middleButton = null;
         float closestDistance = float.MaxValue;
 
         foreach (CharacterButton button in _characterButtons)
         {
-            if ( button.transform.position.x < _firstFackeCharacterButtons.transform.position.x ||
-            button.transform.position.x > _lostFackeCharacterButtons.transform.position.x )
+            if (button.transform.position.x < _firstFackeCharacterButtons.transform.position.x ||
+            button.transform.position.x > _lostFackeCharacterButtons.transform.position.x)
             {
                 button.Hide();
                 continue;
@@ -163,6 +166,7 @@ public class CharacterPanelNew : MonoBehaviour
             Vector2 itemLocalPosition = _characterScrollRect.content.InverseTransformPoint(button.transform.position);
 
             float distance = Mathf.Abs(viewportCenterLocal.x - itemLocalPosition.x);
+            button.RectTransform.localScale = Vector3.Lerp(Vector3.one + _characterButtonScale, Vector3.one - _characterButtonScale, distance / fullDistance);
 
             if (distance < closestDistance)
             {
@@ -177,12 +181,81 @@ public class CharacterPanelNew : MonoBehaviour
         {
             _selectedButton.SelectedImage.ChangeImageAlpha(0);
             _selectedButton = middleButton;
+            UpdateDiscription();
         }
 
         float width = middleButton.RectTransform.sizeDelta.x;
         middleButton.SelectedImage.ChangeImageAlpha(closestDistance / width * -1);
-        int indexClosesButton = _characterButtons.IndexOf(_selectedButton);
-        middleButton.RectTransform.localScale = Vector3.Lerp(Vector3.one - _characterButtonScale, Vector3.one + _characterButtonScale, )
+    }
 
+    private void ChooseCharacterButton(CharacterButton characterButton)
+    {
+        Vector3 targetPos = _characterScrollRect.content.transform.position
+    }
+
+    private void UpdateDiscription()
+    {
+        CharacterBaseController character = _selectedButton.CharacterBaseController;
+        if (character is WorkerController workerController && !workerController.IsFree)
+        {
+            _currentAction.SetUid(workerController.GetCurrentTaskUid());
+            SetProfessions(workerController);
+            _battleStats[0].Text.transform.parent.parent.gameObject.SetActive(false);
+        }
+        else
+        {
+            _currentAction.SetUid("");
+            _professions[0].transform.parent.gameObject.SetActive(false);
+            if (character is HeroController heroController)
+                ShowBattleStats(heroController);
+        }
+    }
+
+    private void SetProfessions(WorkerController workerController = null, Profession showProfession = Profession.None)
+    {
+        int indexSetedSlidder = 0;
+        _professions[0].transform.parent.gameObject.SetActive(true);
+        foreach (Profession profession in Enum.GetValues(typeof(Profession)))
+        {
+            if (profession == Profession.None)
+                continue;
+
+            string professionLevelStr;
+            if (profession == showProfession)
+                professionLevelStr = $"<color=\"green\">{workerController.GetProfessionLevel(profession)}</color>";
+            else
+                professionLevelStr = workerController.GetProfessionLevel(profession).ToString();
+
+            float progress = workerController.GetProfessionProgress(profession);
+            Sprite icon = _uiManager.GetProfessionSprite(profession);
+            _professions[indexSetedSlidder].Initialize(icon, professionLevelStr, progress);
+            indexSetedSlidder++;
+        }
+    }
+
+    private void ShowBattleStats(HeroController heroController)
+    {
+        _battleStats[0].Text.transform.parent.parent.gameObject.SetActive(true);
+        foreach (ImageWithText item in _battleStats)
+        {
+            switch (item.Text.transform.parent.name)
+            {
+                case "Atk":
+                    item.Text.text = heroController.GetAttack.ToString();
+                    break;
+                case "Def":
+                    item.Text.text = heroController.GetDef.ToString();
+                    break;
+                case "Hp":
+                    item.Text.text = heroController.GetHp.ToString();
+                    break;
+                case "Weight":
+                    item.Text.text = heroController.GetWeight.ToString();
+                    break;
+                case "SquadCount":
+                    item.Text.text = heroController.SquadCount.ToString();
+                    break;
+            }
+        }
     }
 }
