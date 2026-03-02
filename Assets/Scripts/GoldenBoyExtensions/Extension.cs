@@ -8,6 +8,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using Zenject;
 using Random = UnityEngine.Random;
 
 namespace GoldenBoy.Extension
@@ -362,7 +363,7 @@ namespace GoldenBoy.Extension
             image.color = color;
         }
 
-        public static List<T> AdjustObjectCount<T>(List<T> objects, int desiredCount, T prefab = null, Transform parent = null) where T : Component
+        public static List<T> AdjustObjectCount<T>(List<T> objects, int desiredCount, DiContainer container = null, T prefab = null, Transform parent = null) where T : Component
         {
             List<T> returnObjects = new(objects);
 
@@ -398,9 +399,12 @@ namespace GoldenBoy.Extension
 
                 for (int i = currentCount; i < desiredCount; i++)
                 {
-                    T newObj = UnityEngine.Object.Instantiate(objectPrefab, parent);
+                    T newObj = container != null ?
+                        container.InstantiatePrefabForComponent<T>(objectPrefab, parent) :
+                        UnityEngine.Object.Instantiate(objectPrefab, parent);
                     newObj.gameObject.SetActive(true);
                     returnObjects.Add(newObj);
+                    objects.Add(newObj);
                 }
             }
 

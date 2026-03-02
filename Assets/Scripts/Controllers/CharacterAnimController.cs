@@ -112,7 +112,7 @@ public class CharacterAnimController : MonoBehaviour
             }
         }
         if (_currentViewName != _characterModel.UID)
-            FileLogger.LogError($"Missing characteerView for {_characterModel.UID} in CharacterAnimController {this}");
+            FileLogger.LogError($"Missing characteerView for {_characterModel.UID} in CharacterAnimController {this}", gameObject);
     }
 
     private void FixedUpdate()

@@ -45,6 +45,7 @@ public class UIManager : MonoBehaviour
     public BuilldingPanel BuilldingPanel;
     public DialogPanel DialogPanel;
     public CharacterPanel CharacterPanel;
+    public CharactersPanel CharactersPanel;
     public ActionPanel ActionPanel;
     public List<SquadPanel> SquadPanels;
     public ObjectSelectedPanel ObjectSelectedPanel;
