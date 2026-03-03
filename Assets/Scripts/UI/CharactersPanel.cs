@@ -10,8 +10,8 @@ public class CharactersPanel : MonoBehaviour
 {
     public event Action<CharacterBaseController> SelectedCharacterEvent;
     [SerializeField] private List<CharacterPanelNew> _characterButtons;
-    [SerializeField] private CharacterPanelNew _firstFackeCharacterButtons;
-    [SerializeField] private CharacterPanelNew _lostFackeCharacterButtons;
+    [SerializeField] private CharacterPanelNew _leftFackeCharacterButtons;
+    [SerializeField] private CharacterPanelNew _rightFackeCharacterButtons;
     [SerializeField] private ScrollRect _characterScrollRect;
     [SerializeField] private LayoutGroup _characterButtonsLayoutGroup;
     [SerializeField] private ContentSizeFitter _сontentSizeFitter;
@@ -58,13 +58,13 @@ public class CharactersPanel : MonoBehaviour
             CharacterPanelNew characterButton = characterButtons[i];
             if (i == 0 || i == characterButtons.Count - 1)
             {
-                characterButton.RectTransform.localScale = new Vector3(0.95f, 0.9f, 0.9f);
+                characterButton.RectTransform.localScale = Vector3.one;
                 characterButton.Initialize(null, null);
                 continue;
             }
             if (i == 1 || i == characterButtons.Count - 2)
             {
-                characterButton.RectTransform.localScale = new Vector3(0.95f, 0.9f, 0.9f);
+                characterButton.RectTransform.localScale = Vector3.one;
                 characterButton.Initialize(null, null);
                 continue;
             }
@@ -100,23 +100,21 @@ public class CharactersPanel : MonoBehaviour
 
     private void GetMiddleCharacterButton(Vector2 scrollPosition = default)
     {
-        float fullDistance = _characterScrollRect.viewport.position.x - _firstFackeCharacterButtons.transform.position.x;
+        float fullDistance = _characterScrollRect.viewport.position.x - _leftFackeCharacterButtons.transform.position.x;
         CharacterPanelNew middleButton = null;
         float closestDistance = float.MaxValue;
-        Debug.LogError($"fullDistance {fullDistance}");
 
         foreach (CharacterPanelNew button in _characterButtons)
         {
             if (button.CharacterBaseController == null)
                 continue;
 
-            if (button.transform.position.x < _firstFackeCharacterButtons.transform.position.x ||
-            button.transform.position.x > _lostFackeCharacterButtons.transform.position.x)
+            if (button.transform.position.x < _leftFackeCharacterButtons.transform.position.x ||
+            button.transform.position.x > _rightFackeCharacterButtons.transform.position.x)
             {
                 if (button.IsActive)
                     button.Hide();
 
-                Debug.LogError($"Position hide {button.transform.position}", button);
                 continue;
             }
             else
@@ -126,9 +124,9 @@ public class CharactersPanel : MonoBehaviour
             }
 
             float distance = Mathf.Abs(_characterScrollRect.viewport.position.x - button.transform.position.x);
-            Debug.LogError($"Distance {distance}", button);
-            Debug.LogError($"Distance between middle {distance / fullDistance}", button);
             button.RectTransform.localScale = Vector3.Lerp(Vector3.one + _characterButtonScale, Vector3.one - _characterButtonScale, distance / fullDistance);
+
+            button.Icon.ChangeImageBlack(distance / fullDistance * 0.5f);
 
             if (distance < closestDistance)
             {
@@ -147,9 +145,9 @@ public class CharactersPanel : MonoBehaviour
                 _selectedButton.SelectedImage.ChangeImageAlpha(0);
             _selectedButton = middleButton;
             UpdateDiscription();
-
-            UpdateFakeCharacterButtons();
         }
+        UpdateFakeCharacterButtons();
+
         float width = middleButton.RectTransform.sizeDelta.x / 2;
         middleButton.SelectedImage.ChangeImageAlpha(Mathf.Lerp(1, 0, closestDistance / width));
     }
@@ -157,15 +155,40 @@ public class CharactersPanel : MonoBehaviour
     private void UpdateFakeCharacterButtons()
     {
         int indexMiddleButton = _characterButtons.IndexOf(_selectedButton);
-        if (indexMiddleButton - 2 >= 0)
-            _firstFackeCharacterButtons.Initialize(_characterButtons[indexMiddleButton - 2].CharacterBaseController, null);
-        else
-            _firstFackeCharacterButtons.Initialize(null, null);
 
-        if (indexMiddleButton + 2 > _characterButtons.Count)
-            _lostFackeCharacterButtons.Initialize(_characterButtons[indexMiddleButton + 2].CharacterBaseController, null);
+        if (_selectedButton.transform.position.x > _characterScrollRect.viewport.position.x)
+        {
+            //left fake button
+            SetFakeCharacterButton(true, indexMiddleButton - 3);
+
+            //right fake button
+            SetFakeCharacterButton(false, indexMiddleButton + 2);
+        }
         else
-            _lostFackeCharacterButtons.Initialize(null, null);
+        {
+            //left fake button
+            SetFakeCharacterButton(true, indexMiddleButton - 2);
+
+            //right fake button
+            SetFakeCharacterButton(false, indexMiddleButton + 3);
+        }
+    }
+
+    private void SetFakeCharacterButton(bool leftFake, int indexTargetCharacter)
+    {
+        CharacterPanelNew targetFakeButton = leftFake ? _leftFackeCharacterButtons : _rightFackeCharacterButtons;
+        if (indexTargetCharacter < 0 || indexTargetCharacter >= _characterButtons.Count || _characterButtons[indexTargetCharacter].CharacterBaseController == null)
+        {
+            if (targetFakeButton.IsActive)
+                targetFakeButton.Initialize(null, null);
+            return;
+        }
+
+        CharacterBaseController targetCharacter = _characterButtons[indexTargetCharacter].CharacterBaseController;
+        if (targetFakeButton.CharacterBaseController != targetCharacter)
+            targetFakeButton.Initialize(targetCharacter, null);
+        if (!targetFakeButton.IsActive)
+            targetFakeButton.Show();
     }
 
     private void ChooseOtherButton(bool prev)
@@ -184,8 +207,8 @@ public class CharactersPanel : MonoBehaviour
 
     private void ChooseCharacterButton(CharacterPanelNew characterButton)
     {
-        Vector3 targetPos = _characterScrollRect.content.transform.position + (characterButton.RectTransform.position - _characterScrollRect.content.transform.position);
-        _characterScrollRect.content.transform.DOMove(targetPos, 0.2f).SetEase(Ease.OutCubic);
+        Vector3 targetPos = _characterScrollRect.content.transform.position + (_characterScrollRect.viewport.position - characterButton.RectTransform.position);
+        _characterScrollRect.content.transform.DOMove(targetPos, 1f).SetEase(Ease.OutCubic);
     }
 
     private void UpdateDiscription()
@@ -194,9 +217,9 @@ public class CharactersPanel : MonoBehaviour
         if (character == null)
             return;
 
-        if (character is WorkerController workerController && !workerController.IsFree)
+        if (character is WorkerController workerController)
         {
-            _currentAction.SetUid(workerController.GetCurrentTaskUid());
+            _currentAction.SetUid(workerController.IsFree ? workerController.GetCurrentTaskUid() : "");
             SetProfessions(workerController);
             _battleStats[0].Text.transform.parent.parent.gameObject.SetActive(false);
         }

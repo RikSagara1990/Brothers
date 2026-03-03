@@ -363,6 +363,20 @@ namespace GoldenBoy.Extension
             image.color = color;
         }
 
+        public static void ChangeImageBlack(this Image image, float blackPercent)
+        {
+            // float blackCount = Mathf.Lerp(255, 0, blackPercent);
+            // Color color = image.color;
+            // color.r = blackCount;
+            // color.g = blackCount;
+            // color.b = blackCount;
+            // image.color = color;
+
+            float t = Mathf.Clamp01(blackPercent);
+            Color targetColor = Color.Lerp(Color.white, Color.black, t);
+            image.CrossFadeColor(targetColor, 0f, true, true);
+        }
+
         public static List<T> AdjustObjectCount<T>(List<T> objects, int desiredCount, DiContainer container = null, T prefab = null, Transform parent = null) where T : Component
         {
             List<T> returnObjects = new(objects);

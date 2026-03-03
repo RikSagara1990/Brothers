@@ -40,8 +40,29 @@ public class CharacterPanelNew : MonoBehaviour
         SelectedImage.ChangeImageAlpha(0);
 
         if (character.TypeBySquadTurn == TypeBySquadTurn.Hero && character is HeroController heroController)
-        {
             Label.SetUid($"#{character.CharacterModel.GetUidName} {heroController.Level} #ShortLevel");
+        else
+            Label.SetUid(character.CharacterModel.GetUidName);
+
+        SetBookmark();
+
+
+        this.Button.SetOnClick(() =>
+        {
+            clickAction();
+        });
+    }
+
+    private void SetBookmark()
+    {
+        if (CharacterBaseController == null)
+        {
+            Bookmark.SetActive(false);
+            return;
+        }
+
+        if (CharacterBaseController.TypeBySquadTurn == TypeBySquadTurn.Hero && CharacterBaseController is HeroController heroController)
+        {
             if (heroController.squadController == null)
             {
                 Bookmark.SetActive(false);
@@ -52,32 +73,22 @@ public class CharacterPanelNew : MonoBehaviour
                 BookmarkIcon.sprite = _uiManager.GetActionSprite(ActionType.Attack);
             }
         }
-        else
+        else if (CharacterBaseController.TypeBySquadTurn == TypeBySquadTurn.Worker && CharacterBaseController is WorkerController workerController)
         {
-            Label.SetUid(character.CharacterModel.GetUidName);
-            if (character.TypeBySquadTurn == TypeBySquadTurn.Worker && character is WorkerController workerController)
+            if (workerController.CurrentBuilding != null)
             {
-                if (workerController.CurrentBuilding != null)
-                {
-                    Bookmark.SetActive(true);
-                    BookmarkIcon.sprite = _uiManager.GetProfessionSprite(workerController.CurrentBuilding.model.GetWorkerProfession);
-                }
-                else
-                {
-                    Bookmark.SetActive(false);
-                }
+                Bookmark.SetActive(true);
+                BookmarkIcon.sprite = _uiManager.GetProfessionSprite(workerController.CurrentBuilding.model.GetWorkerProfession);
             }
             else
             {
                 Bookmark.SetActive(false);
             }
         }
-
-
-        this.Button.SetOnClick(() =>
+        else
         {
-            clickAction();
-        });
+            Bookmark.SetActive(false);
+        }
     }
 
     public void Hide()
@@ -91,6 +102,7 @@ public class CharacterPanelNew : MonoBehaviour
     {
         foreach (Transform child in transform)
             child.gameObject.SetActive(true);
+        SetBookmark();
         Button.interactable = true;
     }
 }
