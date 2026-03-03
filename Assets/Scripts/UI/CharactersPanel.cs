@@ -13,7 +13,7 @@ public class CharactersPanel : MonoBehaviour
     [SerializeField] private CharacterPanelNew _leftFackeCharacterButtons;
     [SerializeField] private CharacterPanelNew _rightFackeCharacterButtons;
     [SerializeField] private ScrollRect _characterScrollRect;
-    [SerializeField] private LayoutGroup _characterButtonsLayoutGroup;
+    [SerializeField] private HorizontalLayoutGroup _characterButtonsLayoutGroup;
     [SerializeField] private ContentSizeFitter _сontentSizeFitter;
     [SerializeField] private RectTransform _viewPort;
     [SerializeField] private Vector3 _characterButtonScale = new Vector3(0.2f, 0.2f, 0.2f);
@@ -149,7 +149,7 @@ public class CharactersPanel : MonoBehaviour
         UpdateFakeCharacterButtons();
 
         float width = middleButton.RectTransform.sizeDelta.x / 2;
-        middleButton.SelectedImage.ChangeImageAlpha(Mathf.Lerp(1, 0, closestDistance / width));
+        middleButton.SelectedImage.ChangeImageAlpha(Mathf.Lerp(1, 0.1f, closestDistance / width));
     }
 
     private void UpdateFakeCharacterButtons()
