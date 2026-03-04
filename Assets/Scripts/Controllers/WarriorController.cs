@@ -20,12 +20,4 @@ WarriorModel warriorModel,
         Model = warriorModel;
         Count = count;
     }
-
-    #region ICharacter
-
-    public override CharacterModel CharacterModel => Model;
-    public override TypeBySquadTurn TypeBySquadTurn => Model.GetTypeBySquadTurn();
-
-    #endregion ICharacter
-
 }

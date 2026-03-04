@@ -1,49 +1,14 @@
 using System.Collections.Generic;
-using GoldenBoy.FileLogger;
 using UnityEngine;
-using Zenject;
 
 public class WorkerController : CharacterBaseController, ITaskRunner
 {
-    private WorkerModel _workerModel;
     private BuildingController _currentBuilding;
-    private GameSettings _gameSettings;
     private Dictionary<Profession, int> _professionLevels = new Dictionary<Profession, int>();
     private Dictionary<Profession, int> _professionExperience = new Dictionary<Profession, int>();
     public bool IsFree => _currentBuilding == null && _task == null;
     public BuildingController CurrentBuilding => _currentBuilding;
     protected ITask _task;
-
-    [Inject]
-    public void Construct(
-        WorkerModel workerModel,
-        CharacterAnimController characterAnimController,
-        MainAnimControllerPool mainAnimControllerPool,
-        GameSettings gameSettings,
-        SettlementController settlementController,
-        ManagerTerrainGrid managerTerrainGrid)
-    {
-        if (!workerModel)
-        {
-            FileLogger.LogError($"Can't Initialize workerController because missing WorkerModel");
-            return;
-        }
-
-        _workerModel = workerModel;
-        _mainAnimControllerPool = mainAnimControllerPool;
-        _gameSettings = gameSettings;
-        _settlementController = settlementController;
-        _managerTerrainGrid = managerTerrainGrid;
-        if (characterAnimController != null)
-        {
-            _characterAnimController = characterAnimController;
-            _characterAnimController.Initialize(_workerModel, this);
-        }
-        else
-        {
-            EnableView();
-        }
-    }
 
     public string GetCurrentTaskUid()
     {
@@ -61,7 +26,7 @@ public class WorkerController : CharacterBaseController, ITaskRunner
         if (_professionLevels != null && _professionLevels.ContainsKey(profession))
             return _professionLevels[profession];
 
-        return _workerModel.GetProfessionLevel(profession);
+        return _model.GetProfessionLevel(profession);
     }
     public float GetProfessionProgress(Profession profession)
     {
@@ -69,7 +34,7 @@ public class WorkerController : CharacterBaseController, ITaskRunner
             return 0;
 
         int currentLevel = GetProfessionLevel(profession);
-        int maxExperience = _gameSettings.GetMaxProfessionExperience(currentLevel, _workerModel.GetRareType);
+        int maxExperience = _gameSettings.GetMaxProfessionExperience(currentLevel, _model.GetRareType);
         return _professionExperience[profession] / maxExperience;
     }
 
@@ -77,7 +42,7 @@ public class WorkerController : CharacterBaseController, ITaskRunner
     {
         _professionExperience.TryAdd(profession, experience);
         int currentLevel = GetProfessionLevel(profession);
-        int maxExperience = _gameSettings.GetMaxProfessionExperience(currentLevel, _workerModel.GetRareType);
+        int maxExperience = _gameSettings.GetMaxProfessionExperience(currentLevel, _model.GetRareType);
         if (_professionExperience[profession] > maxExperience)
         {
             if (_professionLevels.ContainsKey(profession))
@@ -201,9 +166,4 @@ public class WorkerController : CharacterBaseController, ITaskRunner
         characterAnimController.SetPath(pathPoints);
     }
     #endregion ITaskRunner
-
-    #region ICharacter
-    public override TypeBySquadTurn TypeBySquadTurn => _workerModel.GetTypeBySquadTurn();
-    public override CharacterModel CharacterModel => _workerModel;
-    #endregion ICharacter
 }

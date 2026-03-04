@@ -82,22 +82,22 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
         return (int)Math.Round(soldiers);
     }
 
-    public int GetSquadCount(HeroModel heroModel, HeroController heroController)
+    public int GetSquadCount(CharacterModel model, HeroController heroController)
     {
         int classBonus = 0;
-        if (heroModel.GetClass == CharacterClass.Tank)
+        if (model.GetClass == CharacterClass.Tank)
             classBonus = heroTankBonus;
-        else if (heroModel.GetClass == CharacterClass.Support)
+        else if (model.GetClass == CharacterClass.Support)
             classBonus = heroSupportBonus;
-        else if (heroModel.GetClass == CharacterClass.Ranged)
+        else if (model.GetClass == CharacterClass.Ranged)
             classBonus = heroRangedBonus;
 
-        return heroModel.GetBaseSquadCount + (heroController.Level * squadHeroMultiplyCount) + classBonus;
+        return 100;
     }
 
-    private float GetHeroRareMultiply(HeroModel heroModel, int level)
+    private float GetHeroRareMultiply(CharacterModel model, int level)
     {
-        switch (heroModel.GetRareType)
+        switch (model.GetRareType)
         {
             case RareType.rare:
                 return heroRareMultiply * level;
@@ -108,41 +108,41 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
         }
     }
 
-    public int GetHeroAttackStat(HeroModel heroModel, int level)
+    public int GetHeroAttackStat(CharacterModel model, int level)
     {
-        float rareMultiply = GetHeroRareMultiply(heroModel, level);
+        float rareMultiply = GetHeroRareMultiply(model, level);
 
         float classCoefficient = 0f;
-        if (heroModel.GetClass == CharacterClass.Ranged)
+        if (model.GetClass == CharacterClass.Ranged)
             classCoefficient = heroRangerAtkCoefficient;
 
-        return (int)(heroModel.GetBaseAttack * (rareMultiply + classCoefficient));
+        return (int)(model.GetBaseAttack * (rareMultiply + classCoefficient));
     }
 
-    public int GetHeroDefStat(HeroModel heroModel, int level)
+    public int GetHeroDefStat(CharacterModel model, int level)
     {
-        float rareMultiply = GetHeroRareMultiply(heroModel, level);
+        float rareMultiply = GetHeroRareMultiply(model, level);
 
         float classCoefficient = 0f;
-        if (heroModel.GetClass == CharacterClass.Tank)
+        if (model.GetClass == CharacterClass.Tank)
             classCoefficient = heroTankDefHpCoefficient;
-        else if (heroModel.GetClass == CharacterClass.Support)
+        else if (model.GetClass == CharacterClass.Support)
             classCoefficient = heroSupportHPDefCoefficient;
 
-        return (int)(heroModel.GetBaseDef * (rareMultiply + classCoefficient));
+        return (int)(model.GetBaseDef * (rareMultiply + classCoefficient));
     }
 
-    public int GetHeroHpStat(HeroModel heroModel, int level)
+    public int GetHeroHpStat(CharacterModel model, int level)
     {
-        float rareMultiply = GetHeroRareMultiply(heroModel, level);
+        float rareMultiply = GetHeroRareMultiply(model, level);
 
         float classCoefficient = 0f;
-        if (heroModel.GetClass == CharacterClass.Tank)
+        if (model.GetClass == CharacterClass.Tank)
             classCoefficient = heroTankDefHpCoefficient;
-        else if (heroModel.GetClass == CharacterClass.Support)
+        else if (model.GetClass == CharacterClass.Support)
             classCoefficient = heroSupportHPDefCoefficient;
 
-        return (int)(heroModel.GetBaseHp * (rareMultiply + classCoefficient));
+        return (int)(model.GetBaseHp * (rareMultiply + classCoefficient));
     }
 
     public static List<KeyValuePair<WarriorModel, int>> CalculateWarriorViewCount(List<KeyValuePair<WarriorModel, int>> currentWarriorsSlot, int countForOneObject)

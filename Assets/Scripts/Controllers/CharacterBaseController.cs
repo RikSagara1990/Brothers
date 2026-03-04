@@ -1,24 +1,64 @@
 using System.Collections.Generic;
+using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
 
-public abstract class CharacterBaseController : IUidObject, IAnimControllerRunner
+public class CharacterBaseController : IUidObject, IAnimControllerRunner
 {
     [SerializeField] protected CharacterAnimController _characterAnimController;
-    public abstract TypeBySquadTurn TypeBySquadTurn { get; }
-    public abstract CharacterModel CharacterModel { get; }
+    public TypeBySquadTurn TypeBySquadTurn => _model.GetTypeBySquadTurn();
+    public CharacterModel CharacterModel => _model;
     public string UID => CharacterModel.UID;
+    public int Level => _level;
+    public int GetAttack => _attack;
+    public int GetDef => _def;
+    public int GetHp => _hp;
+    public SquadController squadController;
 
     protected SettlementController _settlementController;
     protected MainAnimControllerPool _mainAnimControllerPool;
     protected ManagerTerrainGrid _managerTerrainGrid;
+    protected GameSettings _gameSettings;
+    protected CharacterModel _model;
+    private int _attack, _def, _hp;
+    private int _level = 1;
+
 
     [Inject]
-    public void Construct(SettlementController settlementController, MainAnimControllerPool mainAnimControllerPool, ManagerTerrainGrid managerTerrainGrid)
+    public void Construct(
+        CharacterModel model,
+        CharacterAnimController characterAnimController,
+        SettlementController settlementController,
+        MainAnimControllerPool mainAnimControllerPool,
+        ManagerTerrainGrid managerTerrainGrid,
+        GameSettings gameSettings)
     {
+        if (!model)
+        {
+            FileLogger.LogError($"Can't Initialize characterController because missing model");
+            return;
+        }
         _settlementController = settlementController;
         _mainAnimControllerPool = mainAnimControllerPool;
         _managerTerrainGrid = managerTerrainGrid;
+        _gameSettings = gameSettings;
+
+        _model = model;
+        UpdateStats();
+        if (characterAnimController != null)
+        {
+            _characterAnimController = characterAnimController;
+            _characterAnimController.Initialize(model, this);
+        }
+
+        EnableView();
+    }
+
+    private void UpdateStats()
+    {
+        _attack = _gameSettings.GetHeroAttackStat(_model, Level);
+        _def = _gameSettings.GetHeroDefStat(_model, Level);
+        _hp = _gameSettings.GetHeroHpStat(_model, Level);
     }
 
     public virtual CharacterAnimController EnableView()
