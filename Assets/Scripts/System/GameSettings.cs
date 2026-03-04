@@ -85,11 +85,11 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
     public int GetSquadCount(HeroModel heroModel, HeroController heroController)
     {
         int classBonus = 0;
-        if (heroModel.GetClass == HeroClass.Tank)
+        if (heroModel.GetClass == CharacterClass.Tank)
             classBonus = heroTankBonus;
-        else if (heroModel.GetClass == HeroClass.Support)
+        else if (heroModel.GetClass == CharacterClass.Support)
             classBonus = heroSupportBonus;
-        else if (heroModel.GetClass == HeroClass.Ranged)
+        else if (heroModel.GetClass == CharacterClass.Ranged)
             classBonus = heroRangedBonus;
 
         return heroModel.GetBaseSquadCount + (heroController.Level * squadHeroMultiplyCount) + classBonus;
@@ -113,7 +113,7 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
         float rareMultiply = GetHeroRareMultiply(heroModel, level);
 
         float classCoefficient = 0f;
-        if (heroModel.GetClass == HeroClass.Ranged)
+        if (heroModel.GetClass == CharacterClass.Ranged)
             classCoefficient = heroRangerAtkCoefficient;
 
         return (int)(heroModel.GetBaseAttack * (rareMultiply + classCoefficient));
@@ -124,9 +124,9 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
         float rareMultiply = GetHeroRareMultiply(heroModel, level);
 
         float classCoefficient = 0f;
-        if (heroModel.GetClass == HeroClass.Tank)
+        if (heroModel.GetClass == CharacterClass.Tank)
             classCoefficient = heroTankDefHpCoefficient;
-        else if (heroModel.GetClass == HeroClass.Support)
+        else if (heroModel.GetClass == CharacterClass.Support)
             classCoefficient = heroSupportHPDefCoefficient;
 
         return (int)(heroModel.GetBaseDef * (rareMultiply + classCoefficient));
@@ -137,9 +137,9 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
         float rareMultiply = GetHeroRareMultiply(heroModel, level);
 
         float classCoefficient = 0f;
-        if (heroModel.GetClass == HeroClass.Tank)
+        if (heroModel.GetClass == CharacterClass.Tank)
             classCoefficient = heroTankDefHpCoefficient;
-        else if (heroModel.GetClass == HeroClass.Support)
+        else if (heroModel.GetClass == CharacterClass.Support)
             classCoefficient = heroSupportHPDefCoefficient;
 
         return (int)(heroModel.GetBaseHp * (rareMultiply + classCoefficient));

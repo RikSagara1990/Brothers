@@ -19,9 +19,9 @@ public enum State
     Update, Done
 }
 
-public enum HeroClass
+public enum CharacterClass
 {
-    Tank, Ranged, Support
+    None, Tank, Ranged, Support
 }
 
 public enum Profession

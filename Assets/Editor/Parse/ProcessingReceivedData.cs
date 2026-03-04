@@ -31,24 +31,14 @@ public static class ProcessingReceivedData
                 BuildingModel.ParseData(tableRaw);
                 continue;
             }
-            else if (objTypeNames[i] == "Workers")
+            else if (objTypeNames[i] == "Characters")
             {
-                WorkerModel.ParseData(tableRaw);
+                CharacterModel.ParseData(tableRaw);
                 continue;
             }
             else if (objTypeNames[i] == "ResourceSpawn")
             {
                 ResourceSpawnModel.ParseData(tableRaw);
-                continue;
-            }
-            else if (objTypeNames[i] == "Heroes")
-            {
-                HeroModel.ParseData(tableRaw);
-                continue;
-            }
-            else if (objTypeNames[i] == "Warriors")
-            {
-                WarriorModel.ParseData(tableRaw);
                 continue;
             }
             else if (objTypeNames[i] == "Loots")
