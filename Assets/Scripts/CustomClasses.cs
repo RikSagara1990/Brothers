@@ -110,9 +110,9 @@ public class LootPanel
 }
 
 [Serializable]
-class HeroValue
+class CharacterValue
 {
-    public HeroModel HeroModel;
+    public CharacterModel Model;
     public int Level;
 }
 [Serializable]
@@ -125,7 +125,7 @@ class WarriorValue
 [Serializable]
 class SlotValue
 {
-    public HeroValue heroValue;
+    public CharacterValue heroValue;
     public List<WarriorValue> warriorValues;
 }
 

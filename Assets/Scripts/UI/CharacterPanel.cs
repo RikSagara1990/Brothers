@@ -206,7 +206,7 @@ public class CharacterPanel : MonoBehaviour
             heroButton.Icon.gameObject.SetActive(true);
             heroButton.Icon.sprite = heroController.CharacterModel.GetIcon;
             color.a = 1;
-            heroButton.CountText.text = heroController.SquadCount.ToCompactString();
+            heroButton.CountText.text = "";
         }
     }
 
@@ -572,7 +572,7 @@ public class CharacterPanel : MonoBehaviour
         _exitButton.SetOnClick(() => Close());
     }
 
-    public void Show(List<WorkerController> workersControllers, Profession showProfession = Profession.None)
+    public void Show(List<PlayerCharacterController> workersControllers, Profession showProfession = Profession.None)
     {
         _uiManager.SetOpenedPanel(transform);
         gameObject.SetActive(true);
@@ -588,7 +588,7 @@ public class CharacterPanel : MonoBehaviour
         List<CharacterButton> characterButtons = Extensions.AdjustObjectCount(_characterButtons, workersControllers.Count);
         for (int i = 0; i < workersControllers.Count; i++)
         {
-            WorkerController workerController = workersControllers[i];
+            PlayerCharacterController workerController = workersControllers[i];
             CharacterButton characterButton = characterButtons[i];
 
             string taskStr = workerController.IsFree ? "" : $"<color=\"red\"> #{workerController.GetCurrentTaskUid()} </color>";
@@ -643,7 +643,7 @@ public class CharacterPanel : MonoBehaviour
             _characterName.SetUid("");
     }
 
-    private void ShowCharacterStats(WorkerController workerController, Profession showProfession)
+    private void ShowCharacterStats(PlayerCharacterController workerController, Profession showProfession)
     {
         if (!_characterImage.gameObject.activeSelf)
             _characterImage.gameObject.SetActive(true);
@@ -691,18 +691,18 @@ public class CharacterPanel : MonoBehaviour
 
     private void ShowState(HeroController heroController)
     {
-        if (!_warriorPanel.activeInHierarchy)
-            _warriorPanel.SetActive(true);
-        _warriorPanelStatAtk.text = heroController.GetAttack.ToString();
-        _warriorPanelStatDef.text = heroController.GetDef.ToString();
-        _warriorPanelStatHp.text = heroController.GetHp.ToString();
-        _warriorPanelStatWeight.text = heroController.GetWeight.ToString();
-        _warriorPanelStatSquadCount.transform.parent.gameObject.SetActive(true);
-        _warriorPanelStatSquadCount.text = heroController.SquadCount.ToString();
-        _buyingPanelSlider.gameObject.SetActive(false);
-        _squadPanelSliderOtherCount.gameObject.SetActive(false);
-        _buyingPanelSliderTextCount.text = "";
-        _warriorPanelInfo.gameObject.SetActive(false);
+        // if (!_warriorPanel.activeInHierarchy)
+        //     _warriorPanel.SetActive(true);
+        // _warriorPanelStatAtk.text = heroController.GetAttack.ToString();
+        // _warriorPanelStatDef.text = heroController.GetDef.ToString();
+        // _warriorPanelStatHp.text = heroController.GetHp.ToString();
+        // _warriorPanelStatWeight.text = heroController.GetWeight.ToString();
+        // _warriorPanelStatSquadCount.transform.parent.gameObject.SetActive(true);
+        // _warriorPanelStatSquadCount.text = heroController.SquadCount.ToString();
+        // _buyingPanelSlider.gameObject.SetActive(false);
+        // _squadPanelSliderOtherCount.gameObject.SetActive(false);
+        // _buyingPanelSliderTextCount.text = "";
+        // _warriorPanelInfo.gameObject.SetActive(false);
     }
 
     private void ShowBuyingPanel(WarriorModel warriorModel)
@@ -747,7 +747,7 @@ public class CharacterPanel : MonoBehaviour
                 warriors.Add(warriorsSlotList);
             }
 
-            _currentSquadController.Create(_currentSquadHeroes, warriors);
+            // _currentSquadController.Create(_currentSquadHeroes, warriors);
             if (_uiManager.IsOpenedPanel(_uiManager.ActionPanel.transform))
                 _uiManager.ActionPanel.Show((PlayerSquadController)_currentSquadController);
 
@@ -843,14 +843,14 @@ public class CharacterPanel : MonoBehaviour
 
     private void UpdateSquadHeroesCount()
     {
-        _maxSquadWarriorCount = 0;
-        foreach (HeroController hero in _currentSquadHeroes)
-        {
-            if (hero != null)
-                _maxSquadWarriorCount += hero.SquadCount;
-        }
+        // _maxSquadWarriorCount = 0;
+        // foreach (HeroController hero in _currentSquadHeroes)
+        // {
+        //     if (hero != null)
+        //         _maxSquadWarriorCount += hero.SquadCount;
+        // }
 
-        UpdateSquadWarriorCount();
+        // UpdateSquadWarriorCount();
     }
 
     private void UpdateSquadWarriorCount()

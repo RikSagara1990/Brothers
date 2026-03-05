@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class WorkerController : CharacterBaseController, ITaskRunner
+public class PlayerCharacterController : CharacterBaseController, ITaskRunner
 {
     private BuildingController _currentBuilding;
     private Dictionary<Profession, int> _professionLevels = new Dictionary<Profession, int>();

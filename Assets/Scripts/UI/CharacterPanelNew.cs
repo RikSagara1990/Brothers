@@ -12,7 +12,7 @@ public class CharacterPanelNew : MonoBehaviour
     public Button Button;
     public LocalizeText Label;
     public RectTransform RectTransform;
-    public CharacterBaseController CharacterBaseController;
+    public PlayerCharacterController CharacterController;
     public bool IsActive => Button.interactable;
 
     private UIManager _uiManager;
@@ -23,7 +23,7 @@ public class CharacterPanelNew : MonoBehaviour
         _uiManager = uiManager;
     }
 
-    public void Initialize(CharacterBaseController character = null, UnityEngine.Events.UnityAction clickAction = null)
+    public void Initialize(PlayerCharacterController character = null, UnityEngine.Events.UnityAction clickAction = null)
     {
         if (character == null)
         {
@@ -35,14 +35,11 @@ public class CharacterPanelNew : MonoBehaviour
             Show();
         }
 
-        CharacterBaseController = character;
+        CharacterController = character;
         Icon.sprite = character.CharacterModel.GetIcon;
         SelectedImage.ChangeImageAlpha(0);
 
-        if (character.TypeBySquadTurn == TypeBySquadTurn.Hero && character is HeroController heroController)
-            Label.SetUid($"#{character.CharacterModel.GetUidName} {heroController.Level} #ShortLevel");
-        else
-            Label.SetUid(character.CharacterModel.GetUidName);
+        Label.SetUid($"#{character.CharacterModel.GetUidName} {CharacterController.Level} #ShortLevel");
 
         SetBookmark();
 
@@ -55,40 +52,27 @@ public class CharacterPanelNew : MonoBehaviour
 
     private void SetBookmark()
     {
-        if (CharacterBaseController == null)
+        if (CharacterController == null)
         {
             Bookmark.SetActive(false);
             return;
         }
 
-        if (CharacterBaseController.TypeBySquadTurn == TypeBySquadTurn.Hero && CharacterBaseController is HeroController heroController)
-        {
-            if (heroController.squadController == null)
-            {
-                Bookmark.SetActive(false);
-            }
-            else
+
+            if (CharacterController.squadController != null)
             {
                 Bookmark.SetActive(true);
                 BookmarkIcon.sprite = _uiManager.GetActionSprite(ActionType.Attack);
             }
-        }
-        else if (CharacterBaseController.TypeBySquadTurn == TypeBySquadTurn.Worker && CharacterBaseController is WorkerController workerController)
-        {
-            if (workerController.CurrentBuilding != null)
+            else if (CharacterController.CurrentBuilding != null)
             {
                 Bookmark.SetActive(true);
-                BookmarkIcon.sprite = _uiManager.GetProfessionSprite(workerController.CurrentBuilding.model.GetWorkerProfession);
+                BookmarkIcon.sprite = _uiManager.GetProfessionSprite(CharacterController.CurrentBuilding.model.GetWorkerProfession);
             }
             else
             {
                 Bookmark.SetActive(false);
             }
-        }
-        else
-        {
-            Bookmark.SetActive(false);
-        }
     }
 
     public void Hide()

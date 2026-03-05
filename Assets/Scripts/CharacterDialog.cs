@@ -84,14 +84,14 @@ public class CharacterDialog : MonoBehaviour, IInteractPanelObject, IAnimControl
         if (_dialog != null)
             yield return StartCoroutine(_uiManager.DialogPanel.ShowDialog(_dialog));
 
-        if (_characterModel.GetTypeBySquadTurn() == TypeBySquadTurn.Worker && _characterModel is WorkerModel workerModel)
+        if (_characterModel.GetTypeBySquadTurn() == TypeBySquadTurn.Worker && _characterModel is CharacterModel workerModel)
         {
-            WorkerController worker = _mainAnimControllerPool.CreateWorkerController(workerModel, _characterAnimController);
-            CharacterAnimController characterAnimController = worker.EnableView();
+            PlayerCharacterController character = _mainAnimControllerPool.CreateCharacterController(workerModel, _characterAnimController);
+            CharacterAnimController characterAnimController = character.EnableView();
             if (characterAnimController != _characterAnimController)
                 characterAnimController.TeleportToPosition(transform.position);
 
-            _playerData.AddWorker(worker);
+            _playerData.AddCharacter(character);
         }
     }
 

@@ -23,12 +23,12 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
     public BuildingModel model => _buildingModel;
     public bool IsMaxLevel => _currentLevel == _gameSettings.MaxBuildingLv;
     public Vector3 GetExitPosition => _buildingView.GetExitPosition;
-    public WorkerController GetCurrentWorker => _currentWorker;
+    public PlayerCharacterController GetCurrentWorker => _currentWorker;
     private CameraManager _cameraManager;
     protected int _currentLevel = -1;
     protected ITask _task;
     private bool _initialized;
-    private WorkerController _currentWorker;
+    private PlayerCharacterController _currentWorker;
     protected GameSettings _gameSettings;
     protected UIManager _uiManager;
     protected WorldObjectRegistrationManager _wordObjectRegistrationManager;
@@ -209,7 +209,7 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         return DescriptionUid;
     }
 
-    public void SetWorker(WorkerController workerController = null)
+    public void SetWorker(PlayerCharacterController workerController = null)
     {
         if(_currentWorker == workerController)
             return;

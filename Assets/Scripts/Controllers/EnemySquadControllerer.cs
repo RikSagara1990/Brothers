@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Zenject;
@@ -28,7 +27,7 @@ public class EnemySquadControllerer : SquadController
             return;
         }
 
-        List<HeroController> heroes = new(3);
+        List<CharacterBaseController> heroes = new(3);
         List<List<KeyValuePair<WarriorModel, int>>> warriors = new(3);
         for (int i = 0; i < 3; i++)
         {
@@ -38,9 +37,9 @@ public class EnemySquadControllerer : SquadController
 
         for (int i = 0; i < slotsValue.Count; i++)
         {
-            if (slotsValue[i].heroValue.HeroModel != null && slotsValue[i].heroValue.Level != 0)
+            if (slotsValue[i].heroValue.Model != null && slotsValue[i].heroValue.Level != 0)
             {
-                HeroController heroController = _mainAnimControllerPool.CreateHeroController(slotsValue[i].heroValue.HeroModel);
+                CharacterBaseController heroController = _mainAnimControllerPool.CreateCharacterController(slotsValue[i].heroValue.Model);
                 heroes[i] = heroController;
             }
 
@@ -55,8 +54,8 @@ public class EnemySquadControllerer : SquadController
             }
         }
 
-        Create(heroes, warriors);
-        base.OnEnable();
+        // Create(heroes, warriors);
+        // base.OnEnable();
     }
 
     public override List<SelectablePanelButtonData> GetSelectableButtonData()

@@ -76,7 +76,7 @@ public class BuildUpdatePanel : MonoBehaviour
 
         _workerButton.gameObject.SetActive(true);
         _workerLabel.SetActive(true);
-        WorkerController workerController = _buildingController.GetCurrentWorker;
+        PlayerCharacterController workerController = _buildingController.GetCurrentWorker;
         if (workerController == null)
         {
             _workerImage.gameObject.SetActive(false);
@@ -115,14 +115,14 @@ public class BuildUpdatePanel : MonoBehaviour
 
             _uiManager.CharacterPanel.SelectedCharacterEvent += (character) =>
             {
-                if (character is WorkerController selectedWorkerController)
+                if (character is PlayerCharacterController selectedWorkerController)
                 {
                     _buildingController.SetWorker(selectedWorkerController);
                     Show(_buildingController);
                 }
             };
 
-            List<WorkerController> workersControllers = _playerData.GetWorkers.FindAll(worker => worker.IsHaveTask() == false);
+            List<PlayerCharacterController> workersControllers = _playerData.GetCharacters.FindAll(worker => worker.IsHaveTask() == false);
             workersControllers = workersControllers.OrderByDescending(worker => worker.GetProfessionLevel(_buildingController.model.GetWorkerProfession)).ToList();
             _uiManager.CharacterPanel.Show(workersControllers, _buildingController.model.GetWorkerProfession);
             Close();

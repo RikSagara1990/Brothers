@@ -24,11 +24,9 @@ public static class GameModelManager
     {
         Debug.Log("Preloading all game models...");
 
-        PreloadModels<WorkerModel>(WorkerModel.PathToResources);
+        PreloadModels<CharacterModel>(CharacterModel.PathToResources);
         PreloadModels<BuildingModel>(BuildingModel.PathToResources);
         PreloadModels<ResourceSpawnModel>(ResourceSpawnModel.PathToResources);
-        PreloadModels<HeroModel>(HeroModel.PathToResources);
-        PreloadModels<WarriorModel>(WarriorModel.PathToResources);
         PreloadModels<LootModel>(LootModel.PathToResources);
         PreloadModels<QuestModel>(QuestModel.PathToResources);
         Debug.Log("All models preloaded successfully!");

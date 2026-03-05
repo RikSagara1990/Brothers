@@ -58,11 +58,11 @@ public class TaskManager : MonoBehaviour
 
     public ResourceTask CreateResourceTask(ResourceObject resource)
     {
-        WorkerController workerController = _playerData.GetFreeWorker();
+        PlayerCharacterController workerController = _playerData.GetFreeWorker();
         if (workerController == null)
         {
             FileLogger.Log($"You haven't free workers");
-            _uiManager.CharacterPanel.Show(_playerData.GetWorkers);
+            _uiManager.CharacterPanel.Show(_playerData.GetCharacters);
             return null;
         }
         Vector3 startPos = workerController.GetPosition();
@@ -93,7 +93,7 @@ public class TaskManager : MonoBehaviour
 
     public BuildTask CreateBuildingTask(BuildingController buildingController, int level)
     {
-        WorkerController workerController = _settlementController.GetBuildingController("ImprovementBuilding_Town").GetCurrentWorker;
+        PlayerCharacterController workerController = _settlementController.GetBuildingController("ImprovementBuilding_Town").GetCurrentWorker;
 
         if (workerController == null || workerController.IsHaveTask())
             workerController = _playerData.GetFreeWorker();
@@ -101,7 +101,7 @@ public class TaskManager : MonoBehaviour
         if (workerController == null)
         {
             FileLogger.Log($"You haven't free workers");
-            _uiManager.CharacterPanel.Show(_playerData.GetWorkers);
+            _uiManager.CharacterPanel.Show(_playerData.GetCharacters);
             return null;
         }
         Vector3 startPos = workerController.GetPosition();

@@ -37,7 +37,7 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
     private void UpdateCurrentProduction()
     {
         _currentProductCount = CalculateProduction(_buildingController.GetCurrentLevel);
-        WorkerController buildingWorker = _buildingController.GetCurrentWorker;
+        PlayerCharacterController buildingWorker = _buildingController.GetCurrentWorker;
         if(buildingWorker != null)
             _currentProductCount = (int)(_currentProductCount + (buildingWorker.GetProfessionLevel(_buildingModel.GetWorkerProfession) * GameSettings.ProfessionProductMultiply * _currentProductCount));
     }

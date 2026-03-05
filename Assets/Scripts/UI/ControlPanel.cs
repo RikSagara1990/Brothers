@@ -34,7 +34,7 @@ public class ControlPanel : MonoBehaviour
 
     private void Initialized()
     {
-        _charactersButton.SetOnClick(() => _uiManager.CharactersPanel.Show(_playerData.GetWorkers));
+        _charactersButton.SetOnClick(() => _uiManager.CharactersPanel.Show(_playerData.GetCharacters));
         _buildingButton.SetOnClick(() => _uiManager.BuilldingPanel.Show());
         _mapButton.SetOnClick(() => _cameraManager.ShowPosition(_settlementController.GetMainBuildingExitPos()));
     }

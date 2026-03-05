@@ -82,33 +82,14 @@ public class MainAnimControllerPool : MonoBehaviour
         item.gameObject.SetActive(false);
     }
 
-    public WorkerController CreateWorkerController(WorkerModel workerModel, CharacterAnimController characterAnimController = null)
+    public PlayerCharacterController CreateCharacterController(CharacterModel workerModel, CharacterAnimController characterAnimController = null)
     {
         if (characterAnimController == null)
             characterAnimController = GetFreeCharacterAnimController();
 
-        WorkerController worker = _container.Instantiate<WorkerController>(
+        PlayerCharacterController worker = _container.Instantiate<PlayerCharacterController>(
                new object[] { workerModel, characterAnimController });
 
         return worker;
-    }
-
-    public HeroController CreateHeroController(HeroModel heroModel, CharacterAnimController characterAnimController = null)
-    {
-        if (characterAnimController == null)
-            characterAnimController = GetFreeCharacterAnimController();
-
-        HeroController hero = _container.Instantiate<HeroController>(
-               new object[] { heroModel, characterAnimController });
-
-        return hero;
-    }
-
-    public WarriorController CreateWarriorController(WarriorModel warriorModel, int count)
-    {
-        WarriorController warrior = _container.Instantiate<WarriorController>(
-               new object[] { warriorModel, count });
-
-        return warrior;
     }
 }

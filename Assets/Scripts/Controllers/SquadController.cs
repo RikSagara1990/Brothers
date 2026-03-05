@@ -10,7 +10,7 @@ public class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
 {
     class WarriorValues
     {
-        public WarriorModel Model;
+        public CharacterModel Model;
         public int Count;
         public List<CharacterAnimController> CharacterAnimControllers;
     }
@@ -346,7 +346,7 @@ public class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
             if (hero != null)
             {
                 _maxHealth += hero.GetHp;
-                _maxSquadWarriorCount += hero.SquadCount;
+                _maxSquadWarriorCount += 100;
             }
         }
         foreach (List<KeyValuePair<WarriorModel, int>> warriorsList in slotsWarriors)

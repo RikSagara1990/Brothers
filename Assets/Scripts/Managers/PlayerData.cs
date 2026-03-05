@@ -2,22 +2,23 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
 public class PlayerData : MonoBehaviour
 {
     public event Action<ResourcesEnum, int> AddResourcesEvent, RemoveResourcesEvent;
     public event Action<SquadController> UpdateSquadEvent;
-    public List<WorkerController> GetWorkers => _workers;
+    public List<PlayerCharacterController> GetCharacters => _uidCharacterPairs.Values.ToList();
     public int GetWarriorFreeSlots => _settlementController.towmComponent.GetMaxWarriorCount - GetAllWarriorCount();
     public List<PlayerSquadController> Squads = new();
     public bool IsInitialized() => _isInizialized;
 
     private Dictionary<ResourcesEnum, int> _currentResources = new();
-    private List<WorkerController> _workers = new();
-    private Dictionary<string, HeroController> _uidHeroPairs = new();
-    private Dictionary<CharacterModel, int> _warriorsCountPairs = new();
-    private HashSet<CharacterModel> _characterModels = new();
+    // private List<WorkerController> _workers = new();
+    // private Dictionary<string, HeroController> _uidHeroPairs = new();
+    //private HashSet<CharacterModel> _characterModels = new();
+    private Dictionary<string, PlayerCharacterController> _uidCharacterPairs = new();
     private bool _isInizialized;
     private MainAnimControllerPool _mainCharacterPool;
     private SettlementController _settlementController;
@@ -38,18 +39,18 @@ public class PlayerData : MonoBehaviour
     public IEnumerator GetDefaultCharacter()
     {
         yield return new WaitWhile(() => !_settlementController.IsInitialized());
-        HeroModel defaultHero = GameModelManager.GetModel<HeroModel>("CommonHero1");
-        AddHero(defaultHero, false);
-        WorkerModel workerModel = GameModelManager.GetModel<WorkerModel>("WorkerCommon1");
-        AddWorker(workerModel);
-        workerModel = GameModelManager.GetModel<WorkerModel>("WorkerCommon2");
-        AddWorker(workerModel);
-        workerModel = GameModelManager.GetModel<WorkerModel>("WorkerCommon3");
-        AddWorker(workerModel);
-        workerModel = GameModelManager.GetModel<WorkerModel>("WorkerCommon4");
-        AddWorker(workerModel);
-        workerModel = GameModelManager.GetModel<WorkerModel>("WorkerCommon5");
-        AddWorker(workerModel);
+        CharacterModel defaultHero = GameModelManager.GetModel<CharacterModel>("CommonHero1");
+        AddCharacter(defaultHero);
+        CharacterModel workerModel = GameModelManager.GetModel<CharacterModel>("WorkerCommon1");
+        AddCharacter(workerModel);
+        workerModel = GameModelManager.GetModel<CharacterModel>("WorkerCommon2");
+        AddCharacter(workerModel);
+        workerModel = GameModelManager.GetModel<CharacterModel>("WorkerCommon3");
+        AddCharacter(workerModel);
+        workerModel = GameModelManager.GetModel<CharacterModel>("WorkerCommon4");
+        AddCharacter(workerModel);
+        workerModel = GameModelManager.GetModel<CharacterModel>("WorkerCommon5");
+        AddCharacter(workerModel);
         AddResources(ResourcesEnum.copper, 5000);
         AddResources(ResourcesEnum.food, 5000);
         AddResources(ResourcesEnum.gold, 5000);
@@ -126,151 +127,81 @@ public class PlayerData : MonoBehaviour
         return 0;
     }
 
-    private void AddWorker(WorkerModel workerModel)
+    private void AddCharacter(CharacterModel characterModel)
     {
-        WorkerController workerController = _mainCharacterPool.CreateWorkerController(workerModel);
-        _workers.Add(workerController);
-        _characterModels.Add(workerModel);
-        CharacterAnimController characterAnimController = workerController.EnableView();
+        if (_uidCharacterPairs.ContainsKey(characterModel.UID))
+        {
+            FileLogger.LogError($"PlayerData already have character with uid {characterModel.UID}");
+            return;
+        }
+
+        PlayerCharacterController characterController = _mainCharacterPool.CreateCharacterController(characterModel);
+        _uidCharacterPairs.Add(characterController.CharacterModel.UID, characterController);
+        CharacterAnimController characterAnimController = characterController.EnableView();
         characterAnimController.TeleportToPosition(_settlementController.GetRandomPositionInBounds());
 
-        _settlementController.SetCharacterAsSettlement(workerController);
+        _settlementController.SetCharacterAsSettlement(characterController);
     }
 
-    public void AddWorker(WorkerController workerController)
+    public void AddCharacter(PlayerCharacterController playerCharacterController)
     {
-        _workers.Add(workerController);
-        _characterModels.Add(workerController.CharacterModel);
-        _settlementController.SetCharacterAsSettlement(workerController);
-        //todo add showing panel
-    }
-
-    private void AddHero(HeroModel heroModel, bool silent = false)
-    {
-        HeroController heroController;
-        if (_uidHeroPairs.ContainsKey(heroModel.UID))
+        if (_uidCharacterPairs.ContainsKey(playerCharacterController.CharacterModel.UID))
         {
-            heroController = _uidHeroPairs[heroModel.UID];
+            FileLogger.LogError($"PlayerData already have character with uid {playerCharacterController.CharacterModel.UID}");
+            playerCharacterController.DisableView();
+            return;
         }
-        else
-        {
-            heroController = _mainCharacterPool.CreateHeroController(heroModel);
-            _characterModels.Add(heroModel);
-            _uidHeroPairs.Add(heroModel.UID, heroController);
-        }
-
-        heroController.EnableView().TeleportToPosition(_settlementController.GetRandomPositionInBounds());
-        _settlementController.SetCharacterAsSettlement(heroController, silent);
+        
+        _uidCharacterPairs.Add(playerCharacterController.CharacterModel.UID, playerCharacterController);
+        _settlementController.SetCharacterAsSettlement(playerCharacterController);
     }
 
     public List<HeroController> GetHeroes(bool onlyFree)
     {
-        List<HeroController> heroes = _uidHeroPairs.Values.ToList().OrderBy(w => w.Level)
-          .ToList();
-
-        if (onlyFree)
-        {
-            for (int i = 0; i < heroes.Count; i++)
-                if (heroes[i].squadController != null)
-                {
-                    heroes.RemoveAt(i);
-                    i--;
-                }
-        }
-        return heroes;
+        return null;
     }
 
     public bool IsHaveCharacterModel(CharacterModel characterModel)
     {
-        return _characterModels.Contains(characterModel);
+        return _uidCharacterPairs.ContainsKey(characterModel.UID);
     }
 
-    public WorkerController GetFreeWorker(Profession profession = Profession.None)
+    public PlayerCharacterController GetFreeWorker(Profession profession = Profession.None)
     {
-        foreach (WorkerController worker in _workers)
+        foreach (PlayerCharacterController characterController in _uidCharacterPairs.Values)
         {
-            if (worker.IsFree)
-                return worker;
+            if (characterController.IsFree)
+                return characterController;
         }
         return null;
     }
 
     public void AddWarriors(WarriorModel warriorModel, int count, MilitaryYardComponent militaryYard = null)
     {
-        WarriorController warriorController = _mainCharacterPool.CreateWarriorController(warriorModel, count);
-        if (_warriorsCountPairs.ContainsKey(warriorModel))
-            _warriorsCountPairs[warriorModel] += count;
-        else
-            _warriorsCountPairs.Add(warriorModel, warriorController.Count);
-
-        if (militaryYard)
-        {
-            warriorController.EnableView().TeleportToPosition(militaryYard.GetBuildingController.GetExitPosition);
-            _settlementController.SetCharacterAsSettlement(warriorController, false);
-        }
-        else
-        {
-            _settlementController.SetCharacterAsSettlement(warriorController, true);
-        }
     }
 
     public int GetCountFreeWarrior(CharacterModel characterModel)
     {
-        if (_warriorsCountPairs.ContainsKey(characterModel))
-            return _warriorsCountPairs[characterModel];
-
         return 0;
     }
 
     public int GetCountFreeWarriors()
     {
-        int count = 0;
-        foreach (int warriorCount in _warriorsCountPairs.Values)
-        {
-            count += warriorCount;
-        }
-
-        return count;
+        return 0;
     }
 
     public int GetAllWarriorCount()
     {
-        int count = GetCountFreeWarriors();
-
-        foreach (SquadController squadController in Squads)
-        {
-            foreach (List<KeyValuePair<WarriorModel, int>> listKeyValuePairs in squadController.slotsWarriors)
-                foreach (KeyValuePair<WarriorModel, int> keyValuePairs in listKeyValuePairs)
-                    count += keyValuePairs.Value;
-        }
-
-        return count;
+        return 0;
     }
 
     public List<KeyValuePair<WarriorModel, int>> GetWarriors()
     {
-        List<KeyValuePair<WarriorModel, int>> warriors = new();
-        foreach (KeyValuePair<CharacterModel, int> warriorCountPair in _warriorsCountPairs)
-        {
-            if (warriorCountPair.Key is WarriorModel warriorModel)
-                warriors.Add(new(warriorModel, warriorCountPair.Value));
-        }
-
-        warriors = warriors.OrderBy(w => w.Key.GetTypeBySquadTurn())
-                  .ThenBy(w => w.Key.Rang)
-                  .ToList();
-
-        return warriors;
+        return null;
     }
 
     public void RemoveWarrior(WarriorModel model, int count)
     {
-        if (!_warriorsCountPairs.ContainsKey(model))
-            return;
-
-        _warriorsCountPairs[model] -= count;
-        if (_warriorsCountPairs[model] < 1)
-            _warriorsCountPairs.Remove(model);
     }
 
     public PlayerSquadController GetFreeSquad()

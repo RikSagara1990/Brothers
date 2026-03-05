@@ -6,6 +6,7 @@ using Zenject;
 public class CharacterBaseController : IUidObject, IAnimControllerRunner
 {
     [SerializeField] protected CharacterAnimController _characterAnimController;
+    [SerializeField] private int _level = 1;
     public TypeBySquadTurn TypeBySquadTurn => _model.GetTypeBySquadTurn();
     public CharacterModel CharacterModel => _model;
     public string UID => CharacterModel.UID;
@@ -21,7 +22,6 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
     protected GameSettings _gameSettings;
     protected CharacterModel _model;
     private int _attack, _def, _hp;
-    private int _level = 1;
 
 
     [Inject]
@@ -33,7 +33,7 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
         ManagerTerrainGrid managerTerrainGrid,
         GameSettings gameSettings)
     {
-        if (!model)
+        if (model == null)
         {
             FileLogger.LogError($"Can't Initialize characterController because missing model");
             return;

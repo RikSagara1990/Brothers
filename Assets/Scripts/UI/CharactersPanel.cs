@@ -47,12 +47,12 @@ public class CharactersPanel : MonoBehaviour
         _settlementController = settlementController;
     }
 
-    public void Show(List<WorkerController> workersControllers, Profession showProfession = Profession.None)
+    public void Show(List<PlayerCharacterController> characters, Profession showProfession = Profession.None)
     {
         _uiManager.SetOpenedPanel(transform);
         gameObject.SetActive(true);
 
-        List<CharacterPanelNew> characterButtons = Extensions.AdjustObjectCount(_characterButtons, workersControllers.Count + 4, _container);
+        List<CharacterPanelNew> characterButtons = Extensions.AdjustObjectCount(_characterButtons, characters.Count + 4, _container);
         for (int i = 0; i < characterButtons.Count; i++)
         {
             CharacterPanelNew characterButton = characterButtons[i];
@@ -69,7 +69,7 @@ public class CharactersPanel : MonoBehaviour
                 continue;
             }
 
-            WorkerController workerController = workersControllers[i - 2];
+            PlayerCharacterController workerController = characters[i - 2];
             characterButton.Initialize(workerController, null);
         }
         _characterButtonsLayoutGroup.CalculateLayoutInputHorizontal();
@@ -82,7 +82,7 @@ public class CharactersPanel : MonoBehaviour
         _characterScrollRect.onValueChanged.AddListener(GetMiddleCharacterButton);
         GetMiddleCharacterButton();
 
-        if (workersControllers.Count < 2)
+        if (characters.Count < 2)
         {
             _arrowLeftButton.gameObject.SetActive(false);
             _arrowRightButton.gameObject.SetActive(false);
@@ -106,7 +106,7 @@ public class CharactersPanel : MonoBehaviour
 
         foreach (CharacterPanelNew button in _characterButtons)
         {
-            if (button.CharacterBaseController == null)
+            if (button.CharacterController == null)
                 continue;
 
             if (button.transform.position.x < _leftFackeCharacterButtons.transform.position.x ||
@@ -177,15 +177,15 @@ public class CharactersPanel : MonoBehaviour
     private void SetFakeCharacterButton(bool leftFake, int indexTargetCharacter)
     {
         CharacterPanelNew targetFakeButton = leftFake ? _leftFackeCharacterButtons : _rightFackeCharacterButtons;
-        if (indexTargetCharacter < 0 || indexTargetCharacter >= _characterButtons.Count || _characterButtons[indexTargetCharacter].CharacterBaseController == null)
+        if (indexTargetCharacter < 0 || indexTargetCharacter >= _characterButtons.Count || _characterButtons[indexTargetCharacter].CharacterController == null)
         {
             if (targetFakeButton.IsActive)
                 targetFakeButton.Initialize(null, null);
             return;
         }
 
-        CharacterBaseController targetCharacter = _characterButtons[indexTargetCharacter].CharacterBaseController;
-        if (targetFakeButton.CharacterBaseController != targetCharacter)
+        PlayerCharacterController targetCharacter = _characterButtons[indexTargetCharacter].CharacterController;
+        if (targetFakeButton.CharacterController != targetCharacter)
             targetFakeButton.Initialize(targetCharacter, null);
         if (!targetFakeButton.IsActive)
             targetFakeButton.Show();
@@ -199,7 +199,7 @@ public class CharactersPanel : MonoBehaviour
             return;
 
         CharacterPanelNew nextButton = _characterButtons[nextIndex];
-        if (nextButton.CharacterBaseController == null)
+        if (nextButton.CharacterController == null)
             return;
 
         ChooseCharacterButton(nextButton);
@@ -213,26 +213,16 @@ public class CharactersPanel : MonoBehaviour
 
     private void UpdateDiscription()
     {
-        CharacterBaseController character = _selectedButton.CharacterBaseController;
+        PlayerCharacterController character = _selectedButton.CharacterController;
         if (character == null)
             return;
 
-        if (character is WorkerController workerController)
-        {
-            _currentAction.SetUid(workerController.IsFree ? workerController.GetCurrentTaskUid() : "");
-            SetProfessions(workerController);
-            _battleStats[0].Text.transform.parent.parent.gameObject.SetActive(false);
-        }
-        else
-        {
-            _currentAction.SetUid("");
-            _professions[0].transform.parent.gameObject.SetActive(false);
-            if (character is HeroController heroController)
-                ShowBattleStats(heroController);
-        }
+        _currentAction.SetUid(character.IsFree ? character.GetCurrentTaskUid() : "");
+        SetProfessions(character);
+        ShowBattleStats(character);
     }
 
-    private void SetProfessions(WorkerController workerController = null, Profession showProfession = Profession.None)
+    private void SetProfessions(PlayerCharacterController workerController = null, Profession showProfession = Profession.None)
     {
         int indexSetedSlidder = 0;
         _professions[0].transform.parent.gameObject.SetActive(true);
@@ -254,7 +244,7 @@ public class CharactersPanel : MonoBehaviour
         }
     }
 
-    private void ShowBattleStats(HeroController heroController)
+    private void ShowBattleStats(PlayerCharacterController character)
     {
         _battleStats[0].Text.transform.parent.parent.gameObject.SetActive(true);
         foreach (ImageWithText item in _battleStats)
@@ -262,19 +252,19 @@ public class CharactersPanel : MonoBehaviour
             switch (item.Text.transform.parent.name)
             {
                 case "Atk":
-                    item.Text.text = heroController.GetAttack.ToString();
+                    item.Text.text = character.GetAttack.ToString();
                     break;
                 case "Def":
-                    item.Text.text = heroController.GetDef.ToString();
+                    item.Text.text = character.GetDef.ToString();
                     break;
                 case "Hp":
-                    item.Text.text = heroController.GetHp.ToString();
+                    item.Text.text = character.GetHp.ToString();
                     break;
                 case "Weight":
-                    item.Text.text = heroController.GetWeight.ToString();
+                    item.Text.text = "0";
                     break;
                 case "SquadCount":
-                    item.Text.text = heroController.SquadCount.ToString();
+                    item.Text.text = "0";
                     break;
             }
         }

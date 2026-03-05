@@ -26,7 +26,7 @@ public class CharacterModel : ScriptableObject, IUidObject
     public int GetBaseHp => _baseHp;
     public int GetBaseWeight => 0;
     public CharacterClass GetClass => _class;
-    public int GetProfessionLevel(Profession profession) => _professions.ContainsKey(profession) ? _professions[profession] : 0;
+    public int GetProfessionLevel(Profession profession) => _professions != null && _professions.ContainsKey(profession) ? _professions[profession] : 0;
     public string UID => _uid;
     public Sprite GetIcon => _icon;
     public string GetUidName => _uidName;
@@ -61,7 +61,10 @@ public class CharacterModel : ScriptableObject, IUidObject
                 {
                     if (profession == Profession.None)
                         continue;
-                    characterModel._professions.Add(profession, (int)row[profession.ToString()]);
+
+                    int value = (int)row[profession.ToString()];
+                    if(value > 0)
+                    characterModel._professions.Add(profession, value);
                 }
 
                 EditorUtility.SetDirty(characterModel);
