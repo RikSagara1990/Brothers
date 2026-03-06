@@ -71,7 +71,7 @@ public class PlayerCharacterController : CharacterBaseController, ITaskRunner
         if (buildingController.GetCurrentWorker != this)
             buildingController.SetWorker(this);
 
-        List<Vector3> pathPoints = _managerTerrainGrid.GetPathOnVectors(_characterAnimController.transform.position, buildingController.GetExitPosition, true);
+        List<Vector3> pathPoints = _managerTerrainGrid.GetPathOnVectors(base.CharacterAnimController.transform.position, buildingController.GetExitPosition, true);
         CharacterAnimController characterAnimController = EnableView();
         characterAnimController.SetPath(pathPoints, false, ()=>DisableView());
     }
@@ -79,13 +79,13 @@ public class PlayerCharacterController : CharacterBaseController, ITaskRunner
     #region ITaskRunner
     public void SetAction(ActionType actionType)
     {
-        if (_characterAnimController.GetCurrentAnimation != actionType)
-            _characterAnimController.SetAction(actionType);
+        if (CharacterAnimController.GetCurrentAnimation != actionType)
+            CharacterAnimController.SetAction(actionType);
     }
 
     public void LookTo(Vector3 direction)
     {
-        _characterAnimController.LookTo(direction);
+        CharacterAnimController.LookTo(direction);
     }
     public void SetPositionWithRotation(Vector3 vector3)
     {
@@ -95,7 +95,7 @@ public class PlayerCharacterController : CharacterBaseController, ITaskRunner
             Vector3 direction = (vector3 - viewTr.position).normalized;
             LookTo(direction);
         }
-        _characterAnimController.TeleportToPosition(vector3, false);
+        CharacterAnimController.TeleportToPosition(vector3, false);
     }
 
     public bool IsLookToVector(Vector3 vector3)
@@ -110,7 +110,7 @@ public class PlayerCharacterController : CharacterBaseController, ITaskRunner
 
     public override Vector3 GetPosition()
     {
-        if (_currentBuilding && (_characterAnimController == null || !_characterAnimController.gameObject.activeSelf))
+        if (_currentBuilding && (CharacterAnimController == null || !CharacterAnimController.gameObject.activeSelf))
             return _currentBuilding.GetExitPosition;
 
         return base.GetPosition();

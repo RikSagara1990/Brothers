@@ -4,7 +4,7 @@ using Zenject;
 
 public class EnemySquadControllerer : SquadController
 {
-    [SerializeField] private List<SlotValue> slotsValue = new(3);
+    [SerializeField] private List<CharacterValue> slotsValue = new();
     private GameSettings _gameSettings;
     private ManagerTerrainGrid _managerTerrainGrid;
 
@@ -16,7 +16,7 @@ public class EnemySquadControllerer : SquadController
 
     }
 
-    public override void OnEnable()
+    public void OnEnable()
     {
         transform.position = _managerTerrainGrid.Vector3ToTerrainPos(transform.position);
 
@@ -27,35 +27,18 @@ public class EnemySquadControllerer : SquadController
             return;
         }
 
-        List<CharacterBaseController> heroes = new(3);
-        List<List<KeyValuePair<WarriorModel, int>>> warriors = new(3);
-        for (int i = 0; i < 3; i++)
-        {
-            warriors.Add(new List<KeyValuePair<WarriorModel, int>>());
-            heroes.Add(null);
-        }
-
+        Dictionary<int, CharacterBaseController> slotsCharactersPair = new();
         for (int i = 0; i < slotsValue.Count; i++)
         {
-            if (slotsValue[i].heroValue.Model != null && slotsValue[i].heroValue.Level != 0)
+            if (slotsValue[i].Model != null && slotsValue[i].Level != 0)
             {
-                CharacterBaseController heroController = _mainAnimControllerPool.CreateCharacterController(slotsValue[i].heroValue.Model);
-                heroes[i] = heroController;
-            }
-
-            warriors[i] = new();
-            for (int x = 0; x < slotsValue[i].warriorValues.Count; x++)
-            {
-                foreach (WarriorValue warriorValue in slotsValue[i].warriorValues)
-                {
-                    KeyValuePair<WarriorModel, int> warriorCountPair = new(warriorValue.WarriorModel, warriorValue.Count);
-                    warriors[i].Add(warriorCountPair);
-                }
+                CharacterBaseController heroController = _mainAnimControllerPool.CreateCharacterController(slotsValue[i].Model);
+                slotsCharactersPair.Add(i, heroController);
             }
         }
 
-        // Create(heroes, warriors);
-        // base.OnEnable();
+        Create(slotsCharactersPair);
+        ShowView();
     }
 
     public override List<SelectablePanelButtonData> GetSelectableButtonData()

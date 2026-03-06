@@ -5,8 +5,8 @@ using Zenject;
 
 public class CharacterBaseController : IUidObject, IAnimControllerRunner
 {
-    [SerializeField] protected CharacterAnimController _characterAnimController;
     [SerializeField] private int _level = 1;
+    public CharacterAnimController CharacterAnimController;
     public TypeBySquadTurn TypeBySquadTurn => _model.GetTypeBySquadTurn();
     public CharacterModel CharacterModel => _model;
     public string UID => CharacterModel.UID;
@@ -47,8 +47,8 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
         UpdateStats();
         if (characterAnimController != null)
         {
-            _characterAnimController = characterAnimController;
-            _characterAnimController.Initialize(model, this);
+            this.CharacterAnimController = characterAnimController;
+            this.CharacterAnimController.Initialize(model, this);
         }
 
         EnableView();
@@ -59,23 +59,25 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
         _attack = _gameSettings.GetHeroAttackStat(_model, Level);
         _def = _gameSettings.GetHeroDefStat(_model, Level);
         _hp = _gameSettings.GetHeroHpStat(_model, Level);
+        if (squadController)
+            squadController.UpdateStats();
     }
 
     public virtual CharacterAnimController EnableView()
     {
-        if (_characterAnimController != null)
-            return _characterAnimController;
+        if (CharacterAnimController != null)
+            return CharacterAnimController;
 
         if (_mainAnimControllerPool == null)
             return null;
 
-        _characterAnimController = _mainAnimControllerPool.GetCharacterAnimController(CharacterModel, this);
-        return _characterAnimController;
+        CharacterAnimController = _mainAnimControllerPool.GetCharacterAnimController(CharacterModel, this);
+        return CharacterAnimController;
     }
 
     public void DisableView()
     {
-        _characterAnimController.Disable();
+        CharacterAnimController.Disable();
     }
 
     public void SetSettlement(SettlementController settlementController)
@@ -86,8 +88,8 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
 
     public virtual Vector3 GetPosition()
     {
-        if (_characterAnimController != null)
-            return _characterAnimController.transform.position;
+        if (CharacterAnimController != null)
+            return CharacterAnimController.transform.position;
 
         return _settlementController.GetMainBuildingExitPos();
     }
@@ -105,10 +107,11 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
     #region IAnimControllerRunner
     public void ClearAnimController(CharacterAnimController characterAnimController)
     {
-        if (_characterAnimController != characterAnimController)
+        if (this.CharacterAnimController != characterAnimController)
             return;
 
-        _characterAnimController = null;
+        this.CharacterAnimController = null;
     }
+
     #endregion IAnimControllerRunner
 }

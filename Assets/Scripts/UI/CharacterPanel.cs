@@ -324,8 +324,8 @@ public class CharacterPanel : MonoBehaviour
     private void ShowSquad(SquadController squadController)
     {
         _currentSquadController = squadController;
-        SetHeroes(squadController.heroes);
-        SetWarriors(squadController.slotsWarriors);
+        // SetHeroes(squadController.heroes);
+        // SetWarriors(squadController._slotsCharacters);
     }
 
     private void SetHeroes(List<HeroController> heroes)

@@ -1,43 +1,26 @@
 using System;
 using System.Collections.Generic;
 using GoldenBoy.Extension;
-using GoldenBoy.FileLogger;
-using Unity.Mathematics;
 using UnityEngine;
 using Zenject;
 
-public class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
+public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
 {
-    class WarriorValues
-    {
-        public CharacterModel Model;
-        public int Count;
-        public List<CharacterAnimController> CharacterAnimControllers;
-    }
     public event Action ChangeHealthEvent;
     public event Action StartBattleEvent;
     public event Action FinishBattleEvent;
-    public int MaxSquadWarriorCount => _maxSquadWarriorCount;
-    public int CurrentSquadWarriorCount => _currentSquadWarriorCount;
     [SerializeField] protected Transform _panelPosition;
     [SerializeField] protected Transform _selectedPosition;
-
-    public List<HeroController> heroes = new();
-    public List<List<KeyValuePair<WarriorModel, int>>> slotsWarriors = new();
+    public Dictionary<int, CharacterBaseController> SlotsCharacters = new();
     public bool IsActive => _active;
-    public bool IsEmpty => heroes.Count == 0 && slotsWarriors.Count == 0;
+    public bool IsEmpty => SlotsCharacters.Count == 0 && Health < 0;
     public int MaxHealth => _maxHealth;
     public int Health => _currentHealth;
 
+    private Dictionary<CharacterAnimController, Vector3> _controllerSquadPosPairs = new();
     private int _maxHealth;
     private int _currentHealth;
-    private int _maxSquadWarriorCount = 0, _currentSquadWarriorCount = 0;
     private bool _isInBattle = false;
-    private List<Dictionary<WarriorModel, WarriorValues>> _currentWarriorsCount = new(3);
-    private Dictionary<WarriorModel, int> _currentWoundedWarriors = new();
-    private Dictionary<CharacterAnimController, Vector3> _controllerSquadPosPairs = new();
-    private Dictionary<int, List<CharacterAnimController>> _slotIndexAnimControllersPairs = new();
-    private int _warriorCountForOneCharacterAC;
     private Vector3 _previousPosition;
     protected bool _active;
     protected bool _isInitialized;
@@ -58,9 +41,7 @@ public class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
         if (positionTr)
             transform.position = positionTr.position;
 
-        _slotIndexAnimControllersPairs = new();
-        SetHeroViews();
-        SetWarriorViews(slotsWarriors);
+        SetCharacterViews();
         gameObject.SetActive(true);
         _active = true;
         _uiManager.ObjectPanelPool.AddPanelObject(this);
@@ -122,20 +103,10 @@ public class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
     public string GetUID()
     {
         string uids = "";
-        foreach (HeroController hero in heroes)
+        foreach (KeyValuePair<int, CharacterBaseController> slotCharacter in SlotsCharacters)
         {
-            if (hero == null)
-                continue;
 
-            uids += $"{heroes.IndexOf(hero)}:{hero.UID},";
-        }
-        for (int i = 0; i < slotsWarriors.Count; i++)
-        {
-            if (slotsWarriors[i] == null)
-                continue;
-            uids += $"slot{i}:";
-            foreach (KeyValuePair<WarriorModel, int> keyValuePair in slotsWarriors[i])
-                uids += $"{keyValuePair.Key.UID} : {keyValuePair.Value},";
+            uids += $"{slotCharacter.Key}:{slotCharacter.Value.UID},";
         }
         return uids;
     }
@@ -255,32 +226,11 @@ public class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
     public List<Sprite> GetSquadIcon()
     {
         List<Sprite> icons = new(3);
-        bool isHaveHero = false;
-        for (int i = 0; i < heroes.Count; i++)
+        foreach (KeyValuePair<int, CharacterBaseController> slotCharacter in SlotsCharacters)
         {
-            if (heroes[i] == null)
-            {
-                icons.Add(null);
-            }
-
-            else
-            {
-                isHaveHero = true;
-                icons.Add(heroes[i].CharacterModel.GetIcon);
-            }
-        }
-
-        if (isHaveHero)
-            return icons;
-
-        int iconIndex = 0;
-        foreach (List<KeyValuePair<WarriorModel, int>> warriors in slotsWarriors)
-        {
-            if (warriors.Count > 1)
-            {
-                icons[iconIndex] = warriors[0].Key.GetIcon;
-                iconIndex++;
-            }
+            icons.Add(slotCharacter.Value.CharacterModel.GetIcon);
+            if (icons.Count > 2)
+                return icons;
         }
 
         return icons;
@@ -288,7 +238,7 @@ public class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
 
     public Vector3 GetHealthPanelPosition()
     {
-        return _selectedPosition.position - transform.forward * (GameSettings.SquadLineXDistance + 3f) * _slotIndexAnimControllersPairs.Count;
+        return _selectedPosition.position - transform.forward * (GameSettings.SquadLineXDistance + 3f) * _controllerSquadPosPairs.Count;
     }
 
     public float GetHealthPercent()
@@ -305,140 +255,61 @@ public class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
 
     #endregion ISquadPanel
 
-    public virtual void OnEnable()
+    // public virtual void OnEnable()
+    // {
+    //     if (_slotsCharacters == null || _slotsCharacters.Count == 0)
+    //     {
+    //         gameObject.SetActive(false);
+    //         FileLogger.LogError($"Can't Initialize SquadController on {this} because missing Characters", gameObject);
+    //         return;
+    //     }
+
+    //     if (!_isInitialized)
+    //         Create(_slotsCharacters);
+
+    //     ShowView();
+    // }
+
+    public virtual void Create(Dictionary<int, CharacterBaseController> slotsCharactersPair)
     {
-        if (heroes == null || heroes.Count == 0 && slotsWarriors == null || slotsWarriors.Count == 0)
-        {
-            gameObject.SetActive(false);
-            FileLogger.LogError($"Can't Initialize SquadController on {this} because missing Heroes and Warriors");
-            return;
-        }
+        foreach (CharacterBaseController characterBaseController in slotsCharactersPair.Values)
+            characterBaseController.squadController = this;
 
-        if (!_isInitialized)
-            Create(heroes, slotsWarriors);
-
-        ShowView();
-    }
-
-    public virtual void Create(List<HeroController> heroes, List<List<KeyValuePair<WarriorModel, int>>> warriors = null)
-    {
-        foreach (HeroController hero in heroes)
-        {
-            if (hero == null)
-                continue;
-            hero.squadController = this;
-        }
-
-        this.heroes = heroes;
-        this.slotsWarriors = warriors;
+        this.SlotsCharacters = slotsCharactersPair;
 
         UpdateStats();
         _isInitialized = true;
     }
 
-    private void UpdateStats()
+    public void UpdateStats()
     {
         _maxHealth = 0;
-        _maxSquadWarriorCount = 0;
-        _currentSquadWarriorCount = 0;
-        foreach (HeroController hero in heroes)
+        foreach (CharacterBaseController character in SlotsCharacters.Values)
         {
-            if (hero != null)
-            {
-                _maxHealth += hero.GetHp;
-                _maxSquadWarriorCount += 100;
-            }
+            _maxHealth += character.GetHp;
         }
-        foreach (List<KeyValuePair<WarriorModel, int>> warriorsList in slotsWarriors)
-        {
-            foreach (KeyValuePair<WarriorModel, int> warriorCount in warriorsList)
-            {
-                _maxHealth += warriorCount.Key.GetBaseHp * warriorCount.Value;
-                _currentSquadWarriorCount += warriorCount.Value;
-            }
-        }
+
         _currentHealth = _maxHealth;
     }
 
-    private void CalculateWarriorCountForOneController()
+    private void SetCharacterViews()
     {
-        _warriorCountForOneCharacterAC = _maxSquadWarriorCount / slotsWarriors.Count / GameSettings.SquadWarriorViewCountForSlot;
-    }
+        HideView();
 
-    private void SetWarriorViews(List<List<KeyValuePair<WarriorModel, int>>> warriors)
-    {
-        CalculateWarriorCountForOneController();
-
-        _currentWarriorsCount.Clear();
-        for (int i = 0; i < warriors.Count; i++)
+        float charXStartPos = -1 * GameSettings.SquadLineXDistance;
+        for (int y = 0; y < 2; y++)
         {
-            List<KeyValuePair<WarriorModel, int>> warriorViewCounts = GameSettings.CalculateWarriorViewCount(warriors[i], _warriorCountForOneCharacterAC);
-            Dictionary<WarriorModel, int> warriorViewCountDict = new();
-            int warriorsCount = 0;
-            foreach (KeyValuePair<WarriorModel, int> warriorViewCount in warriorViewCounts)
+            for (int x = 0; x < 3; x++)
             {
-                warriorViewCountDict.Add(warriorViewCount.Key, warriorViewCount.Value);
-                warriorsCount += warriorViewCount.Value;
-            }
-
-            bool isEven = warriorsCount % 2 == 0;
-            float xStartPos = isEven ? GameSettings.SquadLineXDistance / 2 : 0;
-            xStartPos = xStartPos - (math.floor(warriorsCount / 2) * GameSettings.SquadLineXDistance);
-            float zStartPos = 0 - (i + 1) * GameSettings.SquadLineZDistance; //+ 1 - because heroes is first 
-
-            _currentWarriorsCount.Add(new());
-            int activeViewCount = 0;
-            foreach (KeyValuePair<WarriorModel, int> keyValuePair in warriors[i])
-            {
-                WarriorValues warriorValues = new() { Model = keyValuePair.Key, Count = keyValuePair.Value, CharacterAnimControllers = new() };
-
-                if (warriorViewCountDict.ContainsKey(keyValuePair.Key))
+                if (SlotsCharacters.ContainsKey(x + y))
                 {
-                    for (int x = 0; x < warriorViewCountDict[keyValuePair.Key]; x++)
-                    {
-                        CharacterAnimController characterAnimController = _mainAnimControllerPool.GetCharacterAnimController(keyValuePair.Key);
-                        warriorValues.CharacterAnimControllers.Add(characterAnimController);
-                        Vector3 squadPosition = new Vector3(xStartPos + (activeViewCount * GameSettings.SquadLineXDistance), 0, zStartPos);
-                        _controllerSquadPosPairs.Add(characterAnimController, squadPosition);
-                        if (_slotIndexAnimControllersPairs.ContainsKey(i))
-                            _slotIndexAnimControllersPairs[i].Add(characterAnimController);
-                        else
-                            _slotIndexAnimControllersPairs.Add(i, new() { characterAnimController });
-                        characterAnimController.transform.position = transform.TransformPoint(squadPosition);
-                        activeViewCount++;
-                    }
+                    CharacterBaseController character = SlotsCharacters[x + y];
+                    Vector3 pos = new Vector3(charXStartPos + x * GameSettings.SquadLineXDistance, 0, y * -1 * GameSettings.SquadLineZDistance);
+                    CharacterAnimController animController = character.EnableView();
+                    _controllerSquadPosPairs.Add(animController, pos);
+                    animController.StopMoving();
                 }
-                _currentWarriorsCount[i].Add(keyValuePair.Key, warriorValues);
             }
-        }
-    }
-
-    private void SetHeroViews()
-    {
-        int heroCount = 0;
-        foreach (HeroController hero in heroes)
-        {
-            if (hero != null)
-                heroCount++;
-        }
-
-        float heroesXStartPos = 0 - (math.floor(heroCount / 2) * GameSettings.SquadLineXDistance);
-
-        for (int i = 0; i < GameSettings.SquadHeroCount && i < heroes.Count; i++)
-        {
-            if (heroes[i] == null)
-                return;
-
-            CharacterAnimController animController = heroes[i].EnableView();
-            Vector3 pos = new Vector3(heroesXStartPos + i * GameSettings.SquadLineXDistance, 0, 0);
-            _controllerSquadPosPairs.Add(animController, pos);
-            // animController.transform.position = transform.position + transform.rotation * pos;
-            animController.StopMoving();
-
-            if (_slotIndexAnimControllersPairs.ContainsKey(i))
-                _slotIndexAnimControllersPairs[i].Add(animController);
-            else
-                _slotIndexAnimControllersPairs.Add(i, new() { animController });
         }
     }
 
@@ -462,11 +333,11 @@ public class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
 
     public void SetAction(ActionType actionType, int slotIndex)
     {
-        if (!_slotIndexAnimControllersPairs.ContainsKey(slotIndex))
+        if (!SlotsCharacters.ContainsKey(slotIndex))
             return;
 
-        foreach (CharacterAnimController characterAnimController in _slotIndexAnimControllersPairs[slotIndex])
-            StartCoroutine(Extensions.InvokeWithTime(() => characterAnimController.SetAction(actionType), UnityEngine.Random.Range(0, 0.6f)));
+        CharacterAnimController animController = SlotsCharacters[slotIndex].CharacterAnimController;
+        StartCoroutine(Extensions.InvokeWithTime(() => animController.SetAction(actionType), UnityEngine.Random.Range(0, 0.6f)));
     }
 
     private void UpdateMoving()

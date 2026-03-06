@@ -143,29 +143,17 @@ public class ActionPanel : MonoBehaviour
         _enemyPanel.SetActive(true);
         for (int i = 0; i < _enemyHeroes.Count; i++)
         {
-            HeroController heroController = enemySquadController.heroes[i];
-            if (heroController == null)
+            if (enemySquadController.SlotsCharacters.ContainsKey(i))
+            {
+                _enemyHeroes[i].gameObject.SetActive(true);
+                _enemyHeroes[i].sprite = enemySquadController.SlotsCharacters[i].CharacterModel.GetIcon;
+                _enemyHeroLevels[i].text = enemySquadController.SlotsCharacters[i].Level.ToString();
+            }
+            else
             {
                 _enemyHeroes[i].gameObject.SetActive(false);
                 _enemyHeroLevels[i].text = "";
             }
-            else
-            {
-                _enemyHeroes[i].gameObject.SetActive(true);
-                _enemyHeroes[i].sprite = heroController.CharacterModel.GetIcon;
-                _enemyHeroLevels[i].text = heroController.Level.ToString();
-            }
-        }
-        int warriorCountForOneIcon = enemySquadController.MaxSquadWarriorCount / enemySquadController.slotsWarriors.Count / _enemyWarriorsSlot1.Count;
-
-        for (int i = 0; i < enemySquadController.slotsWarriors.Count; i++)
-        {
-            if (i == 0)
-                ShowWarriors(_enemyWarriorsSlot1, enemySquadController.slotsWarriors[i], i, warriorCountForOneIcon);
-            else if (i == 1)
-                ShowWarriors(_enemyWarriorsSlot2, enemySquadController.slotsWarriors[i], i, warriorCountForOneIcon);
-            else if (i == 2)
-                ShowWarriors(_enemyWarriorsSlot3, enemySquadController.slotsWarriors[i], i, warriorCountForOneIcon);
         }
     }
 
@@ -258,20 +246,19 @@ public class ActionPanel : MonoBehaviour
         {
             _buttons[0].gameObject.SetActive(true);
             _squadSlider.gameObject.SetActive(true);
-            _squadSlider.maxValue = squadController.MaxSquadWarriorCount;
-            _squadSlider.value = squadController.CurrentSquadWarriorCount;
-            _squadCount.text = $"{squadController.CurrentSquadWarriorCount}/{squadController.MaxSquadWarriorCount}";
+            // _squadSlider.maxValue = squadController.MaxSquadWarriorCount;
+            // _squadSlider.value = squadController.CurrentSquadWarriorCount;
+            // _squadCount.text = $"{squadController.CurrentSquadWarriorCount}/{squadController.MaxSquadWarriorCount}";
             for (int i = 0; i < _squadHeroIcons.Count; i++)
             {
-                HeroController heroController = squadController.heroes[i];
-                if (heroController == null)
+                if (squadController.SlotsCharacters.ContainsKey(i))
                 {
-                    _squadHeroIcons[i].gameObject.SetActive(false);
+                    _squadHeroIcons[i].gameObject.SetActive(true);
+                    _squadHeroIcons[i].sprite = squadController.SlotsCharacters[i].CharacterModel.GetIcon;
                 }
                 else
                 {
-                    _squadHeroIcons[i].gameObject.SetActive(true);
-                    _squadHeroIcons[i].sprite = heroController.CharacterModel.GetIcon;
+                    _squadHeroIcons[i].gameObject.SetActive(false);
                 }
             }
             _squadCreate.gameObject.SetActive(false);

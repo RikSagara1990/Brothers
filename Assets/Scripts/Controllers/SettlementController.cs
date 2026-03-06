@@ -89,7 +89,7 @@ public class SettlementController : MonoBehaviour
 
     public void SetCharacterAsSettlement(CharacterBaseController character, bool silent = false)
     {
-        if (character.TypeBySquadTurn == TypeBySquadTurn.Hero && characterBridgehead.CanSetHero())
+        if (character.TypeBySquadTurn == TypeBySquadTurn.Hero && characterBridgehead.CanSetCharacter())
         {
             SetCharacterInBridgehead(character, silent);
             return;

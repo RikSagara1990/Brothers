@@ -44,14 +44,15 @@ public class SquadPanel : MonoBehaviour
     {
         for (int i = 0; i < _heroIcons.Count; i++)
         {
-            if (_squadController.heroes.Count < i || _squadController.heroes[i] == null)
+            if (_squadController.SlotsCharacters.ContainsKey(i))
             {
-                _heroIcons[i].gameObject.SetActive(false);
+                _heroIcons[i].gameObject.SetActive(true);
+                _heroIcons[i].sprite = _squadController.SlotsCharacters[i].CharacterModel.GetIcon;
+
             }
             else
             {
-                _heroIcons[i].gameObject.SetActive(true);
-                _heroIcons[i].sprite = _squadController.heroes[i].CharacterModel.GetIcon;
+                _heroIcons[i].gameObject.SetActive(false);
             }
         }
     }

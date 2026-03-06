@@ -115,19 +115,6 @@ class CharacterValue
     public CharacterModel Model;
     public int Level;
 }
-[Serializable]
-class WarriorValue
-{
-    public WarriorModel WarriorModel;
-    public int Count;
-}
-
-[Serializable]
-class SlotValue
-{
-    public CharacterValue heroValue;
-    public List<WarriorValue> warriorValues;
-}
 
 [Serializable]
 public class StringIntPair
@@ -387,20 +374,20 @@ public class BattleSquadValue
     public bool IsHaveSlot(int slotIndex) => BattleSlots.Count > slotIndex;
     public BattleSquadValue(SquadController squadController, GameSettings gameSettings)
     {
-        for (int i = 0; i < squadController.slotsWarriors.Count; i++)
-        {
-            if (squadController.slotsWarriors[i].Count == 0 && squadController.heroes[i] == null)
-                continue;
+        // for (int i = 0; i < squadController.slotsCharacters.Count; i++)
+        // {
+        //     if (squadController._slotsCharacters[i].Count == 0 && squadController.heroes[i] == null)
+        //         continue;
 
-            BattleHeroValue battleHeroValue = null;
-            if (squadController.heroes[i] != null)
-                battleHeroValue = new((HeroModel)squadController.heroes[i].CharacterModel, squadController.heroes[i].Level, gameSettings);
-            if (squadController.slotsWarriors[i].Count != 0 || battleHeroValue != null)
-            {
-                BattleSlot battleSlot = new(squadController.slotsWarriors[i], battleHeroValue);
-                BattleSlots.Add(battleSlot);
-            }
-        }
+        //     BattleHeroValue battleHeroValue = null;
+        //     if (squadController.heroes[i] != null)
+        //         battleHeroValue = new((HeroModel)squadController.heroes[i].CharacterModel, squadController.heroes[i].Level, gameSettings);
+        //     if (squadController._slotsCharacters[i].Count != 0 || battleHeroValue != null)
+        //     {
+        //         BattleSlot battleSlot = new(squadController._slotsCharacters[i], battleHeroValue);
+        //         BattleSlots.Add(battleSlot);
+        //     }
+        // }
         UpdateHealth();
     }
 
