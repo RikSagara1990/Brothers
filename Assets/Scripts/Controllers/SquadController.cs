@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using GoldenBoy.Extension;
+using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
 
@@ -307,6 +308,11 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
                     CharacterBaseController character = SlotsCharacters[x + y];
                     Vector3 pos = new Vector3(charXStartPos + x * GameSettings.SquadLineXDistance, 0, y * -1 * GameSettings.SquadLineZDistance);
                     CharacterAnimController animController = character.EnableView();
+                    if(_controllerSquadPosPairs.ContainsKey(animController))
+                    {
+                        FileLogger.LogError($"SquadController {this} already contains animController {animController} in _controllerSquadPosPairs", gameObject);
+                        continue;
+                    }
                     _controllerSquadPosPairs.Add(animController, pos);
                     animController.StopMoving();
                 }

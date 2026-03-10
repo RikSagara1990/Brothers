@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _uid: CommonHero2
   _uidName: CommonHero2_Name
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: 84358aeef04295a49a56a630868a1b3c, type: 3}
   _rare: 0
   _class: 2
   _baseAttack: 35

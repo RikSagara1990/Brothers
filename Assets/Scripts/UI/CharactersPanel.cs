@@ -23,34 +23,27 @@ public class CharactersPanel : MonoBehaviour
     [SerializeField] private List<ImageWithText> _battleStats;
     [SerializeField] private Button _chooseButton;
     [SerializeField] private Button _closeButton;
-    [SerializeField] private Button _changeCharacterTypeButton;
     [SerializeField] private Button _arrowLeftButton;
     [SerializeField] private Button _arrowRightButton;
 
     private DiContainer _container;
     private UIManager _uiManager;
-    private PlayerData _playerData;
-    private GameSettings _gameSettings;
-    private TaskManager _taskManager;
-    private SettlementController _settlementController;
     private CharacterPanelNew _selectedButton;
+    private Profession _showProfession = Profession.None;
 
 
     [Inject]
-    public void Construct(DiContainer container, UIManager uiManager, PlayerData playerData, GameSettings gameSettings, TaskManager taskManager, SettlementController settlementController)
+    public void Construct(DiContainer container, UIManager uiManager)
     {
         _container = container;
         _uiManager = uiManager;
-        _playerData = playerData;
-        _gameSettings = gameSettings;
-        _taskManager = taskManager;
-        _settlementController = settlementController;
     }
 
     public void Show(List<PlayerCharacterController> characters, PlayerCharacterController selectedCharacter = null, Profession showProfession = Profession.None)
     {
         _uiManager.SetOpenedPanel(transform);
         gameObject.SetActive(true);
+        _showProfession = showProfession;
 
         List<CharacterPanelNew> characterButtons = Extensions.AdjustObjectCount(_characterButtons, characters.Count + 4, _container);
         for (int i = 0; i < characterButtons.Count; i++)
@@ -95,7 +88,7 @@ public class CharactersPanel : MonoBehaviour
             _arrowRightButton.SetOnClick(() => ChooseOtherButton(false));
         }
 
-        if(selectedCharacter != null)
+        if (selectedCharacter != null)
         {
             CharacterPanelNew selectedButton = characterButtons.Find(button => button.CharacterController == selectedCharacter);
             if (selectedButton != null)
@@ -237,7 +230,7 @@ public class CharactersPanel : MonoBehaviour
         ShowBattleStats(character);
     }
 
-    private void SetProfessions(PlayerCharacterController workerController = null, Profession showProfession = Profession.None)
+    private void SetProfessions(PlayerCharacterController workerController = null)
     {
         int indexSetedSlidder = 0;
         _professions[0].transform.parent.gameObject.SetActive(true);
@@ -247,7 +240,7 @@ public class CharactersPanel : MonoBehaviour
                 continue;
 
             string professionLevelStr;
-            if (profession == showProfession)
+            if (profession == _showProfession)
                 professionLevelStr = $"<color=\"green\">{workerController.GetProfessionLevel(profession)}</color>";
             else
                 professionLevelStr = workerController.GetProfessionLevel(profession).ToString();
@@ -290,5 +283,6 @@ public class CharactersPanel : MonoBehaviour
         gameObject.SetActive(false);
         _uiManager.ClosePanel(transform);
         SelectedCharacterEvent = null;
+        _showProfession = Profession.None;
     }
 }

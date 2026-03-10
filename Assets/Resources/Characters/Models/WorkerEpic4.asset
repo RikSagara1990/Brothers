@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _uid: WorkerEpic4
   _uidName: WorkerEpic4_Name
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: e478e3dde3415d446a51a5c8e007a8ad, type: 3}
   _rare: 2
   _class: 0
   _baseAttack: 40

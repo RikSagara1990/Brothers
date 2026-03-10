@@ -84,8 +84,8 @@ public class CharacterAnimController : MonoBehaviour
         if (runner != null)
         {
             _currentControllerRunner = runner;
-            if(runner is MonoBehaviour monoBehaviour)
-            _runnerGO = monoBehaviour.gameObject;
+            if (runner is MonoBehaviour monoBehaviour)
+                _runnerGO = monoBehaviour.gameObject;
         }
 
         SetView();
@@ -112,7 +112,12 @@ public class CharacterAnimController : MonoBehaviour
             }
         }
         if (_currentViewName != _characterModel.UID)
-            FileLogger.LogError($"Missing characteerView for {_characterModel.UID} in CharacterAnimController {this}", gameObject);
+        {
+            Transform randomView = transform.GetChild(Random.Range(0, transform.childCount));
+            randomView.gameObject.SetActive(true);
+            _currentViewName = randomView.name;
+            FileLogger.Log($"Missing characteerView for {_characterModel.UID} in CharacterAnimController {this}", gameObject);
+        }
     }
 
     private void FixedUpdate()

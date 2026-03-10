@@ -15,9 +15,6 @@ public class PlayerData : MonoBehaviour
     public bool IsInitialized() => _isInizialized;
 
     private Dictionary<ResourcesEnum, int> _currentResources = new();
-    // private List<WorkerController> _workers = new();
-    // private Dictionary<string, HeroController> _uidHeroPairs = new();
-    //private HashSet<CharacterModel> _characterModels = new();
     private Dictionary<string, PlayerCharacterController> _uidCharacterPairs = new();
     private bool _isInizialized;
     private MainAnimControllerPool _mainCharacterPool;
@@ -56,12 +53,6 @@ public class PlayerData : MonoBehaviour
         AddResources(ResourcesEnum.gold, 5000);
         AddResources(ResourcesEnum.iron, 5000);
         AddResources(ResourcesEnum.wood, 5000);
-        // WarriorModel warriorModel = GameModelManager.GetModel<WarriorModel>("Archer1");
-        // AddWarriors(warriorModel, 100);
-        // warriorModel = GameModelManager.GetModel<WarriorModel>("Fighter1");
-        // AddWarriors(warriorModel, 100);
-        // warriorModel = GameModelManager.GetModel<WarriorModel>("Warrior1");
-        // AddWarriors(warriorModel, 100);
         _isInizialized = true;
     }
 
@@ -151,7 +142,7 @@ public class PlayerData : MonoBehaviour
             playerCharacterController.DisableView();
             return;
         }
-        
+
         _uidCharacterPairs.Add(playerCharacterController.CharacterModel.UID, playerCharacterController);
         _settlementController.SetCharacterAsSettlement(playerCharacterController);
     }
