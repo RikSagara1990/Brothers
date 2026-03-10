@@ -81,7 +81,7 @@ public class MilitaryYardComponent : BuildingComponent, IInteractPanelObject
 
     public void Interact()
     {
-        _uiManager.CharacterPanel.Show(this);
+        //_uiManager.CharacterPanel.Show(this);
     }
 
     public bool IsNeedShowPanel()

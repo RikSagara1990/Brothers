@@ -47,7 +47,7 @@ public class CharactersPanel : MonoBehaviour
         _settlementController = settlementController;
     }
 
-    public void Show(List<PlayerCharacterController> characters, Profession showProfession = Profession.None)
+    public void Show(List<PlayerCharacterController> characters, PlayerCharacterController selectedCharacter = null, Profession showProfession = Profession.None)
     {
         _uiManager.SetOpenedPanel(transform);
         gameObject.SetActive(true);
@@ -95,7 +95,22 @@ public class CharactersPanel : MonoBehaviour
             _arrowRightButton.SetOnClick(() => ChooseOtherButton(false));
         }
 
+        if(selectedCharacter != null)
+        {
+            CharacterPanelNew selectedButton = characterButtons.Find(button => button.CharacterController == selectedCharacter);
+            if (selectedButton != null)
+                ChooseCharacterButton(selectedButton);
+        }
+
         _closeButton.SetOnClick(() => Close());
+        _chooseButton.SetOnClick(() =>
+        {
+            if (_selectedButton == null || _selectedButton.CharacterController == null)
+                return;
+
+            SelectedCharacterEvent?.Invoke(_selectedButton.CharacterController);
+            Close();
+        });
     }
 
     private void GetMiddleCharacterButton(Vector2 scrollPosition = default)
@@ -274,5 +289,6 @@ public class CharactersPanel : MonoBehaviour
     {
         gameObject.SetActive(false);
         _uiManager.ClosePanel(transform);
+        SelectedCharacterEvent = null;
     }
 }

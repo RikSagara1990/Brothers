@@ -83,5 +83,10 @@ public class LocalizeText : MonoBehaviour
     {
         Vector2 preferredSize = new Vector2(GetPreferredWeight(), GetPreferredHeight());
         rectTransform.sizeDelta = preferredSize;
+    }
+
+    public TextMeshProUGUI GetTextMeshPro()
+    {
+        return textMeshPro;
     } 
 }

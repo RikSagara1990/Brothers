@@ -16,6 +16,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
     public bool IsEmpty => SlotsCharacters.Count == 0 && Health < 0;
     public int MaxHealth => _maxHealth;
     public int Health => _currentHealth;
+    public virtual bool IsPlayerSquad => false;
 
     private Dictionary<CharacterAnimController, Vector3> _controllerSquadPosPairs = new();
     private int _maxHealth;

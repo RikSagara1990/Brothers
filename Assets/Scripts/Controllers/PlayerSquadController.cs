@@ -8,6 +8,7 @@ using Zenject;
 public class PlayerSquadController : SquadController
 {
     public event Action<Sprite> ChangeStateEvent;
+    public override bool IsPlayerSquad => true;
     private SettlementController _settlementController;
     private SquadPanel _squadPanel;
     private ManagerTerrainGrid _managerTerrainGrid;

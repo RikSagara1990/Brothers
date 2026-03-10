@@ -225,7 +225,7 @@ public class ActionPanel : MonoBehaviour
         _squadButton.SetOnClick(() =>
         {
             Hide();
-            _uiManager.CharacterPanel.ChooseSquad(_playerSquadController);
+            _uiManager.SquadChoosePanel.Show(_playerSquadController);
         });
     }
 

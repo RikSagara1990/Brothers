@@ -113,7 +113,7 @@ public class BuildUpdatePanel : MonoBehaviour
         _workerButton.SetOnClick(() =>
         {
 
-            _uiManager.CharacterPanel.SelectedCharacterEvent += (character) =>
+            _uiManager.CharactersPanel.SelectedCharacterEvent += (character) =>
             {
                 if (character is PlayerCharacterController selectedWorkerController)
                 {
@@ -124,7 +124,7 @@ public class BuildUpdatePanel : MonoBehaviour
 
             List<PlayerCharacterController> workersControllers = _playerData.GetCharacters.FindAll(worker => worker.IsHaveTask() == false);
             workersControllers = workersControllers.OrderByDescending(worker => worker.GetProfessionLevel(_buildingController.model.GetWorkerProfession)).ToList();
-            _uiManager.CharacterPanel.Show(workersControllers, _buildingController.model.GetWorkerProfession);
+            _uiManager.CharactersPanel.Show(workersControllers, null, _buildingController.model.GetWorkerProfession);
             Close();
         });
     }

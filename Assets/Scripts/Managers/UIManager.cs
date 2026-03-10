@@ -44,13 +44,13 @@ public class UIManager : MonoBehaviour
     public ManagerPanelPool ObjectPanelPool;
     public BuilldingPanel BuilldingPanel;
     public DialogPanel DialogPanel;
-    public CharacterPanel CharacterPanel;
     public CharactersPanel CharactersPanel;
     public ActionPanel ActionPanel;
     public List<SquadPanel> SquadPanels;
     public ObjectSelectedPanel ObjectSelectedPanel;
     public QuestsPanel QuestsPanel;
     public BuildUpdatePanel BuildUpdatePanel;
+    public SquadChoosePanel SquadChoosePanel;
     public Hint Hint;
     private InputManager _inputManager;
     private List<Transform> _openedPanels = new();
