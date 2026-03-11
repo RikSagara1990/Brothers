@@ -43,7 +43,6 @@ public class CharacterPanelNew : MonoBehaviour
 
         SetBookmark();
 
-
         this.Button.SetOnClick(() =>
         {
             clickAction();
@@ -58,21 +57,27 @@ public class CharacterPanelNew : MonoBehaviour
             return;
         }
 
-
+        if (!CharacterController.IsFree)
+        {
+            Bookmark.SetActive(true);
             if (CharacterController.squadController != null)
             {
-                Bookmark.SetActive(true);
                 BookmarkIcon.sprite = _uiManager.GetActionSprite(ActionType.Attack);
             }
             else if (CharacterController.CurrentBuilding != null)
             {
-                Bookmark.SetActive(true);
                 BookmarkIcon.sprite = _uiManager.GetProfessionSprite(CharacterController.CurrentBuilding.model.GetWorkerProfession);
             }
             else
             {
-                Bookmark.SetActive(false);
+                ITask task = CharacterController.GetCurrentTask();
+                BookmarkIcon.sprite = task.GetIcon();
             }
+        }
+        else
+        {
+            Bookmark.SetActive(false);
+        }
     }
 
     public void Hide()

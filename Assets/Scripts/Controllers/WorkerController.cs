@@ -6,7 +6,7 @@ public class PlayerCharacterController : CharacterBaseController, ITaskRunner
     private BuildingController _currentBuilding;
     private Dictionary<Profession, int> _professionLevels = new Dictionary<Profession, int>();
     private Dictionary<Profession, int> _professionExperience = new Dictionary<Profession, int>();
-    public bool IsFree => _currentBuilding == null && _task == null;
+    public bool IsFree => _currentBuilding == null && _task == null && squadController == null;
     public BuildingController CurrentBuilding => _currentBuilding;
     protected ITask _task;
 
@@ -19,6 +19,11 @@ public class PlayerCharacterController : CharacterBaseController, ITaskRunner
             return _task.GetNameUid();
 
         return "";
+    }
+
+    public ITask GetCurrentTask()
+    {
+        return _task;
     }
 
     public int GetProfessionLevel(Profession profession)

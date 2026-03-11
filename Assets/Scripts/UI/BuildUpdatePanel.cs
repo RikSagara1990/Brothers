@@ -124,7 +124,7 @@ public class BuildUpdatePanel : MonoBehaviour
 
             List<PlayerCharacterController> workersControllers = _playerData.GetCharacters.FindAll(worker => worker.IsHaveTask() == false);
             workersControllers = workersControllers.OrderByDescending(worker => worker.GetProfessionLevel(_buildingController.model.GetWorkerProfession)).ToList();
-            _uiManager.CharactersPanel.Show(workersControllers, null, _buildingController.model.GetWorkerProfession);
+            _uiManager.CharactersPanel.Show(workersControllers, null, _buildingController);
             Close();
         });
     }

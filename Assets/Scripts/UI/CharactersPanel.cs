@@ -29,7 +29,7 @@ public class CharactersPanel : MonoBehaviour
     private DiContainer _container;
     private UIManager _uiManager;
     private CharacterPanelNew _selectedButton;
-    private Profession _showProfession = Profession.None;
+    private BuildingController _building;
 
 
     [Inject]
@@ -39,11 +39,11 @@ public class CharactersPanel : MonoBehaviour
         _uiManager = uiManager;
     }
 
-    public void Show(List<PlayerCharacterController> characters, PlayerCharacterController selectedCharacter = null, Profession showProfession = Profession.None)
+    public void Show(List<PlayerCharacterController> characters, PlayerCharacterController selectedCharacter = null, BuildingController building = null)
     {
         _uiManager.SetOpenedPanel(transform);
         gameObject.SetActive(true);
-        _showProfession = showProfession;
+        _building = building;
 
         List<CharacterPanelNew> characterButtons = Extensions.AdjustObjectCount(_characterButtons, characters.Count + 4, _container);
         for (int i = 0; i < characterButtons.Count; i++)
@@ -225,7 +225,7 @@ public class CharactersPanel : MonoBehaviour
         if (character == null)
             return;
 
-        _currentAction.SetUid(character.IsFree ? character.GetCurrentTaskUid() : "");
+        _currentAction.SetUid(character.IsFree ? "" : character.GetCurrentTaskUid());
         SetProfessions(character);
         ShowBattleStats(character);
     }
@@ -239,11 +239,19 @@ public class CharactersPanel : MonoBehaviour
             if (profession == Profession.None)
                 continue;
 
+            int level = workerController.GetProfessionLevel(profession);
             string professionLevelStr;
-            if (profession == _showProfession)
-                professionLevelStr = $"<color=\"green\">{workerController.GetProfessionLevel(profession)}</color>";
+            if (_building != null && profession == _building.model.GetWorkerProfession)
+            {
+                if (_building.GetCurrentWorker == null || _building.GetCurrentWorker.GetProfessionLevel(profession) < level)
+                    professionLevelStr = $"<color=\"green\">{level}</color>";
+                else
+                    professionLevelStr = $"<color=\"red\">{level}</color>";
+            }
             else
+            {
                 professionLevelStr = workerController.GetProfessionLevel(profession).ToString();
+            }
 
             float progress = workerController.GetProfessionProgress(profession);
             Sprite icon = _uiManager.GetProfessionSprite(profession);
@@ -283,6 +291,6 @@ public class CharactersPanel : MonoBehaviour
         gameObject.SetActive(false);
         _uiManager.ClosePanel(transform);
         SelectedCharacterEvent = null;
-        _showProfession = Profession.None;
+        _building = null;
     }
 }

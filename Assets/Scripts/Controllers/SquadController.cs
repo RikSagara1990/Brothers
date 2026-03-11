@@ -303,14 +303,15 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
         {
             for (int x = 0; x < 3; x++)
             {
-                if (SlotsCharacters.ContainsKey(x + y))
+                if (SlotsCharacters.ContainsKey(x + (y * 3)))
                 {
                     CharacterBaseController character = SlotsCharacters[x + y];
                     Vector3 pos = new Vector3(charXStartPos + x * GameSettings.SquadLineXDistance, 0, y * -1 * GameSettings.SquadLineZDistance);
                     CharacterAnimController animController = character.EnableView();
-                    if(_controllerSquadPosPairs.ContainsKey(animController))
+                    if (_controllerSquadPosPairs.ContainsKey(animController))
                     {
-                        FileLogger.LogError($"SquadController {this} already contains animController {animController} in _controllerSquadPosPairs", gameObject);
+                        FileLogger.LogError($"SquadController {this} already contains animController {animController}", gameObject);
+                        FileLogger.LogError($"AnimController {animController}", animController.gameObject);
                         continue;
                     }
                     _controllerSquadPosPairs.Add(animController, pos);
