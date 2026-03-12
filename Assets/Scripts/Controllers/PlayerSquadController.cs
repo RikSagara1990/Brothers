@@ -113,7 +113,7 @@ public class PlayerSquadController : SquadController
         }
     }
 
-    protected override void ShowView(Transform positionTr = null)
+    public override void ShowView(Transform positionTr = null)
     {
         if (_isOnBridgehead)
         {

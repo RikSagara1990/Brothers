@@ -184,6 +184,10 @@ MonoBehaviour:
     - BuildUpdatePanelBuild
     - BuildUpdatePanelBuilding
     - CharacterPanelSelectButton
+    - SquadChoosePanelLabelChooseCharacter
+    - SquadChoosePanelLabelEnemySquad
+    - SquadChoosePanelPlayerSquad
+    - SquadChoosePanelEnemySquad
     values:
     - Iron Mine
     - Gold Mine
@@ -355,3 +359,7 @@ MonoBehaviour:
     - Build
     - is building
     - Select
+    - Choose
+    - Inspection
+    - Squad
+    - Enemy

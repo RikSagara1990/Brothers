@@ -7,13 +7,14 @@ public class EnemySquadControllerer : SquadController
     [SerializeField] private List<CharacterValue> slotsValue = new();
     private GameSettings _gameSettings;
     private ManagerTerrainGrid _managerTerrainGrid;
+    private PlayerData _playerData;
 
     [Inject]
-    public void Construct(GameSettings gameSettings, ManagerTerrainGrid managerTerrainGrid)
+    public void Construct(GameSettings gameSettings, ManagerTerrainGrid managerTerrainGrid, PlayerData playerData, UIManager uiManager)
     {
         _gameSettings = gameSettings;
         _managerTerrainGrid = managerTerrainGrid;
-
+        _playerData = playerData;
     }
 
     public void OnEnable()
@@ -50,7 +51,7 @@ public class EnemySquadControllerer : SquadController
             {
                 Icon = _uiManager.GetActionSprite(ActionType.Attack),
                 //Action = () => _uiManager.ActionPanel.Show(this)
-                Action = () => _uiManager.SquadChoosePanel.Show(this)
+                Action = () =>_uiManager.SquadChoosePanel.Show(this)
             });
         }
         return buttonDatas;

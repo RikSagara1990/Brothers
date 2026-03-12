@@ -38,10 +38,12 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
         _mainAnimControllerPool = mainAnimControllerPool;
     }
 
-    protected virtual void ShowView(Transform positionTr = null)
+    public virtual void ShowView(Transform positionTr = null)
     {
         if (positionTr)
             transform.position = positionTr.position;
+        else
+            transform.position = GetPosition();
 
         SetCharacterViews();
         gameObject.SetActive(true);
@@ -296,16 +298,17 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
 
     private void SetCharacterViews()
     {
-        HideView();
+        _controllerSquadPosPairs.Clear();
 
         float charXStartPos = -1 * GameSettings.SquadLineXDistance;
         for (int y = 0; y < 2; y++)
         {
             for (int x = 0; x < 3; x++)
             {
-                if (SlotsCharacters.ContainsKey(x + (y * 3)))
+                int slotIndex = x + (y * 3);
+                if (SlotsCharacters.ContainsKey(slotIndex))
                 {
-                    CharacterBaseController character = SlotsCharacters[x + y];
+                    CharacterBaseController character = SlotsCharacters[slotIndex];
                     Vector3 pos = new Vector3(charXStartPos + x * GameSettings.SquadLineXDistance, 0, y * -1 * GameSettings.SquadLineZDistance);
                     CharacterAnimController animController = character.EnableView();
                     if (_controllerSquadPosPairs.ContainsKey(animController))

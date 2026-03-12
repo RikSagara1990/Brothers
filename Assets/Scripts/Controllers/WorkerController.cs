@@ -1,19 +1,30 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Zenject;
 
 public class PlayerCharacterController : CharacterBaseController, ITaskRunner
 {
     private BuildingController _currentBuilding;
     private Dictionary<Profession, int> _professionLevels = new Dictionary<Profession, int>();
     private Dictionary<Profession, int> _professionExperience = new Dictionary<Profession, int>();
+    private PlayerData _playerData;
     public bool IsFree => _currentBuilding == null && _task == null && squadController == null;
     public BuildingController CurrentBuilding => _currentBuilding;
     protected ITask _task;
+
+    [Inject]
+    public void Construct(PlayerData playerData)
+    {
+        _playerData = playerData;
+    }
 
     public string GetCurrentTaskUid()
     {
         if (_currentBuilding)
             return _currentBuilding.GetName;
+
+        if (squadController != null)
+            return $"#SquadChoosePanelPlayerSquad {_playerData.Squads.IndexOf((PlayerSquadController)squadController) + 1}";
 
         if (_task != null)
             return _task.GetNameUid();
@@ -78,7 +89,7 @@ public class PlayerCharacterController : CharacterBaseController, ITaskRunner
 
         List<Vector3> pathPoints = _managerTerrainGrid.GetPathOnVectors(base.CharacterAnimController.transform.position, buildingController.GetExitPosition, true);
         CharacterAnimController characterAnimController = EnableView();
-        characterAnimController.SetPath(pathPoints, false, ()=>DisableView());
+        characterAnimController.SetPath(pathPoints, false, () => DisableView());
     }
 
     #region ITaskRunner

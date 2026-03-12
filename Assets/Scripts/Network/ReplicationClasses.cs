@@ -307,6 +307,8 @@ public class SquadWalkTask : ITask
         _squadController = squadController;
         _uiManager = uiManager;
         _toPath = new(path, GameSettings.CharacterSpeed, startTime != null ? startTime : null);
+        if (!squadController.IsActive)
+            squadController.ShowView();
     }
 
     public virtual string GetLogInfo()
@@ -698,7 +700,7 @@ public class ResourceTask : ITask
             _runner.SetAction(GetActionType());
             _resource.Extract();
         }
-        else if (_fromPath != null &&!_fromPath.IsFinished())
+        else if (_fromPath != null && !_fromPath.IsFinished())
         {
             _runner.SetPositionWithRotation(_fromPath.GetCurrentPosition());
             return;

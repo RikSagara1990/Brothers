@@ -92,8 +92,10 @@ public class CharactersPanel : MonoBehaviour
         {
             CharacterPanelNew selectedButton = characterButtons.Find(button => button.CharacterController == selectedCharacter);
             if (selectedButton != null)
-                ChooseCharacterButton(selectedButton);
+                _selectedButton = selectedButton;
         }
+        ChooseCharacterButton(_selectedButton);
+        UpdateDiscription();
 
         _closeButton.SetOnClick(() => Close());
         _chooseButton.SetOnClick(() =>

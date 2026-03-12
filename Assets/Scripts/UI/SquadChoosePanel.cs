@@ -1,12 +1,15 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using GoldenBoy.Extension;
 using UnityEngine;
 using UnityEngine.UI;
 using Zenject;
+using static ManagerTerrainGrid;
 
 public class SquadChoosePanel : MonoBehaviour
 {
+    [Serializable]
     public class CharacterCell
     {
         public Button Button;
@@ -25,14 +28,20 @@ public class SquadChoosePanel : MonoBehaviour
     [SerializeField] private Color _playerSquadMaskColor, _enemySquadMaskColor;
     private UIManager _uiManager;
     private PlayerData _playerData;
+    private ManagerTerrainGrid _managerTerrainGrid;
     private SquadController _currentSquadController;
+    private TaskManager _taskManager;
+    private CameraManager _cameraManager;
 
 
     [Inject]
-    public void Construct(UIManager uiManager, PlayerData playerData)
+    public void Construct(UIManager uiManager, PlayerData playerData, ManagerTerrainGrid managerTerrainGrid, TaskManager taskManager, CameraManager cameraManager)
     {
         _uiManager = uiManager;
         _playerData = playerData;
+        _managerTerrainGrid = managerTerrainGrid;
+        _taskManager = taskManager;
+        _cameraManager = cameraManager;
     }
 
     public void Show(SquadController squadController = null, Action<SquadController> onSelectedSquad = null)
@@ -46,28 +55,57 @@ public class SquadChoosePanel : MonoBehaviour
         _currentSquadController = squadController;
         if (_currentSquadController.IsPlayerSquad)
         {
-            _label.SetUid("SquadChoosePanelLabelYourSquad");
+            _label.SetUid("SquadChoosePanelLabelChooseCharacter");
             _arrowLeftButton.gameObject.SetActive(true);
             _arrowLeftButton.SetOnClick(() => ChooseOtherPlayerSquad(true));
             _arrowRightButton.gameObject.SetActive(true);
             _arrowRightButton.SetOnClick(() => ChooseOtherPlayerSquad(false));
+
+            _chooseButton.SetOnClick(() =>
+            {
+                SelectedSquadEvent?.Invoke(_currentSquadController);
+                Close();
+            });
         }
         else
         {
             _label.SetUid("SquadChoosePanelLabelEnemySquad");
             _arrowLeftButton.gameObject.SetActive(false);
             _arrowRightButton.gameObject.SetActive(false);
+
+            _chooseButton.SetOnClick(() =>
+            {
+                Close();
+                Show(_playerData.GetFreeSquad(), (playerSquad) => TryToCreateBattleTask((EnemySquadControllerer)squadController, (PlayerSquadController)playerSquad));
+            });
         }
 
         ShowSquad();
         if (onSelectedSquad != null)
             SelectedSquadEvent += onSelectedSquad;
 
-        _chooseButton.SetOnClick(() =>
+        _closeButton.SetOnClick(() => Close());
+    }
+
+    private void TryToCreateBattleTask(EnemySquadControllerer enemySquad, PlayerSquadController playerSquad)
+    {
+        List<RuntimeNodeData> pathToPosition = _managerTerrainGrid.GetPathOnNodes(playerSquad.GetPosition(), enemySquad.GetPosition());
+
+        for (int i = 0; i < 3; i++)
+            pathToPosition.RemoveAt(pathToPosition.Count - 1);
+
+        for (int i = 0; i < pathToPosition.Count; i++)
         {
-            SelectedSquadEvent?.Invoke(_currentSquadController);
-            Close();
-        });
+            if (pathToPosition[i].ObjectOnNode != null && pathToPosition[i].ObjectOnNode is EnemySquadControllerer enemy)
+            {
+                Close();
+                _cameraManager.ShowPosition(enemy.GetPanelPosition(), 1f);
+                return;
+            }
+        }
+        List<Vector3> path = _managerTerrainGrid.RuntimeNodeDataListToWorldPosList(pathToPosition, false);
+        _taskManager.CreateTaskQueue(playerSquad, enemySquad, path);
+        Close();
     }
 
     private void ChooseOtherPlayerSquad(bool left)
@@ -97,14 +135,16 @@ public class SquadChoosePanel : MonoBehaviour
             {
                 characterCell.ButtonImage.ChangeImageAlpha(1);
                 characterCell.Image.enabled = true;
+                characterCell.Mask.enabled = true;
                 characterCell.Image.sprite = character.CharacterModel.GetIcon;
                 characterCell.Text.SetUid($"#{character.CharacterModel.GetUidName} <br> {character.Level} #ShortLevel");
                 characterCell.Text.GetTextMeshPro().verticalAlignment = TMPro.VerticalAlignmentOptions.Bottom;
             }
             else
             {
-                characterCell.ButtonImage.ChangeImageAlpha(0);
+                characterCell.ButtonImage.ChangeImageAlpha(200);
                 characterCell.Image.enabled = false;
+                characterCell.Mask.enabled = false;
                 characterCell.Text.SetUid(_currentSquadController.IsPlayerSquad ? "SquadChoosePanelLabelChooseCharacter" : "");
                 characterCell.Text.GetTextMeshPro().verticalAlignment = TMPro.VerticalAlignmentOptions.Middle;
             }
@@ -114,11 +154,16 @@ public class SquadChoosePanel : MonoBehaviour
                 characterCell.Button.interactable = true;
                 characterCell.Mask.color = _playerSquadMaskColor;
                 List<PlayerCharacterController> characters = _playerData.GetCharacters;
-                characterCell.Button.SetOnClick(() => _uiManager.CharactersPanel.Show(characters, (PlayerCharacterController)character));
-                _uiManager.CharactersPanel.SelectedCharacterEvent += (selectedCharacter) =>
+                characterCell.Button.SetOnClick(() =>
                 {
-                    SetCharacterinSquad(slotIndex, selectedCharacter);
-                };
+                    _uiManager.CharactersPanel.Show(characters, (PlayerCharacterController)character);
+                    _uiManager.CharactersPanel.SelectedCharacterEvent += (selectedCharacter) =>
+                    {
+                        SetCharacterinSquad(slotIndex, selectedCharacter);
+                    };
+
+                    Close(false);
+                });
             }
             else
             {
@@ -141,17 +186,33 @@ public class SquadChoosePanel : MonoBehaviour
     private void SetCharacterinSquad(int slotIndex, CharacterBaseController character)
     {
         if (_currentSquadController.SlotsCharacters.ContainsKey(slotIndex))
+        {
+            _currentSquadController.SlotsCharacters[slotIndex].squadController = null;
             _currentSquadController.SlotsCharacters[slotIndex] = character;
+        }
         else
+        {
+            if (character.squadController != null)
+            {
+                int currentslotIndex = character.squadController.SlotsCharacters.FirstOrDefault(x => x.Value == character).Key;
+                character.squadController.SlotsCharacters.Remove(currentslotIndex);
+            }
             _currentSquadController.SlotsCharacters.Add(slotIndex, character);
+        }
 
+        character.squadController = _currentSquadController;
+
+        gameObject.SetActive(true);
+        _uiManager.SetOpenedPanel(transform);
         ShowSquad();
     }
 
-    private void Close()
+    private void Close(bool clearEvent = true)
     {
-        _uiManager.ClosePanel(transform);
         gameObject.SetActive(false);
-        SelectedSquadEvent = null;
+        if (clearEvent)
+            SelectedSquadEvent = null;
+
+        _uiManager.ClosePanel(transform);
     }
 }
