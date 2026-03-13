@@ -76,7 +76,7 @@ public class SquadChoosePanel : MonoBehaviour
             _chooseButton.SetOnClick(() =>
             {
                 Close();
-                Show(_playerData.GetFreeSquad(), (playerSquad) => TryToCreateBattleTask((EnemySquadControllerer)squadController, (PlayerSquadController)playerSquad));
+                Show(_playerData.GetFreeSquad(), (playerSquad) => TryToCreateBattleTask((SquadController)squadController, (PlayerSquadController)playerSquad));
             });
         }
 
@@ -87,7 +87,7 @@ public class SquadChoosePanel : MonoBehaviour
         _closeButton.SetOnClick(() => Close());
     }
 
-    private void TryToCreateBattleTask(EnemySquadControllerer enemySquad, PlayerSquadController playerSquad)
+    private void TryToCreateBattleTask(SquadController enemySquad, PlayerSquadController playerSquad)
     {
         List<RuntimeNodeData> pathToPosition = _managerTerrainGrid.GetPathOnNodes(playerSquad.GetPosition(), enemySquad.GetPosition());
 
@@ -96,7 +96,7 @@ public class SquadChoosePanel : MonoBehaviour
 
         for (int i = 0; i < pathToPosition.Count; i++)
         {
-            if (pathToPosition[i].ObjectOnNode != null && pathToPosition[i].ObjectOnNode is EnemySquadControllerer enemy)
+            if (pathToPosition[i].ObjectOnNode != null && pathToPosition[i].ObjectOnNode is SquadController enemy)
             {
                 Close();
                 _cameraManager.ShowPosition(enemy.GetPanelPosition(), 1f);

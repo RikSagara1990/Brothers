@@ -14,7 +14,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
     [SerializeField] protected Transform _selectedPosition;
     public Dictionary<int, CharacterBaseController> SlotsCharacters = new();
     public bool IsActive => _active;
-    public bool IsEmpty => SlotsCharacters.Count == 0 && Health < 0;
+    public bool IsEmpty => SlotsCharacters.Count == 0;
     public int MaxHealth => _maxHealth;
     public int Health => _currentHealth;
     public virtual bool IsPlayerSquad => false;
