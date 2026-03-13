@@ -20,6 +20,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
     public virtual bool IsPlayerSquad => false;
 
     private Dictionary<CharacterAnimController, Vector3> _controllerSquadPosPairs = new();
+    private HashSet<int> _characterIndexesForUpdatePosition = new(6);
     private int _maxHealth;
     private int _currentHealth;
     private bool _isInBattle = false;
@@ -337,10 +338,28 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
         if (_currentHealth <= 0)
             return;
 
-        UpdateMoving();
-        foreach (CharacterAnimController characterLocalPos in _controllerSquadPosPairs.Keys)
-            UpdateCharacterPosition(characterLocalPos);
+        if (IsNeedUpdateMoving())
+        {
+            UpdateMoving();
+            foreach (CharacterAnimController characterLocalPos in _controllerSquadPosPairs.Keys)
+                UpdateCharacterPosition(characterLocalPos);
+        }
+        if()
     }
+
+    private bool IsNeedUpdateMoving() => transform.position != _previousPosition;
+    // {
+    //     //bool isNeedUpdateCharacterPosition = false;
+    //     return transform.position != _previousPosition;
+    //     // foreach (KeyValuePair<CharacterAnimController, Vector3> kvp in _controllerSquadPosPairs)
+    //     // {
+    //     //     CharacterAnimController characterAnimController = kvp.Key;
+    //     //     Vector3 currentPosition = characterAnimController.transform.position;
+    //     //     Vector3 targetPosition = GetCharacterPosition(characterAnimController);
+    //     //     if (currentPosition != targetPosition)
+    //     //         isNeedUpdateCharacterPosition = true;
+    //     // }
+    // }
 
     public void SetAction(ActionType actionType, int slotIndex)
     {
@@ -356,6 +375,8 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
         Vector3 currentPosition = transform.position;
         _isMoving = currentPosition != _previousPosition;
         _previousPosition = currentPosition;
+        foreach (int slotIndex in SlotsCharacters.Keys)
+            _characterIndexesForUpdatePosition.Add(slotIndex);
 
         UpdateSelectedPosition();
     }
@@ -364,6 +385,17 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
     {
         if (_uiManager.ObjectSelectedPanel.IsOpen(this))
             _uiManager.ClickEffectSetPosition(_selectedPosition.position);
+    }
+
+    private bool IsNeedUpdateCharactersPosition(CharacterAnimController characterAnimController)
+    {
+        if (characterAnimController.transform.position != GetCharacterPosition(characterAnimController))
+            return true;
+
+        if (characterAnimController.transform.localRotation != transform.localRotation)
+            return true;
+
+        return false;
     }
 
     private void UpdateCharacterPosition(CharacterAnimController characterAnimController)
