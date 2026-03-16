@@ -146,218 +146,30 @@ public class BattleStep
     public int Damage;
 }
 
-public class BattleWarriorValue
+public class BattleCharacterValue
 {
-    public WarriorModel warriorModel;
-    public int Count;
-    public int Attack => warriorModel.GetBaseAttack * Count;
-    public int Health => Count * warriorModel.GetBaseHp + HealthLeftOneWarrior;
-    public int HealthLeftOneWarrior = 0;
-
-    public BattleWarriorValue(WarriorModel model, int count)
-    {
-        warriorModel = model;
-        Count = count;
-    }
-
-    // /// <summary>
-    // /// Return extra damage
-    // /// </summary>
-    // public int TakeDamage(int damage)
-    // {
-    //     int def = warriorModel.GetBaseDef * Count;
-    //     damage -= def;
-    //     if (damage > warriorModel.GetBaseHp)
-    //     {
-    //         int killedCount = damage / warriorModel.GetBaseHp;
-    //         Count -= killedCount;
-    //         damage -= killedCount * warriorModel.GetBaseHp;
-    //     }
-    //     HealthLeftOneWarrior -= damage;
-    //     if (HealthLeftOneWarrior < 0)
-    //     {
-    //         Count--;
-    //         HealthLeftOneWarrior += warriorModel.GetBaseHp;
-    //     }
-    //     if (Health < 0)
-    //         return Health * -1;
-
-    //     return 0;
-    // }
-
-    public void TakeDamage(int incomingDamage, out int overflowDamage, out int takenDamage)
-    {
-        int def = warriorModel.GetBaseDef * Count;
-        incomingDamage -= def;
-        if (incomingDamage < 0)
-        {
-            overflowDamage = 0;
-            takenDamage = 0;
-            return;
-        }
-
-        takenDamage = incomingDamage;
-        if (incomingDamage > warriorModel.GetBaseHp)
-        {
-            int killedCount = incomingDamage / warriorModel.GetBaseHp;
-            Count -= killedCount;
-            incomingDamage -= killedCount * warriorModel.GetBaseHp;
-        }
-        HealthLeftOneWarrior -= incomingDamage;
-        if (HealthLeftOneWarrior < 0)
-        {
-            Count--;
-            HealthLeftOneWarrior += warriorModel.GetBaseHp;
-        }
-
-        overflowDamage = Health < 0 ? Health * -1 : 0;
-    }
-}
-
-public class BattleSlot
-{
-    public bool IsDefeat = true;
-    public List<BattleWarriorValue> Warriors;
-    public List<float> WarriorPercent;
-    public int WarriorsCount;
-    public BattleHeroValue BattleHeroValue;
-    public int Health;
-    public BattleSlot(List<KeyValuePair<WarriorModel, int>> keyValuePairs, BattleHeroValue BattleHeroValue)
-    {
-        Warriors = new();
-        foreach (KeyValuePair<WarriorModel, int> keyValuePair in keyValuePairs)
-        {
-            BattleWarriorValue battleWarriorValue = new(keyValuePair.Key, keyValuePair.Value);
-            Warriors.Add(battleWarriorValue);
-        }
-        if (BattleHeroValue != null)
-            this.BattleHeroValue = BattleHeroValue;
-
-        WarriorPercent = new();
-
-        UpdateValue();
-        UpdateHealth();
-    }
-
-    private void UpdateHealth()
-    {
-        Health = 0;
-        foreach (BattleWarriorValue battleWarriorValue in Warriors)
-            Health += battleWarriorValue.Health;
-
-        if (BattleHeroValue != null)
-            Health += BattleHeroValue.Health;
-    }
-
-    private void UpdateValue()
-    {
-        WarriorsCount = 0;
-        foreach (BattleWarriorValue battleWarriorValue in Warriors)
-            WarriorsCount += battleWarriorValue.Count;
-
-        for (int i = 0; i < Warriors.Count; i++)
-            WarriorPercent.Add(Warriors[i].Count / WarriorsCount);
-    }
-
-    /// <summary>
-    /// Return taked damage
-    /// </summary>
-    public int TakeDamage(int damage)
-    {
-        if (BattleHeroValue != null)
-            damage -= BattleHeroValue.Def;
-
-        List<int> damageByPercent = new();
-        for (int i = 0; i < WarriorPercent.Count; i++)
-            damageByPercent.Add((int)(damage * WarriorPercent[i]));
-
-        int lostDamage = 0;
-        int takenDamage = 0;
-        if (Warriors.Count > 0)
-        {
-            for (int i = 0; i < Warriors.Count; i++)
-            {
-                float currentDamage = damageByPercent[i];
-                Warriors[i].TakeDamage((int)currentDamage + lostDamage, out int overflowDamage, out int takenDamageBySlot);
-                takenDamage += takenDamageBySlot;
-                lostDamage += overflowDamage;
-            }
-
-            for (int i = 0; i < Warriors.Count; i++)
-            {
-                if (Warriors[i].Count < 1 || Warriors[i].Health < 1)
-                {
-                    Warriors.RemoveAt(i);
-                    WarriorPercent.RemoveAt(i);
-                }
-            }
-
-            UpdateValue();
-        }
-        else
-        {
-            lostDamage = damage;
-        }
-
-        if (BattleHeroValue != null)
-        {
-            if (lostDamage != 0)
-            {
-                BattleHeroValue.TakeDamage(lostDamage);
-                IsDefeat = BattleHeroValue.Health < 1;
-            }
-        }
-        else
-        {
-            IsDefeat = Warriors.Count == 0;
-        }
-        UpdateHealth();
-        return takenDamage;
-    }
-
-    public int GetAttack(BattleSlot target = null)
-    {
-        int damage = 0;
-        foreach (BattleWarriorValue battleWarriorValue in Warriors)
-        {
-            float attackMultiplyToAll = 0f;
-            if (target.Warriors.Count != 0)
-            {
-                for (int i = 0; i < target.Warriors.Count; i++)
-                {
-                    BattleWarriorValue targetWarriorValue = target.Warriors[i];
-                    float percentWarriorinSquad = target.WarriorPercent[i];
-                    float attackMultiply = GameSettings.GetWarriorAttackMultiply(battleWarriorValue.warriorModel.GetTypeBySquadTurn(), targetWarriorValue.warriorModel.GetTypeBySquadTurn());
-                    attackMultiplyToAll += attackMultiply * percentWarriorinSquad;
-                }
-            }
-            else
-            {
-                attackMultiplyToAll = 0.7f; //target == hero
-            }
-
-            damage += Mathf.FloorToInt(battleWarriorValue.Attack * attackMultiplyToAll);
-        }
-
-        if (BattleHeroValue != null)
-            damage += BattleHeroValue.Attack;
-        return damage;
-    }
-}
-
-public class BattleHeroValue
-{
-    public HeroModel heroModel;
+    public CharacterModel Model;
     public int Attack;
     public int Health;
+    public int MaxHealth;
     public int Def;
 
-    public BattleHeroValue(HeroModel model, int level, GameSettings gameSettings)
+    public BattleCharacterValue(CharacterModel model, int level, GameSettings gameSettings)
     {
-        heroModel = model;
+        Model = model;
         Attack = gameSettings.GetHeroAttackStat(model, level);
         Health = gameSettings.GetHeroHpStat(model, level);
+        MaxHealth = Health;
         Def = gameSettings.GetHeroDefStat(model, level);
+    }
+
+    public BattleCharacterValue(CharacterBaseController characterController, GameSettings gameSettings)
+    {
+        Model = characterController.CharacterModel;
+        Attack = characterController.GetAttack;
+        Health = characterController.GetHp;
+        MaxHealth = gameSettings.GetHeroHpStat(Model, characterController.Level);
+        Def = characterController.GetDef;
     }
 
     public void TakeDamage(int damage)
@@ -369,42 +181,109 @@ public class BattleHeroValue
 
 public class BattleSquadValue
 {
-    public List<BattleSlot> BattleSlots = new();
+    public Dictionary<int, BattleCharacterValue> BattleSlots = new();
     public int Health;
-    public bool IsHaveSlot(int slotIndex) => BattleSlots.Count > slotIndex;
     public BattleSquadValue(SquadController squadController, GameSettings gameSettings)
     {
-        // for (int i = 0; i < squadController.slotsCharacters.Count; i++)
-        // {
-        //     if (squadController._slotsCharacters[i].Count == 0 && squadController.heroes[i] == null)
-        //         continue;
+        foreach (KeyValuePair<int, CharacterBaseController> kvp in squadController.SlotsCharacters)
+            BattleSlots.Add(kvp.Key, new BattleCharacterValue(kvp.Value, gameSettings));
 
-        //     BattleHeroValue battleHeroValue = null;
-        //     if (squadController.heroes[i] != null)
-        //         battleHeroValue = new((HeroModel)squadController.heroes[i].CharacterModel, squadController.heroes[i].Level, gameSettings);
-        //     if (squadController._slotsCharacters[i].Count != 0 || battleHeroValue != null)
-        //     {
-        //         BattleSlot battleSlot = new(squadController._slotsCharacters[i], battleHeroValue);
-        //         BattleSlots.Add(battleSlot);
-        //     }
-        // }
         UpdateHealth();
+    }
+
+    public List<int> GetPossibleSlotsByClass(CharacterClass attackClass)
+    {
+        List<int> targetSlotsIndex = new();
+        if (attackClass == CharacterClass.None || attackClass == CharacterClass.Tank)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                if (BattleSlots.ContainsKey(i))
+                {
+                    targetSlotsIndex.Add(i);
+                }
+                else
+                {
+                    if (BattleSlots.ContainsKey(i + 3))
+                        targetSlotsIndex.Add(i + 3);
+                }
+            }
+        }
+        else if (attackClass == CharacterClass.Ranged)
+        {
+            for (int i = 0; i < 6; i++)
+            {
+                if (BattleSlots.ContainsKey(i))
+                    targetSlotsIndex.Add(i);
+            }
+        }
+        else if (attackClass == CharacterClass.Support)
+        {
+            for (int i = 0; i < 6; i++)
+            {
+                if (BattleSlots.ContainsKey(i) || BattleSlots[i].Health != BattleSlots[i].MaxHealth)
+                {
+                    targetSlotsIndex.Add(i);
+                }
+            }
+        }
+        return targetSlotsIndex;
     }
 
     public bool ToAttack(BattleSquadValue target, int slotTurn, out int takenDamage, out int targetSlotsIndex)
     {
-        if (BattleSlots.Count <= slotTurn)
-        {
-            takenDamage = 0;
-            targetSlotsIndex = -1;
+        // int targetWarriorSlotIndex = slotTurn;
+        // if (target.BattleSlots.Count <= targetWarriorSlotIndex)
+        //     targetWarriorSlotIndex = 0;
+
+        // BattleSlot targetSlot = target.BattleSlots[targetWarriorSlotIndex];
+        // int damage = BattleSlots[slotTurn].GetAttack(targetSlot);
+        // target.TakeDamage(damage, targetWarriorSlotIndex, out int takenDamageByTarget, out int damagedSlotsIndex);
+        // takenDamage = takenDamageByTarget;
+        // targetSlotsIndex = damagedSlotsIndex;
+        // return true;
+
+        takenDamage = 0;
+        targetSlotsIndex = 0;
+        if (!BattleSlots.ContainsKey(slotTurn))
             return false;
+
+        BattleCharacterValue attackingCharacter = BattleSlots[slotTurn];
+        List<int> possibleTargetSlotsIndexList;
+        if (attackingCharacter.Model.GetClass == CharacterClass.Support)
+        {
+            possibleTargetSlotsIndexList = this.GetPossibleSlotsByClass(attackingCharacter.Model.GetClass);
+        }
+        else
+        {
+            possibleTargetSlotsIndexList = target.GetPossibleSlotsByClass(attackingCharacter.Model.GetClass);
         }
 
-        int targetWarriorSlotIndex = slotTurn;
-        if (target.BattleSlots.Count <= targetWarriorSlotIndex)
-            targetWarriorSlotIndex = 0;
+        if (possibleTargetSlotsIndexList.Count == 0)
+            return false;
 
-        BattleSlot targetSlot = target.BattleSlots[targetWarriorSlotIndex];
+        BattleCharacterValue targetSlot = null;
+        if (attackingCharacter.Model.GetClass == CharacterClass.Support)
+        {
+            int currentTookDamage = 0;
+            foreach (int targetSlotIndex in possibleTargetSlotsIndexList)
+            {
+                if (BattleSlots.ContainsKey(targetSlotIndex))
+                {
+                    if (targetSlot == null)
+                        targetSlot = BattleSlots[targetSlotIndex];
+
+                    int tookDamage = BattleSlots[targetSlotIndex].MaxHealth - BattleSlots[targetSlotIndex].Health;
+                    if (tookDamage > currentTookDamage)
+                    {
+                        currentTookDamage = tookDamage;
+                        targetSlot = BattleSlots[targetSlotIndex];
+                    }
+                }
+            }
+            target
+        }
+
         int damage = BattleSlots[slotTurn].GetAttack(targetSlot);
         target.TakeDamage(damage, targetWarriorSlotIndex, out int takenDamageByTarget, out int damagedSlotsIndex);
         takenDamage = takenDamageByTarget;
@@ -421,6 +300,15 @@ public class BattleSquadValue
         takenDamage = battleSlot.TakeDamage(damage);
         if (battleSlot.WarriorsCount < 1 && (battleSlot.BattleHeroValue == null || battleSlot.BattleHeroValue.Health < 1))
             BattleSlots.Remove(battleSlot);
+        UpdateHealth();
+    }
+
+    public void Treatment(int heal, int treatedSlotsIndex)
+    {
+        if (!BattleSlots.ContainsKey(treatedSlotsIndex))
+            return;
+        BattleCharacterValue battleSlot = BattleSlots[treatedSlotsIndex];
+        int treatedHealth = battleSlot.Treatment(heal);
         UpdateHealth();
     }
 
