@@ -6047,7 +6047,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerData
   Squads:
-  - {fileID: 341820175}
+  - {fileID: 1072564040}
   - {fileID: 1206298186}
   - {fileID: 1392733796}
 --- !u!1001 &100722374
@@ -25616,17 +25616,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3230646689368885001, guid: ec09ce0c6fb41df4e98ad3f54042dbd5, type: 3}
   m_PrefabInstance: {fileID: 341820173}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &341820175 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8285163670195438774, guid: ec09ce0c6fb41df4e98ad3f54042dbd5, type: 3}
-  m_PrefabInstance: {fileID: 341820173}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 68a5197a350b8f4499b653d4388179f7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &342266062
 GameObject:
   m_ObjectHideFlags: 0
@@ -69156,6 +69145,17 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1070721622}
   m_CullTransparentMesh: 1
+--- !u!114 &1072564040 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5556508893953446920, guid: ec09ce0c6fb41df4e98ad3f54042dbd5, type: 3}
+  m_PrefabInstance: {fileID: 341820173}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68a5197a350b8f4499b653d4388179f7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1074322416
 GameObject:
   m_ObjectHideFlags: 0
@@ -77165,7 +77165,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
 --- !u!114 &1206298186 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8285163670195438774, guid: ec09ce0c6fb41df4e98ad3f54042dbd5, type: 3}
+  m_CorrespondingSourceObject: {fileID: 5556508893953446920, guid: ec09ce0c6fb41df4e98ad3f54042dbd5, type: 3}
   m_PrefabInstance: {fileID: 1206298184}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
@@ -96678,7 +96678,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
 --- !u!114 &1392733796 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8285163670195438774, guid: ec09ce0c6fb41df4e98ad3f54042dbd5, type: 3}
+  m_CorrespondingSourceObject: {fileID: 5556508893953446920, guid: ec09ce0c6fb41df4e98ad3f54042dbd5, type: 3}
   m_PrefabInstance: {fileID: 1392733794}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
@@ -143533,6 +143533,34 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 100874915207258283, guid: aaf09a99d197de34698b8b945bcb660c, type: 3}
+      propertyPath: slotsValue.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 100874915207258283, guid: aaf09a99d197de34698b8b945bcb660c, type: 3}
+      propertyPath: slotsValue.Array.data[0].Level
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 100874915207258283, guid: aaf09a99d197de34698b8b945bcb660c, type: 3}
+      propertyPath: slotsValue.Array.data[0].Model
+      value: 
+      objectReference: {fileID: 11400000, guid: b7728a8797a1d7b4190024fba639e118, type: 2}
+    - target: {fileID: 100874915207258283, guid: aaf09a99d197de34698b8b945bcb660c, type: 3}
+      propertyPath: slotsValue.Array.data[1].Level
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 100874915207258283, guid: aaf09a99d197de34698b8b945bcb660c, type: 3}
+      propertyPath: slotsValue.Array.data[1].Model
+      value: 
+      objectReference: {fileID: 11400000, guid: 315a14767517eb9478471b0710af26a5, type: 2}
+    - target: {fileID: 100874915207258283, guid: aaf09a99d197de34698b8b945bcb660c, type: 3}
+      propertyPath: slotsValue.Array.data[2].Level
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 100874915207258283, guid: aaf09a99d197de34698b8b945bcb660c, type: 3}
+      propertyPath: slotsValue.Array.data[2].Model
+      value: 
+      objectReference: {fileID: 11400000, guid: 315a14767517eb9478471b0710af26a5, type: 2}
     - target: {fileID: 168745002453052644, guid: aaf09a99d197de34698b8b945bcb660c, type: 3}
       propertyPath: m_LocalPosition.y
       value: 0

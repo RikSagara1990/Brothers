@@ -7,6 +7,11 @@ using Zenject;
 
 public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
 {
+    public class CharacterPosValue
+    {
+        public Vector3 LocalPosition;
+        public bool IsNeedToUpdatePosition;
+    }
     public event Action ChangeHealthEvent;
     public event Action StartBattleEvent;
     public event Action FinishBattleEvent;
@@ -19,8 +24,8 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
     public int Health => _currentHealth;
     public virtual bool IsPlayerSquad => false;
 
-    private Dictionary<CharacterAnimController, Vector3> _controllerSquadPosPairs = new();
-    private HashSet<int> _characterIndexesForUpdatePosition = new(6);
+    private Dictionary<CharacterAnimController, CharacterPosValue> _controllerSquadPosPairs = new();
+    private bool _isNeedUpdateCharactersPosition;
     private int _maxHealth;
     private int _currentHealth;
     private bool _isInBattle = false;
@@ -80,17 +85,28 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
         Quaternion targetRotation = Quaternion.LookRotation(direction);
         transform.rotation = Quaternion.LookRotation(direction);
 
+        // float angle = Quaternion.Angle(startRotation, targetRotation);
+        // if (angle > 90) //set mirror position;
+        // {
+        //     Dictionary<CharacterAnimController, Vector3> newPositions = new Dictionary<CharacterAnimController, Vector3>();
+        //     foreach (CharacterAnimController key in _controllerSquadPosPairs.Keys)
+        //     {
+        //         Vector3 oldPos = _controllerSquadPosPairs[key];
+        //         Vector3 newPos = new Vector3(-oldPos.x, oldPos.y, oldPos.z);
+        //         newPositions[key] = newPos;
+        //     }
+        //     _controllerSquadPosPairs = newPositions;
+        // }
+
         float angle = Quaternion.Angle(startRotation, targetRotation);
         if (angle > 90) //set mirror position;
         {
-            Dictionary<CharacterAnimController, Vector3> newPositions = new Dictionary<CharacterAnimController, Vector3>();
             foreach (CharacterAnimController key in _controllerSquadPosPairs.Keys)
             {
-                Vector3 oldPos = _controllerSquadPosPairs[key];
+                Vector3 oldPos = _controllerSquadPosPairs[key].LocalPosition;
                 Vector3 newPos = new Vector3(-oldPos.x, oldPos.y, oldPos.z);
-                newPositions[key] = newPos;
+                _controllerSquadPosPairs[key].LocalPosition = newPos;
             }
-            _controllerSquadPosPairs = newPositions;
         }
     }
     public virtual void HideView()
@@ -286,6 +302,13 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
         _isInitialized = true;
     }
 
+    public virtual void UpdateSquad()
+    {
+        UpdateStats();
+        if(gameObject.activeSelf)
+            SetCharacterViews();
+    }
+
     public void UpdateStats()
     {
         _maxHealth = 0;
@@ -318,11 +341,12 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
                         FileLogger.LogError($"AnimController {animController}", animController.gameObject);
                         continue;
                     }
-                    _controllerSquadPosPairs.Add(animController, pos);
+                    _controllerSquadPosPairs.Add(animController, new CharacterPosValue() { LocalPosition = pos, IsNeedToUpdatePosition = true });
                     animController.StopMoving();
                 }
             }
         }
+        _isNeedUpdateCharactersPosition = true;
     }
 
     private Vector3 GetCharacterPosition(CharacterAnimController characterAnimController)
@@ -330,7 +354,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
         if (!_controllerSquadPosPairs.ContainsKey(characterAnimController))
             return Vector3.zero;
 
-        return transform.TransformPoint(_controllerSquadPosPairs[characterAnimController]);
+        return transform.TransformPoint(_controllerSquadPosPairs[characterAnimController].LocalPosition);
     }
 
     private void FixedUpdate()
@@ -339,27 +363,25 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
             return;
 
         if (IsNeedUpdateMoving())
-        {
             UpdateMoving();
+
+        if (_isNeedUpdateCharactersPosition)
+        {
+            _isNeedUpdateCharactersPosition = false;
             foreach (CharacterAnimController characterLocalPos in _controllerSquadPosPairs.Keys)
-                UpdateCharacterPosition(characterLocalPos);
+            {
+                if (_controllerSquadPosPairs[characterLocalPos].IsNeedToUpdatePosition)
+                {
+                    UpdateCharacterPosition(characterLocalPos);
+                    if (_controllerSquadPosPairs[characterLocalPos].IsNeedToUpdatePosition)
+                        _isNeedUpdateCharactersPosition = true;
+                }
+
+            }
         }
-        if()
     }
 
     private bool IsNeedUpdateMoving() => transform.position != _previousPosition;
-    // {
-    //     //bool isNeedUpdateCharacterPosition = false;
-    //     return transform.position != _previousPosition;
-    //     // foreach (KeyValuePair<CharacterAnimController, Vector3> kvp in _controllerSquadPosPairs)
-    //     // {
-    //     //     CharacterAnimController characterAnimController = kvp.Key;
-    //     //     Vector3 currentPosition = characterAnimController.transform.position;
-    //     //     Vector3 targetPosition = GetCharacterPosition(characterAnimController);
-    //     //     if (currentPosition != targetPosition)
-    //     //         isNeedUpdateCharacterPosition = true;
-    //     // }
-    // }
 
     public void SetAction(ActionType actionType, int slotIndex)
     {
@@ -375,8 +397,9 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
         Vector3 currentPosition = transform.position;
         _isMoving = currentPosition != _previousPosition;
         _previousPosition = currentPosition;
-        foreach (int slotIndex in SlotsCharacters.Keys)
-            _characterIndexesForUpdatePosition.Add(slotIndex);
+        foreach (CharacterPosValue posValue in _controllerSquadPosPairs.Values)
+            posValue.IsNeedToUpdatePosition = true;
+        _isNeedUpdateCharactersPosition = true;
 
         UpdateSelectedPosition();
     }
@@ -385,17 +408,6 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
     {
         if (_uiManager.ObjectSelectedPanel.IsOpen(this))
             _uiManager.ClickEffectSetPosition(_selectedPosition.position);
-    }
-
-    private bool IsNeedUpdateCharactersPosition(CharacterAnimController characterAnimController)
-    {
-        if (characterAnimController.transform.position != GetCharacterPosition(characterAnimController))
-            return true;
-
-        if (characterAnimController.transform.localRotation != transform.localRotation)
-            return true;
-
-        return false;
     }
 
     private void UpdateCharacterPosition(CharacterAnimController characterAnimController)
@@ -408,6 +420,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
             if (characterAnimController.transform.localRotation != transform.localRotation)
                 characterAnimController.transform.localRotation = transform.localRotation;
 
+            _controllerSquadPosPairs[characterAnimController].IsNeedToUpdatePosition = false;
             return;
         }
 
@@ -430,6 +443,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
         {
             characterAnimController.transform.position = targetPosition;
             characterAnimController.transform.localRotation = transform.localRotation;
+            _controllerSquadPosPairs[characterAnimController].IsNeedToUpdatePosition = false;
         }
         else if (distance > accelerationThreshold)
         {

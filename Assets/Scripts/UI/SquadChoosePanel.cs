@@ -19,6 +19,7 @@ public class SquadChoosePanel : MonoBehaviour
         public LocalizeText Text;
     }
     public event Action<SquadController> SelectedSquadEvent;
+    public event Action CloseEvent;
     [SerializeField] private List<CharacterCell> _characterCells = new();
     [SerializeField] private LocalizeText _label, _squadLabel;
     [SerializeField] private Button _chooseButton;
@@ -64,7 +65,7 @@ public class SquadChoosePanel : MonoBehaviour
             _chooseButton.SetOnClick(() =>
             {
                 SelectedSquadEvent?.Invoke(_currentSquadController);
-                Close();
+                Close(false);
             });
         }
         else
@@ -75,7 +76,7 @@ public class SquadChoosePanel : MonoBehaviour
 
             _chooseButton.SetOnClick(() =>
             {
-                Close();
+                Close(false);
                 Show(_playerData.GetFreeSquad(), (playerSquad) => TryToCreateBattleTask((SquadController)squadController, (PlayerSquadController)playerSquad));
             });
         }
@@ -84,7 +85,7 @@ public class SquadChoosePanel : MonoBehaviour
         if (onSelectedSquad != null)
             SelectedSquadEvent += onSelectedSquad;
 
-        _closeButton.SetOnClick(() => Close());
+        _closeButton.SetOnClick(() => Close(true));
     }
 
     private void TryToCreateBattleTask(SquadController enemySquad, PlayerSquadController playerSquad)
@@ -98,14 +99,14 @@ public class SquadChoosePanel : MonoBehaviour
         {
             if (pathToPosition[i].ObjectOnNode != null && pathToPosition[i].ObjectOnNode is SquadController enemy)
             {
-                Close();
+                Close(false);
                 _cameraManager.ShowPosition(enemy.GetPanelPosition(), 1f);
                 return;
             }
         }
         List<Vector3> path = _managerTerrainGrid.RuntimeNodeDataListToWorldPosList(pathToPosition, false);
         _taskManager.CreateTaskQueue(playerSquad, enemySquad, path);
-        Close();
+        Close(false);
     }
 
     private void ChooseOtherPlayerSquad(bool left)
@@ -161,8 +162,13 @@ public class SquadChoosePanel : MonoBehaviour
                     {
                         SetCharacterinSquad(slotIndex, selectedCharacter);
                     };
+                    _uiManager.CharactersPanel.CloseEvent += () =>
+                    {
+                        gameObject.SetActive(true);
+                        _uiManager.SetOpenedPanel(transform);
+                    };
 
-                    Close(false);
+                    Hide();
                 });
             }
             else
@@ -204,15 +210,25 @@ public class SquadChoosePanel : MonoBehaviour
 
         gameObject.SetActive(true);
         _uiManager.SetOpenedPanel(transform);
+        _currentSquadController.UpdateSquad();
         ShowSquad();
     }
 
-    private void Close(bool clearEvent = true)
+    private void Hide()
     {
         gameObject.SetActive(false);
-        if (clearEvent)
-            SelectedSquadEvent = null;
+    }
 
+    private void Close(bool InvokeCloseEvent)
+    {
+        gameObject.SetActive(false);
         _uiManager.ClosePanel(transform);
+        if (InvokeCloseEvent)
+        {
+            CloseEvent?.Invoke();
+        }
+
+        CloseEvent = null;
+        SelectedSquadEvent = null;
     }
 }

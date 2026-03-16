@@ -9,6 +9,7 @@ using Zenject;
 public class CharactersPanel : MonoBehaviour
 {
     public event Action<CharacterBaseController> SelectedCharacterEvent;
+    public event Action CloseEvent;
     [SerializeField] private List<CharacterPanelNew> _characterButtons;
     [SerializeField] private CharacterPanelNew _leftFackeCharacterButtons;
     [SerializeField] private CharacterPanelNew _rightFackeCharacterButtons;
@@ -97,14 +98,14 @@ public class CharactersPanel : MonoBehaviour
         ChooseCharacterButton(_selectedButton);
         UpdateDiscription();
 
-        _closeButton.SetOnClick(() => Close());
+        _closeButton.SetOnClick(() => Close(true));
         _chooseButton.SetOnClick(() =>
         {
             if (_selectedButton == null || _selectedButton.CharacterController == null)
                 return;
 
             SelectedCharacterEvent?.Invoke(_selectedButton.CharacterController);
-            Close();
+            Close(false);
         });
     }
 
@@ -288,10 +289,15 @@ public class CharactersPanel : MonoBehaviour
         }
     }
 
-    private void Close()
+    private void Close(bool InvokeCloseEvent)
     {
         gameObject.SetActive(false);
         _uiManager.ClosePanel(transform);
+        if (InvokeCloseEvent)
+        {
+            CloseEvent?.Invoke();
+        }
+        CloseEvent = null;
         SelectedCharacterEvent = null;
         _building = null;
     }
