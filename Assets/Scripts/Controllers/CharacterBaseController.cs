@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GoldenBoy.Extension;
 using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
@@ -102,6 +103,23 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
         List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(GetPosition(), position, true);
         CharacterAnimController characterAnimController = EnableView();
         characterAnimController.SetPath(path);
+    }
+
+    public void ChangeHealth(int value)
+    {
+        _hp += value;
+
+        if (_hp <= 0)
+            Dead();
+    }
+
+    private void Dead()
+    {
+        float randomY = UnityEngine.Random.Range(0f, 360f);
+        CharacterAnimController.transform.rotation = Quaternion.Euler(0, randomY, 0);
+        float deadAnimTime = CharacterAnimController.GetCachedAnimationDuration("Dead");
+        CharacterAnimController.SetAction(ActionType.Dead);
+        squadController.StartCoroutine(Extensions.InvokeWithTime(() => DisableView(), deadAnimTime));
     }
 
     #region IAnimControllerRunner

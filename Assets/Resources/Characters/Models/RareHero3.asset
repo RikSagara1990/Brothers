@@ -17,9 +17,9 @@ MonoBehaviour:
   _icon: {fileID: 21300000, guid: 059f66d4440bd5743b39ee7385519b9f, type: 3}
   _rare: 1
   _class: 2
-  _baseAttack: 45
+  _baseAttack: 135
   _baseDef: 30
   _baseHp: 600
   _professions:
-    keys: 010000000200000003000000040000000500000006000000
-    values: 000000000000000000000000000000000000000000000000
+    keys: 
+    values: 

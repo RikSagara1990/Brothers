@@ -154,7 +154,6 @@ public class CharacterAnimController : MonoBehaviour
                 _currentAnimator.SetBool(_showingAction.ToString(), false);
         }
 
-
         _showingAction = actionType;
         if (actionType != ActionType.None)
         {

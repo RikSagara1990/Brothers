@@ -72,9 +72,18 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
             }
             else
             {
-                StartCoroutine(Extensions.InvokeWithTime(() => characterAnimController.SetAction(actionType), UnityEngine.Random.Range(0, 0.6f)));
+                StartCoroutine(Extensions.InvokeWithTime(() => characterAnimController.SetAction(actionType), UnityEngine.Random.Range(0.2f, 0.6f)));
             }
         }
+    }
+
+    public void SetAction(ActionType actionType, int slotIndex)
+    {
+        if (!SlotsCharacters.ContainsKey(slotIndex))
+            return;
+
+        CharacterAnimController animController = SlotsCharacters[slotIndex].CharacterAnimController;
+        StartCoroutine(Extensions.InvokeWithTime(() => animController.SetAction(actionType), UnityEngine.Random.Range(0.2f, 0.6f)));
     }
 
     public void LookTo(Vector3 direction)
@@ -305,7 +314,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
     public virtual void UpdateSquad()
     {
         UpdateStats();
-        if(gameObject.activeSelf)
+        if (gameObject.activeSelf)
             SetCharacterViews();
     }
 
@@ -383,15 +392,6 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
 
     private bool IsNeedUpdateMoving() => transform.position != _previousPosition;
 
-    public void SetAction(ActionType actionType, int slotIndex)
-    {
-        if (!SlotsCharacters.ContainsKey(slotIndex))
-            return;
-
-        CharacterAnimController animController = SlotsCharacters[slotIndex].CharacterAnimController;
-        StartCoroutine(Extensions.InvokeWithTime(() => animController.SetAction(actionType), UnityEngine.Random.Range(0, 0.6f)));
-    }
-
     private void UpdateMoving()
     {
         Vector3 currentPosition = transform.position;
@@ -459,9 +459,10 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
         }
     }
 
-    public void ChangeHealth(int Health)
+    public void ChangeHealth(int slot, int value)
     {
-        _currentHealth = Health;
+        _currentHealth += value;
+        SlotsCharacters[slot].ChangeHealth(value);
         ChangeHealthEvent?.Invoke();
 
         if (_currentHealth <= 0)

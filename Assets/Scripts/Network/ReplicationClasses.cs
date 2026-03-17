@@ -94,16 +94,12 @@ public class AttackTask : ITask
         }
 
         BattleStep battleStep = _battleData.battleSteps[_currentStepIndex];
-        if (_currentStepIndex == _battleData.battleSteps.Count - 1)
-        {
 
-            battleStep.SquadTarget.ChangeHealth(0);
-            battleStep.SquadTurn.SetAction(ActionType.None);
-        }
-        else
-        {
-            battleStep.SquadTarget.ChangeHealth(battleStep.SquadTarget.Health - battleStep.Damage);
-        }
+        battleStep.SquadTurn.SetAction(ActionType.Attack, battleStep.TurnSlotIndex);
+        battleStep.SquadTarget.ChangeHealth(battleStep.TargetSlotIndex, battleStep.Value);
+
+        if (_currentStepIndex == _battleData.battleSteps.Count - 1)
+            battleStep.SquadTarget.SetAction(ActionType.Dead);
     }
 
     private void SetSquadsRotation()

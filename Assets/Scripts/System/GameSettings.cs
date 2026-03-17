@@ -211,43 +211,44 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
         BattleSquadValue defendingSquadValue = new(defendingSquad, this);
         BattleData battleData = new();
         List<string> battleLog = new();
-        battleLog.Add($"Start battle : {attackingSquad.transform.parent.name} attack to {defendingSquad.transform.parent.name}");
-        battleLog.Add($"{attackingSquad.transform.parent.name} health: {attackingSquadValue.Health}");
-        battleLog.Add($"{defendingSquad.transform.parent.name} health: {defendingSquadValue.Health}");
+        battleLog.Add($"Calculate battle : {attackingSquad.transform.name} attack to {defendingSquad.transform.name}");
+        battleLog.Add($"{attackingSquad.transform.name} health: {attackingSquadValue.Health}");
+        battleLog.Add($"{defendingSquad.transform.name} health: {defendingSquadValue.Health}");
 
         int currentSlotTurn = 0;
         int maxSlotIndex = Math.Max(attackingSquadValue.BattleSlots.Count, defendingSquadValue.BattleSlots.Count);
         BattleSquadValue currentSquadTurn = attackingSquadValue;
         BattleSquadValue winner = null;
         int count = 0;
-        while (winner == null && count < 50)
+        while (winner == null && count < 200)
         {
             if (currentSquadTurn == attackingSquadValue)
             {
-                if (attackingSquadValue.ToAttack(defendingSquadValue, currentSlotTurn, out int takenDamage, out int targetSlot))
-                {
-                    battleData.battleSteps.Add(new() { SquadTurn = attackingSquad, SquadTarget = defendingSquad, AttackingSlotIndex = currentSlotTurn, TargetSlotIndex = targetSlot, Damage = takenDamage });
+                BattleStep step = attackingSquadValue.ToStep(defendingSquadValue, currentSlotTurn);
+                if (step != null)                {
+                    battleData.battleSteps.Add(step);
 
                     if (defendingSquadValue.Health <= 0)
                         winner = attackingSquadValue;
 
-                    battleLog.Add($"{attackingSquad.transform.parent.name} attacked {defendingSquad.transform.parent.name} with damage {takenDamage}");
-                    battleLog.Add($"{defendingSquad.transform.parent.name} have health {defendingSquadValue.Health}");
+                    battleLog.Add($"{attackingSquad.transform.name} attacked {defendingSquad.transform.name} with damage {step.Value}");
+                    battleLog.Add($"{defendingSquad.transform.name} have health {defendingSquadValue.Health}");
                 }
 
                 currentSquadTurn = defendingSquadValue;
             }
             else
             {
-                if (defendingSquadValue.ToAttack(attackingSquadValue, currentSlotTurn, out int takenDamage, out int targetSlot))
+                BattleStep step = defendingSquadValue.ToStep(attackingSquadValue, currentSlotTurn);
+                if (step != null)
                 {
-                    battleData.battleSteps.Add(new() { SquadTurn = defendingSquad, SquadTarget = attackingSquad, AttackingSlotIndex = currentSlotTurn, TargetSlotIndex = targetSlot, Damage = takenDamage });
+                    battleData.battleSteps.Add(step);
 
                     if (attackingSquadValue.Health <= 0)
                         winner = defendingSquadValue;
 
-                    battleLog.Add($"{defendingSquad.transform.parent.name} attacked {attackingSquad.transform.parent.name} with damage {takenDamage}");
-                    battleLog.Add($"{attackingSquad.transform.parent.name} have health {attackingSquadValue.Health}");
+                    battleLog.Add($"{defendingSquad.transform.name} attacked {attackingSquad.transform.name} with damage {step.Value}");
+                    battleLog.Add($"{attackingSquad.transform.name} have health {attackingSquadValue.Health}");
                 }
 
                 currentSlotTurn++;
@@ -263,31 +264,6 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
 
         foreach (string log in battleLog)
             FileLogger.Log(log);
-
-
-        battleData.SurvivorsCharactersAttackingSquad = new();
-        foreach (BattleSlot battleSlot in attackingSquadValue.BattleSlots)
-        {
-            List<KeyValuePair<string, int>> survivorsCharacterCount = new();
-            foreach (BattleWarriorValue battleWarriorValue in battleSlot.Warriors)
-                survivorsCharacterCount.Add(new(battleWarriorValue.warriorModel.UID, battleWarriorValue.Count));
-            if (battleSlot.BattleHeroValue != null && battleSlot.BattleHeroValue.Health > 0)
-                survivorsCharacterCount.Add(new(battleSlot.BattleHeroValue.heroModel.UID, 1));
-
-            battleData.SurvivorsCharactersAttackingSquad.Add(survivorsCharacterCount);
-        }
-
-        battleData.SurvivorsCharactersDefendingSquad = new();
-        foreach (BattleSlot battleSlot in defendingSquadValue.BattleSlots)
-        {
-            List<KeyValuePair<string, int>> survivorsCharacterCount = new();
-            foreach (BattleWarriorValue battleWarriorValue in battleSlot.Warriors)
-                survivorsCharacterCount.Add(new(battleWarriorValue.warriorModel.UID, battleWarriorValue.Count));
-            if (battleSlot.BattleHeroValue != null && battleSlot.BattleHeroValue.Health > 0)
-                survivorsCharacterCount.Add(new(battleSlot.BattleHeroValue.heroModel.UID, 1));
-
-            battleData.SurvivorsCharactersDefendingSquad.Add(survivorsCharacterCount);
-        }
 
         return battleData;
     }
