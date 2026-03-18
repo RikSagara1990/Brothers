@@ -77,6 +77,15 @@ public class PlayerSquadController : SquadController
         SetSquadPanel();
     }
 
+    public override void UpdateSquad()
+    {
+        base.UpdateSquad();
+        if (_squadPanel == null)
+            SetSquadPanel();
+        else
+            _squadPanel.UpdateHeroIcons();
+    }
+
     private void SetSquadPanel()
     {
         if (_squadPanel != null)

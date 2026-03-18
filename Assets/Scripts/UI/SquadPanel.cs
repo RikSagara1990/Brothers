@@ -40,7 +40,7 @@ public class SquadPanel : MonoBehaviour
         gameObject.SetActive(false);
     }
 
-    private void UpdateHeroIcons()
+    public void UpdateHeroIcons()
     {
         for (int i = 0; i < _heroIcons.Count; i++)
         {

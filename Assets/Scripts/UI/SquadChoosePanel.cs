@@ -191,6 +191,7 @@ public class SquadChoosePanel : MonoBehaviour
 
     private void SetCharacterinSquad(int slotIndex, CharacterBaseController character)
     {
+        rework here
         if (_currentSquadController.SlotsCharacters.ContainsKey(slotIndex))
         {
             _currentSquadController.SlotsCharacters[slotIndex].squadController = null;
@@ -202,6 +203,8 @@ public class SquadChoosePanel : MonoBehaviour
             {
                 int currentslotIndex = character.squadController.SlotsCharacters.FirstOrDefault(x => x.Value == character).Key;
                 character.squadController.SlotsCharacters.Remove(currentslotIndex);
+                character.squadController.UpdateSquad();
+                character.squadController = null;
             }
             _currentSquadController.SlotsCharacters.Add(slotIndex, character);
         }

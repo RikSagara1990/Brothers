@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using GoldenBoy.Extension;
 using GoldenBoy.FileLogger;
 using UnityEngine;
@@ -315,8 +316,27 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
     public virtual void UpdateSquad()
     {
         UpdateStats();
-        if (gameObject.activeSelf)
+        if (_active)
             SetCharacterViews();
+    }
+
+    public void RemoveCharacter(CharacterBaseController character)
+    {
+        if (!SlotsCharacters.ContainsValue(character))
+            return;
+
+        int currentslotIndex = SlotsCharacters.FirstOrDefault(x => x.Value == character).Key;
+        SlotsCharacters.Remove(currentslotIndex);
+        UpdateSquad();
+    }
+
+    public void AddCharacter(CharacterBaseController character, int slot)
+    {
+        if (SlotsCharacters.ContainsKey(slot))
+        {
+            SlotsCharacters[slot].squadController.SetSquad(null);
+            SlotsCharacters[slot] = character;
+        }
     }
 
     public void UpdateStats()
