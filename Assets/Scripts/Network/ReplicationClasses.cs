@@ -10,7 +10,7 @@ public class AttackTask : ITask
     private UIManager _uiManager;
     private TimeStamp _tampStamp;
     private BattleData _battleData;
-    private int _currentStepIndex = -1;
+    private int _currentDoneStep = -1;
     public AttackTask(DateTime StartTime, SquadController attackingSquad, SquadController defendingSquad, UIManager uiManager, GameSettings gameSettings)
     {
         _attackingSquad = attackingSquad;
@@ -40,7 +40,7 @@ public class AttackTask : ITask
 
     public void StartTask()
     {
-        if (_currentStepIndex != -1)
+        if (_currentDoneStep != -1)
             return;
 
         SetSquadsRotation();
@@ -52,7 +52,7 @@ public class AttackTask : ITask
 
     public bool IsStartTask()
     {
-        return _currentStepIndex > -1;
+        return _currentDoneStep > -1;
     }
 
     public float GetProgress()
@@ -75,7 +75,7 @@ public class AttackTask : ITask
     private bool IsNeedChangeHealth()
     {
         DateTime currentTime = DateTime.UtcNow;
-        double fightDuraction = (_currentStepIndex + 1) * GameSettings.AttackTimeInSecond;
+        double fightDuraction = (_currentDoneStep + 1) * GameSettings.AttackTimeInSecond;
         return currentTime > _tampStamp.StartTime.AddSeconds(fightDuraction);
     }
 
@@ -83,23 +83,24 @@ public class AttackTask : ITask
     {
         DateTime currentTime = DateTime.UtcNow;
         double pastSeconds = (currentTime - _tampStamp.StartTime).TotalSeconds;
-        _currentStepIndex = (int)(pastSeconds / GameSettings.AttackTimeInSecond);
+        int currentStepByTime = (int)(pastSeconds / GameSettings.AttackTimeInSecond);
 
-        if (_currentStepIndex >= _battleData.battleSteps.Count)
+        while (_currentDoneStep < currentStepByTime)
         {
-            _attackingSquad.FinishBattle();
-            _defendingSquad.FinishBattle();
-            FileLogger.Log($"Finish battle : {_tampStamp.StartTime}");
-            return;
+            _currentDoneStep++;
+
+            BattleStep battleStep = _battleData.battleSteps[_currentDoneStep];
+            battleStep.SquadTurn.SetAction(ActionType.Attack, battleStep.TurnSlotIndex);
+            battleStep.SquadTarget.ChangeHealth(battleStep.TargetSlotIndex, battleStep.Value);
+
+            if (_currentDoneStep >= _battleData.battleSteps.Count - 1)
+            {
+                _attackingSquad.FinishBattle();
+                _defendingSquad.FinishBattle();
+                FileLogger.Log($"Finish battle : {_tampStamp.StartTime}");
+                return;
+            }
         }
-
-        BattleStep battleStep = _battleData.battleSteps[_currentStepIndex];
-
-        battleStep.SquadTurn.SetAction(ActionType.Attack, battleStep.TurnSlotIndex);
-        battleStep.SquadTarget.ChangeHealth(battleStep.TargetSlotIndex, battleStep.Value);
-
-        if (_currentStepIndex == _battleData.battleSteps.Count - 1)
-            battleStep.SquadTarget.SetAction(ActionType.Dead);
     }
 
     private void SetSquadsRotation()
@@ -112,7 +113,8 @@ public class AttackTask : ITask
 
     public bool IsFinished()
     {
-        return _currentStepIndex >= _battleData.battleSteps.Count;
+        return !_attackingSquad.IsInBattle && !_defendingSquad.IsInBattle && _currentDoneStep >= _battleData.battleSteps.Count - 1;
+        //return _currentStepIndex >= _battleData.battleSteps.Count;
 
         // DateTime currentTime = DateTime.UtcNow;
         // return currentTime >= _tampStamp.FinishTime;

@@ -71,9 +71,9 @@ namespace GoldenBoy.FileLogger
         public static void Log(string message, GameObject gameObject = null)
         {
             if (gameObject)
-                Debug.LogWarning(message, gameObject);
+                Debug.Log(message, gameObject);
             else
-                Debug.LogWarning(message);
+                Debug.Log(message);
 
             if (_isInitialized)
             {

@@ -23,6 +23,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
     public int MaxHealth => _maxHealth;
     public int Health => _currentHealth;
     public virtual bool IsPlayerSquad => false;
+    public bool IsInBattle => _isInBattle;
 
     private Dictionary<CharacterAnimController, CharacterPosValue> _controllerSquadPosPairs = new();
     private bool _isNeedUpdateCharactersPosition;
@@ -72,7 +73,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
             }
             else
             {
-                StartCoroutine(Extensions.InvokeWithTime(() => characterAnimController.SetAction(actionType), UnityEngine.Random.Range(0.2f, 0.6f)));
+                StartCoroutine(Extensions.InvokeWithTime(() => characterAnimController.SetAction(actionType), UnityEngine.Random.Range(0f, 0.6f)));
             }
         }
     }
