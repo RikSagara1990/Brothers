@@ -14,11 +14,13 @@ public class SquadPanel : MonoBehaviour
 
     private CameraManager _cameraManager;
     private PlayerSquadController _squadController;
+    private UIManager _uiManager;
 
     [Inject]
-    public void Construct(CameraManager cameraManager)
+    public void Construct(CameraManager cameraManager, UIManager uiManager)
     {
         _cameraManager = cameraManager;
+        _uiManager = uiManager;
         gameObject.SetActive(false);
     }
 
@@ -30,7 +32,13 @@ public class SquadPanel : MonoBehaviour
 
         UpdateHeroIcons();
         UpdateHealth();
-        _button.SetOnClick(() => _cameraManager.ShowPosition(_squadController.transform.position));
+        _button.SetOnClick(() =>
+        {
+            if (_cameraManager.IsShowPosition(_squadController.transform.position))
+                _uiManager.SquadChoosePanel.Show(squad);
+            else
+                _cameraManager.ShowPosition(_squadController.transform.position);
+        });
     }
 
     public void Disable()
