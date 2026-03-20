@@ -2,7 +2,7 @@ using UnityEngine;
 using Zenject;
 
 [DefaultExecutionOrder(-100)]
-public class LocalSceneInstaller : MonoInstaller
+public class LocalSceneInstaller : BaseSceneInstaller
 {
     [SerializeField] private ManagerTerrainGrid _managerTerrainGrid;
     [SerializeField] private SettlementController _settlementController;
@@ -28,17 +28,5 @@ public class LocalSceneInstaller : MonoInstaller
         BindIfNotNull(_inputManager);
         BindCriticalDependencies(_worldObjectRegistrationManager);
         BindIfNotNull(_questManager);
-    }
-
-    private void BindCriticalDependencies<T>(T instance) where T : MonoBehaviour
-    {
-        if (instance != null)
-            Container.Bind<T>().FromInstance(instance).AsSingle().NonLazy();
-    }
-
-    private void BindIfNotNull<T>(T instance) where T : MonoBehaviour
-    {
-        if (instance != null)
-            Container.Bind<T>().FromInstance(instance).AsSingle();
     }
 }
