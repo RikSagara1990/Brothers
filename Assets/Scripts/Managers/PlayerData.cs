@@ -12,6 +12,7 @@ public class PlayerData : MonoBehaviour
     public List<PlayerCharacterController> GetCharacters => _uidCharacterPairs.Values.ToList();
     public int GetWarriorFreeSlots => _settlementController.towmComponent.GetMaxWarriorCount - GetAllWarriorCount();
     public List<PlayerSquadController> Squads = new();
+    public Dictionary<string, BuildingData> UidBuildingDataPairs = new();
     public bool IsInitialized() => _isInizialized;
 
     private Dictionary<ResourcesEnum, int> _currentResources = new();
@@ -128,10 +129,10 @@ public class PlayerData : MonoBehaviour
 
         PlayerCharacterController characterController = _mainCharacterPool.CreateCharacterController(characterModel);
         _uidCharacterPairs.Add(characterController.CharacterModel.UID, characterController);
-        CharacterAnimController characterAnimController = characterController.EnableView();
-        characterAnimController.TeleportToPosition(_settlementController.GetRandomPositionInBounds());
+        // CharacterAnimController characterAnimController = characterController.EnableView();
+        // characterAnimController.TeleportToPosition(_settlementController.GetRandomPositionInBounds());
 
-        _settlementController.SetCharacterAsSettlement(characterController);
+        // _settlementController.SetCharacterAsSettlement(characterController);
     }
 
     public void AddCharacter(PlayerCharacterController playerCharacterController)
@@ -157,13 +158,21 @@ public class PlayerData : MonoBehaviour
         return _uidCharacterPairs.ContainsKey(characterModel.UID);
     }
 
-    public PlayerCharacterController GetFreeWorker(Profession profession = Profession.None)
+    public PlayerCharacterController GetFreeCharacter(Profession profession = Profession.None)
     {
         foreach (PlayerCharacterController characterController in _uidCharacterPairs.Values)
         {
             if (characterController.IsFree)
                 return characterController;
         }
+        return null;
+    }
+
+    public PlayerCharacterController GetCharacter(string Uid)
+    {
+        if(_uidCharacterPairs.ContainsKey(Uid))
+            return _uidCharacterPairs[Uid];
+        
         return null;
     }
 

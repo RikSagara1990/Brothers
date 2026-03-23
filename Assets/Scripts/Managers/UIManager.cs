@@ -52,6 +52,7 @@ public class UIManager : MonoBehaviour
     public QuestsPanel QuestsPanel;
     public BuildUpdatePanel BuildUpdatePanel;
     public SquadChoosePanel SquadChoosePanel;
+    public LoadingPanel LoadingPanel;
     public Hint Hint;
     private InputManager _inputManager;
     private List<Transform> _openedPanels = new();

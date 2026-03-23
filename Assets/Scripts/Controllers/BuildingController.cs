@@ -33,15 +33,18 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
     protected UIManager _uiManager;
     protected WorldObjectRegistrationManager _wordObjectRegistrationManager;
     private SettlementController _settlementController;
+    private PlayerData _playerData;
+    private BuildingData _data;
 
     [Inject]
-    public void Construct(CameraManager cameraManager, GameSettings gameSettings, UIManager uiManager, SettlementController settlementController, WorldObjectRegistrationManager wordObjectRegistrationManager)
+    public void Construct(CameraManager cameraManager, GameSettings gameSettings, UIManager uiManager, SettlementController settlementController, WorldObjectRegistrationManager wordObjectRegistrationManager, PlayerData playerData)
     {
         _cameraManager = cameraManager;
         _gameSettings = gameSettings;
         _uiManager = uiManager;
         _settlementController = settlementController;
         _wordObjectRegistrationManager = wordObjectRegistrationManager;
+        _playerData = playerData;
         _wordObjectRegistrationManager.RegisterWordObject(this, this);
         _buildingView.SetBuildingController(this);
         StartCoroutine(Initialize());
@@ -64,14 +67,33 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         if (_currentLevel > -1)
             _buildingView.SetActiveOccupiedNode(false);
         _currentLevel = Level;
+
         _buildingView.SetView(Level, PlayAnimation);
         if (Level > -1)
         {
             _buildingView.SetActiveOccupiedNode(true);
             _wordObjectRegistrationManager.SetEventInRegisterWordObject(this, QuestAction.Upgraded);
+            GetData();
+            _data.Level = Level;
             FileLogger.Log($"Set active occupiedNodes for Building {_buildingModel.UID} Level : {_currentLevel}");
         }
     }
+
+    private void GetData()
+    {
+        if (_data != null)
+            return;
+        if (!_playerData.UidBuildingDataPairs.ContainsKey(UID))
+        {
+            _data = new();
+            _playerData.UidBuildingDataPairs.Add(UID, _data);
+        }
+        else
+        {
+            _data = _playerData.UidBuildingDataPairs[UID];
+        }
+    }
+
 
     public void ShowPreview()
     {
@@ -211,15 +233,17 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
 
     public void SetWorker(PlayerCharacterController workerController = null)
     {
-        if(_currentWorker == workerController)
+        if (_currentWorker == workerController)
             return;
 
         if (_currentWorker != null)
             _currentWorker.SetWorkerInBuilding(null);
 
         _currentWorker = workerController;
+        GetData();
+        _data.workerUid = _currentWorker != null ? _currentWorker.UID : "";
 
-        if(workerController == null)
+        if (workerController == null)
             return;
 
         if (workerController.CurrentBuilding != this)
