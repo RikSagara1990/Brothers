@@ -83,15 +83,7 @@ public class SquadChoosePanel : MonoBehaviour
 
         ShowSquad();
         if (onSelectedSquad != null)
-        {
-            _chooseButton.gameObject.SetActive(true);
             SelectedSquadEvent += onSelectedSquad;
-        }
-        else
-        {
-            _chooseButton.gameObject.SetActive(false);
-        }
-
 
         _closeButton.SetOnClick(() => Close(true));
     }
@@ -199,7 +191,25 @@ public class SquadChoosePanel : MonoBehaviour
 
     private void SetCharacterinSquad(int slotIndex, CharacterBaseController character)
     {
-        _currentSquadController.SetCharacter(slotIndex, character);
+        rework here
+        if (_currentSquadController.SlotsCharacters.ContainsKey(slotIndex))
+        {
+            _currentSquadController.SlotsCharacters[slotIndex].squadController = null;
+            _currentSquadController.SlotsCharacters[slotIndex] = character;
+        }
+        else
+        {
+            if (character.squadController != null)
+            {
+                int currentslotIndex = character.squadController.SlotsCharacters.FirstOrDefault(x => x.Value == character).Key;
+                character.squadController.SlotsCharacters.Remove(currentslotIndex);
+                character.squadController.UpdateSquad();
+                character.squadController = null;
+            }
+            _currentSquadController.SlotsCharacters.Add(slotIndex, character);
+        }
+
+        character.squadController = _currentSquadController;
 
         gameObject.SetActive(true);
         _uiManager.SetOpenedPanel(transform);

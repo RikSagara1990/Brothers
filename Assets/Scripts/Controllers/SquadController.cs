@@ -328,29 +328,15 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
         int currentslotIndex = SlotsCharacters.FirstOrDefault(x => x.Value == character).Key;
         SlotsCharacters.Remove(currentslotIndex);
         UpdateSquad();
-
-        if (character.squadController == this)
-            character.RemoveSquad();
     }
 
-    public void SetCharacter(int slot, CharacterBaseController character = null)
+    public void AddCharacter(CharacterBaseController character, int slot)
     {
         if (SlotsCharacters.ContainsKey(slot))
         {
-            if (SlotsCharacters[slot] == character)
-                return;
-
-            SlotsCharacters[slot].RemoveSquad();
-            SlotsCharacters.Remove(slot);
+            SlotsCharacters[slot].squadController.SetSquad(null);
+            SlotsCharacters[slot] = character;
         }
-
-        if (character != null)
-        {
-            character.RemoveSquad();
-            SlotsCharacters.Add(slot, character);
-        }
-
-        UpdateSquad();
     }
 
     public void UpdateStats()

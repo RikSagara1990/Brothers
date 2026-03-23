@@ -87,28 +87,6 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
             _settlementController = settlementController;
     }
 
-    public void RemoveSquad()
-    {
-        if (squadController == null)
-            return;
-
-        this.squadController.RemoveCharacter(this);
-        squadController = null;
-    }
-
-    public void SetSquad(int slot, SquadController squadController)
-    {
-        if (this.squadController == squadController && squadController.SlotsCharacters.ContainsKey(slot) && squadController.SlotsCharacters[slot] == this)
-            return;
-
-        if (this.squadController != null && this.squadController != squadController)
-            this.squadController.RemoveCharacter(this);
-
-        this.squadController = squadController;
-        if (squadController != null)
-            squadController.SetCharacter(slot, this);
-    }
-
     public virtual Vector3 GetPosition()
     {
         if (CharacterAnimController != null)

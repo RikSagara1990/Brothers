@@ -116,12 +116,6 @@ public class CameraManager : MonoBehaviour
         MovedCamera?.Invoke();
     }
 
-    public bool IsShowPosition(Vector3 worldPosition)
-    {
-        Vector3 cameraPos = _camera.transform.position;
-        return cameraPos.x == worldPosition.x && cameraPos.z == worldPosition.z;
-    }
-
     private IEnumerator MovingCoroutine(Vector3 worldPosition, float time)
     {
 
