@@ -23,13 +23,11 @@ public class SettlementController : MonoBehaviour
     private List<CharacterBaseController> _characterMoveToBridgehead = new();
     private IEnumerator _waitCoroutine;
     private ManagerTerrainGrid _managerTerrainGrid;
-    private PlayerData _playerData;
 
     [Inject]
-    public void Construct(ManagerTerrainGrid managerTerrainGrid, PlayerData playerData)
+    public void Construct(ManagerTerrainGrid managerTerrainGrid)
     {
         _managerTerrainGrid = managerTerrainGrid;
-        _playerData = playerData;
     }
 
     public BuildingController GetBuildingController(BuildingModel buildingModel)
@@ -66,41 +64,6 @@ public class SettlementController : MonoBehaviour
             else
             {
                 _waitCoroutine = null;
-            }
-        }
-
-        LoadPlayerData();
-    }
-
-    private void LoadPlayerData()
-    {
-        Debug.Log("Load player data for SettlementController");
-        foreach (PlayerCharacterController character in _playerData.GetCharacters)
-        {
-            CharacterAnimController characterAnimController = character.EnableView();
-            characterAnimController.TeleportToPosition(GetRandomPositionInBounds());
-            SetCharacterAsSettlement(character);
-        }
-
-        foreach (BuildingController buildingController in _buildingControllers)
-        {
-            if (_playerData.UidBuildingDataPairs.ContainsKey(buildingController.UID))
-            {
-                BuildingData buildingData = _playerData.UidBuildingDataPairs[buildingController.UID];
-                if (buildingData.Level > 0)
-                {
-                    buildingController.SetLevel(buildingData.Level);
-                    if (!string.IsNullOrEmpty(buildingData.workerUid))
-                    {
-                        PlayerCharacterController character = _playerData.GetCharacter(buildingData.workerUid);
-                        if (character == null)
-                        {
-                            FileLogger.LogError($"Not found worker in playerData with UID {buildingData.workerUid} for building");
-                            continue;
-                        }
-                        buildingController.SetWorker(character);
-                    }
-                }
             }
         }
     }

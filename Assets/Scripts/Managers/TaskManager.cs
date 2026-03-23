@@ -5,29 +5,20 @@ using Zenject;
 
 public class TaskManager : MonoBehaviour
 {
-    //private List<ITask> _allTask = new();
-    private Dictionary<string, List<ITask>> sceneTasks = new();
+    private List<ITask> _allTask = new();
     private PlayerData _playerData;
     private SettlementController _settlementController;
     private ManagerTerrainGrid _managerTerrainGrid;
-    private LoadSceneManager _loadSceneManager;
     private UIManager _uiManager;
     private GameSettings _gameSettings;
 
 
     [Inject]
-    public void Construct(
-    PlayerData playerData, 
-    SettlementController settlementController, 
-    ManagerTerrainGrid managerTerrainGrid, 
-    LoadSceneManager loadSceneManager, 
-    UIManager uiManager, 
-    GameSettings gameSettings)
+    public void Construct(PlayerData playerData, SettlementController settlementController, ManagerTerrainGrid managerTerrainGrid, UIManager uiManager, GameSettings gameSettings)
     {
         _playerData = playerData;
         _settlementController = settlementController;
         _managerTerrainGrid = managerTerrainGrid;
-        _loadSceneManager = loadSceneManager;
         _uiManager = uiManager;
         _gameSettings = gameSettings;
     }
@@ -67,7 +58,7 @@ public class TaskManager : MonoBehaviour
 
     public ResourceTask CreateResourceTask(ResourceObject resource)
     {
-        PlayerCharacterController workerController = _playerData.GetFreeCharacter();
+        PlayerCharacterController workerController = _playerData.GetFreeWorker();
         if (workerController == null)
         {
             FileLogger.Log($"You haven't free workers");
@@ -105,7 +96,7 @@ public class TaskManager : MonoBehaviour
         PlayerCharacterController workerController = _settlementController.GetBuildingController("ImprovementBuilding_Town").GetCurrentWorker;
 
         if (workerController == null || workerController.IsHaveTask())
-            workerController = _playerData.GetFreeCharacter();
+            workerController = _playerData.GetFreeWorker();
 
         if (workerController == null)
         {
@@ -139,28 +130,19 @@ public class TaskManager : MonoBehaviour
 
     public void AddTask(ITask task)
     {
-        if(sceneTasks.ContainsKey(_loadSceneManager.CurrentSceneName))
-            sceneTasks[_loadSceneManager.CurrentSceneName].Add(task);
-        else
-        {
-            sceneTasks.Add(_loadSceneManager.CurrentSceneName, new List<ITask>() { task });
-        }
+        _allTask.Add(task);
     }
 
     private void Update()
     {
-        if(!sceneTasks.ContainsKey(_loadSceneManager.CurrentSceneName))
-            return;
-
-        foreach (ITask task in sceneTasks[_loadSceneManager.CurrentSceneName])
+        for (int i = 0; i < _allTask.Count; i++)
         {
+            ITask task = _allTask[i];
             if (task.IsFinished())
             {
                 FileLogger.Log($"Finish task : {task.GetLogInfo()}");
-                sceneTasks[_loadSceneManager.CurrentSceneName].Remove(task);
-                if(sceneTasks[_loadSceneManager.CurrentSceneName].Count == 0)
-                    sceneTasks.Remove(_loadSceneManager.CurrentSceneName);
-                break;
+                _allTask.RemoveAt(i);
+                i--;
             }
             else
             {

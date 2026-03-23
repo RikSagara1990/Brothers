@@ -9,12 +9,10 @@ public class PersistentSceneInstaller : BaseSceneInstaller
     [SerializeField] private InputManager _inputManager;
     [SerializeField] private CameraManager _cameraManager;
     [SerializeField] private QuestManager _questManager;
-    [SerializeField] private LoadSceneManager _loadSceneManager;
 
 
     public override void InstallBindings()
     {
-        BindCriticalDependencies(_loadSceneManager);
         BindCriticalDependencies(_cameraManager);
         BindCriticalDependencies(_uiManager);
         BindCriticalDependencies(_taskManager);
