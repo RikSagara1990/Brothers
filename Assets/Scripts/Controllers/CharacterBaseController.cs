@@ -105,7 +105,7 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
             this.squadController.RemoveCharacter(this);
 
         this.squadController = squadController;
-        if (squadController != null)
+        if (squadController != null && (!squadController.SlotsCharacters.ContainsKey(slot) || squadController.SlotsCharacters[slot] != this))
             squadController.SetCharacter(slot, this);
     }
 

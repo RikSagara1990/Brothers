@@ -203,7 +203,6 @@ public class SquadChoosePanel : MonoBehaviour
 
         gameObject.SetActive(true);
         _uiManager.SetOpenedPanel(transform);
-        _currentSquadController.UpdateSquad();
         ShowSquad();
     }
 

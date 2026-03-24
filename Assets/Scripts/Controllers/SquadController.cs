@@ -346,8 +346,11 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
 
         if (character != null)
         {
-            character.RemoveSquad();
+            if (SlotsCharacters.ContainsValue(character))
+                RemoveCharacter(character);
+
             SlotsCharacters.Add(slot, character);
+            character.SetSquad(slot, this);
         }
 
         UpdateSquad();
