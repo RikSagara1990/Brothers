@@ -8,7 +8,7 @@ public class PlayerCharacterController : CharacterBaseController, ITaskRunner
     private Dictionary<Profession, int> _professionLevels = new Dictionary<Profession, int>();
     private Dictionary<Profession, int> _professionExperience = new Dictionary<Profession, int>();
     private PlayerData _playerData;
-    public bool IsFree => _currentBuilding == null && _task == null && squadController == null;
+    public bool IsFree => _currentBuilding == null && _task == null && SquadController == null;
     public BuildingController CurrentBuilding => _currentBuilding;
     protected ITask _task;
 
@@ -23,8 +23,8 @@ public class PlayerCharacterController : CharacterBaseController, ITaskRunner
         if (_currentBuilding)
             return _currentBuilding.GetName;
 
-        if (squadController != null)
-            return $"#SquadChoosePanelPlayerSquad {_playerData.Squads.IndexOf((PlayerSquadController)squadController) + 1}";
+        if (SquadController != null)
+            return $"#SquadChoosePanelPlayerSquad {_playerData.Squads.IndexOf((PlayerSquadController)SquadController) + 1}";
 
         if (_task != null)
             return _task.GetNameUid();

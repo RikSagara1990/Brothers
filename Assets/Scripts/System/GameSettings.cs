@@ -18,7 +18,7 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
     [SerializeField] private int heroRangedBonus = 25;
     [SerializeField] private int heroSupportBonus = 10;
     [SerializeField] private float heroCommonMultiply = 0.0175f;
-    [SerializeField] private float heroRareMultiply = 0.025f;
+    [SerializeField] private float heroRareMultiply = 0.05f;
     [SerializeField] private float heroEpicMultiply = 0.03f;
     [SerializeField] private float heroTankDefHpCoefficient = 0.75f;
     [SerializeField] private float heroRangerAtkCoefficient = 0.75f;
@@ -116,7 +116,7 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
         if (model.GetClass == CharacterClass.Ranged)
             classCoefficient = heroRangerAtkCoefficient;
 
-        return (int)(model.GetBaseAttack * (rareMultiply + classCoefficient));
+        return (int)(model.GetBaseAttack * (rareMultiply + classCoefficient)) + model.GetBaseAttack;
     }
 
     public int GetHeroDefStat(CharacterModel model, int level)
@@ -207,30 +207,33 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
 
     public BattleData CalculateBattle(SquadController attackingSquad, SquadController defendingSquad)
     {
-        BattleSquadValue attackingSquadValue = new(attackingSquad, this);
-        BattleSquadValue defendingSquadValue = new(defendingSquad, this);
+        BattleSquadValue attackingSquadValue = new(attackingSquad);
+        BattleSquadValue defendingSquadValue = new(defendingSquad);
         BattleData battleData = new();
         List<string> battleLog = new();
         battleLog.Add($"Calculate battle : {attackingSquad.transform.name} attack to {defendingSquad.transform.name}");
         battleLog.Add($"{attackingSquad.transform.name} health: {attackingSquadValue.Health}");
         battleLog.Add($"{defendingSquad.transform.name} health: {defendingSquadValue.Health}");
 
-        int currentSlotTurn = 0;
+        int currentSlotTurn = attackingSquadValue.BattleSlots.Keys.Min();
         int maxSlotIndex = Math.Max(attackingSquadValue.BattleSlots.Count, defendingSquadValue.BattleSlots.Count);
         BattleSquadValue currentSquadTurn = attackingSquadValue;
         BattleSquadValue winner = null;
-        int count = 0;
-        while (winner == null && count < 200)
+        int stepCount = 0;
+
+        while (winner == null && stepCount < 200)
         {
             if (currentSquadTurn == attackingSquadValue)
             {
                 BattleStep step = attackingSquadValue.ToStep(defendingSquadValue, currentSlotTurn);
-                if (step != null)                {
+                if (step != null)
+                {
                     battleData.battleSteps.Add(step);
 
                     if (defendingSquadValue.Health <= 0)
                         winner = attackingSquadValue;
 
+                    battleLog.Add($"Step {battleData.battleSteps.Count}:");
                     battleLog.Add($"{attackingSquad.transform.name} attacked {defendingSquad.transform.name} with damage {step.Value}");
                     battleLog.Add($"{defendingSquad.transform.name} have health {defendingSquadValue.Health}");
                 }
@@ -247,6 +250,7 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
                     if (attackingSquadValue.Health <= 0)
                         winner = defendingSquadValue;
 
+                    battleLog.Add($"Step {battleData.battleSteps.Count}:");
                     battleLog.Add($"{defendingSquad.transform.name} attacked {attackingSquad.transform.name} with damage {step.Value}");
                     battleLog.Add($"{attackingSquad.transform.name} have health {attackingSquadValue.Health}");
                 }
@@ -259,11 +263,13 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
 
                 currentSquadTurn = attackingSquadValue;
             }
-            count++;
+            stepCount++;
         }
 
-        foreach (string log in battleLog)
-            FileLogger.Log(log);
+        for (int i = 0; i < battleLog.Count; i++)
+        {
+            FileLogger.Log(battleLog[i]);
+        }
 
         return battleData;
     }

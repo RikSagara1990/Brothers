@@ -161,12 +161,12 @@ public class BattleCharacterValue
         Def = gameSettings.GetHeroDefStat(model, level);
     }
 
-    public BattleCharacterValue(CharacterBaseController characterController, GameSettings gameSettings)
+    public BattleCharacterValue(CharacterBaseController characterController)
     {
         Model = characterController.CharacterModel;
         Attack = characterController.GetAttack;
         Health = characterController.GetHp;
-        MaxHealth = gameSettings.GetHeroHpStat(Model, characterController.Level);
+        MaxHealth = characterController.GetMaxHp;
         Def = characterController.GetDef;
     }
 
@@ -185,12 +185,12 @@ public class BattleSquadValue
     public Dictionary<int, BattleCharacterValue> BattleSlots = new();
     public SquadController SquadController;
     public int Health;
-    public BattleSquadValue(SquadController squadController, GameSettings gameSettings)
+    public BattleSquadValue(SquadController squadController)
     {
         SquadController = squadController;
 
         foreach (KeyValuePair<int, CharacterBaseController> kvp in squadController.SlotsCharacters)
-            BattleSlots.Add(kvp.Key, new BattleCharacterValue(kvp.Value, gameSettings));
+            BattleSlots.Add(kvp.Key, new BattleCharacterValue(kvp.Value));
 
         UpdateHealth();
     }

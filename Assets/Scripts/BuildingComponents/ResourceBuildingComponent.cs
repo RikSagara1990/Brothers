@@ -96,8 +96,8 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
         }
         else
         {
-            CalculateProductionCount();
-            _playerData.AddResources(_baseProduction.Key, _currentValue, true);
+            // CalculateProductionCount();
+            // _playerData.AddResources(_baseProduction.Key, _currentValue, true);
             _uiManager.ObjectPanelPool.RemovePanelObject(this);
             _panelValue = 0;
         }
@@ -119,6 +119,9 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
 
     public void Interact()
     {
+        if(_currentValue < 1 && _lostValue < 1)
+            return;
+
         ExtractResource();
     }
 
@@ -127,6 +130,7 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
         CalculateProductionCount();
         _playerData.AddResources(_baseProduction.Key, _currentValue + _lostValue);
         _lostValue = 0;
+        _currentValue = 0;
         _lastTimeExtractResource = DateTime.UtcNow;
         SetActiveResourcePanel(false);
     }

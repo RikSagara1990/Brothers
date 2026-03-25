@@ -60,7 +60,7 @@ public class CharacterPanelNew : MonoBehaviour
         if (!CharacterController.IsFree)
         {
             Bookmark.SetActive(true);
-            if (CharacterController.squadController != null)
+            if (CharacterController.SquadController != null)
             {
                 BookmarkIcon.sprite = _uiManager.GetActionSprite(ActionType.Attack);
             }

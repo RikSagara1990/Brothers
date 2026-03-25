@@ -113,7 +113,7 @@ public class CharacterAnimController : MonoBehaviour
         }
         if (_currentViewName != _characterModel.UID)
         {
-            Transform randomView = transform.GetChild(Random.Range(1, transform.childCount-2));
+            Transform randomView = transform.GetChild(Random.Range(1, transform.childCount - 2));
             randomView.gameObject.SetActive(true);
             _currentViewName = randomView.name;
             FileLogger.Log($"Missing characteerView for {_characterModel.UID} in CharacterAnimController {this}", gameObject);
