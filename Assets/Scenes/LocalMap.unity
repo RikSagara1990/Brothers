@@ -73786,7 +73786,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _characterAnimController: {fileID: 1783263546}
-  _characterModel: {fileID: 11400000, guid: 35d785666f3ebd945a213dea99188050, type: 2}
+  _characterModel: {fileID: 11400000, guid: ec6110a084eccab4db7f1ded6671ea64, type: 2}
   _dialog:
   - UidCharacter: WorkerCommon1
     UidTexts:

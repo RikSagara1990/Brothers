@@ -88,13 +88,15 @@ public class AttackTask : ITask
         while (_currentDoneStep < currentStepByTime)
         {
             _currentDoneStep++;
-
+            Debug.LogError($"ShowBattleStep, _currentDoneStep: {_currentDoneStep + 1}");
             BattleStep battleStep = _battleData.battleSteps[_currentDoneStep];
-            battleStep.SquadTurn.SetAction(ActionType.Attack, battleStep.TurnSlotIndex);
+            //battleStep.SquadTurn.SetAction(ActionType.Attack, battleStep.TurnSlotIndex);
             battleStep.SquadTarget.ChangeHealth(battleStep.TargetSlotIndex, battleStep.Value);
 
-            if (_currentDoneStep >= _battleData.battleSteps.Count - 1)
+            if (_currentDoneStep >= _battleData.battleSteps.Count - 1 || battleStep.SquadTarget.Health <= 0)
             {
+                _currentDoneStep = _battleData.battleSteps.Count - 1;
+                Debug.LogError($"Finish");
                 _attackingSquad.FinishBattle();
                 _defendingSquad.FinishBattle();
                 FileLogger.Log($"Finish battle : {_tampStamp.StartTime}");

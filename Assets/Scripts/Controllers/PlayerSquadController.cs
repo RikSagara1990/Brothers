@@ -126,10 +126,10 @@ public class PlayerSquadController : SquadController
     {
         if (_isOnBridgehead)
         {
-            foreach (CharacterBaseController character in SlotsCharacters.Values)
+            foreach (KeyValuePair<int, CharacterBaseController> slotCharacter in SlotsCharacters)
             {
-                _characterBridgehead.RemoveCharacter(character);
-                character.squadController = this;
+                _characterBridgehead.RemoveCharacter(slotCharacter.Value);
+                slotCharacter.Value.SetSquad(slotCharacter.Key, this);
             }
 
             _isOnBridgehead = false;

@@ -62,6 +62,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
     #region ITaskRunner
     public void SetAction(ActionType actionType)
     {
+        Debug.LogError($"Squad {gameObject.name} SetAction {actionType}", this);
         foreach (CharacterAnimController characterAnimController in _controllerSquadPosPairs.Keys)
         {
             if (actionType == ActionType.Dead)
@@ -85,6 +86,8 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
             return;
 
         CharacterAnimController animController = SlotsCharacters[slotIndex].CharacterAnimController;
+        if (animController == null)
+            return;
         StartCoroutine(Extensions.InvokeWithTime(() => animController.SetAction(actionType), UnityEngine.Random.Range(0.2f, 0.6f)));
     }
 
@@ -124,7 +127,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
     {
         foreach (CharacterAnimController characterAnimController in _controllerSquadPosPairs.Keys)
         {
-            characterAnimController.gameObject.SetActive(false);
+            characterAnimController.Disable();
         }
         _controllerSquadPosPairs.Clear();
 
@@ -270,7 +273,8 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
 
     public Vector3 GetHealthPanelPosition()
     {
-        return _selectedPosition.position - transform.forward * (GameSettings.SquadLineXDistance + 3f) * _controllerSquadPosPairs.Count;
+        return _selectedPosition.position - transform.forward * (GameSettings.SquadLineXDistance + 2f);
+        //return _selectedPosition.position - transform.forward * (GameSettings.SquadLineXDistance + 2f) * _controllerSquadPosPairs.Count;
     }
 
     public float GetHealthPercent()
@@ -304,10 +308,11 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
 
     public virtual void Create(Dictionary<int, CharacterBaseController> slotsCharactersPair)
     {
-        foreach (CharacterBaseController characterBaseController in slotsCharactersPair.Values)
-            characterBaseController.squadController = this;
-
         this.SlotsCharacters = slotsCharactersPair;
+        foreach (KeyValuePair<int, CharacterBaseController> slotCharacter in slotsCharactersPair)
+        {
+            slotCharacter.Value.SetSquad(slotCharacter.Key, this);
+        }
 
         UpdateStats();
         _isInitialized = true;
@@ -329,7 +334,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
         SlotsCharacters.Remove(currentslotIndex);
         UpdateSquad();
 
-        if (character.squadController == this)
+        if (character.SquadController == this)
             character.RemoveSquad();
     }
 
@@ -359,12 +364,12 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
     public void UpdateStats()
     {
         _maxHealth = 0;
+        _currentHealth = 0;
         foreach (CharacterBaseController character in SlotsCharacters.Values)
         {
-            _maxHealth += character.GetHp;
+            _maxHealth += character.GetMaxHp;
+            _currentHealth += character.GetHp;
         }
-
-        _currentHealth = _maxHealth;
     }
 
     private void SetCharacterViews()
@@ -501,6 +506,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
     {
         _currentHealth += value;
         SlotsCharacters[slot].ChangeHealth(value);
+        Debug.LogError($"Squad {gameObject.name} _currentHealth {_currentHealth}");
         ChangeHealthEvent?.Invoke();
 
         if (_currentHealth <= 0)
@@ -515,6 +521,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
     }
     public void FinishBattle()
     {
+        Debug.LogError($"Squad {gameObject.name} FinishBattle");
         FinishBattleEvent?.Invoke();
         _isInBattle = false;
         SetAction(ActionType.None);

@@ -86,6 +86,7 @@ public class ActionPanel : MonoBehaviour
         gameObject.SetActive(true);
         _image.gameObject.SetActive(false);
         _label.SetUid("");
+        _lootPanel.gameObject.SetActive(false);
         ShowSquad(enemySquadController, characterPanelList);
         ShowPlayerSquad();
 
@@ -213,7 +214,7 @@ public class ActionPanel : MonoBehaviour
         _squadButton.SetOnClick(() =>
         {
             Hide();
-            
+
             _uiManager.SquadChoosePanel.CloseEvent += () =>
             {
                 ShowSquad(_playerSquadController, _squadCharacters);

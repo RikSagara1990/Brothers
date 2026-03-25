@@ -15,14 +15,16 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
     public int GetAttack => _attack;
     public int GetDef => _def;
     public int GetHp => _hp;
-    public SquadController squadController;
+    public int GetMaxHp => _maxHp;
+    public SquadController SquadController => _squadController;
 
     protected SettlementController _settlementController;
     protected MainAnimControllerPool _mainAnimControllerPool;
     protected ManagerTerrainGrid _managerTerrainGrid;
     protected GameSettings _gameSettings;
     protected CharacterModel _model;
-    private int _attack, _def, _hp;
+    private int _attack, _def, _hp, _maxHp;
+    private SquadController _squadController;
 
 
     [Inject]
@@ -59,9 +61,10 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
     {
         _attack = _gameSettings.GetHeroAttackStat(_model, Level);
         _def = _gameSettings.GetHeroDefStat(_model, Level);
-        _hp = _gameSettings.GetHeroHpStat(_model, Level);
-        if (squadController)
-            squadController.UpdateStats();
+        _maxHp = _gameSettings.GetHeroHpStat(_model, Level);
+        _hp = _maxHp;
+        if (SquadController)
+            SquadController.UpdateStats();
     }
 
     public virtual CharacterAnimController EnableView()
@@ -89,22 +92,22 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
 
     public void RemoveSquad()
     {
-        if (squadController == null)
+        if (SquadController == null)
             return;
 
-        this.squadController.RemoveCharacter(this);
-        squadController = null;
+        this.SquadController.RemoveCharacter(this);
+        _squadController = null;
     }
 
     public void SetSquad(int slot, SquadController squadController)
     {
-        if (this.squadController == squadController && squadController.SlotsCharacters.ContainsKey(slot) && squadController.SlotsCharacters[slot] == this)
+        if (this.SquadController == squadController && squadController.SlotsCharacters.ContainsKey(slot) && squadController.SlotsCharacters[slot] == this)
             return;
 
-        if (this.squadController != null && this.squadController != squadController)
-            this.squadController.RemoveCharacter(this);
+        if (this.SquadController != null && this.SquadController != squadController)
+            this.SquadController.RemoveCharacter(this);
 
-        this.squadController = squadController;
+        this._squadController = squadController;
         if (squadController != null && (!squadController.SlotsCharacters.ContainsKey(slot) || squadController.SlotsCharacters[slot] != this))
             squadController.SetCharacter(slot, this);
     }
@@ -130,6 +133,8 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
     public void ChangeHealth(int value)
     {
         _hp += value;
+        if (SquadController != null)
+            SquadController.UpdateStats();
 
         if (_hp <= 0)
             Dead();
@@ -137,11 +142,14 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
 
     private void Dead()
     {
+        if(CharacterAnimController == null)
+            return;
+
         float randomY = UnityEngine.Random.Range(0f, 360f);
         CharacterAnimController.transform.rotation = Quaternion.Euler(0, randomY, 0);
         float deadAnimTime = CharacterAnimController.GetCachedAnimationDuration("Dead");
         CharacterAnimController.SetAction(ActionType.Dead);
-        squadController.StartCoroutine(Extensions.InvokeWithTime(() => DisableView(), deadAnimTime));
+        SquadController.StartCoroutine(Extensions.InvokeWithTime(() => DisableView(), deadAnimTime));
     }
 
     #region IAnimControllerRunner
