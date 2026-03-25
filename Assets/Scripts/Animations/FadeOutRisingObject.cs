@@ -28,7 +28,6 @@ public class FadeOutRisingObject : MonoBehaviour
 
         gameObject.SetActive(true);
         countText.color = addingColor;
-        Debug.LogError($"ShowAddingValue {countStr} ", gameObject);
         countText.text = countStr;
 
         transform.DOComplete();
