@@ -35,9 +35,17 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
     private SettlementController _settlementController;
     private PlayerData _playerData;
     private BuildingData _data;
+    private ManagerTerrainGrid _managerTerrainGrid;
 
     [Inject]
-    public void Construct(CameraManager cameraManager, GameSettings gameSettings, UIManager uiManager, SettlementController settlementController, WorldObjectRegistrationManager wordObjectRegistrationManager, PlayerData playerData)
+    public void Construct(
+        CameraManager cameraManager, 
+        GameSettings gameSettings, 
+        UIManager uiManager, 
+        SettlementController settlementController,
+        WorldObjectRegistrationManager wordObjectRegistrationManager, 
+        PlayerData playerData,
+        ManagerTerrainGrid managerTerrainGrid)
     {
         _cameraManager = cameraManager;
         _gameSettings = gameSettings;
@@ -45,6 +53,7 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         _settlementController = settlementController;
         _wordObjectRegistrationManager = wordObjectRegistrationManager;
         _playerData = playerData;
+        _managerTerrainGrid = managerTerrainGrid;
         _wordObjectRegistrationManager.RegisterWordObject(this, this);
         _buildingView.SetBuildingController(this);
         StartCoroutine(Initialize());
@@ -131,7 +140,7 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
             yield break;
         }
 
-        yield return new WaitWhile(() => !ManagerTerrainGrid.IsInitialized);
+        yield return new WaitWhile(() => !_managerTerrainGrid.IsInitialized);
 
         SetLevel(_buildingModel.GetBaseLevel, false);
         _initialized = true;

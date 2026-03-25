@@ -34,15 +34,22 @@ public class BuildingQuest : Quest
     }
     public override bool IsCompleted()
     {
+        if (!_serviceRegistry.Has<SettlementController>())
+            return false;
         if (!_buildingController)
-            _buildingController = _settlementController.GetBuildingController(_buildingUid);
+            _buildingController = _serviceRegistry.Get<SettlementController>().GetBuildingController(_buildingUid);
         return _buildingController.GetCurrentLevel >= _requiredLevel;
     }
 
     public override void ShowHint()
     {
+        if (!_serviceRegistry.Has<SettlementController>())
+        {
+            FileLogger.LogError("There is not loggic withput SettlementController");
+            return;
+        }
         if (!_buildingController)
-            _buildingController = _settlementController.GetBuildingController(_buildingUid);
+            _buildingController = _serviceRegistry.Get<SettlementController>().GetBuildingController(_buildingUid);
 
         if (_buildingController.GetCurrentLevel >= 1)
         {

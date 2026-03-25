@@ -10,7 +10,6 @@ public class PlayerData : MonoBehaviour
     public event Action<ResourcesEnum, int> AddResourcesEvent, RemoveResourcesEvent;
     public event Action<SquadController> UpdateSquadEvent;
     public List<PlayerCharacterController> GetCharacters => _uidCharacterPairs.Values.ToList();
-    public int GetWarriorFreeSlots => _settlementController.towmComponent.GetMaxWarriorCount - GetAllWarriorCount();
     public List<PlayerSquadController> Squads = new();
     public Dictionary<string, BuildingData> UidBuildingDataPairs = new();
     public bool IsInitialized() => _isInizialized;
@@ -22,21 +21,25 @@ public class PlayerData : MonoBehaviour
     private SettlementController _settlementController;
     private GameSettings _gameSettings;
     private WorldObjectRegistrationManager _worldObjectRegistrationManager;
+    private ServiceRegistry _serviceRegistry;
 
     [Inject]
-    public void Construct(MainAnimControllerPool mainAnimControllerPool, SettlementController settlementController, GameSettings gameSettings, WorldObjectRegistrationManager worldObjectRegistrationManager)
+    public void Construct(
+        MainAnimControllerPool mainAnimControllerPool,
+        GameSettings gameSettings,
+        WorldObjectRegistrationManager worldObjectRegistrationManager,
+        ServiceRegistry serviceRegistry)
     {
         _mainCharacterPool = mainAnimControllerPool;
-        _settlementController = settlementController;
         _gameSettings = gameSettings;
         _worldObjectRegistrationManager = worldObjectRegistrationManager;
+        _serviceRegistry = serviceRegistry;
 
-        StartCoroutine(GetDefaultCharacter());
+        GetDefaultCharacter();
     }
 
-    public IEnumerator GetDefaultCharacter()
+    public void GetDefaultCharacter()
     {
-        yield return new WaitWhile(() => !_settlementController.IsInitialized());
         CharacterModel defaultHero = GameModelManager.GetModel<CharacterModel>("CommonHero1");
         AddCharacter(defaultHero);
         CharacterModel workerModel = GameModelManager.GetModel<CharacterModel>("WorkerCommon1");
@@ -145,12 +148,8 @@ public class PlayerData : MonoBehaviour
         }
 
         _uidCharacterPairs.Add(playerCharacterController.CharacterModel.UID, playerCharacterController);
-        _settlementController.SetCharacterAsSettlement(playerCharacterController);
-    }
-
-    public List<HeroController> GetHeroes(bool onlyFree)
-    {
-        return null;
+        if (_serviceRegistry.Has<SettlementController>())
+            _serviceRegistry.Get<SettlementController>().SetCharacterAsSettlement(playerCharacterController);
     }
 
     public bool IsHaveCharacterModel(CharacterModel characterModel)
@@ -170,24 +169,14 @@ public class PlayerData : MonoBehaviour
 
     public PlayerCharacterController GetCharacter(string Uid)
     {
-        if(_uidCharacterPairs.ContainsKey(Uid))
+        if (_uidCharacterPairs.ContainsKey(Uid))
             return _uidCharacterPairs[Uid];
-        
+
         return null;
     }
 
     public void AddWarriors(WarriorModel warriorModel, int count, MilitaryYardComponent militaryYard = null)
     {
-    }
-
-    public int GetCountFreeWarrior(CharacterModel characterModel)
-    {
-        return 0;
-    }
-
-    public int GetCountFreeWarriors()
-    {
-        return 0;
     }
 
     public int GetAllWarriorCount()
@@ -198,10 +187,6 @@ public class PlayerData : MonoBehaviour
     public List<KeyValuePair<WarriorModel, int>> GetWarriors()
     {
         return null;
-    }
-
-    public void RemoveWarrior(WarriorModel model, int count)
-    {
     }
 
     public PlayerSquadController GetFreeSquad()

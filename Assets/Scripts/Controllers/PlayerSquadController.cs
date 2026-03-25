@@ -9,21 +9,22 @@ public class PlayerSquadController : SquadController
 {
     public event Action<Sprite> ChangeStateEvent;
     public override bool IsPlayerSquad => true;
-    private SettlementController _settlementController;
     private SquadPanel _squadPanel;
     private ManagerTerrainGrid _managerTerrainGrid;
     private TaskManager _taskManager;
     private CharacterBridgehead _characterBridgehead;
     private bool _isOnBridgehead = true;
+    private ServiceRegistry _serviceRegistry;
 
     [Inject]
-    public void Construct(SettlementController settlementController, ManagerTerrainGrid managerTerrainGrid, TaskManager taskManager)
+    public void Construct(
+        ManagerTerrainGrid managerTerrainGrid,
+        TaskManager taskManager,
+        ServiceRegistry serviceRegistry)
     {
-        _settlementController = settlementController;
-        _characterBridgehead = _settlementController.characterBridgehead;
         _managerTerrainGrid = managerTerrainGrid;
         _taskManager = taskManager;
-        transform.position = _characterBridgehead.transform.position;
+        _serviceRegistry = serviceRegistry;
     }
 
     #region CharacterTaskRunner
@@ -41,8 +42,10 @@ public class PlayerSquadController : SquadController
         if (IsHaveTask())
             return transform.position;
 
-        else
-            return _characterBridgehead.transform.position;
+        else if (_serviceRegistry.Has<SettlementController>())
+                return _serviceRegistry.Get<SettlementController>().characterBridgehead.transform.position;
+
+        return Vector3.zero;
     }
     #endregion CharacterTaskRunner
 

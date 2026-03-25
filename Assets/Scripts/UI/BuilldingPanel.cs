@@ -6,7 +6,7 @@ using UnityEngine.UI;
 using Zenject;
 using static GoldenBoy.Extension.Extensions;
 
-public class BuilldingPanel : MonoBehaviour
+public class BuildingPanel : MonoBehaviour
 {
     #region CustomClass
     [Serializable]
@@ -16,7 +16,7 @@ public class BuilldingPanel : MonoBehaviour
         public BuildingType BuildingType;
         public Image Icon;
 
-        public void Initialize(BuilldingPanel builldingPanel)
+        public void Initialize(BuildingPanel builldingPanel)
         {
             Button.SetOnClick(() => builldingPanel.Show(BuildingType));
         }
@@ -31,7 +31,7 @@ public class BuilldingPanel : MonoBehaviour
     [SerializeField] Button __confirmationPanelAcceptButton, __confirmationPanelCancelButton;
     [SerializeField] HorizontalLayoutGroup _layoutGroup;
 
-    private SettlementController _settlementController;
+    private ServiceRegistry _serviceRegistry;
     private TaskManager _taskManager;
     private UIManager _uiManager;
     private PlayerData _playerData;
@@ -39,9 +39,9 @@ public class BuilldingPanel : MonoBehaviour
     private bool _isInitialized = false;
 
     [Inject]
-    public void Construct(SettlementController settlementController, TaskManager taskManager, UIManager uiManager, PlayerData playerData)
+    public void Construct(ServiceRegistry serviceRegistry, TaskManager taskManager, UIManager uiManager, PlayerData playerData)
     {
-        _settlementController = settlementController;
+        _serviceRegistry = serviceRegistry;
         _taskManager = taskManager;
         _uiManager = uiManager;
         _playerData = playerData;
@@ -49,11 +49,13 @@ public class BuilldingPanel : MonoBehaviour
 
     public void Show(BuildingType buildingType = BuildingType.Resource, BuildingController selectedBuildingController = null)
     {
+        if (!_serviceRegistry.Has<SettlementController>())
+            return;
         Initialize();
         _uiManager.SetOpenedPanel(transform);
         gameObject.SetActive(true);
         _confirmationPanel.SetActive(false);
-        List<BuildingController> buildingControllers = _settlementController.GetUnbuiltBuildings(buildingType);
+        List<BuildingController> buildingControllers = _serviceRegistry.Get<SettlementController>().GetUnbuiltBuildings(buildingType);
         ShowTypeButton(buildingType);
         List<CostPanel> buildingButtons = Extensions.AdjustObjectCount(_buildingButtons, buildingControllers.Count);
         for (int i = 0; i < buildingControllers.Count; i++)

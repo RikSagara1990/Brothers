@@ -24,12 +24,20 @@ public class SettlementController : MonoBehaviour
     private IEnumerator _waitCoroutine;
     private ManagerTerrainGrid _managerTerrainGrid;
     private PlayerData _playerData;
+    private ServiceRegistry _serviceRegistry;
 
     [Inject]
-    public void Construct(ManagerTerrainGrid managerTerrainGrid, PlayerData playerData)
+    public void Construct(ManagerTerrainGrid managerTerrainGrid, PlayerData playerData, ServiceRegistry serviceRegistry)
     {
         _managerTerrainGrid = managerTerrainGrid;
         _playerData = playerData;
+        _serviceRegistry = serviceRegistry;
+        _serviceRegistry.Register(this);
+    }
+
+    private void OnDestroy()
+    {
+        _serviceRegistry.Unregister<SettlementController>();
     }
 
     public BuildingController GetBuildingController(BuildingModel buildingModel)
@@ -346,7 +354,7 @@ public class SettlementController : MonoBehaviour
         Debug.Log("GetPathToSettlement");
 
         CharacterAnimController characterAnimController = character.EnableView();
-        List<Vector3> pathToSettlement = ManagerTerrainGrid.Instance.GetPathOnVectors(characterAnimController.transform.position, GetRandomPositionInBounds(), true);
+        List<Vector3> pathToSettlement = _managerTerrainGrid.GetPathOnVectors(characterAnimController.transform.position, GetRandomPositionInBounds(), true);
         characterAnimController.SetPath(pathToSettlement);
         _characterMoveToSettlement.Add(character);
         if (_waitCoroutine == null)

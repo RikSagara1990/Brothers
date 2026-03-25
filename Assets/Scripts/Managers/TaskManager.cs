@@ -5,10 +5,9 @@ using Zenject;
 
 public class TaskManager : MonoBehaviour
 {
-    //private List<ITask> _allTask = new();
-    private Dictionary<string, List<ITask>> sceneTasks = new();
+    private Dictionary<string, List<ITask>> _sceneTasks = new();
     private PlayerData _playerData;
-    private SettlementController _settlementController;
+    private ServiceRegistry _serviceRegistry;
     private ManagerTerrainGrid _managerTerrainGrid;
     private LoadSceneManager _loadSceneManager;
     private UIManager _uiManager;
@@ -17,15 +16,13 @@ public class TaskManager : MonoBehaviour
 
     [Inject]
     public void Construct(
-    PlayerData playerData, 
-    SettlementController settlementController, 
-    ManagerTerrainGrid managerTerrainGrid, 
-    LoadSceneManager loadSceneManager, 
-    UIManager uiManager, 
+    PlayerData playerData,
+    ManagerTerrainGrid managerTerrainGrid,
+    LoadSceneManager loadSceneManager,
+    UIManager uiManager,
     GameSettings gameSettings)
     {
         _playerData = playerData;
-        _settlementController = settlementController;
         _managerTerrainGrid = managerTerrainGrid;
         _loadSceneManager = loadSceneManager;
         _uiManager = uiManager;
@@ -39,8 +36,14 @@ public class TaskManager : MonoBehaviour
         taskList.Add(squadWalkTask);
         AttackTask attackTask = new AttackTask(squadWalkTask.GetFinishTime(), attackingSquad, defendingSquad, _uiManager, _gameSettings);
         taskList.Add(attackTask);
-        List<Vector3> returnPath = _managerTerrainGrid.GetPathOnVectors(path[path.Count - 1], _settlementController.characterBridgehead.transform.position, false);
-        SquadReturnTask squadReturnTask = new SquadReturnTask(returnPath, attackingSquad, _uiManager, _settlementController.characterBridgehead, attackTask.GetFinishTime());
+        if (_serviceRegistry.Has<SettlementController>())
+        {
+            FileLogger.LogError("There is not loggic for scene without SettlementController");
+            return null;
+        }
+        SettlementController settlementController = _serviceRegistry.Get<SettlementController>();
+        List<Vector3> returnPath = _managerTerrainGrid.GetPathOnVectors(path[path.Count - 1], settlementController.characterBridgehead.transform.position, false);
+        SquadReturnTask squadReturnTask = new SquadReturnTask(returnPath, attackingSquad, _uiManager, settlementController.characterBridgehead, attackTask.GetFinishTime());
         taskList.Add(squadReturnTask);
 
         TaskQueue taskQueue = new TaskQueue(taskList);
@@ -51,7 +54,13 @@ public class TaskManager : MonoBehaviour
 
     public SquadReturnTask CreateSquadReturnTask(List<Vector3> path, PlayerSquadController squadController)
     {
-        SquadReturnTask task = new SquadReturnTask(path, squadController, _uiManager, _settlementController.characterBridgehead);
+        if (_serviceRegistry.Has<SettlementController>())
+        {
+            FileLogger.LogError("There is not loggic for scene without SettlementController");
+            return null;
+        }
+        SettlementController settlementController = _serviceRegistry.Get<SettlementController>();
+        SquadReturnTask task = new SquadReturnTask(path, squadController, _uiManager, settlementController.characterBridgehead);
         FileLogger.Log($"Create task : {task.GetLogInfo()}");
         AddTask(task);
         return task;
@@ -84,13 +93,20 @@ public class TaskManager : MonoBehaviour
         }
 
         ResourceTask task;
-        if (_settlementController.IsPointInBounds(toPos))
+
+        if (_serviceRegistry.Has<SettlementController>())
+        {
+            FileLogger.LogError("There is not loggic for scene without SettlementController");
+            return null;
+        }
+        SettlementController settlementController = _serviceRegistry.Get<SettlementController>();
+        if (settlementController.IsPointInBounds(toPos))
         {
             task = new ResourceTask(path, workerController, resource, _uiManager);
         }
         else
         {
-            Vector3 resourceBuildingExit = _settlementController.GetResourcesBuildingExit;
+            Vector3 resourceBuildingExit = settlementController.GetResourcesBuildingExit;
             List<Vector3> fromPath = _managerTerrainGrid.GetPathOnVectors(toPos, resourceBuildingExit, true);
             task = new ResourceTask(path, workerController, resource, _uiManager, fromPath);
         }
@@ -102,7 +118,13 @@ public class TaskManager : MonoBehaviour
 
     public BuildTask CreateBuildingTask(BuildingController buildingController, int level)
     {
-        PlayerCharacterController workerController = _settlementController.GetBuildingController("ImprovementBuilding_Town").GetCurrentWorker;
+        if (_serviceRegistry.Has<SettlementController>())
+        {
+            FileLogger.LogError("There is not loggic for scene without SettlementController");
+            return null;
+        }
+        SettlementController settlementController = _serviceRegistry.Get<SettlementController>();
+        PlayerCharacterController workerController = settlementController.GetBuildingController("ImprovementBuilding_Town").GetCurrentWorker;
 
         if (workerController == null || workerController.IsHaveTask())
             workerController = _playerData.GetFreeCharacter();
@@ -139,27 +161,27 @@ public class TaskManager : MonoBehaviour
 
     public void AddTask(ITask task)
     {
-        if(sceneTasks.ContainsKey(_loadSceneManager.CurrentSceneName))
-            sceneTasks[_loadSceneManager.CurrentSceneName].Add(task);
+        if (_sceneTasks.ContainsKey(_loadSceneManager.CurrentSceneName))
+            _sceneTasks[_loadSceneManager.CurrentSceneName].Add(task);
         else
         {
-            sceneTasks.Add(_loadSceneManager.CurrentSceneName, new List<ITask>() { task });
+            _sceneTasks.Add(_loadSceneManager.CurrentSceneName, new List<ITask>() { task });
         }
     }
 
     private void Update()
     {
-        if(!sceneTasks.ContainsKey(_loadSceneManager.CurrentSceneName))
+        if (_sceneTasks == null || !_sceneTasks.ContainsKey(_loadSceneManager.CurrentSceneName))
             return;
 
-        foreach (ITask task in sceneTasks[_loadSceneManager.CurrentSceneName])
+        foreach (ITask task in _sceneTasks[_loadSceneManager.CurrentSceneName])
         {
             if (task.IsFinished())
             {
                 FileLogger.Log($"Finish task : {task.GetLogInfo()}");
-                sceneTasks[_loadSceneManager.CurrentSceneName].Remove(task);
-                if(sceneTasks[_loadSceneManager.CurrentSceneName].Count == 0)
-                    sceneTasks.Remove(_loadSceneManager.CurrentSceneName);
+                _sceneTasks[_loadSceneManager.CurrentSceneName].Remove(task);
+                if (_sceneTasks[_loadSceneManager.CurrentSceneName].Count == 0)
+                    _sceneTasks.Remove(_loadSceneManager.CurrentSceneName);
                 break;
             }
             else

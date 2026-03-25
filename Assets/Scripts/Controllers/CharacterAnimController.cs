@@ -20,12 +20,14 @@ public class CharacterAnimController : MonoBehaviour
     public bool IsHaveMovingCoroutine => _movingCoroutine != null;
     private Dictionary<string, float> _animationDurations = new Dictionary<string, float>();
     private IAnimControllerRunner _currentControllerRunner;
+    private ManagerTerrainGrid _managerTerrainGrid;
     private GameObject _runnerGO;
 
     [Inject]
-    public void Construct(MainAnimControllerPool mainAnimControllerPool)
+    public void Construct(MainAnimControllerPool mainAnimControllerPool, ManagerTerrainGrid managerTerrainGrid)
     {
         _mainAnimControllerPool = mainAnimControllerPool;
+        _managerTerrainGrid = managerTerrainGrid;
     }
 
     private void OnDisable()
@@ -180,7 +182,7 @@ public class CharacterAnimController : MonoBehaviour
     public void TeleportToPosition(Vector3 position, bool setOnCenterGrid = true)
     {
         if (setOnCenterGrid)
-            position = ManagerTerrainGrid.Instance.Vector3ToTerrainPos(position);
+            position = _managerTerrainGrid.Vector3ToTerrainPos(position);
         gameObject.transform.position = position;
     }
 

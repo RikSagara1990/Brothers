@@ -10,25 +10,27 @@ public class ControlPanel : MonoBehaviour
     [SerializeField] private Button _mapButton;
     private UIManager _uiManager;
     private CameraManager _cameraManager;
-    private SettlementController _settlementController;
     private PlayerData _playerData;
+    private ServiceRegistry _serviceRegistry;
 
     private bool _isInitialized;
 
     [Inject]
-    public void Construct(UIManager uiManager, CameraManager cameraManager, SettlementController settlementController, PlayerData playerData)
+    public void Construct(
+        UIManager uiManager,
+        CameraManager cameraManager,
+        PlayerData playerData,
+        ServiceRegistry serviceRegistry)
     {
         _uiManager = uiManager;
         _cameraManager = cameraManager;
-        _settlementController = settlementController;
         _playerData = playerData;
+        _serviceRegistry = serviceRegistry;
     }
-
-    private bool _initialized;
 
     private void OnEnable()
     {
-        if (!_initialized)
+        if (!_isInitialized)
             Initialized();
     }
 
@@ -36,6 +38,12 @@ public class ControlPanel : MonoBehaviour
     {
         _charactersButton.SetOnClick(() => _uiManager.CharactersPanel.Show(_playerData.GetCharacters));
         _buildingButton.SetOnClick(() => _uiManager.BuilldingPanel.Show());
-        _mapButton.SetOnClick(() => _cameraManager.ShowPosition(_settlementController.GetMainBuildingExitPos()));
+        _mapButton.SetOnClick(() =>
+        {
+            if (_serviceRegistry.Has<SettlementController>())
+                _cameraManager.ShowPosition(_serviceRegistry.Get<SettlementController>().GetMainBuildingExitPos());
+        });
+
+        _isInitialized = true;
     }
 }

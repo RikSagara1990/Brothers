@@ -35,17 +35,23 @@ public class ActionPanel : MonoBehaviour
     private TaskManager _taskManager;
     private ManagerTerrainGrid _managerTerrainGrid;
     private PlayerSquadController _playerSquadController;
-    private SettlementController _settlementController;
+    private ServiceRegistry _serviceRegistry;
     private CameraManager _cameraManager;
 
     [Inject]
-    public void Construct(TaskManager taskManager, UIManager uiManager, PlayerData playerData, ManagerTerrainGrid managerTerrainGrid, SettlementController settlementController, CameraManager cameraManager)
+    public void Construct(
+        TaskManager taskManager,
+        UIManager uiManager,
+        PlayerData playerData,
+        ManagerTerrainGrid managerTerrainGrid,
+        ServiceRegistry serviceRegistry,
+        CameraManager cameraManager)
     {
         _taskManager = taskManager;
         _uiManager = uiManager;
         _playerData = playerData;
         _managerTerrainGrid = managerTerrainGrid;
-        _settlementController = settlementController;
+        _serviceRegistry = serviceRegistry;
         _cameraManager = cameraManager;
     }
     public void Show(Vector3 position)
@@ -90,11 +96,15 @@ public class ActionPanel : MonoBehaviour
         ShowSquad(enemySquadController, characterPanelList);
         ShowPlayerSquad();
 
-        List<RuntimeNodeData> pathToPosition;
+        List<RuntimeNodeData> pathToPosition = null;
         if (_playerSquadController)
             pathToPosition = _managerTerrainGrid.GetPathOnNodes(_playerSquadController.transform.position, enemySquadController.transform.position);
         else
-            pathToPosition = _managerTerrainGrid.GetPathOnNodes(_settlementController.characterBridgehead.transform.position, enemySquadController.transform.position);
+        {
+            if (_serviceRegistry.Has<SettlementController>())
+                pathToPosition = _managerTerrainGrid.GetPathOnNodes(_serviceRegistry.Get<SettlementController>().characterBridgehead.transform.position, enemySquadController.transform.position);
+        }
+
         if (pathToPosition == null)
         {
             FileLogger.LogError($"Path for {enemySquadController.gameObject} is not found!");

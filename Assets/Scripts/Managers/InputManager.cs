@@ -22,20 +22,22 @@ public class InputManager : MonoBehaviour
     private float _pressStartTime;
     private ManagerTerrainGrid _managerTerrainGrid;
     private CameraManager _cameraManager;
-    private SettlementController _settlementController;
     private UIManager _uiManager;
-    private PlayerData _playerData;
+    private ServiceRegistry _serviceRegistry;
     private float _lastTouchDistance;
     private bool _isZooming;
 
     [Inject]
-    public void Construct(ManagerTerrainGrid managerTerrainGrid, CameraManager cameraManager, SettlementController settlementController, UIManager uiManager, PlayerData playerData)
+    public void Construct(
+        ManagerTerrainGrid managerTerrainGrid,
+        CameraManager cameraManager,
+        UIManager uiManager,
+        ServiceRegistry serviceRegistry)
     {
         _managerTerrainGrid = managerTerrainGrid;
         _cameraManager = cameraManager;
-        _settlementController = settlementController;
         _uiManager = uiManager;
-        _playerData = playerData;
+        _serviceRegistry = serviceRegistry;
     }
 
     void Awake()
@@ -143,29 +145,37 @@ public class InputManager : MonoBehaviour
     {
         if (IsPointerOverUI())
             return;
-        Ray ray = _camera.ScreenPointToRay(_pressStartPosition);
-        RaycastHit[] hits = new RaycastHit[1];
-        int hitCount = Physics.RaycastNonAlloc(ray, hits, Mathf.Infinity, _terrainLayer);
-        if (hitCount > 0)
+
+        if (_managerTerrainGrid.IsInitialized)
         {
-            if (_uiManager.ObjectSelectedPanel.IsOpen())
-                _uiManager.ObjectSelectedPanel.Hide();
-
-            ManagerTerrainGrid.RuntimeNodeData runtimeNode = _managerTerrainGrid.GetRuntimeNodeDataByVector3(hits[0].point);
-            if (runtimeNode == null)
-                return;
-
-            if (runtimeNode.IsInteractable && runtimeNode.ObjectOnNode is IInteractableObject interactableObject)
+            Ray ray = _camera.ScreenPointToRay(_pressStartPosition);
+            RaycastHit[] hits = new RaycastHit[1];
+            int hitCount = Physics.RaycastNonAlloc(ray, hits, Mathf.Infinity, _terrainLayer);
+            if (hitCount > 0)
             {
-                interactableObject.Interact();
-                return;
-            }
+                if (_uiManager.ObjectSelectedPanel.IsOpen())
+                    _uiManager.ObjectSelectedPanel.Hide();
 
-            if (runtimeNode.IsWalkable && !_settlementController.IsPointInBounds(runtimeNode.TerrainNode.WorldPosition))
-            {
-                List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(_settlementController.characterBridgehead.transform.position, runtimeNode.TerrainNode.WorldPosition, false);
-                if (path != null && path.Count > 0)
-                    _uiManager.ActionPanel.Show(runtimeNode.TerrainNode.WorldPosition);
+                ManagerTerrainGrid.RuntimeNodeData runtimeNode = _managerTerrainGrid.GetRuntimeNodeDataByVector3(hits[0].point);
+                if (runtimeNode == null)
+                    return;
+
+                if (runtimeNode.IsInteractable && runtimeNode.ObjectOnNode is IInteractableObject interactableObject)
+                {
+                    interactableObject.Interact();
+                    return;
+                }
+
+                if (runtimeNode.IsWalkable || _serviceRegistry.Has<SettlementController>())
+                {
+                    SettlementController settlementController = _serviceRegistry.Get<SettlementController>();
+                    if (!_serviceRegistry.Get<SettlementController>().IsPointInBounds(runtimeNode.TerrainNode.WorldPosition))
+                    {
+                        List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(settlementController.characterBridgehead.transform.position, runtimeNode.TerrainNode.WorldPosition, false);
+                        if (path != null && path.Count > 0)
+                            _uiManager.ActionPanel.Show(runtimeNode.TerrainNode.WorldPosition);
+                    }
+                }
             }
         }
     }

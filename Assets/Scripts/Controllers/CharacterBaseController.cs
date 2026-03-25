@@ -31,7 +31,6 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
     public void Construct(
         CharacterModel model,
         CharacterAnimController characterAnimController,
-        SettlementController settlementController,
         MainAnimControllerPool mainAnimControllerPool,
         ManagerTerrainGrid managerTerrainGrid,
         GameSettings gameSettings)
@@ -41,7 +40,6 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
             FileLogger.LogError($"Can't Initialize characterController because missing model");
             return;
         }
-        _settlementController = settlementController;
         _mainAnimControllerPool = mainAnimControllerPool;
         _managerTerrainGrid = managerTerrainGrid;
         _gameSettings = gameSettings;
@@ -117,7 +115,10 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
         if (CharacterAnimController != null)
             return CharacterAnimController.transform.position;
 
-        return _settlementController.GetMainBuildingExitPos();
+        if (_settlementController)
+            return _settlementController.GetMainBuildingExitPos();
+
+        return Vector3.zero;
     }
 
     public void ToMove(Vector3 position)
@@ -142,7 +143,7 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
 
     private void Dead()
     {
-        if(CharacterAnimController == null)
+        if (CharacterAnimController == null)
             return;
 
         float randomY = UnityEngine.Random.Range(0f, 360f);

@@ -2,16 +2,19 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using Zenject;
 
 public class SpawnRecourceManager : MonoBehaviour
 {
     [SerializeField] private List<ResourceObject> _resourceObjectPool = new();
     [SerializeField] private float _spawnTime = 60f;
     private float _currentTimeToSpawn;
+    private ManagerTerrainGrid _managerTerrainGrid;
 
-    private void OnEnable()
+    [Inject]
+    public void Construct(ManagerTerrainGrid managerTerrainGrid)
     {
-        //DisableAllPool();
+        _managerTerrainGrid = managerTerrainGrid;
     }
 
     private void DisableAllPool()
@@ -34,7 +37,7 @@ public class SpawnRecourceManager : MonoBehaviour
 
     private IEnumerator SpawnRecources(Dictionary<ResourceSpawnModel, int> resourceModelsCount)
     {
-        yield return new WaitWhile(() => !ManagerTerrainGrid.IsInitialized);
+        yield return new WaitWhile(() => !_managerTerrainGrid.IsInitialized);
         foreach (KeyValuePair<ResourceSpawnModel, int> resourceModelCount in resourceModelsCount)
         {
             for (int i = 0; i < resourceModelCount.Value; i++)

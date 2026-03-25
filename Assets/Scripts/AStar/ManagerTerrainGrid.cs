@@ -85,9 +85,8 @@ public class ManagerTerrainGrid : MonoBehaviour
 
     private const int MaxNodeViewCountOnScene = 1000;
 
-    public static ManagerTerrainGrid Instance;
     public bool IsShowGrid = false;
-    public static bool IsInitialized => _isInizialized;
+    public bool IsInitialized => _isInizialized;
     public Vector2 NodeSize => _currentTerrainGrid.NodeSize;
     public event Action<HashSet<RuntimeNodeData>> UpdateRuntimeNodeData;
     [SerializeField] private NodeView _nodeViewPrefab;
@@ -101,8 +100,22 @@ public class ManagerTerrainGrid : MonoBehaviour
     private static bool _isInizialized = false;
     private List<Vector2Int> _possibleDirectionsForWorldWalking => _currentTerrainGrid.PossibleDirectionsForWorldWalking;
     private bool IsViewPrefabsEqualMaxCount() => _nodeViewPool.Count >= MaxNodeViewCountOnScene;
+    private LoadSceneManager _loadSceneManager;
 
     private readonly Dictionary<Vector2Int, NodeView> _shownTiles = new();
+
+    [Inject]
+    public void Construct(LoadSceneManager loadSceneManager)
+    {
+        _loadSceneManager = loadSceneManager;
+        _loadSceneManager.OnLoadingComplete += (_) => LoadRuntimeNodes(GetActiveTerrainGrid(), false);
+        Awake();
+    }
+
+    private void OnDestroy()
+    {
+        _loadSceneManager.OnLoadingComplete -= (_) => LoadRuntimeNodes(GetActiveTerrainGrid(), false);
+    }
 
     public NodeView GetNodeViewFromPool()
     {
@@ -306,22 +319,8 @@ public class ManagerTerrainGrid : MonoBehaviour
         IsShowGrid = false;
     }
 
-    [Inject]
-    public void Construct()
-    {
-        Awake();
-    }
-
     private void Awake()
     {
-        if (Instance == this && _isInizialized == true)
-            return;
-
-        if (Instance == null)
-            Instance = this;
-        else if (Instance != this)
-            Destroy(this);
-
         _isInizialized = false;
 
         HideGrid();
@@ -334,7 +333,8 @@ public class ManagerTerrainGrid : MonoBehaviour
 
     private TerrainGrid GetActiveTerrainGrid()
     {
-        string sceneName = gameObject.scene.name;
+        //string sceneName = gameObject.scene.name;
+        string sceneName = _loadSceneManager.CurrentSceneName;
         TerrainGrid terrainGrid = Resources.Load<TerrainGrid>($"{TerrainGrid.PathToResources}/{sceneName}");
 
         if (!terrainGrid)
@@ -346,13 +346,14 @@ public class ManagerTerrainGrid : MonoBehaviour
         return terrainGrid;
     }
 
-    private void LoadRuntimeNodes(TerrainGrid terrainGrid)
+    private void LoadRuntimeNodes(TerrainGrid terrainGrid, bool addInCurrentRuntimeNodes = true)
     {
+        _isInizialized = false;
+        if (addInCurrentRuntimeNodes == false)
+            _runtimeNodes.Clear();
+
         if (!terrainGrid)
             return;
-
-
-        _isInizialized = false;
 
         SerializedDictionary<Vector2Int, TerrainGrid.TerrainNode> grid = terrainGrid.GetTerrainNode();
         foreach (TerrainGrid.TerrainNode node in grid.Values)
@@ -727,7 +728,7 @@ public class ManagerTerrainGrid : MonoBehaviour
             return;
         }
 
-        nodeView = Instance.GetNodeViewFromPool();
+        nodeView = GetNodeViewFromPool();
         nodeView.Initialize(_currentTerrainGrid, terrainNode);
         _shownTiles.Add(gridPosition, nodeView);
     }

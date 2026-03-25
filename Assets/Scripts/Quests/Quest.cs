@@ -7,9 +7,9 @@ public abstract class Quest
     protected QuestManager _questManager;
     protected QuestModel _questModel;
     protected WorldObjectRegistrationManager _wordObjectRegistrationManager;
-    protected SettlementController _settlementController;
     protected UIManager _uiManager;
     protected CameraManager _cameraManager;
+    protected ServiceRegistry _serviceRegistry;
     private PlayerData _playerData;
 
     private bool _isTakeAward = false;
@@ -19,18 +19,18 @@ public abstract class Quest
         QuestManager questManager,
         WorldObjectRegistrationManager wordObjectRegistrationManager,
         PlayerData playerData,
-        SettlementController settlementController,
         UIManager uiManager,
         CameraManager cameraManager,
-        QuestModel questModel)
+        QuestModel questModel,
+        ServiceRegistry serviceRegistry)
     {
         _questManager = questManager;
         _wordObjectRegistrationManager = wordObjectRegistrationManager;
         _uiManager = uiManager;
         _playerData = playerData;
         _cameraManager = cameraManager;
-        _settlementController = settlementController;
         _questModel = questModel;
+        _serviceRegistry = serviceRegistry;
         Initialize(questModel);
     }
 

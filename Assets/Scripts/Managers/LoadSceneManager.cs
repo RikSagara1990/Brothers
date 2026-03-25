@@ -11,8 +11,6 @@ public class LoadSceneManager : MonoBehaviour
     [SerializeField] private string worldSceneName = "LocalMapOnly";
     [SerializeField] private string combatSceneName = "BattleScene";
     private Scene _currentScene;
-
-    private GameObject _loadingScreenInstance;
     private bool _isLoading = false;
 
     public event Action<float> OnLoadingProgress;
@@ -32,6 +30,8 @@ public class LoadSceneManager : MonoBehaviour
     public async UniTask InitializeScenesAsync()
     {
         if (_isLoading) return;
+
+        await UniTask.WaitUntil(() => _uiManager != null);
 
         _isLoading = true;
         _uiManager.LoadingPanel.Show(OnLoadingProgress, OnLoadingComplete);
@@ -89,10 +89,17 @@ public class LoadSceneManager : MonoBehaviour
 
     private async UniTask<Scene> LoadSceneAdditiveAsync(string sceneName, bool ShowLoading = true)
     {
+        if (_currentScene.name == sceneName)
+            return _currentScene;
+            
         _isLoading = true;
-        // if()
-        // var op = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
-        // await op;
+
+        if (ShowLoading)
+            _uiManager.LoadingPanel.Show(OnLoadingProgress, OnLoadingComplete);
+
+        var op = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
+        await op;
+        _currentScene = sceneNameж
         return SceneManager.GetSceneByName(sceneName);
     }
 

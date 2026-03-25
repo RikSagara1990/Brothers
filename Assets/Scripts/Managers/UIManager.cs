@@ -43,7 +43,7 @@ public class UIManager : MonoBehaviour
     public Color textColorWarning;
     [Space]
     public ManagerPanelPool ObjectPanelPool;
-    public BuilldingPanel BuilldingPanel;
+    public BuildingPanel BuilldingPanel;
     public DialogPanel DialogPanel;
     public CharactersPanel CharactersPanel;
     public ActionPanel ActionPanel;
