@@ -26,7 +26,7 @@ public class LocalSceneInstaller : BaseSceneInstaller
         BindCriticalDependencies(_playerData);
         BindCriticalDependencies(_mainAnimControllerPool);
         BindIfNotNull(_inputManager);
-        BindCriticalDependencies(_worldObjectRegistrationManager);
+     //   BindCriticalDependencies(_worldObjectRegistrationManager);
         BindIfNotNull(_questManager);
     }
 }

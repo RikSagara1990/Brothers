@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using Zenject;
 
-public class LoadSceneManager : MonoBehaviour
+public class LoadSceneManager : IInitializable
 {
     [SerializeField] private string worldSceneName = "LocalMapOnly";
     [SerializeField] private string combatSceneName = "BattleScene";
@@ -21,9 +21,13 @@ public class LoadSceneManager : MonoBehaviour
     private UIManager _uiManager;
 
     [Inject]
-    public void Initialize(UIManager uiManager)
+    public void Construct(UIManager uiManager)
     {
         _uiManager = uiManager;
+    }
+
+    public void Initialize()
+    {
         InitializeScenesAsync().Forget();
     }
 
@@ -42,7 +46,7 @@ public class LoadSceneManager : MonoBehaviour
 
             if (!SceneManager.GetSceneByName(worldSceneName).isLoaded)
             {
-                _currentScene = await LoadSceneAdditiveAsync(worldSceneName);
+                await LoadSceneAdditiveAsync(worldSceneName);
             }
             else
             {
@@ -51,7 +55,7 @@ public class LoadSceneManager : MonoBehaviour
 
             OnLoadingProgress?.Invoke(1f);
             FileLogger.Log($"Load scene :{worldSceneName}");
-            StartCoroutine(Extensions.InvokeWithTime(() => OnLoadingComplete?.Invoke(worldSceneName), 1f));
+            _uiManager.StartCoroutine(Extensions.InvokeWithTime(() => OnLoadingComplete?.Invoke(worldSceneName), 1f));
         }
         finally
         {
@@ -66,7 +70,7 @@ public class LoadSceneManager : MonoBehaviour
         _isLoading = true;
         _uiManager.LoadingPanel.Show(OnLoadingProgress, OnLoadingComplete);
 
-        _currentScene = await LoadSceneAdditiveAsync(combatSceneName);
+        await LoadSceneAdditiveAsync(combatSceneName);
 
 
         // Создаём боевой контекст через фабрику
@@ -87,24 +91,26 @@ public class LoadSceneManager : MonoBehaviour
     //     worldManager.OnCombatEnded(result);
     // }
 
-    private async UniTask<Scene> LoadSceneAdditiveAsync(string sceneName, bool ShowLoading = true)
+    private async UniTask LoadSceneAdditiveAsync(string sceneName, bool ShowLoading = true)
     {
         if (_currentScene.name == sceneName)
-            return _currentScene;
-            
+            return;
+
         _isLoading = true;
 
         if (ShowLoading)
             _uiManager.LoadingPanel.Show(OnLoadingProgress, OnLoadingComplete);
 
+        await UnloadSceneAsync(_currentScene);
         var op = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
         await op;
-        _currentScene = sceneNameж
-        return SceneManager.GetSceneByName(sceneName);
+        _currentScene = SceneManager.GetSceneByName(sceneName); ;
     }
 
     private async UniTask UnloadSceneAsync(Scene scene)
     {
+        if (scene == _uiManager.gameObject.scene)
+            return;
         _currentScene = _uiManager.gameObject.scene;
         if (scene.isLoaded)
         {

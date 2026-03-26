@@ -44,7 +44,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fa66403c20c4508469516b3567913bee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  DefaultNodeMaterial: {fileID: 2100000, guid: 858942b646e3bf9428e94665d7dca8a0, type: 2}
   IsShowGrid: 0
   _nodeViewPrefab: {fileID: 2651486014053716600, guid: 5edce7ebce86f0d458353a4b72e5a162, type: 3}
   _nodeViewPool: []
+  _currentTerrainGrid: {fileID: 11400000, guid: 49bfe67722d9ffa4f9a2d796bb308777, type: 2}
+  _defaultNodeMaterial: {fileID: 2100000, guid: 858942b646e3bf9428e94665d7dca8a0, type: 2}
+  _occupiedNodeMaterial: {fileID: 2100000, guid: f59292f61df2efc4498152d3ec19244c, type: 2}
+  _interactNodeMaterial: {fileID: 2100000, guid: 3ead94609ca83294cb32ca24aab8eb36, type: 2}
+  _interactAndOcupationNodeMaterial: {fileID: 2100000, guid: a85910cd774ab204caef9e51d684c2d4, type: 2}

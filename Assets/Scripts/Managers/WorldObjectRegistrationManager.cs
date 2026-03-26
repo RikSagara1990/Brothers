@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class WorldObjectRegistrationManager : MonoBehaviour
+public class WorldObjectRegistrationManager
 {
     public Action<string, QuestAction> ObjectUidWithActionEvent;
     private Dictionary<string, IPanelObject> _registeredWordObjects = new();

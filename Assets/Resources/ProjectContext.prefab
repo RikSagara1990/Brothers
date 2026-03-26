@@ -47,7 +47,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Zenject::Zenject.ProjectContext
   _scriptableObjectInstallers: []
   _monoInstallers: []
-  _installerPrefabs: []
+  _installerPrefabs:
+  - {fileID: 801869465344678798}
   _parentNewObjectsUnderContext: 1
   _editorReflectionBakingCoverageMode: 0
   _buildsReflectionBakingCoverageMode: 0
@@ -75,3 +76,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ProjectContextInstaller
   _gameSettings: {fileID: 11400000, guid: 20c336f6b51de1b41b59b784806f5274, type: 2}
   _localizeConfig: {fileID: 11400000, guid: 46748c14298ddcb4f80d4d07270f0243, type: 2}
+  _playerData: {fileID: 0}
+  _taskManager: {fileID: 7211660604903647790, guid: d73884eb8f33d204582f4d887a1bc4c4, type: 3}
+  _mainAnimControllerPool: {fileID: 4913477493871551619, guid: 700c6c931a1f3ae4a99e838ac7a8a36a, type: 3}
+  _managerTerrainGrid: {fileID: 4589073770695691281, guid: dc9eb020bae60e64f83deb5ef530fed8, type: 3}

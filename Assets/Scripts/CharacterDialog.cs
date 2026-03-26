@@ -33,7 +33,7 @@ public class CharacterDialog : MonoBehaviour, IInteractPanelObject, IAnimControl
             return;
         }
 
-        worldObjectRegistrationManager.StartCoroutine(InitializationWithWait());
+        _uiManager.StartCoroutine(InitializationWithWait());
     }
 
     private IEnumerator InitializationWithWait()
