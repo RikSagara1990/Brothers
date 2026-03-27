@@ -20,8 +20,14 @@ MonoBehaviour:
     rid: 7111388940305432819
   m_OverrideGlobalSceneList: 1
   m_Scenes:
-  - m_enabled: 1
+  - m_enabled: 0
     m_path: Assets/Scenes/LocalMap.unity
+  - m_enabled: 1
+    m_path: Assets/Scenes/PersistentScene.unity
+  - m_enabled: 1
+    m_path: Assets/Scenes/LocalMapOnly.unity
+  - m_enabled: 1
+    m_path: Assets/Scenes/BattleScene.unity
   m_ScriptingDefines: []
   m_PlayerSettingsYaml:
     m_Settings:

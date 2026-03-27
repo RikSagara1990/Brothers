@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Zenject;
 
-public class QuestManager : MonoBehaviour
+public class QuestManager
 {
     public List<Quest> currentQuests = new();
     public Action<Quest> UpdateFirstQuestEvent;
@@ -23,11 +23,11 @@ public class QuestManager : MonoBehaviour
         SetCurrentQuests();
     }
 
-    private void OnEnable()
-    {
-        if (currentQuests.Count == 0)
-            SetCurrentQuests();
-    }
+    // private void OnEnable()
+    // {
+    //     if (currentQuests.Count == 0)
+    //         SetCurrentQuests();
+    // }
 
     private void SetCurrentQuests()
     {

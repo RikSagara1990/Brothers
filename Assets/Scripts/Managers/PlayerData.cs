@@ -18,7 +18,6 @@ public class PlayerData : MonoBehaviour
     private Dictionary<string, PlayerCharacterController> _uidCharacterPairs = new();
     private bool _isInizialized;
     private MainAnimControllerPool _mainCharacterPool;
-    private SettlementController _settlementController;
     private GameSettings _gameSettings;
     private WorldObjectRegistrationManager _worldObjectRegistrationManager;
     private ServiceRegistry _serviceRegistry;
