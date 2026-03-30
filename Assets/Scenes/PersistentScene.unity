@@ -3275,6 +3275,7 @@ MonoBehaviour:
   _uiManager: {fileID: 1316803291}
   _inputManager: {fileID: 1703315075}
   _cameraManager: {fileID: 888343842}
+  _loadSceneManager: {fileID: 1842505709}
   _managerTerrainGrid: {fileID: 1244622125}
   _mainAnimControllerPool: {fileID: 785669540}
 --- !u!1 &46374160
@@ -42821,6 +42822,7 @@ Transform:
   - {fileID: 99996828}
   - {fileID: 1244622126}
   - {fileID: 785669539}
+  - {fileID: 1842505708}
   m_Father: {fileID: 879489094}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &717959964
@@ -70056,6 +70058,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5824511654927490546, guid: dc9eb020bae60e64f83deb5ef530fed8, type: 3}
+      propertyPath: _currentTerrainGrid
+      value: 
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -87447,8 +87453,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   _parentNewObjectsUnderSceneContext: 0
-  _contractNames:
-  - PersistentScene
+  _contractNames: []
   _parentContractNames: []
 --- !u!1 &1403925754
 GameObject:
@@ -110816,7 +110821,6 @@ GameObject:
   - component: {fileID: 1781784561}
   - component: {fileID: 1781784560}
   - component: {fileID: 1781784559}
-  - component: {fileID: 1781784558}
   m_Layer: 5
   m_Name: Frame
   m_TagString: Untagged
@@ -110843,18 +110847,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -12.936}
   m_SizeDelta: {x: 260, y: 417.6}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &1781784558
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1781784556}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 13fffa8780951a148933eff854ee1eb2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CharacterButton
 --- !u!114 &1781784559
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -113442,6 +113434,50 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1841999086}
   m_CullTransparentMesh: 1
+--- !u!1 &1842505707
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1842505708}
+  - component: {fileID: 1842505709}
+  m_Layer: 0
+  m_Name: LoadSceneManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1842505708
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1842505707}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 713228423}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1842505709
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1842505707}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3eee6f2c656ece1418828eef3805cef0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1001 &1843494728
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -119416,7 +119452,6 @@ GameObject:
   - component: {fileID: 1970604085}
   - component: {fileID: 1970604084}
   - component: {fileID: 1970604083}
-  - component: {fileID: 1970604082}
   m_Layer: 5
   m_Name: Frame
   m_TagString: Untagged
@@ -119443,18 +119478,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -12.936}
   m_SizeDelta: {x: 260, y: 417.6}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &1970604082
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1970604080}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 13fffa8780951a148933eff854ee1eb2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CharacterButton
 --- !u!114 &1970604083
 MonoBehaviour:
   m_ObjectHideFlags: 0

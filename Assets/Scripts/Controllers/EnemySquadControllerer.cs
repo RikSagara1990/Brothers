@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Zenject;
@@ -19,13 +20,19 @@ public class EnemySquadControllerer : SquadController
 
     public void OnEnable()
     {
+        StartCoroutine(Initialize());
+    }
+
+    private IEnumerator Initialize()
+    {
+        yield return new WaitWhile(() => !_managerTerrainGrid.IsInitialized);
         transform.position = _managerTerrainGrid.Vector3ToTerrainPos(transform.position);
 
         if (slotsValue.Count == 0)
         {
             HideView();
             gameObject.SetActive(false);
-            return;
+            yield return null;
         }
 
         Dictionary<int, CharacterBaseController> slotsCharactersPair = new();

@@ -36,7 +36,7 @@ public class TaskManager : MonoBehaviour
         taskList.Add(squadWalkTask);
         AttackTask attackTask = new AttackTask(squadWalkTask.GetFinishTime(), attackingSquad, defendingSquad, _uiManager, _gameSettings);
         taskList.Add(attackTask);
-        if (_serviceRegistry.Has<SettlementController>())
+        if (!_serviceRegistry.Has<SettlementController>())
         {
             FileLogger.LogError("There is not loggic for scene without SettlementController");
             return null;
@@ -54,7 +54,7 @@ public class TaskManager : MonoBehaviour
 
     public SquadReturnTask CreateSquadReturnTask(List<Vector3> path, PlayerSquadController squadController)
     {
-        if (_serviceRegistry.Has<SettlementController>())
+        if (!_serviceRegistry.Has<SettlementController>())
         {
             FileLogger.LogError("There is not loggic for scene without SettlementController");
             return null;
@@ -94,7 +94,7 @@ public class TaskManager : MonoBehaviour
 
         ResourceTask task;
 
-        if (_serviceRegistry.Has<SettlementController>())
+        if (!_serviceRegistry.Has<SettlementController>())
         {
             FileLogger.LogError("There is not loggic for scene without SettlementController");
             return null;
@@ -118,7 +118,7 @@ public class TaskManager : MonoBehaviour
 
     public BuildTask CreateBuildingTask(BuildingController buildingController, int level)
     {
-        if (_serviceRegistry.Has<SettlementController>())
+        if (!_serviceRegistry.Has<SettlementController>())
         {
             FileLogger.LogError("There is not loggic for scene without SettlementController");
             return null;
@@ -171,7 +171,7 @@ public class TaskManager : MonoBehaviour
 
     private void Update()
     {
-        if (_sceneTasks == null || !_sceneTasks.ContainsKey(_loadSceneManager.CurrentSceneName))
+        if (_sceneTasks == null || _sceneTasks.Count == 0 || !_sceneTasks.ContainsKey(_loadSceneManager.CurrentSceneName))
             return;
 
         foreach (ITask task in _sceneTasks[_loadSceneManager.CurrentSceneName])

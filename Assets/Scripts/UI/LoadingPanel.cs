@@ -7,21 +7,23 @@ public class LoadingPanel : MonoBehaviour
 {
     [SerializeField] Image _progressIcon;
     private UIManager _uiManager;
+    private LoadSceneManager _loadSceneManager;
 
     [Inject]
-    public void Construct(UIManager uiManager)
+    public void Construct(UIManager uiManager, LoadSceneManager loadSceneManager)
     {
         _uiManager = uiManager;
+        _loadSceneManager = loadSceneManager;
     }
 
-    public void Show(Action<float> onProgress, Action<string> onComplete)
+    public void Show()
     {
         gameObject.SetActive(true);
         _uiManager.SetOpenedPanel(transform);
         _progressIcon.fillAmount = 0f;
 
-        onProgress += UpdateProgress;
-        onComplete += _ => Close();
+        _loadSceneManager.OnLoadingProgress += UpdateProgress;
+        _loadSceneManager.OnLoadingComplete += _ => Close();
     }
 
     private void UpdateProgress(float progress)
@@ -33,5 +35,8 @@ public class LoadingPanel : MonoBehaviour
     {
         gameObject.SetActive(false);
         _uiManager.ClosePanel(transform);
+
+        _loadSceneManager.OnLoadingProgress -= UpdateProgress;
+        _loadSceneManager.OnLoadingComplete -= _ => Close();
     }
 }

@@ -64,6 +64,13 @@ public class SettlementController : MonoBehaviour
 
     private void OnEnable()
     {
+        StartCoroutine(Initiallize());
+    }
+
+    private IEnumerator Initiallize()
+    {
+        yield return new WaitWhile(() => !_managerTerrainGrid.IsInitialized);
+
         _managerTerrainGrid.UpdateRuntimeNodeData += UpdateResidentsPaths;
         if (_waitCoroutine != null)
         {
@@ -305,6 +312,7 @@ public class SettlementController : MonoBehaviour
 
     public void GetRandomPathInBound(CharacterBaseController character)
     {
+        Debug.Log("GetRandomPathInBound");
         List<Vector3> path = new();
         int pathLenght = Random.Range(3, 5);
         for (int i = 0; i < pathLenght; i++)
@@ -346,13 +354,11 @@ public class SettlementController : MonoBehaviour
             }
         }
         characterAnimController.SetPath(gridPath, true, true);
-        FileLogger.Log($"Set settlement path to Character {character.CharacterModel.GetUidName}");
+        FileLogger.Log($"Set settlement path to Character {character.CharacterModel.GetUidName}", characterAnimController.gameObject);
     }
 
     private void GetPathToSettlement(CharacterBaseController character)
     {
-        Debug.Log("GetPathToSettlement");
-
         CharacterAnimController characterAnimController = character.EnableView();
         List<Vector3> pathToSettlement = _managerTerrainGrid.GetPathOnVectors(characterAnimController.transform.position, GetRandomPositionInBounds(), true);
         characterAnimController.SetPath(pathToSettlement);

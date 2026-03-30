@@ -1,3 +1,4 @@
+using System.Collections;
 using GoldenBoy.Extension;
 using GoldenBoy.FileLogger;
 using UnityEngine;
@@ -46,8 +47,14 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
     {
         _model = model;
         gameObject.SetActive(true);
-        _managerTerrainGrid.SetActiveOccupiedNodeObject(this, true);
+        StartCoroutine(SetActiveOccupiedNodeObject());
         _wordObjectRegistrationManager.RegisterWordObject(this, this);
+    }
+
+    private IEnumerator SetActiveOccupiedNodeObject()
+    {
+        yield return new WaitWhile(() => !_managerTerrainGrid.IsInitialized);
+        _managerTerrainGrid.SetActiveOccupiedNodeObject(this, true);
     }
 
     public ActionType GetActionType()

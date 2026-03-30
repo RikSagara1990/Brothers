@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
 using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
@@ -108,13 +109,13 @@ public class ManagerTerrainGrid : MonoBehaviour
     public void Construct(LoadSceneManager loadSceneManager)
     {
         _loadSceneManager = loadSceneManager;
-        _loadSceneManager.OnLoadingComplete += (_) => LoadRuntimeNodes(GetActiveTerrainGrid(), false);
         Awake();
     }
 
-    private void OnDestroy()
+    private void SetNotInizialized()
     {
-        _loadSceneManager.OnLoadingComplete -= (_) => LoadRuntimeNodes(GetActiveTerrainGrid(), false);
+        FileLogger.Log($"ManagerTerrainGrid set not inizialized");
+        _isInizialized = false;
     }
 
     public NodeView GetNodeViewFromPool()
@@ -321,14 +322,14 @@ public class ManagerTerrainGrid : MonoBehaviour
 
     private void Awake()
     {
-        _isInizialized = false;
+        SetNotInizialized();
 
         HideGrid();
 
-        if (!_currentTerrainGrid)
-            LoadRuntimeNodes(GetActiveTerrainGrid());
-        else
-            LoadRuntimeNodes(_currentTerrainGrid);
+        // if (!_currentTerrainGrid)
+        //     LoadRuntimeNodes(GetActiveTerrainGrid());
+        // else
+        //     LoadRuntimeNodes(_currentTerrainGrid);
     }
 
     private TerrainGrid GetActiveTerrainGrid()
@@ -346,6 +347,27 @@ public class ManagerTerrainGrid : MonoBehaviour
         return terrainGrid;
     }
 
+    public async UniTask LoadRuntimeNodes(string name, bool addInCurrentRuntimeNodes)
+    {
+        if (string.IsNullOrEmpty(name))
+            name = _loadSceneManager.CurrentSceneName;
+
+        if (_currentTerrainGrid != null &&_currentTerrainGrid.name == name)
+            return;
+
+        SetNotInizialized();
+        TerrainGrid terrainGrid = Resources.Load<TerrainGrid>($"{TerrainGrid.PathToResources}/{name}");
+        if (!terrainGrid)
+        {
+            FileLogger.LogError($"not found TerrainGrid with name {name}");
+            _isInizialized = true;
+            return;
+        }
+
+        LoadRuntimeNodes(terrainGrid, addInCurrentRuntimeNodes);
+        await UniTask.WaitUntil(() => _isInizialized);
+    }
+
     private void LoadRuntimeNodes(TerrainGrid terrainGrid, bool addInCurrentRuntimeNodes = true)
     {
         _isInizialized = false;
@@ -355,16 +377,34 @@ public class ManagerTerrainGrid : MonoBehaviour
         if (!terrainGrid)
             return;
 
+        if (_currentTerrainGrid == terrainGrid)
+            return;
+
+        SetTerrainGrid(terrainGrid);
+
         SerializedDictionary<Vector2Int, TerrainGrid.TerrainNode> grid = terrainGrid.GetTerrainNode();
         foreach (TerrainGrid.TerrainNode node in grid.Values)
         {
-            RuntimeNodeData runtimeNodeData = new RuntimeNodeData()
-            {
-                TerrainNode = node
-            };
-
             if (!_runtimeNodes.ContainsKey(node.GridPosition))
+            {
+                RuntimeNodeData runtimeNodeData = new RuntimeNodeData()
+                {
+                    TerrainNode = node
+                };
                 _runtimeNodes.Add(node.GridPosition, runtimeNodeData);
+            }
+            else if (addInCurrentRuntimeNodes)
+            {
+                _runtimeNodes[node.GridPosition].TerrainNode = node;
+            }
+
+            // RuntimeNodeData runtimeNodeData = new RuntimeNodeData()
+            // {
+            //     TerrainNode = node
+            // };
+
+            // if (!_runtimeNodes.ContainsKey(node.GridPosition))
+            //     _runtimeNodes.Add(node.GridPosition, runtimeNodeData);
         }
 
         _isInizialized = true;

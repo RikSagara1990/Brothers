@@ -1,12 +1,11 @@
 using System;
 using Cysharp.Threading.Tasks;
-using GoldenBoy.Extension;
 using GoldenBoy.FileLogger;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Zenject;
 
-public class LoadSceneManager : IInitializable
+public class LoadSceneManager : MonoBehaviour, IInitializable
 {
     private string _worldSceneName = "LocalMapOnly";
     private string _combatSceneName = "BattleScene";
@@ -18,43 +17,28 @@ public class LoadSceneManager : IInitializable
     public event Action<string> OnLoadingComplete;
     public string CurrentSceneName => _currentScene.name;
 
-    [Inject] private DiContainer _container;
-    private UIManager _uiManager;
-
-    [Inject]
-    public void Construct(UIManager uiManager)
-    {
-        _uiManager = uiManager;
-    }
+    [Inject] private ZenjectSceneLoader _sceneLoader;
+    [Inject] private UIManager _uiManager;
+    [Inject] private ManagerTerrainGrid _managerTerrainGrid;
 
     public void Initialize()
     {
-        InitializeScenesAsync().Forget();
+        LoadWorldScene().Forget();
     }
 
-    public async UniTask InitializeScenesAsync()
+    public async UniTask LoadWorldScene()
     {
         if (_isLoading) return;
 
         await UniTask.WaitUntil(() => _uiManager != null);
-
         _isLoading = true;
 
         try
         {
-            OnLoadingProgress?.Invoke(0.1f);
-
             if (!SceneManager.GetSceneByName(_worldSceneName).isLoaded)
-            {
                 await LoadSceneAdditiveAsync(_worldSceneName);
-            }
-            else
-            {
-                _currentScene = SceneManager.GetSceneByName(_worldSceneName);
-            }
 
-            OnLoadingProgress?.Invoke(1f);
-            FileLogger.Log($"Load scene :{_worldSceneName}");
+            _currentScene = SceneManager.GetSceneByName(_worldSceneName);
         }
         finally
         {
@@ -94,28 +78,37 @@ public class LoadSceneManager : IInitializable
         if (_currentScene.name == sceneName)
             return;
 
+        FileLogger.Log($"Start loading scene: {sceneName}");
         _isLoading = true;
 
         if (ShowLoading)
-            _uiManager.LoadingPanel.Show(OnLoadingProgress, OnLoadingComplete);
+            _uiManager.LoadingPanel.Show();
 
+        OnLoadingProgress?.Invoke(0.1f);
         await UnloadSceneAsync(_currentScene);
-        var op = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
-        await op;
-        _uiManager.StartCoroutine(Extensions.InvokeWithTime(() => OnLoadingComplete?.Invoke(_worldSceneName), 1f));
-        _currentScene = SceneManager.GetSceneByName(sceneName); ;
+        OnLoadingProgress?.Invoke(0.2f);
+        await _managerTerrainGrid.LoadRuntimeNodes(_worldSceneName, false);
+        OnLoadingProgress?.Invoke(0.4f);
+        var op = _sceneLoader.LoadSceneAsync(_worldSceneName, LoadSceneMode.Additive, null, LoadSceneRelationship.Child);
+        await op.ToUniTask();
+        OnLoadingProgress?.Invoke(1f);
+        _currentScene = SceneManager.GetSceneByName(sceneName);
+        OnLoadingComplete?.Invoke(_worldSceneName);
+        FileLogger.Log($"Finish loading scene: {sceneName}");
     }
 
     private async UniTask UnloadSceneAsync(Scene scene)
     {
         if (scene == _uiManager.gameObject.scene || scene.name == _persistentSceneName)
             return;
-            
+
+        FileLogger.Log($"Start unloading scene: {scene.name}");
         _currentScene = _uiManager.gameObject.scene;
         if (scene.isLoaded)
         {
             var op = SceneManager.UnloadSceneAsync(scene);
             await op;
         }
+        FileLogger.Log($"Finish unloading scene: {scene.name}");
     }
 }

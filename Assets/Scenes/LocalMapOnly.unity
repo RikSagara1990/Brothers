@@ -1451,8 +1451,7 @@ MonoBehaviour:
       m_Calls: []
   _parentNewObjectsUnderSceneContext: 0
   _contractNames: []
-  _parentContractNames:
-  - PersistentScene
+  _parentContractNames: []
 --- !u!4 &211019510
 Transform:
   m_ObjectHideFlags: 0

@@ -122,3 +122,9 @@ public interface IPurchasePanelObject
     public Dictionary<ResourcesEnum, int> GetPurchaseCost();
     public List<KeyValuePair<IPurchasePanelObject, int>> GetLockNameRequirements();
 }
+
+public interface InitializeObject
+{
+    public string GetInitializeNameUid();
+    public bool IsInitialized();
+}
