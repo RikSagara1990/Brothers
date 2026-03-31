@@ -1,6 +1,6 @@
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 using Zenject;
 
@@ -32,19 +32,19 @@ public class SpawnRecourceManager : MonoBehaviour
         {
             resourceSpawnModelsCount.Add(resourceSpawnModel, 1);
         }
-        StartCoroutine(SpawnRecources(resourceSpawnModelsCount));
+        SpawnRecources(resourceSpawnModelsCount).Forget();
     }
 
-    private IEnumerator SpawnRecources(Dictionary<ResourceSpawnModel, int> resourceModelsCount)
+    private async UniTask SpawnRecources(Dictionary<ResourceSpawnModel, int> resourceModelsCount)
     {
-        yield return new WaitWhile(() => !_managerTerrainGrid.IsInitialized);
+       await UniTask.WaitWhile(() => !_managerTerrainGrid.IsInitialized);
         foreach (KeyValuePair<ResourceSpawnModel, int> resourceModelCount in resourceModelsCount)
         {
             for (int i = 0; i < resourceModelCount.Value; i++)
             {
                 ResourceObject resourceObject = GetRandomDisableResourceObject(resourceModelCount.Key.Type);
                 if (resourceObject != null)
-                    resourceObject.Initialize(resourceModelCount.Key);
+                    await resourceObject.Initialize(resourceModelCount.Key);
             }
         }
     }

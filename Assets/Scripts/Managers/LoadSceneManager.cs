@@ -12,6 +12,7 @@ public class LoadSceneManager : MonoBehaviour, IInitializable
     private string _persistentSceneName = "PersistentScene";
     private Scene _currentScene;
     private bool _isLoading = false;
+    private SceneDependencies _sceneDependencies;
 
     public event Action<float> OnLoadingProgress;
     public event Action<string> OnLoadingComplete;
@@ -79,22 +80,29 @@ public class LoadSceneManager : MonoBehaviour, IInitializable
             return;
 
         FileLogger.Log($"Start loading scene: {sceneName}");
+        _sceneDependencies = null;
         _isLoading = true;
 
         if (ShowLoading)
             _uiManager.LoadingPanel.Show();
 
-        OnLoadingProgress?.Invoke(0.1f);
         await UnloadSceneAsync(_currentScene);
-        OnLoadingProgress?.Invoke(0.2f);
+        OnLoadingProgress?.Invoke(0.1f);
         await _managerTerrainGrid.LoadRuntimeNodes(_worldSceneName, false);
-        OnLoadingProgress?.Invoke(0.4f);
+        OnLoadingProgress?.Invoke(0.2f);
         var op = _sceneLoader.LoadSceneAsync(_worldSceneName, LoadSceneMode.Additive, null, LoadSceneRelationship.Child);
         await op.ToUniTask();
+        OnLoadingProgress?.Invoke(0.4f);
+
         OnLoadingProgress?.Invoke(1f);
         _currentScene = SceneManager.GetSceneByName(sceneName);
         OnLoadingComplete?.Invoke(_worldSceneName);
         FileLogger.Log($"Finish loading scene: {sceneName}");
+    }
+
+    public void SetSceneDependencies(SceneDependencies sceneDependencies)
+    {
+        _sceneDependencies = sceneDependencies;
     }
 
     private async UniTask UnloadSceneAsync(Scene scene)

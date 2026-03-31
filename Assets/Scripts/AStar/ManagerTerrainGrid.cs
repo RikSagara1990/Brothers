@@ -352,7 +352,7 @@ public class ManagerTerrainGrid : MonoBehaviour
         if (string.IsNullOrEmpty(name))
             name = _loadSceneManager.CurrentSceneName;
 
-        if (_currentTerrainGrid != null &&_currentTerrainGrid.name == name)
+        if (_currentTerrainGrid != null && _currentTerrainGrid.name == name)
             return;
 
         SetNotInizialized();
@@ -368,19 +368,19 @@ public class ManagerTerrainGrid : MonoBehaviour
         await UniTask.WaitUntil(() => _isInizialized);
     }
 
-    private void LoadRuntimeNodes(TerrainGrid terrainGrid, bool addInCurrentRuntimeNodes = true)
+    public void LoadRuntimeNodes(TerrainGrid terrainGrid, bool addInCurrentRuntimeNodes = true)
     {
         _isInizialized = false;
         if (addInCurrentRuntimeNodes == false)
             _runtimeNodes.Clear();
 
-        if (!terrainGrid)
-            return;
-
         if (_currentTerrainGrid == terrainGrid)
             return;
 
         SetTerrainGrid(terrainGrid);
+
+        if (!terrainGrid)
+            return;
 
         SerializedDictionary<Vector2Int, TerrainGrid.TerrainNode> grid = terrainGrid.GetTerrainNode();
         foreach (TerrainGrid.TerrainNode node in grid.Values)

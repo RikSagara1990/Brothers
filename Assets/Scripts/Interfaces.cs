@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
+using NUnit.Framework;
 using UnityEngine;
 
 public interface IUidObject
@@ -123,8 +125,7 @@ public interface IPurchasePanelObject
     public List<KeyValuePair<IPurchasePanelObject, int>> GetLockNameRequirements();
 }
 
-public interface InitializeObject
+public interface IInitializeObject
 {
-    public string GetInitializeNameUid();
-    public bool IsInitialized();
+    public UniTask Initialize();
 }

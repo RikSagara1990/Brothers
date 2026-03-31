@@ -1,11 +1,12 @@
 using System.Collections;
 using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
 using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
 using static ManagerTerrainGrid;
 
-public class SettlementController : MonoBehaviour
+public class SettlementController : MonoBehaviour, IInitializeObject
 {
     public TownComponent towmComponent;
     [SerializeField] public CharacterBridgehead characterBridgehead;
@@ -25,6 +26,7 @@ public class SettlementController : MonoBehaviour
     private ManagerTerrainGrid _managerTerrainGrid;
     private PlayerData _playerData;
     private ServiceRegistry _serviceRegistry;
+    private bool _initialized;
 
     [Inject]
     public void Construct(ManagerTerrainGrid managerTerrainGrid, PlayerData playerData, ServiceRegistry serviceRegistry)
@@ -62,14 +64,12 @@ public class SettlementController : MonoBehaviour
         return null;
     }
 
-    private void OnEnable()
+    public async UniTask Initialize()
     {
-        StartCoroutine(Initiallize());
-    }
-
-    private IEnumerator Initiallize()
-    {
-        yield return new WaitWhile(() => !_managerTerrainGrid.IsInitialized);
+        if (_initialized)
+            return;
+            
+        await UniTask.WaitWhile(() => !_managerTerrainGrid.IsInitialized);
 
         _managerTerrainGrid.UpdateRuntimeNodeData += UpdateResidentsPaths;
         if (_waitCoroutine != null)
@@ -84,39 +84,27 @@ public class SettlementController : MonoBehaviour
             }
         }
 
-        LoadPlayerData();
+        await LoadPlayerData();
+        _initialized = true;
     }
 
-    private void LoadPlayerData()
+    private async UniTask LoadPlayerData()
     {
         Debug.Log("Load player data for SettlementController");
+        foreach (BuildingController buildingController in _buildingControllers)
+        {
+            if (buildingController.IsInitialized)
+                continue;
+            await buildingController.Initialize();
+        }
+
         foreach (PlayerCharacterController character in _playerData.GetCharacters)
         {
+            if (character.CurrentBuilding != null)
+                continue;
             CharacterAnimController characterAnimController = character.EnableView();
             characterAnimController.TeleportToPosition(GetRandomPositionInBounds());
             SetCharacterAsSettlement(character);
-        }
-
-        foreach (BuildingController buildingController in _buildingControllers)
-        {
-            if (_playerData.UidBuildingDataPairs.ContainsKey(buildingController.UID))
-            {
-                BuildingData buildingData = _playerData.UidBuildingDataPairs[buildingController.UID];
-                if (buildingData.Level > 0)
-                {
-                    buildingController.SetLevel(buildingData.Level);
-                    if (!string.IsNullOrEmpty(buildingData.workerUid))
-                    {
-                        PlayerCharacterController character = _playerData.GetCharacter(buildingData.workerUid);
-                        if (character == null)
-                        {
-                            FileLogger.LogError($"Not found worker in playerData with UID {buildingData.workerUid} for building");
-                            continue;
-                        }
-                        buildingController.SetWorker(character);
-                    }
-                }
-            }
         }
     }
 

@@ -1,11 +1,11 @@
-using System.Collections;
 using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
 using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
 using static GoldenBoy.Extension.Extensions;
 
-public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanelObject, IUidObject, ISelectableObject
+public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanelObject, IUidObject, ISelectableObject, IInitializeObject
 {
     [SerializeField] private BuildingModel _buildingModel;
     [SerializeField] private BuildingView _buildingView;
@@ -39,11 +39,11 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
 
     [Inject]
     public void Construct(
-        CameraManager cameraManager, 
-        GameSettings gameSettings, 
-        UIManager uiManager, 
+        CameraManager cameraManager,
+        GameSettings gameSettings,
+        UIManager uiManager,
         SettlementController settlementController,
-        WorldObjectRegistrationManager wordObjectRegistrationManager, 
+        WorldObjectRegistrationManager wordObjectRegistrationManager,
         PlayerData playerData,
         ManagerTerrainGrid managerTerrainGrid)
     {
@@ -56,7 +56,7 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         _managerTerrainGrid = managerTerrainGrid;
         _wordObjectRegistrationManager.RegisterWordObject(this, this);
         _buildingView.SetBuildingController(this);
-        StartCoroutine(Initialize());
+        Initialize().Forget();
     }
 
     public void StartUpdate()
@@ -117,32 +117,49 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         _buildingView.SetView(_currentLevel, false);
     }
 
-    // private void OnEnable()
-    // {
-    //     StartCoroutine(Initialize());
-    // }
-
-    private IEnumerator Initialize()
+    public async UniTask Initialize()
     {
         if (_initialized)
-            yield break;
+            return;
 
         if (!_buildingModel)
         {
             Debug.LogError("Missing BuildingModel!");
             gameObject.SetActive(false);
-            yield break;
+            _initialized = true;
+            return;
         }
         if (!_buildingView)
         {
             Debug.LogError("Missing BuildingView!");
             gameObject.SetActive(false);
-            yield break;
+            _initialized = true;
+            return;
         }
 
-        yield return new WaitWhile(() => !_managerTerrainGrid.IsInitialized);
+        await UniTask.WaitWhile(() => !_managerTerrainGrid.IsInitialized);
 
-        SetLevel(_buildingModel.GetBaseLevel, false);
+        if (_playerData.UidBuildingDataPairs.ContainsKey(UID))
+        {
+            BuildingData buildingData = _playerData.UidBuildingDataPairs[UID];
+            if (buildingData.Level > 0)
+            {
+                SetLevel(buildingData.Level);
+                if (!string.IsNullOrEmpty(buildingData.workerUid))
+                {
+                    PlayerCharacterController character = _playerData.GetCharacter(buildingData.workerUid);
+                    if (character == null)
+                        FileLogger.LogError($"Not found worker in playerData with UID {buildingData.workerUid} for building");
+                    else
+                        SetWorker(character);
+                }
+            }
+        }
+        else
+        {
+            SetLevel(_buildingModel.GetBaseLevel, false);
+        }
+
         _initialized = true;
 
         if (_buildingComponent && _currentLevel > 0)

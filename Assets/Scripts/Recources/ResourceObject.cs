@@ -1,27 +1,31 @@
 using System.Collections;
+using Cysharp.Threading.Tasks;
 using GoldenBoy.Extension;
 using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
 
-public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPanelObject, IUidObject
+public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPanelObject, IUidObject, IInitializeObject
 {
     [SerializeField] public string _uid;
     [SerializeField] ResourcesEnum _type;
     [SerializeField] Transform _workerPosition;
     [SerializeField] ResourceSpawnModel _model;
     [SerializeField] Vector3 PanelOffset = Vector3.up * 15;
+
+    public string UID => _uid;
+    public int MiningTime => _model.MiningTime;
+    public ResourcesEnum Type => _type;
+    public int ResourceCount => _model.Count;
+    public Vector3 WorkingPosition => _workerPosition ? _workerPosition.position : transform.position;
+
     private PlayerData _playerData;
     private ResourceTask _resourceTask = null;
     private TaskManager _taskManager;
     private ManagerTerrainGrid _managerTerrainGrid;
     private UIManager _uiManager;
     private WorldObjectRegistrationManager _wordObjectRegistrationManager;
-    public string UID => _uid;
-    public int MiningTime => _model.MiningTime;
-    public ResourcesEnum Type => _type;
-    public int ResourceCount => _model.Count;
-    public Vector3 WorkingPosition => _workerPosition ? _workerPosition.position : transform.position;
+    private bool _isInitialized;
 
 
 
@@ -38,22 +42,41 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
     private void OnEnable()
     {
         if (_model != null)
-            Initialize(_model);
+            Initialize(_model).Forget();
         else
             gameObject.SetActive(false);
     }
 
-    public void Initialize(ResourceSpawnModel model)
+    public async UniTask Initialize(ResourceSpawnModel model = null)
     {
-        _model = model;
-        gameObject.SetActive(true);
-        StartCoroutine(SetActiveOccupiedNodeObject());
-        _wordObjectRegistrationManager.RegisterWordObject(this, this);
+        if (model != null)
+            _model = model;
+
+        await Initialize();
     }
 
-    private IEnumerator SetActiveOccupiedNodeObject()
+    public async UniTask Initialize()
     {
-        yield return new WaitWhile(() => !_managerTerrainGrid.IsInitialized);
+        if (_isInitialized)
+            return;
+
+        if (_model == null)
+        {
+            gameObject.SetActive(false);
+            _isInitialized = true;
+            return;
+        }
+
+        gameObject.SetActive(true);
+        await SetActiveOccupiedNodeObject();
+        _wordObjectRegistrationManager.RegisterWordObject(this, this);
+
+        _isInitialized = true;
+    }
+
+    private async UniTask SetActiveOccupiedNodeObject()
+    {
+        await UniTask.WaitWhile(() => !_managerTerrainGrid.IsInitialized);
         _managerTerrainGrid.SetActiveOccupiedNodeObject(this, true);
     }
 

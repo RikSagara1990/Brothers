@@ -1,14 +1,15 @@
-using System.Collections;
 using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 using Zenject;
 
-public class EnemySquadControllerer : SquadController
+public class EnemySquadControllerer : SquadController, IInitializeObject
 {
     [SerializeField] private List<CharacterValue> slotsValue = new();
     private GameSettings _gameSettings;
     private ManagerTerrainGrid _managerTerrainGrid;
     private PlayerData _playerData;
+    private bool _initialized;
 
     [Inject]
     public void Construct(GameSettings gameSettings, ManagerTerrainGrid managerTerrainGrid, PlayerData playerData, UIManager uiManager)
@@ -18,21 +19,20 @@ public class EnemySquadControllerer : SquadController
         _playerData = playerData;
     }
 
-    public void OnEnable()
+    public async UniTask Initialize()
     {
-        StartCoroutine(Initialize());
-    }
-
-    private IEnumerator Initialize()
-    {
-        yield return new WaitWhile(() => !_managerTerrainGrid.IsInitialized);
+        if (_initialized)
+            return;
+            
+        await UniTask.WaitWhile(() => !_managerTerrainGrid.IsInitialized);
         transform.position = _managerTerrainGrid.Vector3ToTerrainPos(transform.position);
 
         if (slotsValue.Count == 0)
         {
             HideView();
             gameObject.SetActive(false);
-            yield return null;
+            _initialized = true;
+            return;
         }
 
         Dictionary<int, CharacterBaseController> slotsCharactersPair = new();
@@ -47,6 +47,7 @@ public class EnemySquadControllerer : SquadController
 
         Create(slotsCharactersPair);
         ShowView();
+        _initialized = true;
     }
 
     public override List<SelectablePanelButtonData> GetSelectableButtonData()
