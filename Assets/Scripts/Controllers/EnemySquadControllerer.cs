@@ -6,6 +6,7 @@ using Zenject;
 public class EnemySquadControllerer : SquadController, IInitializeObject
 {
     [SerializeField] private List<CharacterValue> slotsValue = new();
+    [SerializeField] private bool _autoBattle = true;
     private GameSettings _gameSettings;
     private ManagerTerrainGrid _managerTerrainGrid;
     private PlayerData _playerData;

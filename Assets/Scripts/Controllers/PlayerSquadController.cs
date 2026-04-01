@@ -12,7 +12,6 @@ public class PlayerSquadController : SquadController
     private SquadPanel _squadPanel;
     private ManagerTerrainGrid _managerTerrainGrid;
     private TaskManager _taskManager;
-    private CharacterBridgehead _characterBridgehead;
     private bool _isOnBridgehead = true;
     private ServiceRegistry _serviceRegistry;
 
@@ -43,7 +42,7 @@ public class PlayerSquadController : SquadController
             return transform.position;
 
         else if (_serviceRegistry.Has<SettlementController>())
-                return _serviceRegistry.Get<SettlementController>().characterBridgehead.transform.position;
+            return _serviceRegistry.Get<SettlementController>().characterBridgehead.transform.position;
 
         return Vector3.zero;
     }
@@ -116,22 +115,24 @@ public class PlayerSquadController : SquadController
     {
         base.HideView();
 
-        if (_isOnBridgehead)
+        if (_serviceRegistry.Has<SettlementController>())
         {
+            CharacterBridgehead bridgehead = _serviceRegistry.Get<SettlementController>().characterBridgehead;
             foreach (CharacterBaseController character in SlotsCharacters.Values)
             {
-                _characterBridgehead.SetCharacter(character);
+                bridgehead.SetCharacter(character);
             }
         }
     }
 
     public override void ShowView(Transform positionTr = null)
     {
-        if (_isOnBridgehead)
+        if (_serviceRegistry.Has<SettlementController>())
         {
+            CharacterBridgehead bridgehead = _serviceRegistry.Get<SettlementController>().characterBridgehead;
             foreach (KeyValuePair<int, CharacterBaseController> slotCharacter in SlotsCharacters)
             {
-                _characterBridgehead.RemoveCharacter(slotCharacter.Value);
+                bridgehead.RemoveCharacter(slotCharacter.Value);
                 slotCharacter.Value.SetSquad(slotCharacter.Key, this);
             }
 
@@ -149,7 +150,11 @@ public class PlayerSquadController : SquadController
         if (IsHaveTask())
             RemoveTask(_task);
 
-        List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(GetPosition(), _characterBridgehead.transform.position, false);
+        if (!_serviceRegistry.Has<SettlementController>())
+            return;
+
+        CharacterBridgehead bridgehead = _serviceRegistry.Get<SettlementController>().characterBridgehead;
+        List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(GetPosition(), bridgehead.transform.position, false);
         _taskManager.CreateSquadReturnTask(path, this);
         StartCoroutine(Extensions.InvokeWithPause(() => _uiManager.ObjectPanelPool.RemovePanelObject(this)));
     }

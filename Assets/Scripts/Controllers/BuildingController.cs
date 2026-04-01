@@ -56,7 +56,7 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         _managerTerrainGrid = managerTerrainGrid;
         _wordObjectRegistrationManager.RegisterWordObject(this, this);
         _buildingView.SetBuildingController(this);
-        Initialize().Forget();
+        //Initialize().Forget();
     }
 
     public void StartUpdate()

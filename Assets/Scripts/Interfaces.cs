@@ -125,6 +125,7 @@ public interface IPurchasePanelObject
     public List<KeyValuePair<IPurchasePanelObject, int>> GetLockNameRequirements();
 }
 
+[SerializeField]
 public interface IInitializeObject
 {
     public UniTask Initialize();

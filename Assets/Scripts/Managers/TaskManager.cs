@@ -20,13 +20,16 @@ public class TaskManager : MonoBehaviour
     ManagerTerrainGrid managerTerrainGrid,
     LoadSceneManager loadSceneManager,
     UIManager uiManager,
-    GameSettings gameSettings)
+    GameSettings gameSettings,
+    ServiceRegistry serviceRegistry
+    )
     {
         _playerData = playerData;
         _managerTerrainGrid = managerTerrainGrid;
         _loadSceneManager = loadSceneManager;
         _uiManager = uiManager;
         _gameSettings = gameSettings;
+        _serviceRegistry = serviceRegistry;
     }
 
     public TaskQueue CreateTaskQueue(PlayerSquadController attackingSquad, SquadController defendingSquad, List<Vector3> path)

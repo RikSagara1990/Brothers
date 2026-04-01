@@ -92,9 +92,16 @@ public class LoadSceneManager : MonoBehaviour, IInitializable
         OnLoadingProgress?.Invoke(0.2f);
         var op = _sceneLoader.LoadSceneAsync(_worldSceneName, LoadSceneMode.Additive, null, LoadSceneRelationship.Child);
         await op.ToUniTask();
-        OnLoadingProgress?.Invoke(0.4f);
-
+        OnLoadingProgress?.Invoke(0.3f);
+        await UniTask.WaitWhile(() => _sceneDependencies == null);
+        _sceneDependencies.OnLoadingProgress += progress =>
+        {
+            float totalProgress = 0.3f + (progress * 0.7f);
+            OnLoadingProgress?.Invoke(totalProgress);
+        };
+        await _sceneDependencies.Initialize();
         OnLoadingProgress?.Invoke(1f);
+        
         _currentScene = SceneManager.GetSceneByName(sceneName);
         OnLoadingComplete?.Invoke(_worldSceneName);
         FileLogger.Log($"Finish loading scene: {sceneName}");
