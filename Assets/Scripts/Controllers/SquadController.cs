@@ -233,7 +233,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
         _uiManager.ClickEffectSetActive(false);
     }
 
-    public void Interact()
+    public virtual void Interact()
     {
         _uiManager.ObjectSelectedPanel.Show(this);
     }

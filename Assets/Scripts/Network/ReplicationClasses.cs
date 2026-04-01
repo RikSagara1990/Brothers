@@ -3,6 +3,82 @@ using System.Collections.Generic;
 using GoldenBoy.FileLogger;
 using UnityEngine;
 
+public class ManualAttackTask : ITask
+{
+    private PlayerSquadController _playerSquad;
+    private SquadController _enemySquad;
+    private BattleData _battleData;
+    private UIManager _uiManager;
+    private bool _attack = true;
+
+    public ManualAttackTask(PlayerSquadController playerSquad, SquadController enemySquad, UIManager uiManager, bool attack = true)
+    {
+        _playerSquad = playerSquad;
+        _enemySquad = enemySquad;
+        _uiManager = uiManager;
+        _attack = attack;
+        _battleData = new();
+    }
+
+    public DateTime GetFinishTime()
+    {
+        throw new NotImplementedException();
+    }
+
+    public Sprite GetIcon()
+    {
+        return _uiManager.GetActionSprite(ActionType.Attack);
+    }
+
+    public string GetLogInfo()
+    {
+        if (_attack)
+            return $"ManualAttackTask: player squad {_playerSquad.GetUID()} attack to {_enemySquad.GetUID()}";
+        else
+            return $"ManualAttackTask: enemy {_enemySquad.GetUID()} deattackfend to {_playerSquad.GetUID()}";
+    }
+
+    public string GetNameUid()
+    {
+        return "ManualAttackTask";
+    }
+
+    public float GetProgress()
+    {
+        throw new NotImplementedException();
+    }
+
+    public double GetRemainingTimeInSecond()
+    {
+        throw new NotImplementedException();
+    }
+
+    public bool IsFinished()
+    {
+        throw new NotImplementedException();
+    }
+
+    public bool IsNeedToUpdateTimerPanel()
+    {
+        throw new NotImplementedException();
+    }
+
+    public bool IsStartTask()
+    {
+        throw new NotImplementedException();
+    }
+
+    public void StartTask()
+    {
+        throw new NotImplementedException();
+    }
+
+    public void UpdateTask()
+    {
+        throw new NotImplementedException();
+    }
+}
+
 public class AttackTask : ITask
 {
     private SquadController _attackingSquad;
