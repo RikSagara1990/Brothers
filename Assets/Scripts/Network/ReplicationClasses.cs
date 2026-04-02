@@ -9,20 +9,21 @@ public class ManualAttackTask : ITask
     private SquadController _enemySquad;
     private BattleData _battleData;
     private UIManager _uiManager;
+    protected PathTrack _toPath;
     private bool _attack = true;
 
-    public ManualAttackTask(PlayerSquadController playerSquad, SquadController enemySquad, UIManager uiManager, bool attack = true)
+    public ManualAttackTask(List<Vector3> path, PlayerSquadController playerSquad, SquadController enemySquad, UIManager uiManager, bool attack = true)
     {
         _playerSquad = playerSquad;
         _enemySquad = enemySquad;
         _uiManager = uiManager;
         _attack = attack;
-        _battleData = new();
+        _toPath = new(path, GameSettings.CharacterSpeed);
     }
 
     public DateTime GetFinishTime()
     {
-        throw new NotImplementedException();
+        return _toPath.TimeStamp.FinishTime;
     }
 
     public Sprite GetIcon()
@@ -45,37 +46,72 @@ public class ManualAttackTask : ITask
 
     public float GetProgress()
     {
-        throw new NotImplementedException();
+        DateTime currentTime = DateTime.UtcNow;
+        TimeSpan totalTime = _toPath.TimeStamp.Duration;
+        TimeSpan elapsedTime = currentTime - _toPath.TimeStamp.FinishTime;
+
+        return Mathf.Clamp01((float)(elapsedTime.TotalSeconds / totalTime.TotalSeconds));
     }
 
     public double GetRemainingTimeInSecond()
     {
-        throw new NotImplementedException();
+        TimeSpan remaining = _toPath.TimeStamp.FinishTime - DateTime.UtcNow;
+        return Math.Max(0, remaining.TotalSeconds);
     }
 
     public bool IsFinished()
     {
-        throw new NotImplementedException();
+        return _battleData != null;
     }
 
     public bool IsNeedToUpdateTimerPanel()
     {
-        throw new NotImplementedException();
+        DateTime currentTime = DateTime.UtcNow;
+        return currentTime >= _toPath.TimeStamp.FinishTime;
     }
 
     public bool IsStartTask()
     {
-        throw new NotImplementedException();
+        return _playerSquad.IsHaveTask(this) && _enemySquad.IsHaveTask(this);
     }
 
     public void StartTask()
     {
-        throw new NotImplementedException();
+        _playerSquad.SetTask(this);
+        _enemySquad.SetTask(this);
     }
 
     public void UpdateTask()
     {
-        throw new NotImplementedException();
+        if (IsFinished())
+            return;
+
+        if (!IsStartTask())
+            StartTask();
+
+        if (!_toPath.IsFinished())
+        {
+            if (_attack)
+                _playerSquad.SetPositionWithRotation(_toPath.GetCurrentPosition());
+            else
+                _enemySquad.SetPositionWithRotation(_toPath.GetCurrentPosition());
+            return;
+        }
+
+        if (_battleData == null)
+        {
+            if (!_playerSquad.IsInBattle)
+                _playerSquad.StartBattle();
+            if (!_enemySquad.IsInBattle)
+                _enemySquad.StartBattle();
+        }
+        else
+        {
+            _playerSquad.RemoveTask(this);
+            _enemySquad.RemoveTask(this);
+            _playerSquad.FinishBattle();
+            _enemySquad.FinishBattle();
+        }
     }
 }
 
@@ -164,7 +200,6 @@ public class AttackTask : ITask
         while (_currentDoneStep < currentStepByTime)
         {
             _currentDoneStep++;
-            Debug.LogError($"ShowBattleStep, _currentDoneStep: {_currentDoneStep + 1}");
             BattleStep battleStep = _battleData.battleSteps[_currentDoneStep];
             //battleStep.SquadTurn.SetAction(ActionType.Attack, battleStep.TurnSlotIndex);
             battleStep.SquadTarget.ChangeHealth(battleStep.TargetSlotIndex, battleStep.Value);
@@ -172,7 +207,6 @@ public class AttackTask : ITask
             if (_currentDoneStep >= _battleData.battleSteps.Count - 1 || battleStep.SquadTarget.Health <= 0)
             {
                 _currentDoneStep = _battleData.battleSteps.Count - 1;
-                Debug.LogError($"Finish");
                 _attackingSquad.FinishBattle();
                 _defendingSquad.FinishBattle();
                 FileLogger.Log($"Finish battle : {_tampStamp.StartTime}");

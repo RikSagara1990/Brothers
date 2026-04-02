@@ -30,7 +30,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
     private bool _isNeedUpdateCharactersPosition;
     private int _maxHealth;
     private int _currentHealth;
-    private bool _isInBattle = false;
+    protected bool _isInBattle = false;
     private Vector3 _previousPosition;
     protected bool _active;
     protected bool _isInitialized;
@@ -62,7 +62,6 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
     #region ITaskRunner
     public void SetAction(ActionType actionType)
     {
-        Debug.LogError($"Squad {gameObject.name} SetAction {actionType}", this);
         foreach (CharacterAnimController characterAnimController in _controllerSquadPosPairs.Keys)
         {
             if (actionType == ActionType.Dead)
@@ -243,12 +242,15 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
         return _selectedPosition.localScale;
     }
 
-    public bool IsNeedShowPanel()
+    public virtual bool IsNeedShowPanel()
     {
+        if (_task != null)
+            return false;
+
         return gameObject.activeSelf;
     }
 
-    public Vector3 GetPanelPosition()
+    public virtual Vector3 GetPanelPosition()
     {
         return _selectedPosition.position;
     }
@@ -274,7 +276,6 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
     public Vector3 GetHealthPanelPosition()
     {
         return _selectedPosition.position - transform.forward * (GameSettings.SquadLineXDistance + 2f);
-        //return _selectedPosition.position - transform.forward * (GameSettings.SquadLineXDistance + 2f) * _controllerSquadPosPairs.Count;
     }
 
     public float GetHealthPercent()
@@ -284,7 +285,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
 
     public bool IsShowHealthPanel()
     {
-        return _isInBattle;
+        return _isInBattle && _task != null && _task.GetNameUid() != "ManualAttackTask";
     }
 
     public WorldPanelType Type => WorldPanelType.Squad;
@@ -513,17 +514,17 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
             SetAction(ActionType.Dead);
     }
 
-    public void StartBattle()
+    public virtual void StartBattle()
     {
-        StartBattleEvent?.Invoke();
         _isInBattle = true;
         SetAction(ActionType.Attack);
+        StartBattleEvent?.Invoke();
     }
-    public void FinishBattle()
+    public virtual void FinishBattle()
     {
         Debug.LogError($"Squad {gameObject.name} FinishBattle");
-        FinishBattleEvent?.Invoke();
         _isInBattle = false;
         SetAction(ActionType.None);
+        FinishBattleEvent?.Invoke();
     }
 }

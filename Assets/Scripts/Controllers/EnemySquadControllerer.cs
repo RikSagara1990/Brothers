@@ -10,16 +10,14 @@ public class EnemySquadControllerer : SquadController, IInitializeObject
     private GameSettings _gameSettings;
     private ManagerTerrainGrid _managerTerrainGrid;
     private PlayerData _playerData;
-    private LoadSceneManager _loadSceneManager;
     private bool _initialized;
 
     [Inject]
-    public void Construct(GameSettings gameSettings, ManagerTerrainGrid managerTerrainGrid, PlayerData playerData, UIManager uiManager, LoadSceneManager loadSceneManager)
+    public void Construct(GameSettings gameSettings, ManagerTerrainGrid managerTerrainGrid, PlayerData playerData)
     {
         _gameSettings = gameSettings;
         _managerTerrainGrid = managerTerrainGrid;
         _playerData = playerData;
-        _loadSceneManager = loadSceneManager;
     }
 
     public async UniTask Initialize()
@@ -66,13 +64,5 @@ public class EnemySquadControllerer : SquadController, IInitializeObject
             });
         }
         return buttonDatas;
-    }
-
-    public override void Interact()
-    {
-        if (_task != null && _task.GetNameUid() == "ManualBattle")
-            _loadSceneManager.StartCombatAsync();
-        else
-            base.Interact();
     }
 }

@@ -19,11 +19,13 @@ public class ActionPanel : MonoBehaviour
     [SerializeField] HorizontalLayoutGroup _horizontalLayoutGroup;
     [SerializeField] Button _hideButton;
     [SerializeField] float _standartSize = 510f;
+    [SerializeField] VerticalLayoutGroup _verticalLayoutGroup;
     [Header("Squad panel")]
     [SerializeField] RectTransform _squadPanel;
     [SerializeField] Button _squadLeftArrow, _squadRightArrow, _squadButton;
     [SerializeField] List<ImageWithText> _squadCharacters;
     [SerializeField] GameObject _squadCreate;
+    [SerializeField] Toggle _autoBattleToggle;
     [Header("Enemy panel")]
     [SerializeField] GameObject _enemyPanel;
     [SerializeField] List<ImageWithText> characterPanelList;
@@ -94,15 +96,16 @@ public class ActionPanel : MonoBehaviour
         _label.SetUid("");
         _lootPanel.gameObject.SetActive(false);
         ShowSquad(enemySquadController, characterPanelList);
+        _autoBattleToggle.gameObject.SetActive(true);
         ShowPlayerSquad();
 
         List<RuntimeNodeData> pathToPosition = null;
         if (_playerSquadController)
-            pathToPosition = _managerTerrainGrid.GetPathOnNodes(_playerSquadController.transform.position, enemySquadController.transform.position);
+            pathToPosition = _managerTerrainGrid.GetPathOnNodes(_playerSquadController.GetPosition(), enemySquadController.GetPosition());
         else
         {
             if (_serviceRegistry.Has<SettlementController>())
-                pathToPosition = _managerTerrainGrid.GetPathOnNodes(_serviceRegistry.Get<SettlementController>().characterBridgehead.transform.position, enemySquadController.transform.position);
+                pathToPosition = _managerTerrainGrid.GetPathOnNodes(_serviceRegistry.Get<SettlementController>().characterBridgehead.transform.position, enemySquadController.GetPosition());
         }
 
         if (pathToPosition == null)
@@ -133,13 +136,18 @@ public class ActionPanel : MonoBehaviour
         _buttonLabels[0].SetPreferredSize();
         _buttons[0].SetOnClick(() =>
         {
-            _taskManager.CreateTaskQueue(_playerSquadController, enemySquadController, path);
+            if (_autoBattleToggle.isOn)
+                _taskManager.CreateTaskQueue(_playerSquadController, enemySquadController, path);
+            else
+                _taskManager.CreateManualAttackTask(_playerSquadController, enemySquadController, true, path);
+
             Close();
         });
         _hideButton.SetOnClick(() =>
         {
             Close();
         });
+        UpdatePanelSize();
     }
 
     private void ShowSquad(SquadController squadController, List<ImageWithText> characterPanelList)
@@ -244,7 +252,9 @@ public class ActionPanel : MonoBehaviour
         _contentSizeFitter.CalculateLayoutInputHorizontal();
         Vector2 size = _rectTransform.sizeDelta;
         size.x = _squadPanel.gameObject.activeSelf ? _squadPanel.sizeDelta.x : _horizontalLayoutGroup.preferredWidth;
-        size.y = _standartSize + (_lootPanel.gameObject.activeSelf ? _lootPanel.sizeDelta.y : 0);
+        _verticalLayoutGroup.CalculateLayoutInputHorizontal();
+        _verticalLayoutGroup.CalculateLayoutInputVertical();
+        size.y = _verticalLayoutGroup.minHeight;
         _rectTransform.sizeDelta = size;
     }
 

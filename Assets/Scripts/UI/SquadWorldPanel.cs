@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using GoldenBoy.Extension;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -13,6 +14,7 @@ public class SquadWorldPanel : WorldPanel
     [SerializeField] private float _healthPositionOffset;
     [SerializeField] private Image _health;
     [SerializeField] private List<Image> _icons;
+    [SerializeField] private Button _startBattleButton;
 
     private ISquadPanel _squadPanel;
 
@@ -26,14 +28,24 @@ public class SquadWorldPanel : WorldPanel
     {
         _squadPanel = squadPanel;
         _interactInvisibleButton = squadPanel;
-        _button.SetOnClick(() => _uiManager.ObjectSelectedPanel.Show(squadPanel));
+        _button.SetOnClick(() =>
+        {
+            if (squadPanel.IsNeedShowPanel())
+                _uiManager.ObjectSelectedPanel.Show(squadPanel);
+        });
+
         UpdateSize();
         if (_squadPanel.IsShowHealthPanel())
             ShowHealthPanel();
         else
             HideHealthPanel();
         _cameraManager.ZoomChanged += UpdateSize;
-        squadPanel.StartBattleEvent += ShowHealthPanel;
+        squadPanel.StartBattleEvent += () =>
+        {
+            if (_squadPanel.IsShowHealthPanel())
+                ShowHealthPanel();
+            
+        };
         squadPanel.FinishBattleEvent += HideHealthPanel;
     }
 

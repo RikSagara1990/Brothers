@@ -47,7 +47,7 @@ public class LoadSceneManager : MonoBehaviour, IInitializable
         }
     }
 
-    public async UniTask StartCombatAsync(SquadController attackSquad, SquadController deffendSquad)
+    public async UniTask StartCombatAsync(ManualAttackTask manualAttackTask)
     {
         await UnloadSceneAsync(_currentScene);
 

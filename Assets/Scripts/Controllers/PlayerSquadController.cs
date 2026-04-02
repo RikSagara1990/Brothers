@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
 using GoldenBoy.Extension;
 using GoldenBoy.FileLogger;
 using UnityEngine;
@@ -14,16 +15,19 @@ public class PlayerSquadController : SquadController
     private TaskManager _taskManager;
     private bool _isOnBridgehead = true;
     private ServiceRegistry _serviceRegistry;
+    private LoadSceneManager _loadSceneManager;
 
     [Inject]
     public void Construct(
         ManagerTerrainGrid managerTerrainGrid,
         TaskManager taskManager,
-        ServiceRegistry serviceRegistry)
+        ServiceRegistry serviceRegistry,
+        LoadSceneManager loadSceneManager)
     {
         _managerTerrainGrid = managerTerrainGrid;
         _taskManager = taskManager;
         _serviceRegistry = serviceRegistry;
+        _loadSceneManager = loadSceneManager;
     }
 
     #region CharacterTaskRunner
@@ -157,5 +161,44 @@ public class PlayerSquadController : SquadController
         List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(GetPosition(), bridgehead.transform.position, false);
         _taskManager.CreateSquadReturnTask(path, this);
         StartCoroutine(Extensions.InvokeWithPause(() => _uiManager.ObjectPanelPool.RemovePanelObject(this)));
+    }
+
+    public override void StartBattle()
+    {
+        base.StartBattle();
+    }
+
+    public override void FinishBattle()
+    {
+        base.FinishBattle();
+    }
+
+    public Sprite GetPanelIcon()
+    {
+        return _uiManager.GetActionSprite(ActionType.Attack);
+    }
+
+    public override void Interact()
+    {
+        if (_task != null && _task.GetNameUid() == "ManualBattle")
+            _loadSceneManager.StartCombatAsync((ManualAttackTask)_task).Forget();
+        else
+            base.Interact();
+    }
+
+    public override bool IsNeedShowPanel()
+    {
+        if (_task != null && _task.GetNameUid() == "ManualBattle" && _isInBattle)
+            return true;
+
+        return base.IsNeedShowPanel();
+    }
+
+    public override Vector3 GetPanelPosition()
+    {
+        if (_task != null && _task.GetNameUid() == "ManualBattle" && _isInBattle)
+            return transform.position + Vector3.down * 2f;
+
+        return base.GetPanelPosition();
     }
 }

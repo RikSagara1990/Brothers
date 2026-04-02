@@ -168,13 +168,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 23d218415b57b544abe3a5057332a148, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TimerWindow
+  _rectTransform: {fileID: 8033189758083308111}
   _buttonImage: {fileID: 719425611149739098}
   _timerFillImage: {fileID: 6674264974549662890}
   _resourceImage: {fileID: 3019173994225911683}
   _timerTMPro: {fileID: 8966903239593209095}
   _countTMPro: {fileID: 7657085143340636874}
   _button: {fileID: 249828525644751156}
-  _rectTransform: {fileID: 8033189758083308111}
   _buttonStandartColot: {r: 0, g: 0, b: 0, a: 0.5019608}
 --- !u!114 &249828525644751156
 MonoBehaviour:

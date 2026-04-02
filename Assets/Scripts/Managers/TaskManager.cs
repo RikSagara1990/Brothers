@@ -32,6 +32,14 @@ public class TaskManager : MonoBehaviour
         _serviceRegistry = serviceRegistry;
     }
 
+    public ManualAttackTask CreateManualAttackTask(PlayerSquadController playerSquadController, SquadController enemySquad, bool attack, List<Vector3> path)
+    {
+        ManualAttackTask task = new ManualAttackTask(path, playerSquadController, enemySquad, _uiManager, attack);
+        FileLogger.Log($"Create task : {task.GetLogInfo()}");
+        AddTask(task);
+        return task;
+    }
+
     public TaskQueue CreateTaskQueue(PlayerSquadController attackingSquad, SquadController defendingSquad, List<Vector3> path)
     {
         List<ITask> taskList = new();
