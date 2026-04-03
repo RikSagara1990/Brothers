@@ -6,7 +6,7 @@ using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
 
-public class PlayerSquadController : SquadController
+public class PlayerSquadController : SquadController, IInteractPanelObject
 {
     public event Action<Sprite> ChangeStateEvent;
     public override bool IsPlayerSquad => true;
@@ -166,11 +166,23 @@ public class PlayerSquadController : SquadController
     public override void StartBattle()
     {
         base.StartBattle();
+        if (_task != null && _task.GetNameUid() == "ManualAttackTask")
+        {
+            _uiManager.ObjectPanelPool.RemovePanelObject(this);
+            _uiManager.ObjectPanelPool.AddPanelObject((IInteractPanelObject)this);
+        }
     }
+
+    public override WorldPanelType Type => _isInBattle && _task != null && _task.GetNameUid() == "ManualAttackTask" ? WorldPanelType.Universal : WorldPanelType.Squad;
 
     public override void FinishBattle()
     {
         base.FinishBattle();
+        if (_task != null && _task.GetNameUid() == "ManualAttackTask")
+        {
+            _uiManager.ObjectPanelPool.RemovePanelObject((IInteractPanelObject)this);
+            _uiManager.ObjectPanelPool.AddPanelObject(this);
+        }
     }
 
     public Sprite GetPanelIcon()
@@ -180,7 +192,7 @@ public class PlayerSquadController : SquadController
 
     public override void Interact()
     {
-        if (_task != null && _task.GetNameUid() == "ManualBattle")
+        if (_task != null && _task.GetNameUid() == "ManualAttackTask")
             _loadSceneManager.StartCombatAsync((ManualAttackTask)_task).Forget();
         else
             base.Interact();
@@ -188,7 +200,7 @@ public class PlayerSquadController : SquadController
 
     public override bool IsNeedShowPanel()
     {
-        if (_task != null && _task.GetNameUid() == "ManualBattle" && _isInBattle)
+        if (_task != null && _task.GetNameUid() == "ManualAttackTask")
             return true;
 
         return base.IsNeedShowPanel();
@@ -196,7 +208,7 @@ public class PlayerSquadController : SquadController
 
     public override Vector3 GetPanelPosition()
     {
-        if (_task != null && _task.GetNameUid() == "ManualBattle" && _isInBattle)
+        if (_task != null && _task.GetNameUid() == "ManualAttackTask" && _isInBattle)
             return transform.position + Vector3.down * 2f;
 
         return base.GetPanelPosition();

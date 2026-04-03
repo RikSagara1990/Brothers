@@ -47,6 +47,15 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
             gameObject.SetActive(false);
     }
 
+    private void OnDisable()
+    {
+        if (_isInitialized)
+        {
+            _managerTerrainGrid.SetActiveOccupiedNodeObject(this, false);
+            _wordObjectRegistrationManager.UnregisterWordObject(this);
+        }
+    }
+
     public async UniTask Initialize(ResourceSpawnModel model = null)
     {
         if (model != null)

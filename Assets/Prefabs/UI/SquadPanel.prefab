@@ -135,6 +135,7 @@ MonoBehaviour:
   - {fileID: 7893508494530796215}
   - {fileID: 6312283594379352672}
   - {fileID: 8303398497700824905}
+  _startBattleButton: {fileID: 1383984265041490316}
 --- !u!1 &3717133652718738301
 GameObject:
   m_ObjectHideFlags: 0
@@ -153,7 +154,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &198984198021678810
 RectTransform:
   m_ObjectHideFlags: 0
@@ -222,7 +223,7 @@ MonoBehaviour:
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 0}
+  m_TargetGraphic: {fileID: 7973545134360044153}
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []

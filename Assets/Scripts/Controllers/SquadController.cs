@@ -288,7 +288,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
         return _isInBattle && _task != null && _task.GetNameUid() != "ManualAttackTask";
     }
 
-    public WorldPanelType Type => WorldPanelType.Squad;
+    public virtual WorldPanelType Type => WorldPanelType.Squad;
 
     #endregion ISquadPanel
 

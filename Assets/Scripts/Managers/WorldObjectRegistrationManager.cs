@@ -15,6 +15,12 @@ public class WorldObjectRegistrationManager
         ObjectUidWithActionEvent?.Invoke(uidObject.UID, QuestAction.Registered);
     }
 
+    public void UnregisterWordObject(IUidObject uidObject)
+    {
+        if (_registeredWordObjects.ContainsKey(uidObject.UID))
+            _registeredWordObjects.Remove(uidObject.UID);
+    }
+
     public IPanelObject GetPanelObject(string uidObject)
     {
         if (_registeredWordObjects.TryGetValue(uidObject, out IPanelObject panelObject))

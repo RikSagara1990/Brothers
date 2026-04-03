@@ -43,11 +43,21 @@ public class SquadWorldPanel : WorldPanel
         squadPanel.StartBattleEvent += () =>
         {
             if (_squadPanel.IsShowHealthPanel())
-                ShowHealthPanel();
-            
+                ShowHealthPanel();      
         };
         squadPanel.FinishBattleEvent += HideHealthPanel;
     }
+
+    // private void ShowBattleButton()
+    // {
+    //     _startBattleButton.gameObject.SetActive(true);
+    //     _startBattleButton.onClick.RemoveAllListeners();
+    //     _startBattleButton.onClick.AddListener(() =>
+    //     {
+    //         _squadPanel.StartBattleEvent?.Invoke();
+    //         _startBattleButton.gameObject.SetActive(false);
+    //     });
+    // }
 
     private void ShowHealthPanel()
     {

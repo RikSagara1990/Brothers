@@ -12,14 +12,15 @@ public class ManagerPanelPool : MonoBehaviour
     private bool _isInitialized;
     private List<IPanelObject> _panelObjects = new();
     private List<IInvisibleUpdatingPosButton> _updatePositionPanels = new();
-    private Dictionary<SquadWorldPanel, GameObject> _currentSquadPanel = new();
     private Dictionary<IPanelObject, WorldPanel> _currentActivePanel = new();
     private CameraManager _cameraManager;
+    private LoadSceneManager _loadSceneManager;
 
     [Inject]
-    public void Construct(CameraManager cameraManager)
+    public void Construct(CameraManager cameraManager, LoadSceneManager loadSceneManager)
     {
         _cameraManager = cameraManager;
+        _loadSceneManager = loadSceneManager;
     }
 
     private void OnEnable()
@@ -35,12 +36,28 @@ public class ManagerPanelPool : MonoBehaviour
         RemoveListeners();
     }
 
+    private void DisableAllPanels()
+    {
+        while (_updatePositionPanels.Count > 0)
+        {
+            IInvisibleUpdatingPosButton panelObject = _updatePositionPanels[0];
+            RemovePanelObject(panelObject);
+        }
+        while (_panelObjects.Count > 0)
+        {
+            IPanelObject panelObject = _panelObjects[0];
+            RemovePanelObject(panelObject);
+        }
+
+        foreach (ObjectPanel objectPanel in _objectPanelPool)
+        {
+            objectPanel.gameObject.SetActive(false);
+        }
+    }
+
     private void Initialize()
     {
-        foreach (ObjectPanel timerWindow in _objectPanelPool)
-        {
-            timerWindow.gameObject.SetActive(false);
-        }
+        DisableAllPanels();
         _isInitialized = true;
     }
 
@@ -200,11 +217,13 @@ public class ManagerPanelPool : MonoBehaviour
     private void AddListeners()
     {
         _cameraManager.MovedCamera += UpdateAllPanels;
+        _loadSceneManager.StartedUnloadScene += DisableAllPanels;
     }
 
     private void RemoveListeners()
     {
         _cameraManager.MovedCamera -= UpdateAllPanels;
+        _loadSceneManager.StartedUnloadScene -= DisableAllPanels;
     }
 
     private void FixedUpdate()

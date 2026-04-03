@@ -16,6 +16,7 @@ public class LoadSceneManager : MonoBehaviour, IInitializable
 
     public event Action<float> OnLoadingProgress;
     public event Action<string> OnLoadingComplete;
+    public event Action StartedUnloadScene;
     public string CurrentSceneName => _currentScene.name;
 
     [Inject] private ZenjectSceneLoader _sceneLoader;
@@ -119,6 +120,7 @@ public class LoadSceneManager : MonoBehaviour, IInitializable
 
         FileLogger.Log($"Start unloading scene: {scene.name}");
         _currentScene = _uiManager.gameObject.scene;
+        StartedUnloadScene?.Invoke();
         if (scene.isLoaded)
         {
             var op = SceneManager.UnloadSceneAsync(scene);
