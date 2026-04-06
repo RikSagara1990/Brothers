@@ -14,11 +14,13 @@ public class MainAnimControllerPool : MonoBehaviour
     [SerializeField] private Transform _workerControllersParent;
 
     private DiContainer _container;
+    private LoadSceneManager _loadSceneManager;
 
     [Inject]
-    public void Construct(DiContainer container)
+    public void Construct(DiContainer container, LoadSceneManager loadSceneManager)
     {
         _container = container;
+        _loadSceneManager = loadSceneManager;
     }
 
     public CharacterAnimController GetCharacterAnimController(CharacterModel characterModel, CharacterBaseController controller = null)

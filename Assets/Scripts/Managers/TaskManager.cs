@@ -182,7 +182,7 @@ public class TaskManager : MonoBehaviour
 
     private void Update()
     {
-        if (_sceneTasks == null || _sceneTasks.Count == 0 || !_sceneTasks.ContainsKey(_loadSceneManager.CurrentSceneName))
+        if (_sceneTasks == null || _sceneTasks.Count == 0 || string.IsNullOrEmpty(_loadSceneManager.CurrentSceneName) || !_sceneTasks.ContainsKey(_loadSceneManager.CurrentSceneName))
             return;
 
         foreach (ITask task in _sceneTasks[_loadSceneManager.CurrentSceneName])

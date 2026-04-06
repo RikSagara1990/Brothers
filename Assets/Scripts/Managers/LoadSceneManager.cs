@@ -13,6 +13,7 @@ public class LoadSceneManager : MonoBehaviour, IInitializable
     private Scene _currentScene;
     private bool _isLoading = false;
     private SceneDependencies _sceneDependencies;
+    private BattleSceneDependencies _battleSceneDependencies;
 
     public event Action<float> OnLoadingProgress;
     public event Action<string> OnLoadingComplete;
@@ -33,33 +34,50 @@ public class LoadSceneManager : MonoBehaviour, IInitializable
         if (_isLoading) return;
 
         await UniTask.WaitUntil(() => _uiManager != null);
-        _isLoading = true;
 
-        try
-        {
-            if (!SceneManager.GetSceneByName(_worldSceneName).isLoaded)
-                await LoadSceneAdditiveAsync(_worldSceneName);
 
-            _currentScene = SceneManager.GetSceneByName(_worldSceneName);
-        }
-        finally
-        {
-            _isLoading = false;
-        }
+        if (!SceneManager.GetSceneByName(_worldSceneName).isLoaded)
+            await LoadSceneAdditiveAsync(_worldSceneName);
+
+        _currentScene = SceneManager.GetSceneByName(_worldSceneName);
     }
 
     public async UniTask StartCombatAsync(ManualAttackTask manualAttackTask)
     {
-        await UnloadSceneAsync(_currentScene);
+        if (_currentScene.name == _combatSceneName)
+            return;
 
+        FileLogger.Log($"Start loading scene: {_combatSceneName}");
+        _sceneDependencies = null;
+        _battleSceneDependencies = null;
         _isLoading = true;
 
-        await LoadSceneAdditiveAsync(_combatSceneName);
+        _uiManager.LoadingPanel.Show();
 
+        if (_currentScene.isLoaded && _currentScene.name != _persistentSceneName)
+            await UnloadSceneAsync(_currentScene);
 
-        // Создаём боевой контекст через фабрику
-        // var combatContext = FindObjectOfType<CombatContext>();
-        // combatContext.Initialize(args);
+        OnLoadingProgress?.Invoke(0.2f);
+
+        var op = _sceneLoader.LoadSceneAsync(_combatSceneName, LoadSceneMode.Additive, null, LoadSceneRelationship.Child);
+        await op.ToUniTask();
+
+        OnLoadingProgress?.Invoke(0.3f);
+        await UniTask.WaitWhile(() => _battleSceneDependencies == null);
+        _battleSceneDependencies.OnLoadingProgress += progress =>
+        {
+            float totalProgress = 0.3f + (progress * 0.7f);
+            OnLoadingProgress?.Invoke(totalProgress);
+        };
+
+        _battleSceneDependencies.SetBattle(manualAttackTask);
+        await _battleSceneDependencies.Initialize();
+        OnLoadingProgress?.Invoke(1f);
+
+        _currentScene = SceneManager.GetSceneByName(_combatSceneName);
+        OnLoadingComplete?.Invoke(_combatSceneName);
+        _isLoading = false;
+        FileLogger.Log($"Finish loading scene: {_combatSceneName}");
     }
 
     // public async UniTask EndCombatAsync(CombatResult result)
@@ -82,17 +100,23 @@ public class LoadSceneManager : MonoBehaviour, IInitializable
 
         FileLogger.Log($"Start loading scene: {sceneName}");
         _sceneDependencies = null;
+        _battleSceneDependencies = null;
         _isLoading = true;
 
         if (ShowLoading)
             _uiManager.LoadingPanel.Show();
 
-        await UnloadSceneAsync(_currentScene);
+        if (_currentScene.isLoaded && _currentScene.name != _persistentSceneName)
+            await UnloadSceneAsync(_currentScene);
+
         OnLoadingProgress?.Invoke(0.1f);
-        await _managerTerrainGrid.LoadRuntimeNodes(_worldSceneName, false);
+        if (sceneName != _combatSceneName)
+            await _managerTerrainGrid.LoadRuntimeNodes(sceneName, false);
         OnLoadingProgress?.Invoke(0.2f);
-        var op = _sceneLoader.LoadSceneAsync(_worldSceneName, LoadSceneMode.Additive, null, LoadSceneRelationship.Child);
+
+        var op = _sceneLoader.LoadSceneAsync(sceneName, LoadSceneMode.Additive, null, LoadSceneRelationship.Child);
         await op.ToUniTask();
+
         OnLoadingProgress?.Invoke(0.3f);
         await UniTask.WaitWhile(() => _sceneDependencies == null);
         _sceneDependencies.OnLoadingProgress += progress =>
@@ -102,9 +126,10 @@ public class LoadSceneManager : MonoBehaviour, IInitializable
         };
         await _sceneDependencies.Initialize();
         OnLoadingProgress?.Invoke(1f);
-        
+
         _currentScene = SceneManager.GetSceneByName(sceneName);
-        OnLoadingComplete?.Invoke(_worldSceneName);
+        OnLoadingComplete?.Invoke(sceneName);
+        _isLoading = false;
         FileLogger.Log($"Finish loading scene: {sceneName}");
     }
 
@@ -113,12 +138,18 @@ public class LoadSceneManager : MonoBehaviour, IInitializable
         _sceneDependencies = sceneDependencies;
     }
 
+    public void SetSceneDependencies(BattleSceneDependencies battleSceneDependencies)
+    {
+        _battleSceneDependencies = battleSceneDependencies;
+    }
+
     private async UniTask UnloadSceneAsync(Scene scene)
     {
         if (scene == _uiManager.gameObject.scene || scene.name == _persistentSceneName)
             return;
 
-        FileLogger.Log($"Start unloading scene: {scene.name}");
+        string sceneName = scene.name;
+        FileLogger.Log($"Start unloading scene: {sceneName}");
         _currentScene = _uiManager.gameObject.scene;
         StartedUnloadScene?.Invoke();
         if (scene.isLoaded)
@@ -126,6 +157,6 @@ public class LoadSceneManager : MonoBehaviour, IInitializable
             var op = SceneManager.UnloadSceneAsync(scene);
             await op;
         }
-        FileLogger.Log($"Finish unloading scene: {scene.name}");
+        FileLogger.Log($"Finish unloading scene: {sceneName}");
     }
 }

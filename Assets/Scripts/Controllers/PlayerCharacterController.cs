@@ -1,21 +1,30 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Zenject;
 
-public class PlayerCharacterController : CharacterBaseController, ITaskRunner
+public class PlayerCharacterController : CharacterBaseController, ITaskRunner, IDisposable
 {
     private BuildingController _currentBuilding;
     private Dictionary<Profession, int> _professionLevels = new Dictionary<Profession, int>();
     private Dictionary<Profession, int> _professionExperience = new Dictionary<Profession, int>();
     private PlayerData _playerData;
+    private LoadSceneManager _loadSceneManager;
     public bool IsFree => _currentBuilding == null && _task == null && SquadController == null;
     public BuildingController CurrentBuilding => _currentBuilding;
     protected ITask _task;
 
     [Inject]
-    public void Construct(PlayerData playerData)
+    public void Construct(PlayerData playerData, LoadSceneManager loadSceneManager)
     {
+        _loadSceneManager = loadSceneManager;
         _playerData = playerData;
+        _loadSceneManager.StartedUnloadScene += HideView;
+    }
+
+    public void Dispose()
+    {
+        _loadSceneManager.StartedUnloadScene -= HideView;
     }
 
     public string GetCurrentTaskUid()

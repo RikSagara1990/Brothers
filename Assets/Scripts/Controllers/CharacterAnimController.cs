@@ -125,7 +125,8 @@ public class CharacterAnimController : MonoBehaviour
     private void FixedUpdate()
     {
         UpdateMove();
-        UpdateAnimatorParameters();
+        if (_currentAnimator.runtimeAnimatorController.name != "BattleCharacter")
+            UpdateMovingParameters();
     }
 
     private void UpdateMove()
@@ -135,7 +136,7 @@ public class CharacterAnimController : MonoBehaviour
         _previousPosition = currentPosition;
     }
 
-    private void UpdateAnimatorParameters()
+    private void UpdateMovingParameters()
     {
         if (!_currentAnimator || !_currentAnimator.isActiveAndEnabled)
             return;

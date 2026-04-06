@@ -5,17 +5,17 @@ using UnityEngine;
 
 public class ManualAttackTask : ITask
 {
-    private PlayerSquadController _playerSquad;
-    private SquadController _enemySquad;
-    private BattleData _battleData;
+    public PlayerSquadController playerSquad;
+    public SquadController enemySquad;
+    public BattleData _battleData;
     private UIManager _uiManager;
     protected PathTrack _toPath;
-    private bool _attack = true;
+    public bool _attack = true;
 
     public ManualAttackTask(List<Vector3> path, PlayerSquadController playerSquad, SquadController enemySquad, UIManager uiManager, bool attack = true)
     {
-        _playerSquad = playerSquad;
-        _enemySquad = enemySquad;
+        this.playerSquad = playerSquad;
+        this.enemySquad = enemySquad;
         _uiManager = uiManager;
         _attack = attack;
         _toPath = new(path, GameSettings.CharacterSpeed);
@@ -34,9 +34,9 @@ public class ManualAttackTask : ITask
     public string GetLogInfo()
     {
         if (_attack)
-            return $"ManualAttackTask: player squad {_playerSquad.GetUID()} attack to {_enemySquad.GetUID()}";
+            return $"ManualAttackTask: player squad {playerSquad.GetUID()} attack to {enemySquad.GetUID()}";
         else
-            return $"ManualAttackTask: enemy {_enemySquad.GetUID()} deattackfend to {_playerSquad.GetUID()}";
+            return $"ManualAttackTask: enemy {enemySquad.GetUID()} deattackfend to {playerSquad.GetUID()}";
     }
 
     public string GetNameUid()
@@ -72,13 +72,13 @@ public class ManualAttackTask : ITask
 
     public bool IsStartTask()
     {
-        return _playerSquad.IsHaveTask(this) && _enemySquad.IsHaveTask(this);
+        return playerSquad.IsHaveTask(this) && enemySquad.IsHaveTask(this);
     }
 
     public void StartTask()
     {
-        _playerSquad.SetTask(this);
-        _enemySquad.SetTask(this);
+        playerSquad.SetTask(this);
+        enemySquad.SetTask(this);
     }
 
     public void UpdateTask()
@@ -92,25 +92,25 @@ public class ManualAttackTask : ITask
         if (!_toPath.IsFinished())
         {
             if (_attack)
-                _playerSquad.SetPositionWithRotation(_toPath.GetCurrentPosition());
+                playerSquad.SetPositionWithRotation(_toPath.GetCurrentPosition());
             else
-                _enemySquad.SetPositionWithRotation(_toPath.GetCurrentPosition());
+                enemySquad.SetPositionWithRotation(_toPath.GetCurrentPosition());
             return;
         }
 
         if (_battleData == null)
         {
-            if (!_playerSquad.IsInBattle)
-                _playerSquad.StartBattle();
-            if (!_enemySquad.IsInBattle)
-                _enemySquad.StartBattle();
+            if (!playerSquad.IsInBattle)
+                playerSquad.StartBattle();
+            if (!enemySquad.IsInBattle)
+                enemySquad.StartBattle();
         }
         else
         {
-            _playerSquad.RemoveTask(this);
-            _enemySquad.RemoveTask(this);
-            _playerSquad.FinishBattle();
-            _enemySquad.FinishBattle();
+            playerSquad.RemoveTask(this);
+            enemySquad.RemoveTask(this);
+            playerSquad.FinishBattle();
+            enemySquad.FinishBattle();
         }
     }
 }
