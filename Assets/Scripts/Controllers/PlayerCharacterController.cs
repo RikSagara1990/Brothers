@@ -5,6 +5,7 @@ using Zenject;
 
 public class PlayerCharacterController : CharacterBaseController, ITaskRunner, IDisposable
 {
+    public override bool IsPlayerCharacter => true;
     private BuildingController _currentBuilding;
     private Dictionary<Profession, int> _professionLevels = new Dictionary<Profession, int>();
     private Dictionary<Profession, int> _professionExperience = new Dictionary<Profession, int>();

@@ -195,7 +195,7 @@ public class BattleSquadValue
         UpdateHealth();
     }
 
-    public List<int> GetPossibleSlotsByClass(CharacterClass attackClass)
+    public List<int> GetPossibleTargetSlotsByClass(CharacterClass attackClass)
     {
         List<int> targetSlotsIndex = new();
         if (attackClass == CharacterClass.None || attackClass == CharacterClass.Tank)
@@ -243,11 +243,11 @@ public class BattleSquadValue
         List<int> possibleTargetSlotsIndexList;
         if (attackingCharacter.Model.GetClass == CharacterClass.Support)
         {
-            possibleTargetSlotsIndexList = GetPossibleSlotsByClass(attackingCharacter.Model.GetClass);
+            possibleTargetSlotsIndexList = GetPossibleTargetSlotsByClass(attackingCharacter.Model.GetClass);
         }
         else
         {
-            possibleTargetSlotsIndexList = target.GetPossibleSlotsByClass(attackingCharacter.Model.GetClass);
+            possibleTargetSlotsIndexList = target.GetPossibleTargetSlotsByClass(attackingCharacter.Model.GetClass);
         }
 
         if (possibleTargetSlotsIndexList.Count == 0)

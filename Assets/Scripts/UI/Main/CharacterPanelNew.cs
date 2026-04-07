@@ -39,7 +39,8 @@ public class CharacterPanelNew : MonoBehaviour
         Icon.sprite = character.CharacterModel.GetIcon;
         SelectedImage.ChangeImageAlpha(0);
 
-        Label.SetUid($"#{character.CharacterModel.GetUidName} {CharacterController.Level} #ShortLevel");
+        if (Label != null)
+            Label.SetUid($"#{character.CharacterModel.GetUidName} {CharacterController.Level} #ShortLevel");
 
         SetBookmark();
 

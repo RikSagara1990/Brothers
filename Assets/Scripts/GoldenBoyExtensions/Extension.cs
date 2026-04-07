@@ -359,6 +359,9 @@ namespace GoldenBoy.Extension
         public static void ChangeImageAlpha(this Image image, float alpha)
         {
             Color color = image.color;
+            if (color.a == alpha)
+                return;
+
             color.a = alpha;
             image.color = color;
         }

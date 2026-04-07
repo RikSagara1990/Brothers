@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using GoldenBoy.Extension;
 using GoldenBoy.FileLogger;
@@ -7,6 +8,7 @@ using Zenject;
 public class CharacterBaseController : IUidObject, IAnimControllerRunner
 {
     [SerializeField] private int _level = 1;
+    public Action ChangeHealthEvent;
     public CharacterAnimController CharacterAnimController;
     public TypeBySquadTurn TypeBySquadTurn => _model.GetTypeBySquadTurn();
     public CharacterModel CharacterModel => _model;
@@ -17,6 +19,7 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
     public int GetHp => _hp;
     public int GetMaxHp => _maxHp;
     public SquadController SquadController => _squadController;
+    public virtual bool IsPlayerCharacter => false;
 
     protected SettlementController _settlementController;
     protected MainAnimControllerPool _mainAnimControllerPool;
@@ -61,6 +64,7 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
         _def = _gameSettings.GetHeroDefStat(_model, Level);
         _maxHp = _gameSettings.GetHeroHpStat(_model, Level);
         _hp = _maxHp;
+        ChangeHealthEvent?.Invoke();
         if (SquadController)
             SquadController.UpdateStats();
     }
@@ -139,6 +143,8 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
 
         if (_hp <= 0)
             Dead();
+
+        ChangeHealthEvent?.Invoke();
     }
 
     private void Dead()
