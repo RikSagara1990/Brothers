@@ -309,11 +309,8 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
 
     public virtual void Create(Dictionary<int, CharacterBaseController> slotsCharactersPair)
     {
-        this.SlotsCharacters = slotsCharactersPair;
         foreach (KeyValuePair<int, CharacterBaseController> slotCharacter in slotsCharactersPair)
-        {
-            slotCharacter.Value.SetSquad(slotCharacter.Key, this);
-        }
+            SetCharacter(slotCharacter.Key, slotCharacter.Value);
 
         UpdateStats();
         _isInitialized = true;
@@ -331,7 +328,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
         if (!SlotsCharacters.ContainsValue(character))
             return;
 
-        int currentslotIndex = SlotsCharacters.FirstOrDefault(x => x.Value == character).Key;
+        int currentslotIndex = character.SquadSlot;
         SlotsCharacters.Remove(currentslotIndex);
         UpdateSquad();
 
@@ -526,5 +523,13 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
         _isInBattle = false;
         SetAction(ActionType.None);
         FinishBattleEvent?.Invoke();
+    }
+
+    public int GetCharacterSlot(CharacterBaseController characterBaseController)
+    {
+        if (!SlotsCharacters.ContainsValue(characterBaseController))
+            return -1;
+
+        return characterBaseController.SquadSlot;
     }
 }

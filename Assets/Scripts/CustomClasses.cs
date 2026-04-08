@@ -173,7 +173,7 @@ public class BattleCharacterValue
     public int TakeDamage(int damage)
     {
         damage -= Def;
-        if(damage < 0)
+        if (damage < 0)
             damage = 0;
         Health -= damage;
         return damage * -1;
@@ -265,14 +265,11 @@ public class BattleSquadValue
                         targetSlot = targetSlotIndex;
 
                     int tookDamage = BattleSlots[targetSlotIndex].MaxHealth - BattleSlots[targetSlotIndex].Health;
-                    if (tookDamage > currentChangeValue)
-                    {
-                        currentChangeValue = tookDamage;
-                        targetSlot = targetSlotIndex;
-                    }
+                    currentChangeValue = tookDamage > attackingCharacter.Attack ? attackingCharacter.Attack : tookDamage;
+                    targetSlot = targetSlotIndex;
                 }
             }
-            BattleSlots[targetSlot].Health +=attackingCharacter.Attack;
+            BattleSlots[targetSlot].Health += attackingCharacter.Attack;
             UpdateHealth();
             return new BattleStep() { SquadTurn = SquadController, SquadTarget = SquadController, TurnSlotIndex = slotTurn, TargetSlotIndex = targetSlot, Value = currentChangeValue };
         }
@@ -280,7 +277,7 @@ public class BattleSquadValue
         {
             targetSlot = possibleTargetSlotsIndexList[UnityEngine.Random.Range(0, possibleTargetSlotsIndexList.Count)];
             currentChangeValue = target.BattleSlots[targetSlot].TakeDamage(attackingCharacter.Attack);
-            if(target.BattleSlots[targetSlot].Health <= 0)
+            if (target.BattleSlots[targetSlot].Health <= 0)
                 target.BattleSlots.Remove(targetSlot);
             target.UpdateHealth();
             return new BattleStep() { SquadTurn = SquadController, SquadTarget = target.SquadController, TurnSlotIndex = slotTurn, TargetSlotIndex = targetSlot, Value = currentChangeValue };

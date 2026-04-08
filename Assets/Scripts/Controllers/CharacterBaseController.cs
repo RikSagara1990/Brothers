@@ -19,6 +19,7 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
     public int GetHp => _hp;
     public int GetMaxHp => _maxHp;
     public SquadController SquadController => _squadController;
+    public int SquadSlot => _squadSlot;
     public virtual bool IsPlayerCharacter => false;
 
     protected SettlementController _settlementController;
@@ -28,6 +29,7 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
     protected CharacterModel _model;
     private int _attack, _def, _hp, _maxHp;
     private SquadController _squadController;
+    private int _squadSlot;
 
 
     [Inject]
@@ -103,13 +105,15 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
 
     public void SetSquad(int slot, SquadController squadController)
     {
-        if (this.SquadController == squadController && squadController.SlotsCharacters.ContainsKey(slot) && squadController.SlotsCharacters[slot] == this)
+        if (_squadController== squadController && squadController.SlotsCharacters.ContainsKey(slot) && squadController.SlotsCharacters[slot] == this)
             return;
 
-        if (this.SquadController != null && this.SquadController != squadController)
-            this.SquadController.RemoveCharacter(this);
+        if (_squadController != null && (_squadController != squadController || _squadSlot != slot))
+            _squadController.RemoveCharacter(this);
 
-        this._squadController = squadController;
+        _squadController = squadController;
+        _squadSlot = slot;
+
         if (squadController != null && (!squadController.SlotsCharacters.ContainsKey(slot) || squadController.SlotsCharacters[slot] != this))
             squadController.SetCharacter(slot, this);
     }

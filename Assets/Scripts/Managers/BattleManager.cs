@@ -67,9 +67,25 @@ public class BattleManager : MonoBehaviour
 
         if (!currentCharacter.IsPlayerCharacter)
             _targetCharacter = targetCharacters[Random.Range(0, targetCharacters.Count)];
-            
+
+
         await UniTask.WaitUntil(() => _targetCharacter != null);
-        BattleStep battleStep = currentCharacter.CharacterAnimController.PlayAttackAnimation(_targetCharacter);
+
+        string animationName = currentCharacter.CharacterModel.GetAttackType().ToString();
+        animationName += ActionType.Attack.ToString();
+        float _animationDuration = currentCharacter.CharacterAnimController.GetCachedAnimationDuration(animationName);
+        currentCharacter.CharacterAnimController.SetAction(ActionType.Attack);
+        await UniTask.WaitForSeconds(_animationDuration);
+        int valueDamage = GetAttackValue(currentCharacter);
+        //todo animation damage and show damage
+        BattleStep battleStep = new()
+        {
+            SquadTurn = currentCharacter.SquadController,
+            SquadTarget = _targetCharacter.SquadController,
+            TurnSlotIndex = currentCharacter.SquadSlot,
+            TargetSlotIndex = _targetCharacter.SquadSlot,
+            Value = valueDamage
+        };
     }
 
     public List<CharacterBaseController> GetPossibleTargetSlotsByClass(CharacterBaseController currentCharacter)
@@ -113,5 +129,16 @@ public class BattleManager : MonoBehaviour
             }
         }
         return targetCharacters;
+    }
+
+    private int GetAttackValue(CharacterBaseController currentCharacter)
+    {
+        if (currentCharacter.CharacterModel.GetClass != CharacterClass.Support)
+        {
+            int tookDamage = _targetCharacter.GetMaxHp - _targetCharacter.GetHp;
+            return currentCharacter.GetAttack > tookDamage ? tookDamage : currentCharacter.GetAttack;
+        }
+
+        return (currentCharacter.GetAttack - _targetCharacter.GetDef) * -1;
     }
 }

@@ -1,0 +1,15 @@
+using UnityEngine;
+
+public class BattleCharacterAnimation : CharacterAnimController
+{
+    public override void SetAction(ActionType actionType)
+    {
+        if (actionType != ActionType.None)
+        {
+            if (_showingAction == ActionType.Attack)
+                _currentAnimator.SetTrigger(_characterModel.GetAttackType().ToString() + _showingAction.ToString());
+            else
+                _currentAnimator.SetTrigger(_showingAction.ToString());
+        }
+    }
+}

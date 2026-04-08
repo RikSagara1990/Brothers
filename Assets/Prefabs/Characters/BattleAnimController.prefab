@@ -2811,7 +2811,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1027399753433785692}
   - component: {fileID: 8052875046944350740}
-  - component: {fileID: 8039098527182242159}
+  - component: {fileID: 8611686930138261781}
   m_Layer: 0
   m_Name: BattleAnimController
   m_TagString: Untagged
@@ -2869,7 +2869,7 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
---- !u!114 &8039098527182242159
+--- !u!114 &8611686930138261781
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2878,9 +2878,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 7479678109429700250}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0942750e83cdd584a8712b1e4bac9a84, type: 3}
+  m_Script: {fileID: 11500000, guid: c2a6f1923a05e1e4bb49396244b73c24, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CharacterAnimController
+  m_EditorClassIdentifier: 
   _currentAnimator: {fileID: 8052875046944350740}
   _panelPosition: {fileID: 7860041943837727059}
 --- !u!1 &7479807536820978553

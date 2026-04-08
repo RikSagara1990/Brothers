@@ -7,13 +7,13 @@ using Zenject;
 
 public class CharacterAnimController : MonoBehaviour
 {
-    [SerializeField] private Animator _currentAnimator;
+    [SerializeField] protected Animator _currentAnimator;
     [SerializeField] private Transform _panelPosition;
     public ActionType GetCurrentAnimation => _showingAction;
     private Vector3 _previousPosition;
     private bool _isMoving;
-    private ActionType _showingAction = ActionType.None;
-    private CharacterModel _characterModel;
+    protected ActionType _showingAction = ActionType.None;
+    protected CharacterModel _characterModel;
     private MainAnimControllerPool _mainAnimControllerPool;
     private string _currentViewName;
     private Coroutine _movingCoroutine;
@@ -144,7 +144,7 @@ public class CharacterAnimController : MonoBehaviour
         _currentAnimator.SetBool("Move", _isMoving);
     }
 
-    public void SetAction(ActionType actionType)
+    public virtual void SetAction(ActionType actionType)
     {
         if (_showingAction == actionType)
             return;
