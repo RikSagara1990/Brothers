@@ -8,7 +8,7 @@ using Zenject;
 public class CharacterBaseController : IUidObject, IAnimControllerRunner
 {
     [SerializeField] private int _level = 1;
-    public Action ChangeHealthEvent;
+    public Action<int> ChangeHealthEvent;
     public CharacterAnimController CharacterAnimController;
     public TypeBySquadTurn TypeBySquadTurn => _model.GetTypeBySquadTurn();
     public CharacterModel CharacterModel => _model;
@@ -66,7 +66,7 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
         _def = _gameSettings.GetHeroDefStat(_model, Level);
         _maxHp = _gameSettings.GetHeroHpStat(_model, Level);
         _hp = _maxHp;
-        ChangeHealthEvent?.Invoke();
+        ChangeHealthEvent?.Invoke(0);
         if (SquadController)
             SquadController.UpdateStats();
     }
@@ -148,7 +148,7 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
         if (_hp <= 0)
             Dead();
 
-        ChangeHealthEvent?.Invoke();
+        ChangeHealthEvent?.Invoke(value);
     }
 
     private void Dead()

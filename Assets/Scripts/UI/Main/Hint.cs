@@ -1,14 +1,8 @@
 using UnityEngine;
-using DG.Tweening;
 using Zenject;
 
-public class Hint : MonoBehaviour
+public class Hint : YoyoAnimation
 {
-    [SerializeField] private RectTransform rectTransform;
-    [SerializeField] private float jumpHeight = 50f;
-    [SerializeField] private float _yOffset = 50f;
-
-    private Sequence _animationSequence;
     private IPanelObject _panelObject;
     private Vector3 _targetPos;
     private CameraManager _cameraManager;
@@ -17,6 +11,8 @@ public class Hint : MonoBehaviour
     public void Construct(CameraManager cameraManager)
     {
         _cameraManager = cameraManager;
+        _animationDuration = 5f;
+        _startAnimationWithOnEnable = false;
     }
 
     public void Show(IPanelObject panelObject)
@@ -37,21 +33,6 @@ public class Hint : MonoBehaviour
         ShowJumpingAnimation();
     }
 
-    public void ShowJumpingAnimation()
-    {
-        rectTransform.localPosition = Vector3.zero;
-
-        if (_animationSequence != null && _animationSequence.IsActive())
-            _animationSequence.Kill();
-
-        _animationSequence = DOTween.Sequence();
-        _animationSequence.Append(rectTransform.DOLocalMoveY(jumpHeight, 0.5f).SetEase(Ease.OutBack));
-
-        _animationSequence.Append(rectTransform.DOLocalMoveY(0, 0.5f).SetEase(Ease.InBack));
-        _animationSequence.SetLoops(-1, LoopType.Yoyo);
-        Invoke(nameof(Hide), 5f);
-    }
-
     private void UpdatePosition()
     {
         if (_panelObject != null)
@@ -62,18 +43,11 @@ public class Hint : MonoBehaviour
         transform.parent.position = _targetPos;
     }
 
-    private void Hide()
+    protected override void Hide()
     {
-        if (_animationSequence != null && _animationSequence.IsActive())
-            _animationSequence.Kill();
+        base.Hide();
 
-        gameObject.SetActive(false);
         if (_panelObject != null)
             _cameraManager.MovedCamera -= UpdatePosition;
-    }
-
-    private void OnDisable()
-    {
-        CancelInvoke();
     }
 }

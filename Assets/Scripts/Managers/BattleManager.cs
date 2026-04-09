@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
+using Zenject;
 
 public class BattleManager : MonoBehaviour
 {
@@ -9,6 +10,8 @@ public class BattleManager : MonoBehaviour
     private List<CharacterBaseController> charactersLine = new List<CharacterBaseController>();
     private int _currentTurnIndex = 0;
     private CharacterBaseController _targetCharacter;
+
+    [Inject]
     public void Construct(LinePanel linePanel)
     {
         _linePanel = linePanel;
@@ -152,5 +155,10 @@ public class BattleManager : MonoBehaviour
         }
 
         return (currentCharacter.GetAttack - _targetCharacter.GetDef) * -1;
+    }
+
+    public void SetTargetCharacter(CharacterBaseController targetCharacter)
+    {
+        _targetCharacter = targetCharacter;
     }
 }

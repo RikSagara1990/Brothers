@@ -1,0 +1,53 @@
+using GoldenBoy.Extension;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using Zenject;
+
+public class CharacterBattlePanel : MonoBehaviour
+{
+    [SerializeField] Button _button;
+    [SerializeField] UpHideAnimation _attackValueAnim;
+    [SerializeField] TextMeshProUGUI _attackValueText;
+    [SerializeField] SpriteRenderer _highlightPositionSprite;
+    [SerializeField] Image _healthImage;
+
+    private CharacterBaseController _characterBaseController;
+    private BattleManager _battleManager;
+
+    [Inject]
+    public void Construct(BattleManager battleManager)
+    {
+        _battleManager = battleManager;
+    }
+
+    public void Initialize(CharacterBaseController characterBaseController)
+    {
+        _characterBaseController = characterBaseController;
+        transform.position = _characterBaseController.CharacterAnimController.transform.GetChild(0).position;
+        SetActive(false);
+        UpdateHealth(0);
+        _characterBaseController.ChangeHealthEvent += UpdateHealth;
+        _button.SetOnClick(() => _battleManager.SetTargetCharacter(characterBaseController));
+    }
+
+    public void SetActive(bool active)
+    {
+        _highlightPositionSprite.gameObject.SetActive(active);
+        _button.gameObject.SetActive(active);
+    }
+
+    private void UpdateHealth(int value)
+    {
+        _healthImage.fillAmount = (float)_characterBaseController.GetHp / _characterBaseController.GetMaxHp;
+        if(value != 0)
+        {
+            _attackValueText.text = value.ToString();
+            if(value > 0)
+                _attackValueText.color = Color.green;
+            else
+                _attackValueText.color = Color.red;
+            _attackValueAnim.Show();
+        }
+    }
+}
