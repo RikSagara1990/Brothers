@@ -4,8 +4,8 @@ using Zenject;
 
 public class BattleSceneDependencies : SceneDependencies
 {
-    [SerializeField] private List<CharacterAnimController> _characterAnimControllersSquad1;
-    [SerializeField] private List<CharacterAnimController> _characterAnimControllersSquad2;
+    [SerializeField] private List<BattleCharacterAnimation> _characterAnimControllersSquad1;
+    [SerializeField] private List<BattleCharacterAnimation> _characterAnimControllersSquad2;
     [SerializeField] BattleManager _battleManager;
 
     [Inject]
@@ -22,7 +22,7 @@ public class BattleSceneDependencies : SceneDependencies
         _battleManager.StartBattle(manualAttackTask);
     }
 
-    private void SetCharacterAnimControllers(SquadController squad, List<CharacterAnimController> animControllers)
+    private void SetCharacterAnimControllers(SquadController squad, List<BattleCharacterAnimation> animControllers)
     {
         for (int i = 0; i < animControllers.Count; i++)
         {

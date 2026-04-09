@@ -7,7 +7,7 @@ public class ManualAttackTask : ITask
 {
     public PlayerSquadController playerSquad;
     public SquadController enemySquad;
-    public BattleData _battleData;
+    public BattleData battleData;
     private UIManager _uiManager;
     protected PathTrack _toPath;
     public bool _attack = true;
@@ -61,7 +61,7 @@ public class ManualAttackTask : ITask
 
     public bool IsFinished()
     {
-        return _battleData != null;
+        return battleData != null;
     }
 
     public bool IsNeedToUpdateTimerPanel()
@@ -98,7 +98,7 @@ public class ManualAttackTask : ITask
             return;
         }
 
-        if (_battleData == null)
+        if (battleData == null)
         {
             if (!playerSquad.IsInBattle)
                 playerSquad.StartBattle();

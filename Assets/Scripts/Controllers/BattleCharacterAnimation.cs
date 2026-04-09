@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class BattleCharacterAnimation : CharacterAnimController
 {
+    [SerializeField] GameObject _highlight;
     public override void SetAction(ActionType actionType)
     {
         if (actionType != ActionType.None)
@@ -11,5 +12,10 @@ public class BattleCharacterAnimation : CharacterAnimController
             else
                 _currentAnimator.SetTrigger(_showingAction.ToString());
         }
+    }
+
+    public void SetHighlight(bool active)
+    {
+        _highlight.SetActive(active);
     }
 }

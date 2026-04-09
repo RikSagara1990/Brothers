@@ -495,7 +495,7 @@ GameObject:
   - component: {fileID: 107918367}
   - component: {fileID: 107918366}
   m_Layer: 0
-  m_Name: CurrentCharacter
+  m_Name: CurrentCharacterEffect
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7092,7 +7092,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 319566740}
-  - component: {fileID: 319566739}
+  - component: {fileID: 319566741}
   m_Layer: 0
   m_Name: SceneDependencies
   m_TagString: Untagged
@@ -7100,19 +7100,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &319566739
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 319566738}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6a9212c4f3e4b7c48abb84dcf8f18ab0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _initializeObjects: []
 --- !u!4 &319566740
 Transform:
   m_ObjectHideFlags: 0
@@ -7128,6 +7115,22 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &319566741
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 319566738}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e6699500fd84924aa59eb8066c7edcb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _initializeObjects: []
+  _characterAnimControllersSquad1: []
+  _characterAnimControllersSquad2: []
+  _battleManager: {fileID: 386583862}
 --- !u!1 &327465310
 GameObject:
   m_ObjectHideFlags: 0
@@ -7441,7 +7444,7 @@ MonoBehaviour:
   _initializeObjects: []
   _characterAnimControllersSquad1: []
   _characterAnimControllersSquad2: []
-  _battleManager: {fileID: 0}
+  _battleManager: {fileID: 386583862}
 --- !u!114 &386583862
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14826,6 +14829,7 @@ GameObject:
   - component: {fileID: 1661213123}
   - component: {fileID: 1661213122}
   - component: {fileID: 1661213121}
+  - component: {fileID: 1661213124}
   m_Layer: 5
   m_Name: CharacterButton (2)
   m_TagString: Untagged
@@ -14914,6 +14918,27 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1661213119}
   m_CullTransparentMesh: 1
+--- !u!114 &1661213124
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1661213119}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4010500d9761f2246bea6677c8b8dc9d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Icon: {fileID: 2009422889}
+  SelectedImage: {fileID: 1661213122}
+  Bookmark: {fileID: 1601241538}
+  BookmarkIcon: {fileID: 175451954}
+  FrameIcon: {fileID: 1423578982}
+  Slider: {fileID: 1549182093}
+  Button: {fileID: 0}
+  Label: {fileID: 0}
+  RectTransform: {fileID: 0}
 --- !u!1 &1662417864
 GameObject:
   m_ObjectHideFlags: 0

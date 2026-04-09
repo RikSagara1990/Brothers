@@ -2883,6 +2883,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _currentAnimator: {fileID: 8052875046944350740}
   _panelPosition: {fileID: 7860041943837727059}
+  _highlight: {fileID: 6056638337228245829}
 --- !u!1 &7479807536820978553
 GameObject:
   m_ObjectHideFlags: 0

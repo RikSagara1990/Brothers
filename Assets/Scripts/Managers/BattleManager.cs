@@ -18,7 +18,7 @@ public class BattleManager : MonoBehaviour
     {
         _manualAttackTask = manualAttackTask;
         SetLine();
-        StartNextTurn();
+        StartNextTurn().Forget();
     }
 
     private void SetLine()
@@ -62,6 +62,7 @@ public class BattleManager : MonoBehaviour
         CharacterBaseController currentCharacter = charactersLine[_currentTurnIndex];
         List<CharacterBaseController> targetCharacters = GetPossibleTargetSlotsByClass(currentCharacter);
         _linePanel.SetHighlight(targetCharacters);
+        //todo turn on hightlight character
         _linePanel.SetSelected(currentCharacter, true);
         _targetCharacter = null;
 
@@ -70,12 +71,8 @@ public class BattleManager : MonoBehaviour
 
 
         await UniTask.WaitUntil(() => _targetCharacter != null);
+        //todo turn off hightlight character
 
-        string animationName = currentCharacter.CharacterModel.GetAttackType().ToString();
-        animationName += ActionType.Attack.ToString();
-        float _animationDuration = currentCharacter.CharacterAnimController.GetCachedAnimationDuration(animationName);
-        currentCharacter.CharacterAnimController.SetAction(ActionType.Attack);
-        await UniTask.WaitForSeconds(_animationDuration);
         int valueDamage = GetAttackValue(currentCharacter);
         //todo animation damage and show damage
         BattleStep battleStep = new()
@@ -86,6 +83,21 @@ public class BattleManager : MonoBehaviour
             TargetSlotIndex = _targetCharacter.SquadSlot,
             Value = valueDamage
         };
+        _manualAttackTask.battleData.battleSteps.Add(battleStep);
+
+        string animationName = currentCharacter.CharacterModel.GetAttackType().ToString();
+        animationName += ActionType.Attack.ToString();
+        float _animationDuration = currentCharacter.CharacterAnimController.GetCachedAnimationDuration(animationName);
+        currentCharacter.CharacterAnimController.SetAction(ActionType.Attack);
+        await UniTask.WaitForSeconds(_animationDuration);
+
+        if (currentCharacter.CharacterModel.GetClass != CharacterClass.Support)
+        {
+            animationName += ActionType.Hit.ToString();
+            _animationDuration = _targetCharacter.CharacterAnimController.GetCachedAnimationDuration(animationName);
+            _targetCharacter.CharacterAnimController.SetAction(ActionType.Attack);
+            await UniTask.WaitForSeconds(_animationDuration);
+        }
     }
 
     public List<CharacterBaseController> GetPossibleTargetSlotsByClass(CharacterBaseController currentCharacter)
