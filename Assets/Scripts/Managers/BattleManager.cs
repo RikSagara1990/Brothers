@@ -7,13 +7,15 @@ public class BattleManager : MonoBehaviour
 {
     private ManualAttackTask _manualAttackTask;
     private LinePanel _linePanel;
+    private BattleUiManager _battleUiManager;
     private List<CharacterBaseController> charactersLine = new List<CharacterBaseController>();
     private int _currentTurnIndex = 0;
     private CharacterBaseController _targetCharacter;
 
     [Inject]
-    public void Construct(LinePanel linePanel)
+    public void Construct(LinePanel linePanel, BattleUiManager battleUiManager)
     {
+        _battleUiManager = battleUiManager;
         _linePanel = linePanel;
     }
 
@@ -21,6 +23,7 @@ public class BattleManager : MonoBehaviour
     {
         _manualAttackTask = manualAttackTask;
         SetLine();
+        _manualAttackTask.battleData = new();
         StartNextTurn().Forget();
     }
 
@@ -65,19 +68,17 @@ public class BattleManager : MonoBehaviour
         CharacterBaseController currentCharacter = charactersLine[_currentTurnIndex];
         List<CharacterBaseController> targetCharacters = GetPossibleTargetSlotsByClass(currentCharacter);
         _linePanel.SetHighlight(targetCharacters);
-        //todo turn on hightlight character
+        _battleUiManager.SetActiveHightLightCharacter(targetCharacters, true);
         _linePanel.SetSelected(currentCharacter, true);
         _targetCharacter = null;
 
         if (!currentCharacter.IsPlayerCharacter)
             _targetCharacter = targetCharacters[Random.Range(0, targetCharacters.Count)];
 
-
         await UniTask.WaitUntil(() => _targetCharacter != null);
-        //todo turn off hightlight character
+        _battleUiManager.SetActiveHightLightCharacter(targetCharacters, false);
 
         int valueDamage = GetAttackValue(currentCharacter);
-        //todo animation damage and show damage
         BattleStep battleStep = new()
         {
             SquadTurn = currentCharacter.SquadController,
@@ -94,13 +95,25 @@ public class BattleManager : MonoBehaviour
         currentCharacter.CharacterAnimController.SetAction(ActionType.Attack);
         await UniTask.WaitForSeconds(_animationDuration);
 
+        _targetCharacter.ChangeHealth(valueDamage);
         if (currentCharacter.CharacterModel.GetClass != CharacterClass.Support)
         {
-            animationName += ActionType.Hit.ToString();
+            animationName = ActionType.Hit.ToString();
             _animationDuration = _targetCharacter.CharacterAnimController.GetCachedAnimationDuration(animationName);
-            _targetCharacter.CharacterAnimController.SetAction(ActionType.Attack);
+            _targetCharacter.CharacterAnimController.SetAction(ActionType.Hit);
             await UniTask.WaitForSeconds(_animationDuration);
         }
+
+        if(_targetCharacter.GetHp <= 0)
+        {
+            _linePanel.Remove(_targetCharacter);
+            if(_targetCharacter.SquadController.Health <= 0)
+            {
+                _battleUiManager.ShowEndBattlePanel(_manualAttackTask);
+                return;
+            }
+        }
+        StartNextTurn().Forget();
     }
 
     public List<CharacterBaseController> GetPossibleTargetSlotsByClass(CharacterBaseController currentCharacter)

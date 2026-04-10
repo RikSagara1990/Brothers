@@ -3236,6 +3236,7 @@ GameObject:
   m_Component:
   - component: {fileID: 46261526}
   - component: {fileID: 46261528}
+  - component: {fileID: 46261529}
   m_Layer: 0
   m_Name: PersistentSceneInstaller
   m_TagString: Untagged
@@ -3278,6 +3279,19 @@ MonoBehaviour:
   _loadSceneManager: {fileID: 1842505709}
   _managerTerrainGrid: {fileID: 1244622125}
   _mainAnimControllerPool: {fileID: 785669540}
+--- !u!114 &46261529
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 46261525}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c4c03dfd29330749b16f916ab1d952a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _initializeObjects: []
 --- !u!1 &46374160
 GameObject:
   m_ObjectHideFlags: 0
@@ -128501,6 +128515,8 @@ MonoBehaviour:
   rectTransform: {fileID: 4439903261641849670}
   jumpHeight: 50
   _yOffset: 50
+  _startAnimationWithOnEnable: 0
+  _animationDuration: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

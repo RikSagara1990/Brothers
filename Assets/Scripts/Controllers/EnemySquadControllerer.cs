@@ -65,4 +65,18 @@ public class EnemySquadControllerer : SquadController, IInitializeObject
         }
         return buttonDatas;
     }
+
+    public override void UpdateStats()
+    {
+        base.UpdateStats();
+
+        if (_currentHealth <= 0)
+            SetDestroyed();
+    }
+
+    public void SetDestroyed()
+    {
+        _playerData.enemyDestroyedDataPairs.Add(GetUID());
+        HideView();
+    }
 }

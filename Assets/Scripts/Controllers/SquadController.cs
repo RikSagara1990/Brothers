@@ -29,7 +29,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
     private Dictionary<CharacterAnimController, CharacterPosValue> _controllerSquadPosPairs = new();
     private bool _isNeedUpdateCharactersPosition;
     private int _maxHealth;
-    private int _currentHealth;
+    protected int _currentHealth;
     protected bool _isInBattle = false;
     private Vector3 _previousPosition;
     protected bool _active;
@@ -38,12 +38,14 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
     protected ITask _task;
     protected UIManager _uiManager;
     protected MainAnimControllerPool _mainAnimControllerPool;
+    private ManagerTerrainGrid _managerTerrainGrid;
 
     [Inject]
-    public void Construct(UIManager uiManager, MainAnimControllerPool mainAnimControllerPool)
+    public void Construct(UIManager uiManager, MainAnimControllerPool mainAnimControllerPool, ManagerTerrainGrid managerTerrainGrid)
     {
         _uiManager = uiManager;
         _mainAnimControllerPool = mainAnimControllerPool;
+        _managerTerrainGrid = managerTerrainGrid;
     }
 
     public virtual void ShowView(Transform positionTr = null)
@@ -139,9 +141,9 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
         string uids = "";
         foreach (KeyValuePair<int, CharacterBaseController> slotCharacter in SlotsCharacters)
         {
-
             uids += $"{slotCharacter.Key}:{slotCharacter.Value.UID},";
         }
+        uids += $"Position:{GetGridPosition()}";
         return uids;
     }
 
@@ -194,6 +196,11 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
     public virtual Vector3 GetPosition()
     {
         return transform.position;
+    }
+
+    public Vector2 GetGridPosition()
+    {
+        return _managerTerrainGrid.Vector3ToGridPos(transform.position);
     }
 
     public void SetPath(List<Vector3> pathPoints)
@@ -359,7 +366,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
         UpdateSquad();
     }
 
-    public void UpdateStats()
+    public virtual void UpdateStats()
     {
         _maxHealth = 0;
         _currentHealth = 0;

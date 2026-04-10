@@ -7,6 +7,7 @@ public class BattleSceneDependencies : SceneDependencies
     [SerializeField] private List<BattleCharacterAnimation> _characterAnimControllersSquad1;
     [SerializeField] private List<BattleCharacterAnimation> _characterAnimControllersSquad2;
     [SerializeField] BattleManager _battleManager;
+    [SerializeField] BattleUiManager _battleUiManager;
 
     [Inject]
     public void Construct(BattleManager battleManager)
@@ -30,6 +31,7 @@ public class BattleSceneDependencies : SceneDependencies
             {
                 animControllers[i].Initialize(squad.SlotsCharacters[i].CharacterModel, squad.SlotsCharacters[i]);
                 squad.SlotsCharacters[i].CharacterAnimController = animControllers[i];
+                _battleUiManager.InitializeCharacterBattlePanels(squad.SlotsCharacters[i]);
             }
             else
             {

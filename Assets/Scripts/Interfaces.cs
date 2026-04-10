@@ -130,3 +130,9 @@ public interface IInitializeObject
 {
     public UniTask Initialize();
 }
+
+public interface SerializeObject : IUidObject, IInitializeObject
+{
+    public UniTask LoadData();
+    public string SaveData();
+}

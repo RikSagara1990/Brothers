@@ -26,6 +26,19 @@ public class LoadSceneManager : MonoBehaviour, IInitializable
 
     public void Initialize()
     {
+        LoadBaseScenes().Forget();
+    }
+
+    public async UniTask LoadBaseScenes()
+    {
+        _currentScene = SceneManager.GetActiveScene();
+        await UniTask.WaitUntil(() => _uiManager != null);
+        await UniTask.WaitWhile(() => _sceneDependencies == null);
+
+        _uiManager.LoadingPanel.Show();
+        await _sceneDependencies.Initialize();
+
+        OnLoadingProgress?.Invoke(0.1f);
         LoadWorldScene().Forget();
     }
 
@@ -38,8 +51,6 @@ public class LoadSceneManager : MonoBehaviour, IInitializable
 
         if (!SceneManager.GetSceneByName(_worldSceneName).isLoaded)
             await LoadSceneAdditiveAsync(_worldSceneName);
-
-        _currentScene = SceneManager.GetSceneByName(_worldSceneName);
     }
 
     public async UniTask StartCombatAsync(ManualAttackTask manualAttackTask)

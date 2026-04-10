@@ -29,6 +29,16 @@ public class LinePanel : MonoBehaviour
         characterLinePanel.SetHighlight(active ? 1 : 0, Color.white);
     }
 
+    public void Remove(CharacterBaseController characterBaseController)
+    {
+        CharacterLinePanel characterLinePanel = CharacterPanels.Find(x => x.CharacterController == characterBaseController);
+        if (characterLinePanel == null)
+            return;
+
+        characterLinePanel.gameObject.SetActive(false);
+        characterLinePanel.transform.SetAsLastSibling();
+    }
+
     public void SetHighlight(List<CharacterBaseController> characterLine)
     {
         foreach (CharacterLinePanel characterLinePanel in CharacterPanels)

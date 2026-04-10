@@ -2,17 +2,21 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
-public class PlayerData : MonoBehaviour
+public class PlayerData : MonoBehaviour, SerializeObject
 {
     public event Action<ResourcesEnum, int> AddResourcesEvent, RemoveResourcesEvent;
     public event Action<SquadController> UpdateSquadEvent;
     public List<PlayerCharacterController> GetCharacters => _uidCharacterPairs.Values.ToList();
     public List<PlayerSquadController> Squads = new();
     public Dictionary<string, BuildingData> UidBuildingDataPairs = new();
+    public HashSet<string> enemyDestroyedDataPairs = new();
     public bool IsInitialized() => _isInizialized;
+    public string UID => "PlayerData";
 
     private Dictionary<ResourcesEnum, int> _currentResources = new();
     private Dictionary<string, PlayerCharacterController> _uidCharacterPairs = new();
@@ -21,20 +25,60 @@ public class PlayerData : MonoBehaviour
     private GameSettings _gameSettings;
     private WorldObjectRegistrationManager _worldObjectRegistrationManager;
     private ServiceRegistry _serviceRegistry;
+    private DataManager _dataManager;
 
     [Inject]
     public void Construct(
         MainAnimControllerPool mainAnimControllerPool,
         GameSettings gameSettings,
         WorldObjectRegistrationManager worldObjectRegistrationManager,
-        ServiceRegistry serviceRegistry)
+        ServiceRegistry serviceRegistry,
+        DataManager dataManager)
     {
         _mainCharacterPool = mainAnimControllerPool;
         _gameSettings = gameSettings;
         _worldObjectRegistrationManager = worldObjectRegistrationManager;
         _serviceRegistry = serviceRegistry;
+        _dataManager = dataManager;
 
         GetDefaultCharacter();
+    }
+
+    public async UniTask Initialize()
+    {
+        await LoadData();
+    }
+
+    public async UniTask LoadData()
+    {
+        await UniTask.WaitUntil(() => _dataManager != null);
+        
+        string data = _dataManager.GetData(this);
+        if (string.IsNullOrEmpty(data))
+        {
+            GetDefaultCharacter();
+            return;
+        }
+
+
+
+    }
+
+    public string SaveData()
+    {
+        return "";
+        // string data = "";
+
+        // string resourceStr = "resources:{";
+        // data += JsonUtility.ToJson(_currentResources, true);
+        // foreach (KeyValuePair<ResourcesEnum, int> resource in _currentResources)
+        // {
+        //     resourceStr += $"{resource.Key}:{resource.Value},";
+        // }
+        // resourceStr += "}";
+        // data += resourceStr;
+
+        // _dataManager.SaveData(this, data);
     }
 
     public void GetDefaultCharacter()

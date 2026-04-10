@@ -13,12 +13,12 @@ public class CharacterBattlePanel : MonoBehaviour
     [SerializeField] Image _healthImage;
 
     private CharacterBaseController _characterBaseController;
-    private BattleManager _battleManager;
+    private BattleUiManager _battleUiManager;
 
     [Inject]
-    public void Construct(BattleManager battleManager)
+    public void Construct(BattleUiManager battleUiManager)
     {
-        _battleManager = battleManager;
+        _battleUiManager = battleUiManager;
     }
 
     public void Initialize(CharacterBaseController characterBaseController)
@@ -28,7 +28,7 @@ public class CharacterBattlePanel : MonoBehaviour
         SetActive(false);
         UpdateHealth(0);
         _characterBaseController.ChangeHealthEvent += UpdateHealth;
-        _button.SetOnClick(() => _battleManager.SetTargetCharacter(characterBaseController));
+        _button.SetOnClick(() => _battleUiManager.SelectCharacter(characterBaseController));
     }
 
     public void SetActive(bool active)
