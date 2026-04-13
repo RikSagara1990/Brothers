@@ -36,7 +36,7 @@ public enum LootType
 
 public enum GameState
 {
-    Game, CutScene, UI
+    Game, CutScene, UI, Battle
 }
 
 public enum ActionType

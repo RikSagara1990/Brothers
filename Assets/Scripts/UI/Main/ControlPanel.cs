@@ -12,6 +12,7 @@ public class ControlPanel : MonoBehaviour
     private CameraManager _cameraManager;
     private PlayerData _playerData;
     private ServiceRegistry _serviceRegistry;
+    private InputManager _inputManager;
 
     private bool _isInitialized;
 
@@ -20,18 +21,31 @@ public class ControlPanel : MonoBehaviour
         UIManager uiManager,
         CameraManager cameraManager,
         PlayerData playerData,
-        ServiceRegistry serviceRegistry)
+        ServiceRegistry serviceRegistry,
+        InputManager inputManager)
     {
         _uiManager = uiManager;
         _cameraManager = cameraManager;
         _playerData = playerData;
         _serviceRegistry = serviceRegistry;
+        _inputManager = inputManager;
     }
 
     private void OnEnable()
     {
         if (!_isInitialized)
             Initialized();
+    }
+
+    public void UpdatePanels(GameState gameState)
+    {
+        if (gameState == GameState.Game)
+        {
+            gameObject.SetActive(true);
+            return;
+        }
+
+        gameObject.SetActive(false);
     }
 
     private void Initialized()
@@ -43,7 +57,13 @@ public class ControlPanel : MonoBehaviour
             if (_serviceRegistry.Has<SettlementController>())
                 _cameraManager.ShowPosition(_serviceRegistry.Get<SettlementController>().GetMainBuildingExitPos());
         });
+        _inputManager.ChangeStateEvent += UpdatePanels;
 
         _isInitialized = true;
+    }
+
+    private void OnDestroy()
+    {
+        _inputManager.ChangeStateEvent -= UpdatePanels;
     }
 }

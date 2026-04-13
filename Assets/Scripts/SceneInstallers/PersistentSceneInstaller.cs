@@ -19,7 +19,7 @@ public class PersistentSceneInstaller : BaseSceneInstaller
     public override void InstallBindings()
     {
         DontDestroyOnLoad(transform.parent.gameObject);
-        Container.BindInterfacesAndSelfTo<QuestManager>().AsSingle().NonLazy();
+        Container.BindInterfacesAndSelfTo<DataManager>().AsSingle().NonLazy();
         BindCriticalDependencies(_managerTerrainGrid);
         BindCriticalDependencies(_cameraManager);
         BindCriticalDependencies(_uiManager);

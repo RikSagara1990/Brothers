@@ -5,26 +5,69 @@ using Zenject;
 
 public class BattleManager : MonoBehaviour
 {
+    [SerializeField] private List<BattleCharacterAnimation> _characterAnimControllersSquad1;
+    [SerializeField] private List<BattleCharacterAnimation> _characterAnimControllersSquad2;
+    [SerializeField] BattleManager _battleManager;
+    [SerializeField] Camera _battleCamera;
     private ManualAttackTask _manualAttackTask;
     private LinePanel _linePanel;
     private BattleUiManager _battleUiManager;
     private List<CharacterBaseController> charactersLine = new List<CharacterBaseController>();
     private int _currentTurnIndex = 0;
     private CharacterBaseController _targetCharacter;
+    private CameraManager _cameraManager;
+    private LoadSceneManager _loadSceneManager;
+    private InputManager _inputManager;
 
     [Inject]
-    public void Construct(LinePanel linePanel, BattleUiManager battleUiManager)
+    public void Construct(
+        LinePanel linePanel,
+        BattleUiManager battleUiManager,
+         CameraManager cameraManager,
+         LoadSceneManager loadSceneManager, 
+         InputManager inputManager)
     {
         _battleUiManager = battleUiManager;
         _linePanel = linePanel;
+        _cameraManager = cameraManager;
+        _loadSceneManager = loadSceneManager;
+        _inputManager = inputManager;
     }
 
-    public void StartBattle(ManualAttackTask manualAttackTask)
+    public void InitializeBattle(ManualAttackTask manualAttackTask)
     {
         _manualAttackTask = manualAttackTask;
+        SquadController squad1 = Random.Range(0, 1) == 0 ? manualAttackTask.playerSquad : manualAttackTask.enemySquad;
+        SetCharacterAnimControllers(squad1, _characterAnimControllersSquad1);
+        SetCharacterAnimControllers(squad1 == manualAttackTask.playerSquad ? manualAttackTask.enemySquad : manualAttackTask.playerSquad, _characterAnimControllersSquad2);
         SetLine();
+        _loadSceneManager.OnLoadingComplete += (sceneName) => StartBattle();
+    }
+
+    private void SetCharacterAnimControllers(SquadController squad, List<BattleCharacterAnimation> animControllers)
+    {
+        for (int i = 0; i < animControllers.Count; i++)
+        {
+            if (squad.SlotsCharacters.ContainsKey(i))
+            {
+                animControllers[i].Initialize(squad.SlotsCharacters[i].CharacterModel, squad.SlotsCharacters[i]);
+                squad.SlotsCharacters[i].CharacterAnimController = animControllers[i];
+                _battleUiManager.InitializeCharacterBattlePanels(squad.SlotsCharacters[i]);
+            }
+            else
+            {
+                animControllers[i].Disable();
+            }
+        }
+    }
+
+    private void StartBattle()
+    {
         _manualAttackTask.battleData = new();
+        _cameraManager.Camera.enabled = false;
+        _battleCamera.enabled = true;
         StartNextTurn().Forget();
+        _inputManager.SetState(GameState.Battle);
     }
 
     private void SetLine()
@@ -68,15 +111,28 @@ public class BattleManager : MonoBehaviour
         CharacterBaseController currentCharacter = charactersLine[_currentTurnIndex];
         List<CharacterBaseController> targetCharacters = GetPossibleTargetSlotsByClass(currentCharacter);
         _linePanel.SetHighlight(targetCharacters);
-        _battleUiManager.SetActiveHightLightCharacter(targetCharacters, true);
+
         _linePanel.SetSelected(currentCharacter, true);
         _targetCharacter = null;
 
         if (!currentCharacter.IsPlayerCharacter)
             _targetCharacter = targetCharacters[Random.Range(0, targetCharacters.Count)];
+        else
+        {
+            List<CharacterBaseController> hightLightCharacters = new() { currentCharacter };
+            hightLightCharacters.AddRange(targetCharacters);
+            _battleUiManager.SetActiveHightLightCharacters(targetCharacters, true);
+            _battleUiManager.SetActiveButtonCharacters(targetCharacters, true);
+        }
 
         await UniTask.WaitUntil(() => _targetCharacter != null);
-        _battleUiManager.SetActiveHightLightCharacter(targetCharacters, false);
+
+        if (currentCharacter.IsPlayerCharacter)
+        {
+            _battleUiManager.SetActiveHightLightCharacters(targetCharacters, false);
+            _battleUiManager.SetActiveButtonCharacters(targetCharacters, false);
+            _battleUiManager.UnselectedCharacter();
+        }
 
         int valueDamage = GetAttackValue(currentCharacter);
         BattleStep battleStep = new()
@@ -104,10 +160,10 @@ public class BattleManager : MonoBehaviour
             await UniTask.WaitForSeconds(_animationDuration);
         }
 
-        if(_targetCharacter.GetHp <= 0)
+        if (_targetCharacter.GetHp <= 0)
         {
             _linePanel.Remove(_targetCharacter);
-            if(_targetCharacter.SquadController.Health <= 0)
+            if (_targetCharacter.SquadController.Health <= 0)
             {
                 _battleUiManager.ShowEndBattlePanel(_manualAttackTask);
                 return;

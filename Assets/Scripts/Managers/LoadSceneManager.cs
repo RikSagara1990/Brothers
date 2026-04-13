@@ -64,6 +64,7 @@ public class LoadSceneManager : MonoBehaviour, IInitializable
         _isLoading = true;
 
         _uiManager.LoadingPanel.Show();
+        DontDestroyOnLoad(manualAttackTask.enemySquad);
 
         if (_currentScene.isLoaded && _currentScene.name != _persistentSceneName)
             await UnloadSceneAsync(_currentScene);

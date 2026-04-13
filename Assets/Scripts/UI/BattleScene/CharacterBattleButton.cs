@@ -25,16 +25,21 @@ public class CharacterBattlePanel : MonoBehaviour
     {
         _characterBaseController = characterBaseController;
         transform.position = _characterBaseController.CharacterAnimController.transform.GetChild(0).position;
-        SetActive(false);
+        SetActiveHightLight(false);
+        SetButtonActive(false);
         UpdateHealth(0);
         _characterBaseController.ChangeHealthEvent += UpdateHealth;
         _button.SetOnClick(() => _battleUiManager.SelectCharacter(characterBaseController));
     }
 
-    public void SetActive(bool active)
+    public void SetActiveHightLight(bool active)
     {
-        _highlightPositionSprite.gameObject.SetActive(active);
-        _button.gameObject.SetActive(active);
+        _highlightPositionSprite.enabled = active;
+    }
+
+    public void SetButtonActive(bool active)
+    {
+         _button.enabled = active;
     }
 
     private void UpdateHealth(int value)
@@ -49,5 +54,10 @@ public class CharacterBattlePanel : MonoBehaviour
                 _attackValueText.color = Color.red;
             _attackValueAnim.Show();
         }
+    }
+
+    public Vector3 GetUpPosition()
+    {
+        return _attackValueAnim.transform.position;
     }
 }

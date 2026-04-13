@@ -6,9 +6,11 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Collections;
 using GoldenBoy.FileLogger;
+using System;
 
 public class InputManager : MonoBehaviour
 {
+    public Action<GameState> ChangeStateEvent;
     [SerializeField] private float _zoomSpeed = 2f;
     [SerializeField] private float _pinchZoomSpeed = 0.1f;
     [SerializeField] private Camera _camera;
@@ -265,8 +267,11 @@ public class InputManager : MonoBehaviour
     private IEnumerator ChangeState(GameState state)
     {
         yield return new WaitForSeconds(0.1f);
+        if (state == _gameState)
+            yield break;
         _lastState = _gameState;
         _gameState = state;
+        ChangeStateEvent?.Invoke(state);
         FileLogger.Log($"Set state {_gameState}");
     }
 

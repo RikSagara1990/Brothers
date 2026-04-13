@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using Zenject;
 
 public class CameraManager : MonoBehaviour
@@ -143,6 +144,16 @@ public class CameraManager : MonoBehaviour
         _camera.transform.position = targetCameraPosition;
         MovedCamera?.Invoke();
         _inputManager.SetLastState();
+    }
+
+    private void UpdateCameraActive(Scene scene, LoadSceneMode mode)
+    {
+        Camera newCamera = Camera.main;
+        if (newCamera != null)
+        {
+            _camera.enabled = false;
+            newCamera.enabled = true;
+        }
     }
 
 #if UNITY_EDITOR

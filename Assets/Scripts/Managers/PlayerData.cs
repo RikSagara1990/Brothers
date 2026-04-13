@@ -1,8 +1,6 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
 using GoldenBoy.FileLogger;
 using UnityEngine;
@@ -40,8 +38,6 @@ public class PlayerData : MonoBehaviour, SerializeObject
         _worldObjectRegistrationManager = worldObjectRegistrationManager;
         _serviceRegistry = serviceRegistry;
         _dataManager = dataManager;
-
-        GetDefaultCharacter();
     }
 
     public async UniTask Initialize()
