@@ -169,7 +169,7 @@ public class PlayerData : MonoBehaviour, SerializeObject
             return;
         }
 
-        PlayerCharacterController characterController = _mainCharacterPool.CreateCharacterController(characterModel);
+        PlayerCharacterController characterController = _mainCharacterPool.CreatePlayerCharacterController(characterModel);
         _uidCharacterPairs.Add(characterController.CharacterModel.UID, characterController);
         // CharacterAnimController characterAnimController = characterController.EnableView();
         // characterAnimController.TeleportToPosition(_settlementController.GetRandomPositionInBounds());

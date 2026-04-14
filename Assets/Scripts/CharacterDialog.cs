@@ -86,7 +86,7 @@ public class CharacterDialog : MonoBehaviour, IInteractPanelObject, IAnimControl
 
         if (_characterModel.GetTypeBySquadTurn() == TypeBySquadTurn.Worker && _characterModel is CharacterModel workerModel)
         {
-            PlayerCharacterController character = _mainAnimControllerPool.CreateCharacterController(workerModel, _characterAnimController);
+            PlayerCharacterController character = _mainAnimControllerPool.CreatePlayerCharacterController(workerModel, _characterAnimController);
             CharacterAnimController characterAnimController = character.EnableView();
             if (characterAnimController != _characterAnimController)
                 characterAnimController.TeleportToPosition(transform.position);

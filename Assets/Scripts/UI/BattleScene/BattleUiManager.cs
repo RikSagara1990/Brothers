@@ -7,10 +7,14 @@ using Zenject;
 
 public class BattleUiManager : MonoBehaviour
 {
-    [SerializeField] Button _ActionButton;
-    [SerializeField] YoyoAnimation _currentCharacterHint;
-    [SerializeField] List<CharacterBattlePanel> _characterBattlePanels;
-    [SerializeField] Camera _battleCamera;
+    public LinePanel LinePanel;
+
+    [SerializeField] private GameObject _playerButtons;
+    [SerializeField] private GameObject _currentChatacterHint;
+    [SerializeField] private Button _ActionButton;
+    [SerializeField] private YoyoAnimation _targetCharacterHint;
+    [SerializeField] private List<CharacterBattlePanel> _characterBattlePanels;
+
 
     private CharacterBaseController _selectedCharacter;
     private Dictionary<CharacterBaseController, CharacterBattlePanel> _characterBattlePanelByCharacter = new Dictionary<CharacterBaseController, CharacterBattlePanel>();
@@ -22,7 +26,11 @@ public class BattleUiManager : MonoBehaviour
     {
         _loadSceneManager = loadSceneManager;
         _battleManager = battleManager;
+        foreach (CharacterBattlePanel characterBattlePanel in _characterBattlePanels)
+            characterBattlePanel.gameObject.SetActive(false);
+
         _ActionButton.SetOnClick(() => _battleManager.SetTargetCharacter(_selectedCharacter));
+        DisableTargetCharacterButton();
     }
 
     public void InitializeCharacterBattlePanels(CharacterBaseController characterBaseController)
@@ -54,17 +62,36 @@ public class BattleUiManager : MonoBehaviour
         _loadSceneManager.LoadWorldScene().Forget();
     }
 
-    public void SelectCharacter(CharacterBaseController characterBaseController)
+    public void SelectTargetCharacter(CharacterBaseController characterBaseController)
     {
         _selectedCharacter = characterBaseController;
-        _ActionButton.gameObject.SetActive(true);
-        _currentCharacterHint.transform.position = _characterBattlePanelByCharacter[characterBaseController].GetUpPosition();
-        _currentCharacterHint.gameObject.SetActive(true);
+        EnableCharacterButton();
+        _targetCharacterHint.transform.position = _characterBattlePanelByCharacter[characterBaseController].GetUpPosition();
+        _targetCharacterHint.gameObject.SetActive(true);
     }
 
-    public void UnselectedCharacter()
+    private void EnableCharacterButton()
     {
-        _ActionButton.gameObject.SetActive(false);
-        _currentCharacterHint.gameObject.SetActive(false);
+        _playerButtons.SetActive(true);
     }
+
+    public void DisableTargetCharacterButton()
+    {
+        _selectedCharacter = null;
+        _playerButtons.SetActive(false);
+        _targetCharacterHint.gameObject.SetActive(false);
+    }
+
+    public void SetCurrentCharacterHint(CharacterBaseController characterBaseController)
+    {
+        _currentChatacterHint.transform.position = _characterBattlePanelByCharacter[characterBaseController].transform.position;
+        _currentChatacterHint.gameObject.SetActive(true);
+    }
+
+    public void DisableCurrentCharacterHint()
+    {
+        _currentChatacterHint.gameObject.SetActive(false);
+    }
+
+
 }

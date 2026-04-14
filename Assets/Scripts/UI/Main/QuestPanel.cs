@@ -11,17 +11,13 @@ public class QuestPanel : MonoBehaviour
     [SerializeField] private Color _questTextNormalColor;
     [SerializeField] private Button _openQuestsButton;
 
-    private WorldObjectRegistrationManager _wordObjectRegistrationManager;
     private QuestManager _questManager;
-    private CameraManager _cameraManager;
     private UIManager _uiManager;
 
     [Inject]
-    public void Construct(WorldObjectRegistrationManager wordObjectRegistrationManager, QuestManager questManager, CameraManager cameraManager, UIManager uiManager)
+    public void Construct(QuestManager questManager, UIManager uiManager)
     {
         _questManager = questManager;
-        _wordObjectRegistrationManager = wordObjectRegistrationManager;
-        _cameraManager = cameraManager;
         _uiManager = uiManager;
     }
 

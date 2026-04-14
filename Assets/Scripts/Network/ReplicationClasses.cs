@@ -158,7 +158,7 @@ public class AttackTask : ITask
         SetSquadsRotation();
         _attackingSquad.StartBattle();
         _defendingSquad.StartBattle();
-        FileLogger.Log($"StartBattle : {_tampStamp.StartTime}");
+        FileLogger.Log($"StartBattle : {_tampStamp.StartTime}", _attackingSquad.gameObject);
         ShowBattleStep();
     }
 
@@ -209,7 +209,7 @@ public class AttackTask : ITask
                 _currentDoneStep = _battleData.battleSteps.Count - 1;
                 _attackingSquad.FinishBattle();
                 _defendingSquad.FinishBattle();
-                FileLogger.Log($"Finish battle : {_tampStamp.StartTime}");
+                FileLogger.Log($"Finish battle : {_tampStamp.StartTime}", _attackingSquad.gameObject);
                 return;
             }
         }

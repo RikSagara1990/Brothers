@@ -38,7 +38,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
     protected ITask _task;
     protected UIManager _uiManager;
     protected MainAnimControllerPool _mainAnimControllerPool;
-    private ManagerTerrainGrid _managerTerrainGrid;
+    protected ManagerTerrainGrid _managerTerrainGrid;
 
     [Inject]
     public void Construct(UIManager uiManager, MainAnimControllerPool mainAnimControllerPool, ManagerTerrainGrid managerTerrainGrid)

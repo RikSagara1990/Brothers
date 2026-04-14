@@ -35,7 +35,7 @@ public class TaskManager : MonoBehaviour
     public ManualAttackTask CreateManualAttackTask(PlayerSquadController playerSquadController, SquadController enemySquad, bool attack, List<Vector3> path)
     {
         ManualAttackTask task = new ManualAttackTask(path, playerSquadController, enemySquad, _uiManager, attack);
-        FileLogger.Log($"Create task : {task.GetLogInfo()}");
+        FileLogger.Log($"Create task : {task.GetLogInfo()}", gameObject);
         AddTask(task);
         return task;
     }
@@ -49,7 +49,7 @@ public class TaskManager : MonoBehaviour
         taskList.Add(attackTask);
         if (!_serviceRegistry.Has<SettlementController>())
         {
-            FileLogger.LogError("There is not loggic for scene without SettlementController");
+            FileLogger.LogError("There is not loggic for scene without SettlementController", gameObject);
             return null;
         }
         SettlementController settlementController = _serviceRegistry.Get<SettlementController>();
@@ -58,7 +58,7 @@ public class TaskManager : MonoBehaviour
         taskList.Add(squadReturnTask);
 
         TaskQueue taskQueue = new TaskQueue(taskList);
-        FileLogger.Log($"Create task : {taskQueue.GetLogInfo()}");
+        FileLogger.Log($"Create task : {taskQueue.GetLogInfo()}", gameObject);
         AddTask(taskQueue);
         return taskQueue;
     }
@@ -67,12 +67,12 @@ public class TaskManager : MonoBehaviour
     {
         if (!_serviceRegistry.Has<SettlementController>())
         {
-            FileLogger.LogError("There is not loggic for scene without SettlementController");
+            FileLogger.LogError("There is not loggic for scene without SettlementController", gameObject);
             return null;
         }
         SettlementController settlementController = _serviceRegistry.Get<SettlementController>();
         SquadReturnTask task = new SquadReturnTask(path, squadController, _uiManager, settlementController.characterBridgehead);
-        FileLogger.Log($"Create task : {task.GetLogInfo()}");
+        FileLogger.Log($"Create task : {task.GetLogInfo()}", gameObject);
         AddTask(task);
         return task;
     }
@@ -80,7 +80,7 @@ public class TaskManager : MonoBehaviour
     public SquadWalkTask CreateSquadWalkTask(List<Vector3> path, SquadController squadController)
     {
         SquadWalkTask task = new SquadWalkTask(path, squadController, _uiManager);
-        FileLogger.Log($"Create task : {task.GetLogInfo()}");
+        FileLogger.Log($"Create task : {task.GetLogInfo()}", gameObject);
         AddTask(task);
         return task;
     }
@@ -90,7 +90,7 @@ public class TaskManager : MonoBehaviour
         PlayerCharacterController workerController = _playerData.GetFreeCharacter();
         if (workerController == null)
         {
-            FileLogger.Log($"You haven't free workers");
+            FileLogger.Log($"You haven't free workers", gameObject);
             _uiManager.CharactersPanel.Show(_playerData.GetCharacters);
             return null;
         }
@@ -99,7 +99,7 @@ public class TaskManager : MonoBehaviour
         List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(startPos, toPos, true);
         if (path == null)
         {
-            FileLogger.Log($"You can't go to {gameObject.name}");
+            FileLogger.Log($"You can't go to {gameObject.name}", gameObject);
             return null;
         }
 
@@ -107,7 +107,7 @@ public class TaskManager : MonoBehaviour
 
         if (!_serviceRegistry.Has<SettlementController>())
         {
-            FileLogger.LogError("There is not loggic for scene without SettlementController");
+            FileLogger.LogError("There is not loggic for scene without SettlementController", gameObject);
             return null;
         }
         SettlementController settlementController = _serviceRegistry.Get<SettlementController>();
@@ -122,7 +122,7 @@ public class TaskManager : MonoBehaviour
             task = new ResourceTask(path, workerController, resource, _uiManager, fromPath);
         }
 
-        FileLogger.Log($"Create task : {task.GetLogInfo()}");
+        FileLogger.Log($"Create task : {task.GetLogInfo()}", gameObject);
         AddTask(task);
         return task;
     }
@@ -131,7 +131,7 @@ public class TaskManager : MonoBehaviour
     {
         if (!_serviceRegistry.Has<SettlementController>())
         {
-            FileLogger.LogError("There is not loggic for scene without SettlementController");
+            FileLogger.LogError("There is not loggic for scene without SettlementController", gameObject);
             return null;
         }
         SettlementController settlementController = _serviceRegistry.Get<SettlementController>();
@@ -142,7 +142,7 @@ public class TaskManager : MonoBehaviour
 
         if (workerController == null)
         {
-            FileLogger.Log($"You haven't free workers");
+            FileLogger.Log($"You haven't free workers", gameObject);
             _uiManager.CharactersPanel.Show(_playerData.GetCharacters);
             return null;
         }
@@ -151,7 +151,7 @@ public class TaskManager : MonoBehaviour
         List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(startPos, toPos, true);
         if (path == null)
         {
-            FileLogger.LogError($"You can't go to {gameObject.name}");
+            FileLogger.LogError($"You can't go to {gameObject.name}" , gameObject);
             return null;
         }
         BuildTask task = new BuildTask(path, workerController, buildingController, level, _uiManager);
@@ -165,7 +165,7 @@ public class TaskManager : MonoBehaviour
     public TrainTask CreateTrainTask(MilitaryYardComponent militaryYard, WarriorModel warriorModel, int count)
     {
         TrainTask task = new TrainTask(_playerData, militaryYard, warriorModel, count, _uiManager);
-        FileLogger.Log($"Create task : {task.GetLogInfo()}");
+        FileLogger.Log($"Create task : {task.GetLogInfo()}" , gameObject);
         AddTask(task);
         return task;
     }
@@ -189,7 +189,7 @@ public class TaskManager : MonoBehaviour
         {
             if (task.IsFinished())
             {
-                FileLogger.Log($"Finish task : {task.GetLogInfo()}");
+                FileLogger.Log($"Finish task : {task.GetLogInfo()}", gameObject);
                 _sceneTasks[_loadSceneManager.CurrentSceneName].Remove(task);
                 if (_sceneTasks[_loadSceneManager.CurrentSceneName].Count == 0)
                     _sceneTasks.Remove(_loadSceneManager.CurrentSceneName);

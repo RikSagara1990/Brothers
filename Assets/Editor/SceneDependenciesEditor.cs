@@ -3,7 +3,7 @@ using UnityEditor;
 using UnityEngine;
 using System.Collections.Generic;
 
-[CustomEditor(typeof(SceneDependencies))]
+[CustomEditor(typeof(SceneDependencies), true)]
 public class SceneDependenciesEditor : Editor
 {
     public override void OnInspectorGUI()

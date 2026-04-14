@@ -105,7 +105,7 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
 
     public void SetSquad(int slot, SquadController squadController)
     {
-        if (_squadController== squadController && squadController.SlotsCharacters.ContainsKey(slot) && squadController.SlotsCharacters[slot] == this)
+        if (_squadController == squadController && squadController.SlotsCharacters.ContainsKey(slot) && squadController.SlotsCharacters[slot] == this)
             return;
 
         if (_squadController != null && (_squadController != squadController || _squadSlot != slot))
@@ -145,8 +145,13 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
         if (SquadController != null)
             SquadController.UpdateStats();
 
-        if (_hp <= 0)
-            Dead();
+        if (value < 0)
+        {
+            if (_hp <= 0)
+                Dead();
+            else
+                CharacterAnimController.SetAction(ActionType.Hit);
+        }
 
         ChangeHealthEvent?.Invoke(value);
     }

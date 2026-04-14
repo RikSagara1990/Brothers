@@ -120,7 +120,7 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
         gameObject.SetActive(false);
         _uiManager.ObjectPanelPool.RemovePanelObject(this);
         _wordObjectRegistrationManager.SetEventInRegisterWordObject(this, QuestAction.Extracted);
-        FileLogger.Log($"Extract Resource {type} Count : {count} in ObjectOnNode {gameObject.name}");
+        FileLogger.Log($"Extract Resource {type} Count : {count} in ObjectOnNode {gameObject.name}", gameObject);
     }
 
     public bool IsExtracted()
@@ -131,7 +131,7 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
     #region IInteractableObject
     public void Interact()
     {
-        FileLogger.Log($"Interact ObjectOnNode {gameObject.name}");
+        FileLogger.Log($"Interact ObjectOnNode {gameObject.name}", gameObject);
         if (_resourceTask != null)
             return;
 

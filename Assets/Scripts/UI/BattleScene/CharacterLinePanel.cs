@@ -12,7 +12,6 @@ public class CharacterLinePanel : MonoBehaviour
     public Slider Slider;
     public Button Button;
     public LocalizeText Label;
-    public RectTransform RectTransform;
     public CharacterBaseController CharacterController;
     public bool IsActive => Button.interactable;
 

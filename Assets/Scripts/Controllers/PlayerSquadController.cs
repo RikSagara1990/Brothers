@@ -11,7 +11,6 @@ public class PlayerSquadController : SquadController, IInteractPanelObject
     public event Action<Sprite> ChangeStateEvent;
     public override bool IsPlayerSquad => true;
     private SquadPanel _squadPanel;
-    private ManagerTerrainGrid _managerTerrainGrid;
     private TaskManager _taskManager;
     private bool _isOnBridgehead = true;
     private ServiceRegistry _serviceRegistry;
@@ -19,12 +18,10 @@ public class PlayerSquadController : SquadController, IInteractPanelObject
 
     [Inject]
     public void Construct(
-        ManagerTerrainGrid managerTerrainGrid,
         TaskManager taskManager,
         ServiceRegistry serviceRegistry,
         LoadSceneManager loadSceneManager)
     {
-        _managerTerrainGrid = managerTerrainGrid;
         _taskManager = taskManager;
         _serviceRegistry = serviceRegistry;
         _loadSceneManager = loadSceneManager;

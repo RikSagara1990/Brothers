@@ -7,18 +7,18 @@ using Zenject;
 
 public class LoadSceneManager : MonoBehaviour, IInitializable
 {
-    private string _worldSceneName = "LocalMapOnly";
-    private string _combatSceneName = "BattleScene";
-    private string _persistentSceneName = "PersistentScene";
-    private Scene _currentScene;
-    private bool _isLoading = false;
-    private SceneDependencies _sceneDependencies;
-    private BattleSceneDependencies _battleSceneDependencies;
-
+    public bool IsLoading = false;
     public event Action<float> OnLoadingProgress;
     public event Action<string> OnLoadingComplete;
     public event Action StartedUnloadScene;
     public string CurrentSceneName => _currentScene.name;
+
+    private string _worldSceneName = "LocalMapOnly";
+    private string _combatSceneName = "BattleScene";
+    private string _persistentSceneName = "PersistentScene";
+    private Scene _currentScene;
+    private SceneDependencies _sceneDependencies;
+    private BattleSceneDependencies _battleSceneDependencies;
 
     [Inject] private ZenjectSceneLoader _sceneLoader;
     [Inject] private UIManager _uiManager;
@@ -44,7 +44,7 @@ public class LoadSceneManager : MonoBehaviour, IInitializable
 
     public async UniTask LoadWorldScene()
     {
-        if (_isLoading) return;
+        if (IsLoading) return;
 
         await UniTask.WaitUntil(() => _uiManager != null);
 
@@ -58,10 +58,10 @@ public class LoadSceneManager : MonoBehaviour, IInitializable
         if (_currentScene.name == _combatSceneName)
             return;
 
-        FileLogger.Log($"Start loading scene: {_combatSceneName}");
+        FileLogger.Log($"Start loading scene: {_combatSceneName}", gameObject);
         _sceneDependencies = null;
         _battleSceneDependencies = null;
-        _isLoading = true;
+        IsLoading = true;
 
         _uiManager.LoadingPanel.Show();
         DontDestroyOnLoad(manualAttackTask.enemySquad);
@@ -88,8 +88,8 @@ public class LoadSceneManager : MonoBehaviour, IInitializable
 
         _currentScene = SceneManager.GetSceneByName(_combatSceneName);
         OnLoadingComplete?.Invoke(_combatSceneName);
-        _isLoading = false;
-        FileLogger.Log($"Finish loading scene: {_combatSceneName}");
+        IsLoading = false;
+        FileLogger.Log($"Finish loading scene: {_combatSceneName}", gameObject);
     }
 
     // public async UniTask EndCombatAsync(CombatResult result)
@@ -110,10 +110,10 @@ public class LoadSceneManager : MonoBehaviour, IInitializable
         if (_currentScene.name == sceneName)
             return;
 
-        FileLogger.Log($"Start loading scene: {sceneName}");
+        FileLogger.Log($"Start loading scene: {sceneName}", gameObject);
         _sceneDependencies = null;
         _battleSceneDependencies = null;
-        _isLoading = true;
+        IsLoading = true;
 
         if (ShowLoading)
             _uiManager.LoadingPanel.Show();
@@ -141,8 +141,8 @@ public class LoadSceneManager : MonoBehaviour, IInitializable
 
         _currentScene = SceneManager.GetSceneByName(sceneName);
         OnLoadingComplete?.Invoke(sceneName);
-        _isLoading = false;
-        FileLogger.Log($"Finish loading scene: {sceneName}");
+        IsLoading = false;
+        FileLogger.Log($"Finish loading scene: {sceneName}", gameObject);
     }
 
     public void SetSceneDependencies(SceneDependencies sceneDependencies)
@@ -161,7 +161,7 @@ public class LoadSceneManager : MonoBehaviour, IInitializable
             return;
 
         string sceneName = scene.name;
-        FileLogger.Log($"Start unloading scene: {sceneName}");
+        FileLogger.Log($"Start unloading scene: {sceneName}", gameObject);
         _currentScene = _uiManager.gameObject.scene;
         StartedUnloadScene?.Invoke();
         if (scene.isLoaded)
@@ -169,6 +169,6 @@ public class LoadSceneManager : MonoBehaviour, IInitializable
             var op = SceneManager.UnloadSceneAsync(scene);
             await op;
         }
-        FileLogger.Log($"Finish unloading scene: {sceneName}");
+        FileLogger.Log($"Finish unloading scene: {sceneName}", gameObject);
     }
 }

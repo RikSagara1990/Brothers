@@ -2191,7 +2191,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7067273872634029912}
-  - component: {fileID: 2086976333271205778}
   m_Layer: 5
   m_Name: PanelPosition
   m_TagString: Untagged
@@ -2214,14 +2213,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1027399753433785692}
   m_LocalEulerAnglesHint: {x: 51.837, y: 150, z: 0}
---- !u!222 &2086976333271205778
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6056638337228245829}
-  m_CullTransparentMesh: 1
 --- !u!1 &6115271730491302305
 GameObject:
   m_ObjectHideFlags: 0
@@ -2741,7 +2732,6 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children:
-  - {fileID: 7067273872634029912}
   - {fileID: 5713243423795556128}
   - {fileID: 6099327350060315322}
   - {fileID: 2501984577343310949}
@@ -2753,6 +2743,7 @@ Transform:
   - {fileID: 2182609425423136400}
   - {fileID: 9161537375134937493}
   - {fileID: 7227851321863254235}
+  - {fileID: 7067273872634029912}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 40, z: 0}
 --- !u!95 &8052875046944350740
@@ -2790,8 +2781,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _currentAnimator: {fileID: 8052875046944350740}
-  _panelPosition: {fileID: 0}
-  _highlight: {fileID: 6056638337228245829}
+  _panelPosition: {fileID: 7067273872634029912}
 --- !u!1 &7479807536820978553
 GameObject:
   m_ObjectHideFlags: 0

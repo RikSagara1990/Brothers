@@ -26,6 +26,7 @@ public class InputManager : MonoBehaviour
     private CameraManager _cameraManager;
     private UIManager _uiManager;
     private ServiceRegistry _serviceRegistry;
+    private LoadSceneManager _loadSceneManager;
     private float _lastTouchDistance;
     private bool _isZooming;
 
@@ -34,12 +35,14 @@ public class InputManager : MonoBehaviour
         ManagerTerrainGrid managerTerrainGrid,
         CameraManager cameraManager,
         UIManager uiManager,
-        ServiceRegistry serviceRegistry)
+        ServiceRegistry serviceRegistry,
+        LoadSceneManager loadSceneManager)
     {
         _managerTerrainGrid = managerTerrainGrid;
         _cameraManager = cameraManager;
         _uiManager = uiManager;
         _serviceRegistry = serviceRegistry;
+        _loadSceneManager = loadSceneManager;
     }
 
     void Awake()
@@ -51,7 +54,7 @@ public class InputManager : MonoBehaviour
 
     private void Update()
     {
-        if (_gameState == GameState.Game)
+        if (_gameState == GameState.Game && !_loadSceneManager.IsLoading)
         {
             HandleInput();
         }
@@ -272,7 +275,7 @@ public class InputManager : MonoBehaviour
         _lastState = _gameState;
         _gameState = state;
         ChangeStateEvent?.Invoke(state);
-        FileLogger.Log($"Set state {_gameState}");
+        FileLogger.Log($"Set state {_gameState}", gameObject);
     }
 
     public void SetLastState()

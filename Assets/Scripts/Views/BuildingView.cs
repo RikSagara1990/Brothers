@@ -38,7 +38,7 @@ public class BuildingView : MonoBehaviour, IOccupiedNodeObject, IInteractableObj
 
     public void SetView(int Level, bool PlayAnimation)
     {
-        FileLogger.Log($"BuildingView {gameObject.name} set level {Level} with PlayAnimation {PlayAnimation}");
+        FileLogger.Log($"BuildingView {gameObject.name} set level {Level} with PlayAnimation {PlayAnimation}", gameObject);
         StopDust();
         _currentPrefab = null;
         for (int i = _viewsForLevel.Count - 1; i > -1; i--)

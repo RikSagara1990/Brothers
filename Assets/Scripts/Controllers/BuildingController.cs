@@ -84,7 +84,7 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
             _wordObjectRegistrationManager.SetEventInRegisterWordObject(this, QuestAction.Upgraded);
             GetData();
             _data.Level = Level;
-            FileLogger.Log($"Set active occupiedNodes for Building {_buildingModel.UID} Level : {_currentLevel}");
+            FileLogger.Log($"Set active occupiedNodes for Building {_buildingModel.UID} Level : {_currentLevel}", gameObject);
         }
     }
 

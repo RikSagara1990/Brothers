@@ -23,13 +23,14 @@ public class CharacterBattlePanel : MonoBehaviour
 
     public void Initialize(CharacterBaseController characterBaseController)
     {
+        this.gameObject.SetActive(true);
         _characterBaseController = characterBaseController;
         transform.position = _characterBaseController.CharacterAnimController.transform.GetChild(0).position;
         SetActiveHightLight(false);
         SetButtonActive(false);
         UpdateHealth(0);
         _characterBaseController.ChangeHealthEvent += UpdateHealth;
-        _button.SetOnClick(() => _battleUiManager.SelectCharacter(characterBaseController));
+        _button.SetOnClick(() => _battleUiManager.SelectTargetCharacter(characterBaseController));
     }
 
     public void SetActiveHightLight(bool active)

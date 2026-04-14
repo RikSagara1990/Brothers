@@ -8,7 +8,7 @@ public class SceneDependencies : MonoBehaviour
 {
     public event Action<float> OnLoadingProgress;
     [SerializeField] private List<GameObject> _initializeObjects = new List<GameObject>();
-    private LoadSceneManager _loadSceneManager;
+    protected LoadSceneManager _loadSceneManager;
 
     [Inject]
     public void Construct(LoadSceneManager loadSceneManager)

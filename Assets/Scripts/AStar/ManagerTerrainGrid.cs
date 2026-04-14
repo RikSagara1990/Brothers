@@ -114,7 +114,7 @@ public class ManagerTerrainGrid : MonoBehaviour
 
     private void SetNotInizialized()
     {
-        FileLogger.Log($"ManagerTerrainGrid set not inizialized");
+        FileLogger.Log($"ManagerTerrainGrid set not inizialized", this.gameObject);
         _isInizialized = false;
     }
 
@@ -408,7 +408,7 @@ public class ManagerTerrainGrid : MonoBehaviour
         }
 
         _isInizialized = true;
-        FileLogger.Log($"Manager Terrain Grid is Initialized with tarrain {terrainGrid.name}");
+        FileLogger.Log($"Manager Terrain Grid is Initialized with tarrain {terrainGrid.name}", this.gameObject);
     }
 
     public TerrainGrid.TerrainNode GetTerrainNode(Vector2Int gridPosition)
@@ -427,7 +427,7 @@ public class ManagerTerrainGrid : MonoBehaviour
         RuntimeNodeData gridPos = GetNearestEmptyNode(position);
         if (gridPos == null)
         {
-            Debug.LogError("Not found nearestEmptyNode");
+            Debug.LogError("Not found nearestEmptyNode", this.gameObject);
             return position;
         }
 

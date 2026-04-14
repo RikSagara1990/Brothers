@@ -127,7 +127,7 @@ public class UIManager : MonoBehaviour
 
     public void SetOpenedPanel(Transform panel)
     {
-        FileLogger.Log($"Open panel {panel.name}");
+        FileLogger.Log($"Open panel {panel.name}", panel.gameObject);
         if (_openedPanels.Contains(panel))
             return;
 
@@ -142,7 +142,7 @@ public class UIManager : MonoBehaviour
 
     public void ClosePanel(Transform panel)
     {
-        FileLogger.Log($"Close panel {panel.name}");
+        FileLogger.Log($"Close panel {panel.name}", panel.gameObject);
         if (!_openedPanels.Contains(panel))
             return;
 
