@@ -15,12 +15,14 @@ public class ManagerPanelPool : MonoBehaviour
     private Dictionary<IPanelObject, WorldPanel> _currentActivePanel = new();
     private CameraManager _cameraManager;
     private LoadSceneManager _loadSceneManager;
+    private DiContainer _container;
 
     [Inject]
-    public void Construct(CameraManager cameraManager, LoadSceneManager loadSceneManager)
+    public void Construct(DiContainer container, CameraManager cameraManager, LoadSceneManager loadSceneManager)
     {
         _cameraManager = cameraManager;
         _loadSceneManager = loadSceneManager;
+        _container = container;
     }
 
     private void OnEnable()
@@ -167,6 +169,7 @@ public class ManagerPanelPool : MonoBehaviour
             return TakeFromPool(_objectPanelPool, _objectPanelPrefab);
         else if (worldPanelType == WorldPanelType.Squad)
             return TakeFromPool(_squadPanelPool, _squadWorldPanelPrefab);
+
         return null;
     }
 
@@ -179,7 +182,9 @@ public class ManagerPanelPool : MonoBehaviour
             return panel;
         }
 
-        T newObject = Instantiate(prefab, transform);
+        T newObject = _container.InstantiatePrefabForComponent<T>(prefab, transform);
+        if (typeof(T) == typeof(SquadWorldPanel))
+            newObject.transform.SetAsFirstSibling();
         return newObject;
     }
 

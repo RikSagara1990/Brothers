@@ -31,7 +31,7 @@ public class UpHideAnimation : MonoBehaviour
 
         Sequence sequence = DOTween.Sequence();
 
-        sequence.Join(transform.DOLocalMoveY(riseHeight, riseDuration).SetEase(riseEase).From(_initialPosition));
+        sequence.Join(transform.DOLocalMoveY(_initialPosition.y + riseHeight, riseDuration).SetEase(riseEase).From(_initialPosition.y));
 
         sequence.OnComplete(() => gameObject.SetActive(false));
     }

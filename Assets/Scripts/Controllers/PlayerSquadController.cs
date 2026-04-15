@@ -53,6 +53,9 @@ public class PlayerSquadController : SquadController, IInteractPanelObject
 
     public override List<SelectablePanelButtonData> GetSelectableButtonData()
     {
+        if (_task != null && _task.GetNameUid() == "ManualAttackTask")
+            return null;
+            
         List<SelectablePanelButtonData> buttonDatas = new();
         if (_task == null || _task.GetNameUid() != "SquadReturn")
         {
@@ -190,9 +193,17 @@ public class PlayerSquadController : SquadController, IInteractPanelObject
     public override void Interact()
     {
         if (_task != null && _task.GetNameUid() == "ManualAttackTask")
+        {
+            Debug.LogError("Interact start ManualAttackTask");
+            ManualAttackTask manualAttackTask = (ManualAttackTask)_task;
+            manualAttackTask.enemySquad.SetAction(ActionType.None);
+            manualAttackTask.playerSquad.SetAction(ActionType.None);
             _loadSceneManager.StartCombatAsync((ManualAttackTask)_task).Forget();
+        }
         else
+        {
             base.Interact();
+        }
     }
 
     public override bool IsNeedShowPanel()

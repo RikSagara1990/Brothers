@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
+using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
 
@@ -62,34 +63,53 @@ public class BattleManager : MonoBehaviour
         _manualAttackTask.battleData = new();
         _cameraManager.Camera.enabled = false;
         _battleCamera.gameObject.SetActive(true);
-        StartNextTurn().Forget();
         _inputManager.SetState(GameState.Battle);
+        if (_manualAttackTask._attack)
+            FileLogger.Log($"Start battle :  {_manualAttackTask.playerSquad.transform.name} attack to {_manualAttackTask.enemySquad.transform.name}");
+        else
+            FileLogger.Log($"Start battle :  {_manualAttackTask.playerSquad.transform.name} deffence from {_manualAttackTask.enemySquad.transform.name}");
+        StartNextTurn().Forget();
     }
 
     private void SetLine()
     {
         charactersLine.Clear();
 
-        List<int> allCharacterSlots = new List<int>() { 0, 1, 2, 3, 4, 5 };
-        while (allCharacterSlots.Count > 0)
+        List<CharacterBaseController> attackCharacters = new();
+        SquadController attackSquad = _manualAttackTask._attack ? _manualAttackTask.playerSquad : _manualAttackTask.enemySquad;
+        attackCharacters.AddRange(attackSquad.SlotsCharacters.Values);
+        for (int i = 0; i < attackCharacters.Count; i++)
         {
-            int randomSlot = UnityEngine.Random.Range(0, allCharacterSlots.Count - 1);
-            int characterSlot = allCharacterSlots[randomSlot];
-            allCharacterSlots.RemoveAt(randomSlot);
+            if (attackCharacters[i].GetHp < 1)
+                attackCharacters.RemoveAt(i);
+        }
 
-            if (_manualAttackTask._attack)
+        SquadController defenceSquad = _manualAttackTask._attack ? _manualAttackTask.enemySquad : _manualAttackTask.playerSquad;
+        List<CharacterBaseController> defenceCharacters = new();
+        defenceCharacters.AddRange(defenceSquad.SlotsCharacters.Values);
+        for (int i = 0; i < defenceCharacters.Count; i++)
+        {
+            if (defenceCharacters[i].GetHp < 1)
+                defenceCharacters.RemoveAt(i);
+        }
+
+        while (attackCharacters.Count > 0 && defenceCharacters.Count > 0)
+        {
+            int characterInd = UnityEngine.Random.Range(0, attackCharacters.Count - 1);
+            charactersLine.Add(attackCharacters[characterInd]);
+            attackCharacters.RemoveAt(characterInd);
+            characterInd = UnityEngine.Random.Range(0, defenceCharacters.Count - 1);
+            charactersLine.Add(defenceCharacters[characterInd]);
+            defenceCharacters.RemoveAt(characterInd);
+        }
+
+        if (attackCharacters.Count > 0 || defenceCharacters.Count > 0)
+        {
+            List<CharacterBaseController> lostCharacters = attackCharacters.Count > 0 ? attackCharacters : defenceCharacters;
+            while (lostCharacters.Count > 0)
             {
-                if (_manualAttackTask.playerSquad.SlotsCharacters.ContainsKey(characterSlot))
-                    charactersLine.Add(_manualAttackTask.playerSquad.SlotsCharacters[characterSlot]);
-                if (_manualAttackTask.enemySquad.SlotsCharacters.ContainsKey(characterSlot))
-                    charactersLine.Add(_manualAttackTask.enemySquad.SlotsCharacters[characterSlot]);
-            }
-            else
-            {
-                if (_manualAttackTask.enemySquad.SlotsCharacters.ContainsKey(characterSlot))
-                    charactersLine.Add(_manualAttackTask.enemySquad.SlotsCharacters[characterSlot]);
-                if (_manualAttackTask.playerSquad.SlotsCharacters.ContainsKey(characterSlot))
-                    charactersLine.Add(_manualAttackTask.playerSquad.SlotsCharacters[characterSlot]);
+                charactersLine.Insert(Random.Range(2, attackCharacters.Count + 1), lostCharacters[0]);
+                lostCharacters.RemoveAt(0);
             }
         }
 
@@ -98,8 +118,10 @@ public class BattleManager : MonoBehaviour
 
     private async UniTask StartNextTurn()
     {
+        if (_manualAttackTask.battleData.battleSteps.Count == 0)
+            await UniTask.WaitForSeconds(1);
+
         _battleUiManager.LinePanel.SetSelected(charactersLine[_currentTurnIndex], false);
-        _currentTurnIndex++;
 
         if (_currentTurnIndex > charactersLine.Count - 1)
             _currentTurnIndex = 0;
@@ -140,6 +162,9 @@ public class BattleManager : MonoBehaviour
             Value = valueDamage
         };
         _manualAttackTask.battleData.battleSteps.Add(battleStep);
+        FileLogger.Log($"Step {_manualAttackTask.battleData.battleSteps.Count}:");
+        FileLogger.Log($"{currentCharacter.SquadController.transform.name} attacked {_targetCharacter.SquadController.transform.name}");
+        FileLogger.Log($"{currentCharacter.CharacterModel.GetUidName} attacked {_targetCharacter.CharacterModel.GetUidName} with damage {valueDamage}");
 
         string animationName = currentCharacter.CharacterModel.GetAttackType().ToString();
         animationName += ActionType.Attack.ToString();
@@ -165,12 +190,17 @@ public class BattleManager : MonoBehaviour
         if (_targetCharacter.GetHp <= 0)
         {
             _battleUiManager.LinePanel.Remove(_targetCharacter);
+            charactersLine.Remove(_targetCharacter);
             if (_targetCharacter.SquadController.Health <= 0)
             {
                 _battleUiManager.ShowEndBattlePanel(_manualAttackTask);
                 return;
             }
         }
+
+        await UniTask.WaitForSeconds(1);
+        _currentTurnIndex++;
+
         StartNextTurn().Forget();
     }
 
@@ -183,13 +213,13 @@ public class BattleManager : MonoBehaviour
         {
             for (int i = 0; i < 3; i++)
             {
-                if (targetSquad.SlotsCharacters.ContainsKey(i))
+                if (CanTakeCharacterBySlot(targetSquad, i))
                 {
                     targetCharacters.Add(targetSquad.SlotsCharacters[i]);
                 }
                 else
                 {
-                    if (targetSquad.SlotsCharacters.ContainsKey(i + 3))
+                    if (CanTakeCharacterBySlot(targetSquad, i))
                         targetCharacters.Add(targetSquad.SlotsCharacters[i + 3]);
                 }
             }
@@ -198,7 +228,7 @@ public class BattleManager : MonoBehaviour
         {
             for (int i = 0; i < 6; i++)
             {
-                if (targetSquad.SlotsCharacters.ContainsKey(i))
+                if (CanTakeCharacterBySlot(targetSquad, i))
                     targetCharacters.Add(targetSquad.SlotsCharacters[i]);
             }
         }
@@ -206,7 +236,7 @@ public class BattleManager : MonoBehaviour
         {
             for (int i = 0; i < 6; i++)
             {
-                if (targetSquad.SlotsCharacters.ContainsKey(i))
+                if (CanTakeCharacterBySlot(targetSquad, i))
                 {
                     CharacterBaseController targetCharacter = targetSquad.SlotsCharacters[i];
                     if (targetCharacter.GetHp != targetCharacter.GetMaxHp)
@@ -217,14 +247,21 @@ public class BattleManager : MonoBehaviour
         return targetCharacters;
     }
 
+    private bool CanTakeCharacterBySlot(SquadController squadController, int slot)
+    {
+        return squadController.SlotsCharacters.ContainsKey(slot) && !squadController.SlotsCharacters[slot].IsDead;
+    }
+
     private int GetAttackValue(CharacterBaseController currentCharacter)
     {
-        if (currentCharacter.CharacterModel.GetClass != CharacterClass.Support)
+        if (currentCharacter.CharacterModel.GetClass == CharacterClass.Support)
         {
             int tookDamage = _targetCharacter.GetMaxHp - _targetCharacter.GetHp;
             return currentCharacter.GetAttack > tookDamage ? tookDamage : currentCharacter.GetAttack;
         }
 
+        if (_targetCharacter.GetDef > currentCharacter.GetAttack)
+            return 0;
         return (currentCharacter.GetAttack - _targetCharacter.GetDef) * -1;
     }
 

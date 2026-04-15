@@ -7,9 +7,10 @@ using Zenject;
 public class CharacterBattlePanel : MonoBehaviour
 {
     [SerializeField] Button _button;
+    [SerializeField] RectTransform _rectTransform;
     [SerializeField] UpHideAnimation _attackValueAnim;
     [SerializeField] TextMeshProUGUI _attackValueText;
-    [SerializeField] SpriteRenderer _highlightPositionSprite;
+    [SerializeField] Image _highlightPositionSprite;
     [SerializeField] Image _healthImage;
 
     private CharacterBaseController _characterBaseController;
@@ -59,6 +60,6 @@ public class CharacterBattlePanel : MonoBehaviour
 
     public Vector3 GetUpPosition()
     {
-        return _attackValueAnim.transform.position;
+        return new Vector3(transform.position.x, transform.position.y  + _rectTransform.sizeDelta.y, transform.position.z);
     }
 }

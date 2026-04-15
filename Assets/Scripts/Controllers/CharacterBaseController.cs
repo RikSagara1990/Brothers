@@ -21,6 +21,7 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
     public SquadController SquadController => _squadController;
     public int SquadSlot => _squadSlot;
     public virtual bool IsPlayerCharacter => false;
+    public bool IsDead => _hp < 1;
 
     protected SettlementController _settlementController;
     protected MainAnimControllerPool _mainAnimControllerPool;
@@ -142,6 +143,9 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
     public void ChangeHealth(int value)
     {
         _hp += value;
+        if (_hp > _maxHp)
+            _hp = _maxHp;
+            
         if (SquadController != null)
             SquadController.UpdateStats();
 

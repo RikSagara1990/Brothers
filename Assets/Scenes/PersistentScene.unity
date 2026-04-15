@@ -553,6 +553,12 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 1559914826}
+  - {fileID: 4157023}
+  - {fileID: 422513833}
+  - {fileID: 712909754}
+  - {fileID: 870751389}
+  - {fileID: 2089595068}
   - {fileID: 1696376415}
   - {fileID: 1160684513}
   - {fileID: 1843494729}
@@ -560,12 +566,6 @@ RectTransform:
   - {fileID: 1969925909}
   - {fileID: 1028826787}
   - {fileID: 1882631793}
-  - {fileID: 1559914826}
-  - {fileID: 4157023}
-  - {fileID: 422513833}
-  - {fileID: 712909754}
-  - {fileID: 870751389}
-  - {fileID: 2089595068}
   - {fileID: 1022341565}
   m_Father: {fileID: 1762222811}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -128537,6 +128537,7 @@ MonoBehaviour:
   _yOffset: 50
   _startAnimationWithOnEnable: 0
   _animationDuration: 0
+  _speed: 0.5
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

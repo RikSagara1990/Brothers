@@ -54,16 +54,19 @@ public class ObjectSelectedPanel : MonoBehaviour
     private void Initialize()
     {
         List<SelectablePanelButtonData> buttonDatas = _selectableObject.GetSelectableButtonData();
+        if (buttonDatas == null)
+            return;
+            
         for (int i = 0; i < _buttons.Count; i++)
         {
             if (i < buttonDatas.Count)
             {
                 SelectablePanelButtonData buttonData = buttonDatas[i];
                 _buttons[i].gameObject.SetActive(true);
-                _buttons[i].SetOnClick(() => 
+                _buttons[i].SetOnClick(() =>
                 {
                     buttonData.Action.Invoke();
-                    StartCoroutine(Extensions.InvokeWithPause(()=>Hide()));
+                    StartCoroutine(Extensions.InvokeWithPause(() => Hide()));
                 });
                 _buttonIcons[i].sprite = buttonData.Icon;
             }
