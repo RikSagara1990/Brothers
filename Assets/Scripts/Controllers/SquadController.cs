@@ -21,8 +21,26 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
     public Dictionary<int, CharacterBaseController> SlotsCharacters = new();
     public bool IsActive => _active;
     public bool IsEmpty => SlotsCharacters.Count == 0;
-    public int MaxHealth => _maxHealth;
-    public int Health => _currentHealth;
+    public int MaxHealth
+    {
+        get
+        {
+            int maxHealth = 0;
+            foreach (CharacterBaseController character in SlotsCharacters.Values)
+                maxHealth += character.GetMaxHp;
+            return maxHealth;
+        }
+    }
+    public int Health
+    {
+        get
+        {
+            int health = 0;
+            foreach (CharacterBaseController character in SlotsCharacters.Values)
+                health += character.GetHp;
+            return health;
+        }
+    }
     public virtual bool IsPlayerSquad => false;
     public bool IsInBattle => _isInBattle;
 
@@ -375,6 +393,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
             _maxHealth += character.GetMaxHp;
             _currentHealth += character.GetHp;
         }
+        ChangeHealthEvent?.Invoke();
     }
 
     private void SetCharacterViews()
@@ -509,7 +528,6 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
 
     public void ChangeHealth(int slot, int value)
     {
-        _currentHealth += value;
         SlotsCharacters[slot].ChangeHealth(value);
         Debug.LogError($"Squad {gameObject.name} _currentHealth {_currentHealth}");
         ChangeHealthEvent?.Invoke();

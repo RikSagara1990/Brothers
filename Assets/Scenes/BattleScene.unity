@@ -7840,7 +7840,9 @@ MonoBehaviour:
   LinePanel: {fileID: 1742830518}
   _playerButtons: {fileID: 2120612975}
   _currentChatacterHint: {fileID: 107918365}
-  _ActionButton: {fileID: 729790249}
+  _actionButton: {fileID: 729790249}
+  _skipButton: {fileID: 1017229614}
+  _leaveButton: {fileID: 1895078366}
   _targetCharacterHint: {fileID: 1599380203}
   _characterBattlePanels:
   - {fileID: 498481660}
@@ -16898,7 +16900,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.9056604, g: 0, b: 0.108312935, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1

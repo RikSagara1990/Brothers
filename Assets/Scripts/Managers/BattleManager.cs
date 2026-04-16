@@ -17,6 +17,7 @@ public class BattleManager : MonoBehaviour
     private CameraManager _cameraManager;
     private LoadSceneManager _loadSceneManager;
     private InputManager _inputManager;
+    private bool _skipTurn;
 
     [Inject]
     public void Construct(
@@ -116,12 +117,19 @@ public class BattleManager : MonoBehaviour
         _battleUiManager.LinePanel.SetLine(charactersLine);
     }
 
+    public void SkipTurn()
+    {
+        CharacterBaseController characterBaseController = charactersLine[_currentTurnIndex];
+        charactersLine.Remove(characterBaseController);
+        charactersLine.Add(characterBaseController);
+        _battleUiManager.LinePanel.UpdatePositions(charactersLine);
+        _skipTurn = true;
+    }
+
     private async UniTask StartNextTurn()
     {
         if (_manualAttackTask.battleData.battleSteps.Count == 0)
             await UniTask.WaitForSeconds(1);
-
-        _battleUiManager.LinePanel.SetSelected(charactersLine[_currentTurnIndex], false);
 
         if (_currentTurnIndex > charactersLine.Count - 1)
             _currentTurnIndex = 0;
@@ -129,8 +137,8 @@ public class BattleManager : MonoBehaviour
         CharacterBaseController currentCharacter = charactersLine[_currentTurnIndex];
         List<CharacterBaseController> targetCharacters = GetPossibleTargetSlotsByClass(currentCharacter);
         _battleUiManager.LinePanel.SetHighlight(targetCharacters);
-
         _battleUiManager.LinePanel.SetSelected(currentCharacter, true);
+
         _targetCharacter = null;
 
         if (currentCharacter.IsPlayerCharacter)
@@ -140,12 +148,20 @@ public class BattleManager : MonoBehaviour
             _battleUiManager.SetActiveButtonCharacters(targetCharacters, true);
             _battleUiManager.SelectTargetCharacter(targetCharacters[Random.Range(0, targetCharacters.Count)]);
 
-            await UniTask.WaitUntil(() => _targetCharacter != null);
+            await UniTask.WaitUntil(() => _targetCharacter != null || _skipTurn);
 
             _battleUiManager.DisableCurrentCharacterHint();
             _battleUiManager.SetActiveHightLightCharacters(targetCharacters, false);
             _battleUiManager.SetActiveButtonCharacters(targetCharacters, false);
             _battleUiManager.DisableTargetCharacterButton();
+
+            if (_skipTurn)
+            {
+                _skipTurn = false;
+                await UniTask.WaitForSeconds(1);
+                StartNextTurn().Forget();
+                return;
+            }
         }
         else
         {
@@ -190,10 +206,14 @@ public class BattleManager : MonoBehaviour
         if (_targetCharacter.GetHp <= 0)
         {
             _battleUiManager.LinePanel.Remove(_targetCharacter);
+            if (charactersLine.IndexOf(_targetCharacter) < _currentTurnIndex)
+                _currentTurnIndex--;
             charactersLine.Remove(_targetCharacter);
+
             if (_targetCharacter.SquadController.Health <= 0)
             {
-                _battleUiManager.ShowEndBattlePanel(_manualAttackTask);
+                Debug.LogError("Finish battle");
+                //_battleUiManager.ShowEndBattlePanel(_manualAttackTask);
                 return;
             }
         }
@@ -202,6 +222,11 @@ public class BattleManager : MonoBehaviour
         _currentTurnIndex++;
 
         StartNextTurn().Forget();
+    }
+
+    public void Leave()
+    {
+        
     }
 
     public List<CharacterBaseController> GetPossibleTargetSlotsByClass(CharacterBaseController currentCharacter)

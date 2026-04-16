@@ -11,7 +11,7 @@ public class BattleUiManager : MonoBehaviour
 
     [SerializeField] private GameObject _playerButtons;
     [SerializeField] private GameObject _currentChatacterHint;
-    [SerializeField] private Button _ActionButton;
+    [SerializeField] private Button _actionButton, _skipButton, _leaveButton;
     [SerializeField] private YoyoAnimation _targetCharacterHint;
     [SerializeField] private List<CharacterBattlePanel> _characterBattlePanels;
 
@@ -29,7 +29,9 @@ public class BattleUiManager : MonoBehaviour
         foreach (CharacterBattlePanel characterBattlePanel in _characterBattlePanels)
             characterBattlePanel.gameObject.SetActive(false);
 
-        _ActionButton.SetOnClick(() => _battleManager.SetTargetCharacter(_selectedCharacter));
+        _actionButton.SetOnClick(() => _battleManager.SetTargetCharacter(_selectedCharacter));
+        _skipButton.SetOnClick(() => _battleManager.SkipTurn());
+        _leaveButton.SetOnClick(() => _battleManager.Leave());
         DisableTargetCharacterButton();
     }
 

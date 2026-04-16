@@ -194,7 +194,6 @@ public class PlayerSquadController : SquadController, IInteractPanelObject
     {
         if (_task != null && _task.GetNameUid() == "ManualAttackTask")
         {
-            Debug.LogError("Interact start ManualAttackTask");
             ManualAttackTask manualAttackTask = (ManualAttackTask)_task;
             manualAttackTask.enemySquad.SetAction(ActionType.None);
             manualAttackTask.playerSquad.SetAction(ActionType.None);

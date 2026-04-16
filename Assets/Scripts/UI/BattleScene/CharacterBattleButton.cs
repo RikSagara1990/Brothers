@@ -54,7 +54,7 @@ public class CharacterBattlePanel : MonoBehaviour
                 _attackValueText.color = Color.green;
             else
                 _attackValueText.color = Color.red;
-            _attackValueAnim.Show();
+            _attackValueAnim.gameObject.SetActive(true);
         }
     }
 

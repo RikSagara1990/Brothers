@@ -20,13 +20,23 @@ public class LinePanel : MonoBehaviour
         }
     }
 
+    public void UpdatePositions(List<CharacterBaseController> characterLine)
+    {
+        for (int i = 0; i < CharacterPanels.Count; i++)
+        {
+            int index = characterLine.IndexOf(CharacterPanels[i].CharacterController);
+            if (index != CharacterPanels[i].transform.GetSiblingIndex())
+                CharacterPanels[i].transform.SetSiblingIndex(index);
+        }
+    }
+
     public void SetSelected(CharacterBaseController characterBaseController, bool active)
     {
         CharacterLinePanel characterLinePanel = CharacterPanels.Find(x => x.CharacterController == characterBaseController);
         if (characterLinePanel == null)
             return;
 
-        characterLinePanel.SetHighlight(active ? 1 : 0, Color.white);
+        characterLinePanel.SetHighlight(active ? 1 : 0.2f);
     }
 
     public void Remove(CharacterBaseController characterBaseController)
@@ -43,10 +53,12 @@ public class LinePanel : MonoBehaviour
     {
         foreach (CharacterLinePanel characterLinePanel in CharacterPanels)
         {
-            if (characterLine.Contains(characterLinePanel.CharacterController))
-                characterLinePanel.SetHighlight(0.5f, Color.red);
-            else
-                characterLinePanel.SetHighlight(0, Color.white);
+            if (characterLinePanel.gameObject.activeSelf == false || characterLinePanel.CharacterController == null)
+                continue;
+
+            Color color = characterLinePanel.CharacterController.IsPlayerCharacter ? Color.green : Color.red;
+            float intensive = characterLine.Contains(characterLinePanel.CharacterController) ? 0.5f : 0.2f;
+            characterLinePanel.SetHighlight(intensive, color);
         }
     }
 }

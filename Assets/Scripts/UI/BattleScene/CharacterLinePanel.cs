@@ -36,7 +36,7 @@ public class CharacterLinePanel : MonoBehaviour
 
         SetBookmark();
         SetHighlight(0, Color.white);
-        UpdateHpSlider();CharacterController.ChangeHealthEvent += (hp) => UpdateHpSlider();
+        UpdateHpSlider(); CharacterController.ChangeHealthEvent += (hp) => UpdateHpSlider();
 
         this.Button.SetOnClick(() =>
         {
@@ -51,9 +51,15 @@ public class CharacterLinePanel : MonoBehaviour
         SelectedImage.ChangeImageAlpha(intensive);
     }
 
+    public void SetHighlight(float intensive)
+    {
+        SelectedImage.ChangeImageAlpha(intensive);
+    }
+
     public void OnDestroy()
     {
         CharacterController.ChangeHealthEvent -= (hp) => UpdateHpSlider();
+        CharacterController = null;
     }
 
     public void UpdateHpSlider()

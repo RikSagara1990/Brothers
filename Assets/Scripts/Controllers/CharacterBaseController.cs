@@ -86,7 +86,8 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
 
     public void DisableView()
     {
-        CharacterAnimController.Disable();
+        if (CharacterAnimController)
+            CharacterAnimController.Disable();
     }
 
     public void SetSettlement(SettlementController settlementController)
@@ -145,7 +146,7 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
         _hp += value;
         if (_hp > _maxHp)
             _hp = _maxHp;
-            
+
         if (SquadController != null)
             SquadController.UpdateStats();
 
