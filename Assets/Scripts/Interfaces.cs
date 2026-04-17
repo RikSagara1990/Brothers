@@ -131,8 +131,13 @@ public interface IInitializeObject
     public UniTask Initialize();
 }
 
-public interface SerializeObject : IUidObject, IInitializeObject
+public interface ISerializeObject : IUidObject, IInitializeObject
 {
     public UniTask LoadData();
-    public string SaveData();
+    public void SaveData();
+}
+
+public interface IJsonData
+{
+    public string GetJson();
 }

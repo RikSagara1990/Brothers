@@ -12,7 +12,7 @@ public class DataManager
         _loadSceneManager = loadSceneManager;
     }
 
-    public void SaveData(SerializeObject serializeObject, string data)
+    public void SaveData(ISerializeObject serializeObject, string data)
     {
         if (!_sceneUIdData.ContainsKey(_loadSceneManager.CurrentSceneName))
             _sceneUIdData.Add(_loadSceneManager.CurrentSceneName, new Dictionary<string, string>());
@@ -20,7 +20,7 @@ public class DataManager
         _sceneUIdData[_loadSceneManager.CurrentSceneName][serializeObject.UID] = data;
     }
 
-    public string GetData(SerializeObject serializeObject)
+    public string GetData(ISerializeObject serializeObject)
     {
         if (_sceneUIdData.ContainsKey(_loadSceneManager.CurrentSceneName) && _sceneUIdData[_loadSceneManager.CurrentSceneName].ContainsKey(serializeObject.UID))
             return _sceneUIdData[_loadSceneManager.CurrentSceneName][serializeObject.UID];

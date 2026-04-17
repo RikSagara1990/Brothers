@@ -5,7 +5,7 @@ using Cysharp.Threading.Tasks;
 using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
-public class PlayerData : MonoBehaviour, SerializeObject
+public class PlayerData : MonoBehaviour, ISerializeObject
 {
     public event Action<ResourcesEnum, int> AddResourcesEvent, RemoveResourcesEvent;
     public event Action<SquadController> UpdateSquadEvent;
@@ -50,26 +50,21 @@ public class PlayerData : MonoBehaviour, SerializeObject
             GetDefaultCharacter();
             return;
         }
-
-
-
     }
 
-    public string SaveData()
+    public void SaveData()
     {
-        return "";
-        // string data = "";
+        string data = "";
 
-        // string resourceStr = "resources:{";
-        // data += JsonUtility.ToJson(_currentResources, true);
-        // foreach (KeyValuePair<ResourcesEnum, int> resource in _currentResources)
-        // {
-        //     resourceStr += $"{resource.Key}:{resource.Value},";
-        // }
-        // resourceStr += "}";
-        // data += resourceStr;
+        string resourceStr = SerializationUtility.DictionaryToJson(_currentResources);
+        data += resourceStr.WrapJson("resources");
+        string charactersStr = "";
+        foreach (PlayerCharacterController character in GetCharacters)
+        {
+            charactersStr += character
+        }
 
-        // _dataManager.SaveData(this, data);
+        _dataManager.SaveData(this, data);
     }
 
     public void GetDefaultCharacter()
