@@ -68,8 +68,6 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
         _maxHp = _gameSettings.GetHeroHpStat(_model, Level);
         _hp = _maxHp;
         ChangeHealthEvent?.Invoke(0);
-        if (SquadController)
-            SquadController.UpdateStats();
     }
 
     public virtual CharacterAnimController EnableView()
@@ -147,16 +145,19 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
         if (_hp > _maxHp)
             _hp = _maxHp;
 
-        if (SquadController != null)
-            SquadController.UpdateStats();
-
         if (value < 0)
         {
             if (_hp <= 0)
+            {
+                _hp = 0;
                 Dead();
+            }
             else
+            {
                 CharacterAnimController.SetAction(ActionType.Hit);
+            }
         }
+        FileLogger.Log($"{UID} changed hp : {_hp}", CharacterAnimController.gameObject);
 
         ChangeHealthEvent?.Invoke(value);
     }

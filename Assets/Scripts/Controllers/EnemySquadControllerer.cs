@@ -66,7 +66,7 @@ public class EnemySquadControllerer : SquadController, IInitializeObject
         return buttonDatas;
     }
 
-    public override void UpdateStats()
+    protected override void UpdateStats()
     {
         base.UpdateStats();
 
@@ -77,6 +77,9 @@ public class EnemySquadControllerer : SquadController, IInitializeObject
     public void SetDestroyed()
     {
         _playerData.enemyDestroyedDataPairs.Add(GetUID());
+        foreach (CharacterBaseController characterBaseController in SlotsCharacters.Values)
+            RemoveCharacter(characterBaseController);
+            
         HideView();
     }
 }

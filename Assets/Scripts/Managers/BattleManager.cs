@@ -69,6 +69,8 @@ public class BattleManager : MonoBehaviour
             FileLogger.Log($"Start battle :  {_manualAttackTask.playerSquad.transform.name} attack to {_manualAttackTask.enemySquad.transform.name}");
         else
             FileLogger.Log($"Start battle :  {_manualAttackTask.playerSquad.transform.name} deffence from {_manualAttackTask.enemySquad.transform.name}");
+        FileLogger.Log($"Player team hp {_manualAttackTask.playerSquad.Health}");
+        FileLogger.Log($"Enemy team hp {_manualAttackTask.enemySquad.Health}");
         StartNextTurn().Forget();
     }
 
@@ -212,7 +214,6 @@ public class BattleManager : MonoBehaviour
 
             if (_targetCharacter.SquadController.Health <= 0)
             {
-                Debug.LogError("Finish battle");
                 //_battleUiManager.ShowEndBattlePanel(_manualAttackTask);
                 return;
             }
@@ -226,7 +227,7 @@ public class BattleManager : MonoBehaviour
 
     public void Leave()
     {
-        
+
     }
 
     public List<CharacterBaseController> GetPossibleTargetSlotsByClass(CharacterBaseController currentCharacter)

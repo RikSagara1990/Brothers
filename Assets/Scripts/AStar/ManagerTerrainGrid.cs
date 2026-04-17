@@ -418,6 +418,9 @@ public class ManagerTerrainGrid : MonoBehaviour
 
     public Vector2Int Vector3ToGridPos(Vector3 position)
     {
+        if(_currentTerrainGrid == null)
+            return Vector2Int.zero;
+            
         Vector2 positionInNodeSize = new Vector2(position.x / _currentTerrainGrid.NodeSize.x, position.z / _currentTerrainGrid.NodeSize.y);
         return new Vector2Int(Mathf.RoundToInt(positionInNodeSize.x), Mathf.RoundToInt(positionInNodeSize.y));
     }

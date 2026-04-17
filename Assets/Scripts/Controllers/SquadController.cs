@@ -317,21 +317,6 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
 
     #endregion ISquadPanel
 
-    // public virtual void OnEnable()
-    // {
-    //     if (_slotsCharacters == null || _slotsCharacters.Count == 0)
-    //     {
-    //         gameObject.SetActive(false);
-    //         FileLogger.LogError($"Can't Initialize SquadController on {this} because missing Characters", gameObject);
-    //         return;
-    //     }
-
-    //     if (!_isInitialized)
-    //         Create(_slotsCharacters);
-
-    //     ShowView();
-    // }
-
     public virtual void Create(Dictionary<int, CharacterBaseController> slotsCharactersPair)
     {
         foreach (KeyValuePair<int, CharacterBaseController> slotCharacter in slotsCharactersPair)
@@ -355,7 +340,9 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
 
         int currentslotIndex = character.SquadSlot;
         SlotsCharacters.Remove(currentslotIndex);
+        character.ChangeHealthEvent -= (value) => UpdateStats();
         UpdateSquad();
+        UpdateStats();
 
         if (character.SquadController == this)
             character.RemoveSquad();
@@ -379,12 +366,14 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
 
             SlotsCharacters.Add(slot, character);
             character.SetSquad(slot, this);
+            character.ChangeHealthEvent += (value) => UpdateStats();
         }
 
         UpdateSquad();
+        UpdateStats();
     }
 
-    public virtual void UpdateStats()
+    protected virtual void UpdateStats()
     {
         _maxHealth = 0;
         _currentHealth = 0;
@@ -392,7 +381,10 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
         {
             _maxHealth += character.GetMaxHp;
             _currentHealth += character.GetHp;
+            FileLogger.Log($"{character.UID} Hp : {character.GetHp} , max Hp : {character.GetMaxHp}");
         }
+        FileLogger.Log($"{GetUID()} changed hp : {_currentHealth}", gameObject);
+
         ChangeHealthEvent?.Invoke();
     }
 

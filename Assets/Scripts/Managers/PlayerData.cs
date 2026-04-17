@@ -20,22 +20,17 @@ public class PlayerData : MonoBehaviour, SerializeObject
     private Dictionary<string, PlayerCharacterController> _uidCharacterPairs = new();
     private bool _isInizialized;
     private MainAnimControllerPool _mainCharacterPool;
-    private GameSettings _gameSettings;
-    private WorldObjectRegistrationManager _worldObjectRegistrationManager;
+
     private ServiceRegistry _serviceRegistry;
     private DataManager _dataManager;
 
     [Inject]
     public void Construct(
         MainAnimControllerPool mainAnimControllerPool,
-        GameSettings gameSettings,
-        WorldObjectRegistrationManager worldObjectRegistrationManager,
         ServiceRegistry serviceRegistry,
         DataManager dataManager)
     {
         _mainCharacterPool = mainAnimControllerPool;
-        _gameSettings = gameSettings;
-        _worldObjectRegistrationManager = worldObjectRegistrationManager;
         _serviceRegistry = serviceRegistry;
         _dataManager = dataManager;
     }
