@@ -3,11 +3,12 @@ using System.Collections.Generic;
 using UnityEngine;
 using Zenject;
 
-public class PlayerCharacterController : CharacterBaseController, ITaskRunner, IDisposable
+public class PlayerCharacterController : CharacterBaseController, ITaskRunner, IDisposable, IJsonSerialize
 {
     public override bool IsPlayerCharacter => true;
     private BuildingController _currentBuilding;
     private Dictionary<Profession, int> _professionLevels = new Dictionary<Profession, int>();
+    //todo need remove and take it from experience for replication's optimization
     private Dictionary<Profession, int> _professionExperience = new Dictionary<Profession, int>();
     private PlayerData _playerData;
     private LoadSceneManager _loadSceneManager;
@@ -192,4 +193,20 @@ public class PlayerCharacterController : CharacterBaseController, ITaskRunner, I
         characterAnimController.SetPath(pathPoints);
     }
     #endregion ITaskRunner
+
+    #region IJsonData
+    public string ToJson()
+    {
+        string json = "";
+        json += this.UID.WrapJson("UID");
+        //         private Dictionary<Profession, int> _professionLevels = new Dictionary<Profession, int>();
+        // private Dictionary<Profession, int> _professionExperience = new Dictionary<Profession, int>();
+        string professionStr = SerializationUtility.DictionaryToJson(_professionExperience);
+        json += professionStr.WrapJson("professions");
+        if (GetHp != GetMaxHp)
+            json += GetHp.ToString().WrapJson("hp");
+
+        return json;
+    }
+    #endregion IJsonData
 }

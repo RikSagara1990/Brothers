@@ -5,7 +5,7 @@ using UnityEngine;
 using Zenject;
 using static GoldenBoy.Extension.Extensions;
 
-public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanelObject, IUidObject, ISelectableObject, IInitializeObject
+public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanelObject, IUidObject, ISelectableObject, IInitializeObject, IJsonSerialize, ISerializeObject
 {
     [SerializeField] private BuildingModel _buildingModel;
     [SerializeField] private BuildingView _buildingView;
@@ -34,8 +34,8 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
     protected WorldObjectRegistrationManager _wordObjectRegistrationManager;
     private SettlementController _settlementController;
     private PlayerData _playerData;
-    private BuildingData _data;
     private ManagerTerrainGrid _managerTerrainGrid;
+    private DataManager _dataManager;
 
     [Inject]
     public void Construct(
@@ -45,7 +45,8 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         SettlementController settlementController,
         WorldObjectRegistrationManager wordObjectRegistrationManager,
         PlayerData playerData,
-        ManagerTerrainGrid managerTerrainGrid)
+        ManagerTerrainGrid managerTerrainGrid,
+        DataManager dataManager)
     {
         _cameraManager = cameraManager;
         _gameSettings = gameSettings;
@@ -54,6 +55,7 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         _wordObjectRegistrationManager = wordObjectRegistrationManager;
         _playerData = playerData;
         _managerTerrainGrid = managerTerrainGrid;
+        _dataManager = dataManager;
         _wordObjectRegistrationManager.RegisterWordObject(this, this);
         _buildingView.SetBuildingController(this);
         //Initialize().Forget();
@@ -402,4 +404,55 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         _uiManager.ClickEffectSetActive(false);
     }
     #endregion ISelectableObject
+
+    #region IJsonData
+    public string ToJson()
+    {
+        string json = "";
+        json += this.UID.WrapJson("UID");
+        json += _currentLevel.ToString().WrapJson("level");
+        if (GetCurrentWorker != null)
+            json += GetCurrentWorker.UID.WrapJson("worker");
+
+        if (BuildingType == BuildingType.Resource && _buildingComponent is ResourceBuildingComponent resourceBuildingComponent)
+        {
+            string componentJson = resourceBuildingComponent.ToJson();
+            if (!string.IsNullOrEmpty(componentJson))
+                json += componentJson;
+        }
+
+        return json;
+    }
+    #endregion IJsonData
+
+    #region ISerializeObject
+
+    public async UniTask LoadData()
+    {
+        await UniTask.WaitUntil(() => _dataManager != null);
+
+        string data = _dataManager.GetData(this);
+        if (!string.IsNullOrEmpty(data))
+        {
+            GetDefaultCharacter();
+            return;
+        }
+    }
+
+    public void SaveData()
+    {
+        string data = "";
+
+        string resourceStr = SerializationUtility.DictionaryToJson(_currentResources);
+        data += resourceStr.WrapJson("resources");
+
+        string charactersStr = "";
+        foreach (PlayerCharacterController character in GetCharacters)
+            charactersStr += character.ToJson();
+        data += resourceStr.WrapJson("characters");
+
+        _dataManager.SaveData(this, data);
+    }
+
+    #endregion ISerializeObject
 }

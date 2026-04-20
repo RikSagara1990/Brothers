@@ -5,9 +5,8 @@ using Cysharp.Threading.Tasks;
 using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
-public class PlayerData : MonoBehaviour, ISerializeObject
+public class PlayerData : MonoBehaviour, IInitializeObject, ISerializeObject
 {
-    public event Action<ResourcesEnum, int> AddResourcesEvent, RemoveResourcesEvent;
     public event Action<SquadController> UpdateSquadEvent;
     public List<PlayerCharacterController> GetCharacters => _uidCharacterPairs.Values.ToList();
     public List<PlayerSquadController> Squads = new();
@@ -16,7 +15,7 @@ public class PlayerData : MonoBehaviour, ISerializeObject
     public bool IsInitialized() => _isInizialized;
     public string UID => "PlayerData";
 
-    private Dictionary<ResourcesEnum, int> _currentResources = new();
+    public PlayerResources _currentResources = new();
     private Dictionary<string, PlayerCharacterController> _uidCharacterPairs = new();
     private bool _isInizialized;
     private MainAnimControllerPool _mainCharacterPool;
@@ -38,33 +37,6 @@ public class PlayerData : MonoBehaviour, ISerializeObject
     public async UniTask Initialize()
     {
         await LoadData();
-    }
-
-    public async UniTask LoadData()
-    {
-        await UniTask.WaitUntil(() => _dataManager != null);
-        
-        string data = _dataManager.GetData(this);
-        if (string.IsNullOrEmpty(data))
-        {
-            GetDefaultCharacter();
-            return;
-        }
-    }
-
-    public void SaveData()
-    {
-        string data = "";
-
-        string resourceStr = SerializationUtility.DictionaryToJson(_currentResources);
-        data += resourceStr.WrapJson("resources");
-        string charactersStr = "";
-        foreach (PlayerCharacterController character in GetCharacters)
-        {
-            charactersStr += character
-        }
-
-        _dataManager.SaveData(this, data);
     }
 
     public void GetDefaultCharacter()
@@ -91,13 +63,9 @@ public class PlayerData : MonoBehaviour, ISerializeObject
 
     public void AddResources(ResourcesEnum resource, int count, bool silent = false)
     {
-
-        if (_currentResources.ContainsKey(resource))
-            _currentResources[resource] += count;
-        else
-            _currentResources.Add(resource, count);
-
-        AddResourcesEvent?.Invoke(resource, count);
+        _currentResources.AddResource(resource, count);
+        if (!silent)
+            AddResourcesEvent?.Invoke(resource, count);
     }
 
     public void RemoveResource(Dictionary<ResourcesEnum, int> resources)
@@ -108,17 +76,17 @@ public class PlayerData : MonoBehaviour, ISerializeObject
 
     public void RemoveResource(ResourcesEnum resource, int count)
     {
-        if (_currentResources.ContainsKey(resource))
+        if (_currentResources._resources.ContainsKey(resource))
         {
-            if (_currentResources[resource] >= count)
+            if (_currentResources._resources[resource] >= count)
             {
-                _currentResources[resource] -= count;
+                _currentResources._resources[resource] -= count;
                 RemoveResourcesEvent?.Invoke(resource, count);
             }
             else
             {
-                int rest = _currentResources[resource];
-                _currentResources[resource] = 0;
+                int rest = _currentResources._resources[resource];
+                _currentResources._resources[resource] = 0;
                 RemoveResourcesEvent?.Invoke(resource, rest);
             }
         }
@@ -126,7 +94,7 @@ public class PlayerData : MonoBehaviour, ISerializeObject
 
     public bool IsHaveResource(ResourcesEnum resource, int count)
     {
-        if (!_currentResources.ContainsKey(resource) || _currentResources[resource] < count)
+        if (!_currentResources._resources.ContainsKey(resource) || _currentResources._resources[resource] < count)
             return false;
 
         return true;
@@ -138,7 +106,7 @@ public class PlayerData : MonoBehaviour, ISerializeObject
         {
             if (resource.Key == ResourcesEnum.seconds)
                 continue;
-            if (!_currentResources.ContainsKey(resource.Key) || _currentResources[resource.Key] < resource.Value)
+            if (!_currentResources._resources.ContainsKey(resource.Key) || _currentResources._resources[resource.Key] < resource.Value)
                 return false;
         }
         return true;
@@ -146,8 +114,8 @@ public class PlayerData : MonoBehaviour, ISerializeObject
 
     public int GetCurrentResource(ResourcesEnum resource)
     {
-        if (_currentResources.ContainsKey(resource))
-            return _currentResources[resource];
+        if (_currentResources._resources.ContainsKey(resource))
+            return _currentResources._resources[resource];
         return 0;
     }
 
@@ -227,4 +195,45 @@ public class PlayerData : MonoBehaviour, ISerializeObject
         }
         return null;
     }
+
+    #region ISerializeObject
+
+    public async UniTask LoadData()
+    {
+        await UniTask.WaitUntil(() => _dataManager != null);
+
+        string data = _dataManager.GetData(this);
+        if (string.IsNullOrEmpty(data))
+        {
+            GetDefaultCharacter();
+            return;
+        }
+    }
+
+    public void SaveData()
+    {
+        string data = "";
+
+        data += _currentResources.ToJson();
+
+        string charactersStr = "";
+        foreach (PlayerCharacterController character in GetCharacters)
+            charactersStr += character.ToJson();
+        data += charactersStr.WrapJson("characters");
+
+        _dataManager.SaveData(this, data);
+    }
+
+    public void FromJson(string dataStr)
+    {
+        _currentResources.FromJson(dataStr);
+    }
+
+    public string ToJson()
+    {
+        string data = _currentResources.ToJson();
+        return data.WrapJson(UID);
+    }
+
+    #endregion ISerializeObject
 }

@@ -29,5 +29,5 @@ public abstract class BuildingComponent : MonoBehaviour
     }
     public abstract void Disable();
     public abstract void SetStartTime(DateTime startTime);
-    public virtual void UpdateWorker(){}
+    public virtual void UpdateWorker() { }
 }

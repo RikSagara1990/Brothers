@@ -1,9 +1,10 @@
 using System;
 using System.Collections.Generic;
 using GoldenBoy.Extension;
+using Newtonsoft.Json;
 using UnityEngine;
 
-public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
+public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel, IJsonSerialize
 {
     private KeyValuePair<ResourcesEnum, int> _baseProduction;
     private int _currentProductCount;
@@ -38,7 +39,7 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
     {
         _currentProductCount = CalculateProduction(_buildingController.GetCurrentLevel);
         PlayerCharacterController buildingWorker = _buildingController.GetCurrentWorker;
-        if(buildingWorker != null)
+        if (buildingWorker != null)
             _currentProductCount = (int)(_currentProductCount + (buildingWorker.GetProfessionLevel(_buildingModel.GetWorkerProfession) * GameSettings.ProfessionProductMultiply * _currentProductCount));
     }
 
@@ -119,7 +120,7 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
 
     public void Interact()
     {
-        if(_currentValue < 1 && _lostValue < 1)
+        if (_currentValue < 1 && _lostValue < 1)
             return;
 
         ExtractResource();
@@ -169,4 +170,21 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
     public bool IsActive => _buildingController.GetCurrentLevel > 0;
 
     #endregion ICustomInteractPanel
+
+    #region IJsonData
+    public string ToJson()
+    {
+        if (_buildingController.GetCurrentLevel < 1 || (_currentValue == 0 && _lostValue == 0))
+            return null;
+
+        string json = "";
+        json += SerializationUtility.ToUnixJson(_lastTimeExtractResource).WrapJson("extractTime");
+        if (_currentValue != 0)
+            json += _currentValue.ToString().WrapJson("value");
+        if (_lostValue != 0)
+            json += _lostValue.ToString().WrapJson("lostValue");
+
+        return json;
+    }
+    #endregion IJsonData
 }
