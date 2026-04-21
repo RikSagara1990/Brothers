@@ -15,20 +15,22 @@ public class PlayerData : MonoBehaviour, IInitializeObject, ISerializeObject
     public bool IsInitialized() => _isInizialized;
     public string UID => "PlayerData";
 
-    public PlayerResources _currentResources = new();
+    public Dictionary<ResourcesEnum, PlayerResources> _currentResources = new();
     private Dictionary<string, PlayerCharacterController> _uidCharacterPairs = new();
     private bool _isInizialized;
     private MainAnimControllerPool _mainCharacterPool;
-
+    private DiContainer _container;
     private ServiceRegistry _serviceRegistry;
     private DataManager _dataManager;
 
     [Inject]
     public void Construct(
+        DiContainer container,
         MainAnimControllerPool mainAnimControllerPool,
         ServiceRegistry serviceRegistry,
         DataManager dataManager)
     {
+        _container = container;
         _mainCharacterPool = mainAnimControllerPool;
         _serviceRegistry = serviceRegistry;
         _dataManager = dataManager;
@@ -61,11 +63,13 @@ public class PlayerData : MonoBehaviour, IInitializeObject, ISerializeObject
         _isInizialized = true;
     }
 
-    public void AddResources(ResourcesEnum resource, int count, bool silent = false)
+    public void AddResources(ResourcesEnum type, int count, bool silent = false)
     {
-        _currentResources.AddResource(resource, count);
+        if (!_currentResources.ContainsKey(type))
+
+            _currentResources.AddResource(type, count);
         if (!silent)
-            AddResourcesEvent?.Invoke(resource, count);
+            AddResourcesEvent?.Invoke(type, count);
     }
 
     public void RemoveResource(Dictionary<ResourcesEnum, int> resources)
@@ -221,7 +225,7 @@ public class PlayerData : MonoBehaviour, IInitializeObject, ISerializeObject
             charactersStr += character.ToJson();
         data += charactersStr.WrapJson("characters");
 
-        _dataManager.SaveData(this, data);
+        _dataManager.SaveData(this);
     }
 
     public void FromJson(string dataStr)

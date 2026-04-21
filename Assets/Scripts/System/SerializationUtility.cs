@@ -61,4 +61,13 @@ public static class SerializationUtility
 
         return JsonConvert.SerializeObject(dateTime, settings);
     }
+
+    public static int ToInt(this string intStr)
+    {
+        if(int.TryParse(intStr, out int result))
+            return result;
+
+        FileLogger.LogError($"Can't parse {intStr} to int");
+        return 0;
+    }
 }

@@ -1,13 +1,12 @@
 using System;
-using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using Zenject;
 
 public class PlayerResources : ISerializeObject
 {
     public event Action<ResourcesEnum, int> AddResourcesEvent, RemoveResourcesEvent;
-    private Dictionary<ResourcesEnum, int> _resources = new();
-
+    public ResourcesEnum Type;
+    private int Value;
     private DataManager _dataManager;
 
     [Inject]
@@ -17,41 +16,24 @@ public class PlayerResources : ISerializeObject
         _dataManager = dataManager;
     }
 
-    public void AddResource(ResourcesEnum type, int amount)
+    public void Add(int amount, bool silent = false)
     {
+        Value += amount;
 
-        if (_resources.ContainsKey(type))
-            _resources[type] += amount;
-        else
-            _resources.Add(type, amount);
+        if (!silent)
+            SaveData();
+    }
 
+    public void Remove(int value, bool silent = false)
+    {
+        Value -= value;
+        if (Value < 0)
+            Value = 0;
+        RemoveResourcesEvent?.Invoke(Type, value);
         SaveData();
     }
 
-    public void SetResource(ResourcesEnum type, int value)
-    {
-        if (_resources.ContainsKey(type))
-        {
-            _resources[type] -= value;
-            if (_resources[type] >= value)
-            {
-                _resources[type] -= value;
-                RemoveResourcesEvent?.Invoke(type, value);
-            }
-            else
-            {
-                int rest = _resources[type];
-                _resources[type] = 0;
-                RemoveResourcesEvent?.Invoke(type, rest);
-            }
-        }
-
-
-        _resources[type] = value;
-        SaveData();
-    }
-
-    public string UID => "resources";
+    public string UID => Type.ToString();
 
     public async UniTask LoadData()
     {
@@ -60,28 +42,25 @@ public class PlayerResources : ISerializeObject
         string data = _dataManager.GetData(this);
         if (string.IsNullOrEmpty(data))
             return;
+
+        FromJson(data);
     }
 
     public void SaveData()
     {
-        _dataManager.SaveData(this, ToJson());
+        _dataManager.SaveData(this);
     }
 
     public void FromJson(string dataStr)
     {
-        string resourcesStr = dataStr.UnwrapJson(UID);
-        if (string.IsNullOrEmpty(resourcesStr))
-            return;
-
-        _resources = SerializationUtility.JsonToDictionary<ResourcesEnum, int>(resourcesStr);
+        Value = dataStr.ToInt();
     }
 
     public string ToJson()
     {
-        string resourcesStr = SerializationUtility.DictionaryToJson(_resources);
-        if (string.IsNullOrEmpty(resourcesStr))
+        if (Value < 1)
             return null;
 
-        return resourcesStr.WrapJson(UID);
+        return Value.ToString();
     }
 }

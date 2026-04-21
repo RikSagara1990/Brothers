@@ -3,28 +3,38 @@ using Zenject;
 
 public class DataManager
 {
-    Dictionary<string, Dictionary<string, string>> _sceneUIdData = new Dictionary<string, Dictionary<string, string>>();
-    private LoadSceneManager _loadSceneManager;
+    Dictionary<string, string> _uidData = new Dictionary<string, string>();
+    Dictionary<string, ISerializeObject> _serializeObjectByUid = new Dictionary<string, ISerializeObject>();
 
-    [Inject]
-    public void Construct(LoadSceneManager loadSceneManager)
+    public void SaveData(ISerializeObject serializeObject)
     {
-        _loadSceneManager = loadSceneManager;
-    }
+        if (!_uidData.ContainsKey(serializeObject.UID))
+            _uidData.Add(serializeObject.UID, serializeObject.ToJson());
 
-    public void SaveData(ISerializeObject serializeObject, string data)
-    {
-        if (!_sceneUIdData.ContainsKey(_loadSceneManager.CurrentSceneName))
-            _sceneUIdData.Add(_loadSceneManager.CurrentSceneName, new Dictionary<string, string>());
+        TryAddSerializeObject(serializeObject);
 
-        _sceneUIdData[_loadSceneManager.CurrentSceneName][serializeObject.UID] = data;
+        _uidData[serializeObject.UID] = serializeObject.ToJson();
     }
 
     public string GetData(ISerializeObject serializeObject)
     {
-        if (_sceneUIdData.ContainsKey(_loadSceneManager.CurrentSceneName) && _sceneUIdData[_loadSceneManager.CurrentSceneName].ContainsKey(serializeObject.UID))
-            return _sceneUIdData[_loadSceneManager.CurrentSceneName][serializeObject.UID];
+        if (_uidData.ContainsKey(serializeObject.UID))
+            serializeObject.FromJson(_uidData[serializeObject.UID]);
 
-        return string.Empty;
+        TryAddSerializeObject(serializeObject);
+
+        return null;
+    }
+
+    public void TryAddSerializeObject(ISerializeObject serializeObject)
+    {
+        if (!_serializeObjectByUid.ContainsKey(serializeObject.UID))
+            _serializeObjectByUid.Add(serializeObject.UID, serializeObject);
+    }
+
+    public void RemoveSerializeObject(ISerializeObject serializeObject)
+    {
+        if (_serializeObjectByUid.ContainsKey(serializeObject.UID))
+            _serializeObjectByUid.Remove(serializeObject.UID);
     }
 }
