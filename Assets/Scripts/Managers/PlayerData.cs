@@ -7,6 +7,7 @@ using UnityEngine;
 using Zenject;
 public class PlayerData : MonoBehaviour, IInitializeObject, ISerializeObject
 {
+    public event Action<ResourcesEnum, int, bool> AddResourcesEvent, RemoveResourcesEvent;
     public event Action<SquadController> UpdateSquadEvent;
     public List<PlayerCharacterController> GetCharacters => _uidCharacterPairs.Values.ToList();
     public List<PlayerSquadController> Squads = new();
@@ -15,7 +16,7 @@ public class PlayerData : MonoBehaviour, IInitializeObject, ISerializeObject
     public bool IsInitialized() => _isInizialized;
     public string UID => "PlayerData";
 
-    public Dictionary<ResourcesEnum, PlayerResources> _currentResources = new();
+    public Dictionary<ResourcesEnum, PlayerResource> _currentResources = new();
     private Dictionary<string, PlayerCharacterController> _uidCharacterPairs = new();
     private bool _isInizialized;
     private MainAnimControllerPool _mainCharacterPool;
@@ -66,10 +67,18 @@ public class PlayerData : MonoBehaviour, IInitializeObject, ISerializeObject
     public void AddResources(ResourcesEnum type, int count, bool silent = false)
     {
         if (!_currentResources.ContainsKey(type))
+            CreateResource(type);
 
-            _currentResources.AddResource(type, count);
-        if (!silent)
-            AddResourcesEvent?.Invoke(type, count);
+        _currentResources[type].Add(count);
+
+        AddResourcesEvent?.Invoke(type, count, silent);
+    }
+
+    private void CreateResource(ResourcesEnum type)
+    {
+        PlayerResource playerResource = _container.Instantiate<PlayerResource>();
+        playerResource.Type = type;
+        _currentResources.Add(type, new() { Type = type });
     }
 
     public void RemoveResource(Dictionary<ResourcesEnum, int> resources)
@@ -78,27 +87,20 @@ public class PlayerData : MonoBehaviour, IInitializeObject, ISerializeObject
             RemoveResource(resource.Key, resource.Value);
     }
 
-    public void RemoveResource(ResourcesEnum resource, int count)
+    public void RemoveResource(ResourcesEnum type, int count, bool silent = false)
     {
-        if (_currentResources._resources.ContainsKey(resource))
-        {
-            if (_currentResources._resources[resource] >= count)
-            {
-                _currentResources._resources[resource] -= count;
-                RemoveResourcesEvent?.Invoke(resource, count);
-            }
-            else
-            {
-                int rest = _currentResources._resources[resource];
-                _currentResources._resources[resource] = 0;
-                RemoveResourcesEvent?.Invoke(resource, rest);
-            }
-        }
+        if (_currentResources.ContainsKey(type))
+            _currentResources[type].Remove(count);
+
+        RemoveResourcesEvent?.Invoke(type, count, silent);
     }
 
-    public bool IsHaveResource(ResourcesEnum resource, int count)
+    public bool IsHaveResource(ResourcesEnum type, int count)
     {
-        if (!_currentResources._resources.ContainsKey(resource) || _currentResources._resources[resource] < count)
+        if (type == ResourcesEnum.seconds)
+            return true;
+
+        if (!_currentResources.ContainsKey(type) || _currentResources[type].Amount < count)
             return false;
 
         return true;
@@ -108,9 +110,7 @@ public class PlayerData : MonoBehaviour, IInitializeObject, ISerializeObject
     {
         foreach (KeyValuePair<ResourcesEnum, int> resource in resourceCout)
         {
-            if (resource.Key == ResourcesEnum.seconds)
-                continue;
-            if (!_currentResources._resources.ContainsKey(resource.Key) || _currentResources._resources[resource.Key] < resource.Value)
+            if (!IsHaveResource(resource.Key, resource.Value))
                 return false;
         }
         return true;
@@ -118,8 +118,8 @@ public class PlayerData : MonoBehaviour, IInitializeObject, ISerializeObject
 
     public int GetCurrentResource(ResourcesEnum resource)
     {
-        if (_currentResources._resources.ContainsKey(resource))
-            return _currentResources._resources[resource];
+        if (_currentResources.ContainsKey(resource))
+            return _currentResources[resource].Amount;
         return 0;
     }
 
@@ -235,8 +235,15 @@ public class PlayerData : MonoBehaviour, IInitializeObject, ISerializeObject
 
     public string ToJson()
     {
-        string data = _currentResources.ToJson();
-        return data.WrapJson(UID);
+        string data = "";
+
+        string resourcesStr = "";
+        foreach (PlayerResource resource in _currentResources.Values)
+            resourcesStr += resource.ToJson().WrapJson(resource.Type.ToString());
+        data += resourcesStr.WrapJson("resources");
+
+        
+        return data;
     }
 
     #endregion ISerializeObject

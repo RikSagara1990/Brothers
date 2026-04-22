@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
 using GoldenBoy.Extension;
-using Newtonsoft.Json;
 using UnityEngine;
 
-public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel, IJsonSerialize
+public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
 {
     private KeyValuePair<ResourcesEnum, int> _baseProduction;
     private int _currentProductCount;
@@ -171,7 +171,32 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
 
     #endregion ICustomInteractPanel
 
-    #region IJsonData
+    #region MonoSerializeObject
+
+    public override string UID => _buildingModel.UID + "ResourceComponent";
+
+    public override void LoadData(string dataStr)
+    {
+        if (!string.IsNullOrEmpty(dataStr))
+        {
+            string extractTimeStr = dataStr.UnwrapJson("extractTime");
+            if (string.IsNullOrEmpty(extractTimeStr))
+                _lastTimeExtractResource = extractTimeStr.FromUnixJson();
+                
+            string valueStr = dataStr.UnwrapJson("value");
+            if (!string.IsNullOrEmpty(valueStr))
+                _currentValue = valueStr.ToInt();
+            string _lostValueStr = dataStr.UnwrapJson("lostValue");
+            if (!string.IsNullOrEmpty(_lostValueStr))
+                _lostValue = _lostValueStr.ToInt();
+        }
+    }
+
+    public void SaveData()
+    {
+        _dataManager.SaveData(this);
+    }
+
     public string ToJson()
     {
         if (_buildingController.GetCurrentLevel < 1 || (_currentValue == 0 && _lostValue == 0))
@@ -186,5 +211,5 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
 
         return json;
     }
-    #endregion IJsonData
+    #endregion MonoSerializeObject
 }

@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using Zenject;
 
-public abstract class BuildingComponent : MonoBehaviour
+public abstract class BuildingComponent : MonoSerializeObject
 {
     [SerializeField] protected BuildingController _buildingController;
     [SerializeField] protected BuildingModel _buildingModel;
@@ -14,7 +14,11 @@ public abstract class BuildingComponent : MonoBehaviour
     protected SettlementController _settlement;
 
     [Inject]
-    public void Construct(PlayerData playerData, UIManager uiManager, GameSettings gameSettings, SettlementController settlementController)
+    public void Construct(
+        PlayerData playerData, 
+        UIManager uiManager, 
+        GameSettings gameSettings, 
+        SettlementController settlementController)
     {
         _playerData = playerData;
         _uiManager = uiManager;

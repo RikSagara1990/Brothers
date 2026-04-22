@@ -405,26 +405,6 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
     }
     #endregion ISelectableObject
 
-    #region IJsonData
-    public string ToJson()
-    {
-        string json = "";
-        json += this.UID.WrapJson("UID");
-        json += _currentLevel.ToString().WrapJson("level");
-        if (GetCurrentWorker != null)
-            json += GetCurrentWorker.UID.WrapJson("worker");
-
-        if (BuildingType == BuildingType.Resource && _buildingComponent is ResourceBuildingComponent resourceBuildingComponent)
-        {
-            string componentJson = resourceBuildingComponent.ToJson();
-            if (!string.IsNullOrEmpty(componentJson))
-                json += componentJson;
-        }
-
-        return json;
-    }
-    #endregion IJsonData
-
     #region ISerializeObject
 
     public async UniTask LoadData()
@@ -452,6 +432,28 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         data += resourceStr.WrapJson("characters");
 
         _dataManager.SaveData(this, data);
+    }
+
+    public void FromJson(string dataStr)
+    {
+
+    }
+
+    public string ToJson()
+    {
+        string json = "";
+        json += _currentLevel.ToString().WrapJson("level");
+        if (GetCurrentWorker != null)
+            json += GetCurrentWorker.UID.WrapJson("worker");
+
+        if (BuildingType == BuildingType.Resource && _buildingComponent is ResourceBuildingComponent resourceBuildingComponent)
+        {
+            string componentJson = resourceBuildingComponent.ToJson();
+            if (!string.IsNullOrEmpty(componentJson))
+                json += componentJson;
+        }
+
+        return json;
     }
 
     #endregion ISerializeObject

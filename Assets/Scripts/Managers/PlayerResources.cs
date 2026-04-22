@@ -1,66 +1,46 @@
-using System;
-using Cysharp.Threading.Tasks;
-using Zenject;
+using Newtonsoft.Json.Linq;
 
-public class PlayerResources : ISerializeObject
+public class PlayerResource : SerializeObject
 {
-    public event Action<ResourcesEnum, int> AddResourcesEvent, RemoveResourcesEvent;
     public ResourcesEnum Type;
-    private int Value;
-    private DataManager _dataManager;
+    public int Amount => _value;
+    private int _value;
 
-    [Inject]
-    public void Construct(
-    DataManager dataManager)
+    public void Add(int amount)
     {
-        _dataManager = dataManager;
-    }
-
-    public void Add(int amount, bool silent = false)
-    {
-        Value += amount;
-
-        if (!silent)
-            SaveData();
-    }
-
-    public void Remove(int value, bool silent = false)
-    {
-        Value -= value;
-        if (Value < 0)
-            Value = 0;
-        RemoveResourcesEvent?.Invoke(Type, value);
+        _value += amount;
         SaveData();
     }
 
-    public string UID => Type.ToString();
-
-    public async UniTask LoadData()
+    public void Remove(int value)
     {
-        await UniTask.WaitUntil(() => _dataManager != null);
+        _value -= value;
+        if (_value < 0)
+            _value = 0;
 
-        string data = _dataManager.GetData(this);
-        if (string.IsNullOrEmpty(data))
-            return;
-
-        FromJson(data);
+        SaveData();
     }
 
-    public void SaveData()
-    {
-        _dataManager.SaveData(this);
-    }
+    #region SerializeObject
 
-    public void FromJson(string dataStr)
+    protected override JObject ToJson()
     {
-        Value = dataStr.ToInt();
-    }
-
-    public string ToJson()
-    {
-        if (Value < 1)
+        if (_value < 1)
             return null;
 
-        return Value.ToString();
+        JObject data = new JObject
+        {
+            ["value"] = _value
+        };
+
+        return data;
     }
+
+    public override string UID => Type.ToString();
+    public override void LoadData(string dataStr)
+    {
+        _value = dataStr.ToInt();
+    }
+
+    #endregion SerializeObject
 }

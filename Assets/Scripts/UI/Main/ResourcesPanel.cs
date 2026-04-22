@@ -42,26 +42,28 @@ public class ResourcePanel : MonoBehaviour
 
     private void RemoveListeners()
     {
-        if (_playerData == null)
-            return;
         _playerData.AddResourcesEvent -= ShowAddingResource;
         _playerData.RemoveResourcesEvent -= ShowRemovingResource;
     }
 
-    private void ShowAddingResource(ResourcesEnum resource, int count)
+    private void ShowAddingResource(ResourcesEnum resource, int count, bool silent)
     {
         if (_resourceType == resource)
         {
-            _fadeOutRisingObject.ShowAddingValue(count.ToCompactString());
+            if (!silent)
+                _fadeOutRisingObject.ShowAddingValue(count.ToCompactString());
+
             UpdateResourcePanel();
         }
     }
 
-    private void ShowRemovingResource(ResourcesEnum resource, int count)
+    private void ShowRemovingResource(ResourcesEnum resource, int count, bool silent)
     {
         if (_resourceType == resource)
         {
-            _fadeOutRisingObject.ShowRemovingValue(count.ToCompactString());
+            if (!silent)
+                _fadeOutRisingObject.ShowRemovingValue(count.ToCompactString());
+                
             UpdateResourcePanel();
         }
     }

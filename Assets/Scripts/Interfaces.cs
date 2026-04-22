@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
-using NUnit.Framework;
+using Newtonsoft.Json.Linq;
 using UnityEngine;
 
 public interface IUidObject
@@ -133,8 +133,6 @@ public interface IInitializeObject
 
 public interface ISerializeObject : IUidObject
 {
-    public UniTask LoadData();
+    public void LoadData(JObject data);
     public void SaveData();
-    public string ToJson();
-    public void FromJson(string dataStr);
 }

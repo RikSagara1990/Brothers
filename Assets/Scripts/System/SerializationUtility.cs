@@ -55,19 +55,29 @@ public static class SerializationUtility
 
     public static string ToUnixJson(this DateTime dateTime)
     {
-        JsonSerializerSettings settings = new JsonSerializerSettings();
-        settings.Converters.Add(new UnixDateTimeConverter());
-        settings.Formatting = Formatting.Indented;
+        return JsonConvert.SerializeObject(dateTime, _unixSettings);
+    }
 
-        return JsonConvert.SerializeObject(dateTime, settings);
+    public static DateTime FromUnixJson(this string jsonDateTime)
+    {
+        if (string.IsNullOrEmpty(jsonDateTime))
+            return DateTime.MinValue;
+
+        return JsonConvert.DeserializeObject<DateTime>(jsonDateTime, _unixSettings);
     }
 
     public static int ToInt(this string intStr)
     {
-        if(int.TryParse(intStr, out int result))
+        if (int.TryParse(intStr, out int result))
             return result;
 
         FileLogger.LogError($"Can't parse {intStr} to int");
         return 0;
     }
+
+    private static readonly JsonSerializerSettings _unixSettings = new JsonSerializerSettings
+    {
+        Converters = { new UnixDateTimeConverter() },
+        Formatting = Formatting.Indented
+    };
 }
