@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using Zenject;
 
-public abstract class BuildingComponent : MonoSerializeObject
+public abstract class BuildingComponent : MonoLoadingDataObject
 {
     [SerializeField] protected BuildingController _buildingController;
     [SerializeField] protected BuildingModel _buildingModel;

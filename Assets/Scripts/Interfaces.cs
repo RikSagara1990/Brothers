@@ -131,8 +131,12 @@ public interface IInitializeObject
     public UniTask Initialize();
 }
 
-public interface ISerializeObject : IUidObject
+public interface ILoadingDataObject : IUidObject
 {
     public void LoadData(JObject data);
-    public void SaveData();
+}
+
+public interface ISendDataObject : IUidObject
+{
+    public void SendDeltaData();
 }

@@ -2,7 +2,7 @@ using Newtonsoft.Json.Linq;
 using UnityEngine;
 using Zenject;
 
-public abstract class MonoSerializeObject : MonoBehaviour, ISerializeObject
+public abstract class MonoLoadingDataObject : MonoBehaviour, ILoadingDataObject
 {
     protected DataManager _dataManager;
 
@@ -28,15 +28,9 @@ public abstract class MonoSerializeObject : MonoBehaviour, ISerializeObject
         _dataManager.UnsubscribeSerializeObject(this);
     }
 
-    protected abstract JObject ToJson();
-
-    #region ISerializeObject
+    #region ILoadingDataObject
     public abstract string UID { get; }
     public abstract void LoadData(JObject data);
 
-    public virtual void SaveData()
-    {
-        _dataManager.SaveData(this, ToJson());
-    }
-    #endregion ISerializeObject
+    #endregion ILoadingDataObject
 }

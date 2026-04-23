@@ -1,7 +1,7 @@
 using Newtonsoft.Json.Linq;
 using Zenject;
 
-public abstract class SerializeObject : ISerializeObject
+public abstract class LoadDataObject : ILoadingDataObject
 {
     protected DataManager _dataManager;
     private bool _isDisposed = false;
@@ -11,6 +11,8 @@ public abstract class SerializeObject : ISerializeObject
     {
         _dataManager = dataManager;
         Subscribe();
+        JObject data = _dataManager.LoadData(this);
+        LoadData(data);
     }
 
     private void Subscribe()
@@ -31,15 +33,9 @@ public abstract class SerializeObject : ISerializeObject
         _isDisposed = true;
     }
 
-    protected abstract JObject ToJson();
-
-    #region ISerializeObject
+    #region ILoadingDataObject
     public abstract string UID { get; }
     public abstract void LoadData(JObject data);
 
-    public virtual void SaveData()
-    {
-        _dataManager.SaveData(this, ToJson());
-    }
-    #endregion ISerializeObject
+    #endregion ILoadingDataObject
 }

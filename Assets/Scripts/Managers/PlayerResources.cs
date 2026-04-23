@@ -1,6 +1,6 @@
 using Newtonsoft.Json.Linq;
 
-public class PlayerResource : SerializeObject
+public class PlayerResource : LoadDataObject
 {
     public ResourcesEnum Type;
     public int Amount => _value;
@@ -9,7 +9,6 @@ public class PlayerResource : SerializeObject
     public void Add(int amount)
     {
         _value += amount;
-        SaveData();
     }
 
     public void Remove(int value)
@@ -17,30 +16,18 @@ public class PlayerResource : SerializeObject
         _value -= value;
         if (_value < 0)
             _value = 0;
-
-        SaveData();
     }
 
-    #region SerializeObject
-
-    protected override JObject ToJson()
-    {
-        if (_value < 1)
-            return null;
-
-        JObject data = new JObject
-        {
-            ["value"] = _value
-        };
-
-        return data;
-    }
+    #region ILoadingDataObject
 
     public override string UID => Type.ToString();
-    public override void LoadData(string dataStr)
+    public override void LoadData(JObject data)
     {
-        _value = dataStr.ToInt();
+        if (data == null)
+            return;
+            
+        _value = data["value"]?.Value<int>() ?? 0;
     }
 
-    #endregion SerializeObject
+    #endregion ILoadingDataObject
 }

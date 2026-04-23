@@ -3,18 +3,17 @@ using System.Collections.Generic;
 using System.Linq;
 using Cysharp.Threading.Tasks;
 using GoldenBoy.FileLogger;
-using UnityEngine;
+using Newtonsoft.Json.Linq;
 using Zenject;
-public class PlayerData : MonoBehaviour, IInitializeObject, ISerializeObject
+public class PlayerData : MonoLoadingDataObject, IInitializeObject
 {
     public event Action<ResourcesEnum, int, bool> AddResourcesEvent, RemoveResourcesEvent;
     public event Action<SquadController> UpdateSquadEvent;
     public List<PlayerCharacterController> GetCharacters => _uidCharacterPairs.Values.ToList();
     public List<PlayerSquadController> Squads = new();
     public Dictionary<string, BuildingData> UidBuildingDataPairs = new();
-    public HashSet<string> enemyDestroyedDataPairs = new();
     public bool IsInitialized() => _isInizialized;
-    public string UID => "PlayerData";
+    public override string UID => "PlayerData";
 
     public Dictionary<ResourcesEnum, PlayerResource> _currentResources = new();
     private Dictionary<string, PlayerCharacterController> _uidCharacterPairs = new();
@@ -22,19 +21,16 @@ public class PlayerData : MonoBehaviour, IInitializeObject, ISerializeObject
     private MainAnimControllerPool _mainCharacterPool;
     private DiContainer _container;
     private ServiceRegistry _serviceRegistry;
-    private DataManager _dataManager;
 
     [Inject]
     public void Construct(
         DiContainer container,
         MainAnimControllerPool mainAnimControllerPool,
-        ServiceRegistry serviceRegistry,
-        DataManager dataManager)
+        ServiceRegistry serviceRegistry)
     {
         _container = container;
         _mainCharacterPool = mainAnimControllerPool;
         _serviceRegistry = serviceRegistry;
-        _dataManager = dataManager;
     }
 
     public async UniTask Initialize()
@@ -42,7 +38,7 @@ public class PlayerData : MonoBehaviour, IInitializeObject, ISerializeObject
         await LoadData();
     }
 
-    public void GetDefaultCharacter()
+    public void GetDefaultData()
     {
         CharacterModel defaultHero = GameModelManager.GetModel<CharacterModel>("CommonHero1");
         AddCharacter(defaultHero);
@@ -200,51 +196,28 @@ public class PlayerData : MonoBehaviour, IInitializeObject, ISerializeObject
         return null;
     }
 
-    #region ISerializeObject
+    #region MonoLoadingDataObject
 
-    public async UniTask LoadData()
+    public override void LoadData(JObject data)
     {
-        await UniTask.WaitUntil(() => _dataManager != null);
+        if (data == null)
+            GetDefaultData();
 
-        string data = _dataManager.GetData(this);
-        if (string.IsNullOrEmpty(data))
+        if (data.TryGetValue("resources", out var resourcesToken))
         {
-            GetDefaultCharacter();
-            return;
+            if (resourcesToken is JObject resourcesObj)
+            {
+                foreach (var prop in resourcesObj.Properties())
+                {
+                    if (Enum.TryParse<ResourcesEnum>(prop.Name, out ResourcesEnum type))
+                    {
+                        if (!_currentResources.ContainsKey(type))
+                            CreateResource(type);
+                    }
+                }
+            }
         }
     }
 
-    public void SaveData()
-    {
-        string data = "";
-
-        data += _currentResources.ToJson();
-
-        string charactersStr = "";
-        foreach (PlayerCharacterController character in GetCharacters)
-            charactersStr += character.ToJson();
-        data += charactersStr.WrapJson("characters");
-
-        _dataManager.SaveData(this);
-    }
-
-    public void FromJson(string dataStr)
-    {
-        _currentResources.FromJson(dataStr);
-    }
-
-    public string ToJson()
-    {
-        string data = "";
-
-        string resourcesStr = "";
-        foreach (PlayerResource resource in _currentResources.Values)
-            resourcesStr += resource.ToJson().WrapJson(resource.Type.ToString());
-        data += resourcesStr.WrapJson("resources");
-
-        
-        return data;
-    }
-
-    #endregion ISerializeObject
+    #endregion MonoLoadingDataObject
 }

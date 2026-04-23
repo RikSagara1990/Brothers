@@ -1,11 +1,12 @@
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using GoldenBoy.FileLogger;
+using Newtonsoft.Json.Linq;
 using UnityEngine;
 using Zenject;
 using static GoldenBoy.Extension.Extensions;
 
-public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanelObject, IUidObject, ISelectableObject, IInitializeObject, IJsonSerialize, ISerializeObject
+public class BuildingController : MonoLoadingDataObject, IPurchasePanelObject, ITimerPanelObject, IUidObject, ISelectableObject, IInitializeObject
 {
     [SerializeField] private BuildingModel _buildingModel;
     [SerializeField] private BuildingView _buildingView;
@@ -16,7 +17,7 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
     public bool IsInitialized => _initialized;
 
     public BuildingType BuildingType => _buildingModel.GetBuildingType;
-    public string UID => _buildingModel.UID;
+    public override string UID => _buildingModel.UID;
     public string GetName => _buildingModel.GetName;
     public string GetDescription => _buildingModel.GetDescription;
     public Dictionary<ResourcesEnum, int> Cost => _buildingModel.GetBaseCost;
@@ -24,10 +25,12 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
     public bool IsMaxLevel => _currentLevel == _gameSettings.MaxBuildingLv;
     public Vector3 GetExitPosition => _buildingView.GetExitPosition;
     public PlayerCharacterController GetCurrentWorker => _currentWorker;
+    public bool IsUpdate() => _state == State.Update;
     private CameraManager _cameraManager;
     protected int _currentLevel = -1;
     protected ITask _task;
     private bool _initialized;
+    private State _state;
     private PlayerCharacterController _currentWorker;
     protected GameSettings _gameSettings;
     protected UIManager _uiManager;
@@ -35,7 +38,6 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
     private SettlementController _settlementController;
     private PlayerData _playerData;
     private ManagerTerrainGrid _managerTerrainGrid;
-    private DataManager _dataManager;
 
     [Inject]
     public void Construct(
@@ -45,8 +47,7 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         SettlementController settlementController,
         WorldObjectRegistrationManager wordObjectRegistrationManager,
         PlayerData playerData,
-        ManagerTerrainGrid managerTerrainGrid,
-        DataManager dataManager)
+        ManagerTerrainGrid managerTerrainGrid)
     {
         _cameraManager = cameraManager;
         _gameSettings = gameSettings;
@@ -55,10 +56,8 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         _wordObjectRegistrationManager = wordObjectRegistrationManager;
         _playerData = playerData;
         _managerTerrainGrid = managerTerrainGrid;
-        _dataManager = dataManager;
         _wordObjectRegistrationManager.RegisterWordObject(this, this);
         _buildingView.SetBuildingController(this);
-        //Initialize().Forget();
     }
 
     public void StartUpdate()
@@ -66,15 +65,20 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         ToUpdate();
     }
 
-    protected override void ToUpdate()
+    private void ToUpdate()
     {
-        base.ToUpdate();
+        _state = State.Update;
         _buildingView.ShowDust();
+    }
+
+    private void Done()
+    {
+        _state = State.Done;
     }
 
     public void SetLevel(int Level, bool PlayAnimation = true)
     {
-        base.Done();
+        Done();
         if (_currentLevel > -1)
             _buildingView.SetActiveOccupiedNode(false);
         _currentLevel = Level;
@@ -84,24 +88,7 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         {
             _buildingView.SetActiveOccupiedNode(true);
             _wordObjectRegistrationManager.SetEventInRegisterWordObject(this, QuestAction.Upgraded);
-            GetData();
-            _data.Level = Level;
             FileLogger.Log($"Set active occupiedNodes for Building {_buildingModel.UID} Level : {_currentLevel}", gameObject);
-        }
-    }
-
-    private void GetData()
-    {
-        if (_data != null)
-            return;
-        if (!_playerData.UidBuildingDataPairs.ContainsKey(UID))
-        {
-            _data = new();
-            _playerData.UidBuildingDataPairs.Add(UID, _data);
-        }
-        else
-        {
-            _data = _playerData.UidBuildingDataPairs[UID];
         }
     }
 
@@ -140,27 +127,10 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         }
 
         await UniTask.WaitWhile(() => !_managerTerrainGrid.IsInitialized);
+        await UniTask.WaitWhile(() => !_dataManager.IsInitialized);
 
-        if (_playerData.UidBuildingDataPairs.ContainsKey(UID))
-        {
-            BuildingData buildingData = _playerData.UidBuildingDataPairs[UID];
-            if (buildingData.Level > 0)
-            {
-                SetLevel(buildingData.Level);
-                if (!string.IsNullOrEmpty(buildingData.workerUid))
-                {
-                    PlayerCharacterController character = _playerData.GetCharacter(buildingData.workerUid);
-                    if (character == null)
-                        FileLogger.LogError($"Not found worker in playerData with UID {buildingData.workerUid} for building");
-                    else
-                        SetWorker(character);
-                }
-            }
-        }
-        else
-        {
-            SetLevel(_buildingModel.GetBaseLevel, false);
-        }
+        JObject data = _dataManager.LoadData(this);
+        LoadData(data);
 
         _initialized = true;
 
@@ -199,7 +169,7 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
         _task = task;
         if (task is BuildTask)
         {
-            base.ToUpdate();
+            ToUpdate();
             if (_currentLevel == -1)
                 SetLevel(0, false);
         }
@@ -268,8 +238,7 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
             _currentWorker.SetWorkerInBuilding(null);
 
         _currentWorker = workerController;
-        GetData();
-        _data.workerUid = _currentWorker != null ? _currentWorker.UID : "";
+        SendDeltaData();
 
         if (workerController == null)
             return;
@@ -405,56 +374,41 @@ public class BuildingController : ObjectState, IPurchasePanelObject, ITimerPanel
     }
     #endregion ISelectableObject
 
-    #region ISerializeObject
+    #region MonoLoadingDataObject
 
-    public async UniTask LoadData()
+    public override void LoadData(JObject data)
     {
-        await UniTask.WaitUntil(() => _dataManager != null);
-
-        string data = _dataManager.GetData(this);
-        if (!string.IsNullOrEmpty(data))
-        {
-            GetDefaultCharacter();
+        if (data == null)
             return;
-        }
-    }
 
-    public void SaveData()
-    {
-        string data = "";
-
-        string resourceStr = SerializationUtility.DictionaryToJson(_currentResources);
-        data += resourceStr.WrapJson("resources");
-
-        string charactersStr = "";
-        foreach (PlayerCharacterController character in GetCharacters)
-            charactersStr += character.ToJson();
-        data += resourceStr.WrapJson("characters");
-
-        _dataManager.SaveData(this, data);
-    }
-
-    public void FromJson(string dataStr)
-    {
-
-    }
-
-    public string ToJson()
-    {
-        string json = "";
-        json += _currentLevel.ToString().WrapJson("level");
-        if (GetCurrentWorker != null)
-            json += GetCurrentWorker.UID.WrapJson("worker");
-
-        if (BuildingType == BuildingType.Resource && _buildingComponent is ResourceBuildingComponent resourceBuildingComponent)
+        if (data.TryGetValue("level", out var token))
         {
-            string componentJson = resourceBuildingComponent.ToJson();
-            if (!string.IsNullOrEmpty(componentJson))
-                json += componentJson;
+            int level = token.Value<int>();
+            if (level != model.GetBaseLevel)
+                SetLevel(level, false);
         }
 
-        return json;
+
+        if (data.TryGetValue("worker", out var workenValue))
+        {
+            string workerUid = workenValue.Value<string>();
+            PlayerCharacterController worker = _playerData.GetCharacter(workerUid);
+            if (worker != null)
+                SetWorker(worker);
+        }
     }
 
-    #endregion ISerializeObject
+    #endregion MonoLoadingDataObject
+
+    #region ISendDataObject
+    public void SendDeltaData()
+    {
+        JObject oldData = _dataManager.LoadData(this) ?? new JObject();
+        JObject delta = new JObject();
+        SerializationUtility.CheckAndAddDelta(oldData, delta, "worker", _currentWorker?.UID);
+
+        if (delta.HasValues)
+            _dataManager.SaveData(this, delta);
+    }
+    #endregion ISendDataObject
 }

@@ -1,9 +1,10 @@
 using System;
 using System.Collections.Generic;
+using Newtonsoft.Json.Linq;
 using UnityEngine;
 using Zenject;
 
-public class PlayerCharacterController : CharacterBaseController, ITaskRunner, IDisposable, IJsonSerialize
+public class PlayerCharacterController : CharacterBaseController, ITaskRunner, IDisposable, ILoadingDataObject
 {
     public override bool IsPlayerCharacter => true;
     private BuildingController _currentBuilding;
@@ -14,19 +15,27 @@ public class PlayerCharacterController : CharacterBaseController, ITaskRunner, I
     private LoadSceneManager _loadSceneManager;
     public bool IsFree => _currentBuilding == null && _task == null && SquadController == null;
     public BuildingController CurrentBuilding => _currentBuilding;
+    protected DataManager _dataManager;
     protected ITask _task;
+    private bool _isDisposed = false;
 
     [Inject]
-    public void Construct(PlayerData playerData, LoadSceneManager loadSceneManager)
+    public void Construct(PlayerData playerData, LoadSceneManager loadSceneManager, DataManager dataManager)
     {
         _loadSceneManager = loadSceneManager;
         _playerData = playerData;
+        _dataManager = dataManager;
         _loadSceneManager.StartedUnloadScene += HideView;
+        _dataManager.SubscribeSerializeObject(this);
     }
 
     public void Dispose()
     {
+        if (_isDisposed) return;
+
         _loadSceneManager.StartedUnloadScene -= HideView;
+        _dataManager.UnsubscribeSerializeObject(this);
+        _isDisposed = true;
     }
 
     public string GetCurrentTaskUid()
@@ -194,19 +203,43 @@ public class PlayerCharacterController : CharacterBaseController, ITaskRunner, I
     }
     #endregion ITaskRunner
 
-    #region IJsonData
-    public string ToJson()
+    #region ILoadingDataObject
+    public void LoadData(JObject data)
     {
-        string json = "";
-        json += this.UID.WrapJson("UID");
-        //         private Dictionary<Profession, int> _professionLevels = new Dictionary<Profession, int>();
-        // private Dictionary<Profession, int> _professionExperience = new Dictionary<Profession, int>();
-        string professionStr = SerializationUtility.DictionaryToJson(_professionExperience);
-        json += professionStr.WrapJson("professions");
-        if (GetHp != GetMaxHp)
-            json += GetHp.ToString().WrapJson("hp");
+        if (data == null)
+            return;
 
-        return json;
+        int level = data["level"]?.Value<int>() ?? 1;
+        if (level != Level)
+            SetLevel(level);
+
+        if (data["hp"] != null)
+        {
+            int hp = data["hp"]?.Value<int>() ?? 1;
+            SetHealth(hp);
+        }
+
+        if (data["professions"] != null)
+        {
+            var professionsToken = data["professions"];
+            {
+                foreach (Profession type in Enum.GetValues(typeof(Profession)))
+                {
+                    if (type == Profession.None)
+                        continue;
+
+                    int value = professionsToken[type.ToString()]?.Value<int>() ?? 0;
+                    if (value != 0)
+                    {
+                        if (!_professionExperience.ContainsKey(type))
+                            _professionExperience.Add(type, value);
+                        else if (_professionExperience[type] != value)
+                            _professionExperience[type] = value;
+
+                    }
+                }
+            }
+        }
     }
-    #endregion IJsonData
+    #endregion ILoadingDataObject
 }

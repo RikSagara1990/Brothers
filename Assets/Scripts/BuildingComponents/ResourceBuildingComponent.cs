@@ -1,10 +1,11 @@
 using System;
 using System.Collections.Generic;
-using Cysharp.Threading.Tasks;
 using GoldenBoy.Extension;
+using Newtonsoft.Json.Linq;
 using UnityEngine;
+using Extensions = GoldenBoy.Extension.Extensions;
 
-public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
+public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel, ISendDataObject
 {
     private KeyValuePair<ResourcesEnum, int> _baseProduction;
     private int _currentProductCount;
@@ -114,6 +115,7 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
         _lostValue = _currentValue;
         _lastTimeExtractResource = DateTime.UtcNow;
         UpdateCurrentProduction();
+        SendDeltaData();
     }
 
     #region ICustomInteractPanel
@@ -134,6 +136,7 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
         _currentValue = 0;
         _lastTimeExtractResource = DateTime.UtcNow;
         SetActiveResourcePanel(false);
+        SendDeltaData();
     }
 
     public bool IsNeedToUpdate()
@@ -171,45 +174,33 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
 
     #endregion ICustomInteractPanel
 
-    #region MonoSerializeObject
-
+    #region ILoadingDataObject
     public override string UID => _buildingModel.UID + "ResourceComponent";
 
-    public override void LoadData(string dataStr)
+    public override void LoadData(JObject data)
     {
-        if (!string.IsNullOrEmpty(dataStr))
-        {
-            string extractTimeStr = dataStr.UnwrapJson("extractTime");
-            if (string.IsNullOrEmpty(extractTimeStr))
-                _lastTimeExtractResource = extractTimeStr.FromUnixJson();
-                
-            string valueStr = dataStr.UnwrapJson("value");
-            if (!string.IsNullOrEmpty(valueStr))
-                _currentValue = valueStr.ToInt();
-            string _lostValueStr = dataStr.UnwrapJson("lostValue");
-            if (!string.IsNullOrEmpty(_lostValueStr))
-                _lostValue = _lostValueStr.ToInt();
-        }
+        if (data == null)
+            return;
+
+        if (data.TryGetValue("extractTime", out var token))
+            _lastTimeExtractResource = token.Value<long>().FromUnixTimestamp();
+        if (data.TryGetValue("lostValue", out var tokenLostValue))
+            _lostValue = tokenLostValue.Value<int>();
     }
 
-    public void SaveData()
+    #endregion ILoadingDataObject
+
+    #region ISendDataObject
+    public void SendDeltaData()
     {
-        _dataManager.SaveData(this);
+        JObject oldData = _dataManager.LoadData(this) ?? new JObject();
+        JObject delta = new JObject();
+
+        SerializationUtility.CheckAndAddDelta(oldData, delta, "extractTime", _lastTimeExtractResource.ToUnixTimestamp());
+        SerializationUtility.CheckAndAddDelta(oldData, delta, "lostValue", _lostValue);
+
+        if (delta.HasValues)
+            _dataManager.SaveData(this, delta);
     }
-
-    public string ToJson()
-    {
-        if (_buildingController.GetCurrentLevel < 1 || (_currentValue == 0 && _lostValue == 0))
-            return null;
-
-        string json = "";
-        json += SerializationUtility.ToUnixJson(_lastTimeExtractResource).WrapJson("extractTime");
-        if (_currentValue != 0)
-            json += _currentValue.ToString().WrapJson("value");
-        if (_lostValue != 0)
-            json += _lostValue.ToString().WrapJson("lostValue");
-
-        return json;
-    }
-    #endregion MonoSerializeObject
+    #endregion ISendDataObject
 }

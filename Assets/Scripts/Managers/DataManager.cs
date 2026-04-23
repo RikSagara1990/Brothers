@@ -3,11 +3,12 @@ using Newtonsoft.Json.Linq;
 
 public class DataManager
 {
-    Dictionary<string, JObject> _uidData = new Dictionary<string, JObject>();
+    private Dictionary<string, JObject> _uidData = new Dictionary<string, JObject>();
     private Dictionary<string, JObject> _forServerData = new Dictionary<string, JObject>();
-    Dictionary<string, ISerializeObject> _serializeObjectByUid = new Dictionary<string, ISerializeObject>();
+    private Dictionary<string, ILoadingDataObject> _serializeObjectByUid = new Dictionary<string, ILoadingDataObject>();
+    public bool IsInitialized = true;
 
-    public void SaveData(ISerializeObject serializeObject, JObject newData)
+    public void SaveData(ILoadingDataObject serializeObject, JObject newData)
     {
         if (newData == null)
             return;
@@ -33,12 +34,12 @@ public class DataManager
             MarkDirty(serializeObject.UID, delta);
     }
 
-    public JObject LoadData(ISerializeObject serializeObject)
+    public JObject LoadData(ILoadingDataObject serializeObject)
     {
         return _uidData.TryGetValue(serializeObject.UID, out JObject data) ? data : null;
     }
 
-    public void SubscribeSerializeObject(ISerializeObject serializeObject)
+    public void SubscribeSerializeObject(ILoadingDataObject serializeObject)
     {
         if (!_serializeObjectByUid.ContainsKey(serializeObject.UID))
             _serializeObjectByUid.Add(serializeObject.UID, serializeObject);
@@ -48,7 +49,7 @@ public class DataManager
             serializeObject.LoadData(data);
     }
 
-    public void UnsubscribeSerializeObject(ISerializeObject serializeObject)
+    public void UnsubscribeSerializeObject(ILoadingDataObject serializeObject)
     {
         if (_serializeObjectByUid.ContainsKey(serializeObject.UID))
             _serializeObjectByUid.Remove(serializeObject.UID);

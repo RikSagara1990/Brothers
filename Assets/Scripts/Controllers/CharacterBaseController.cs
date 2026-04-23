@@ -61,6 +61,12 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
         EnableView();
     }
 
+    protected void SetLevel(int Level)
+    {
+        _level = Level;
+        UpdateStats();
+    }
+
     private void UpdateStats()
     {
         _attack = _gameSettings.GetHeroAttackStat(_model, Level);
@@ -158,6 +164,14 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
             }
         }
         FileLogger.Log($"{UID} changed hp : {_hp}", CharacterAnimController.gameObject);
+
+        ChangeHealthEvent?.Invoke(value);
+    }
+
+    protected void SetHealth(int value)
+    {
+        _hp = value;
+        FileLogger.Log($"{UID} set hp : {_hp}", CharacterAnimController.gameObject);
 
         ChangeHealthEvent?.Invoke(value);
     }
