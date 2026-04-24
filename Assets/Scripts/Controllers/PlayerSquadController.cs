@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
-using GoldenBoy.Extension;
+using static GoldenBoy.Extensions;
 using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
@@ -53,11 +53,11 @@ public class PlayerSquadController : SquadController, IInteractPanelObject
 
     public override List<SelectablePanelButtonData> GetSelectableButtonData()
     {
-        if (_task != null && _task.GetNameUid() == "ManualAttackTask")
+        if (_task != null && _task.GetTaskType() == TaskType.ManualAttack)
             return null;
             
         List<SelectablePanelButtonData> buttonDatas = new();
-        if (_task == null || _task.GetNameUid() != "SquadReturn")
+        if (_task == null || _task.GetTaskType() != TaskType.SquadReturn)
         {
             buttonDatas.Add(new SelectablePanelButtonData
             {
@@ -148,7 +148,7 @@ public class PlayerSquadController : SquadController, IInteractPanelObject
 
     private void ToReturn()
     {
-        if (IsHaveTask() && _task.GetNameUid() == "SquadReturn")
+        if (IsHaveTask() && _task.GetTaskType() == TaskType.SquadReturn)
             return;
 
         if (IsHaveTask())
@@ -160,25 +160,25 @@ public class PlayerSquadController : SquadController, IInteractPanelObject
         CharacterBridgehead bridgehead = _serviceRegistry.Get<SettlementController>().characterBridgehead;
         List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(GetPosition(), bridgehead.transform.position, false);
         _taskManager.CreateSquadReturnTask(path, this);
-        StartCoroutine(Extensions.InvokeWithPause(() => _uiManager.ObjectPanelPool.RemovePanelObject(this)));
+        StartCoroutine(InvokeWithPause(() => _uiManager.ObjectPanelPool.RemovePanelObject(this)));
     }
 
     public override void StartBattle()
     {
         base.StartBattle();
-        if (_task != null && _task.GetNameUid() == "ManualAttackTask")
+        if (_task != null && _task.GetTaskType() == TaskType.ManualAttack)
         {
             _uiManager.ObjectPanelPool.RemovePanelObject(this);
             _uiManager.ObjectPanelPool.AddPanelObject((IInteractPanelObject)this);
         }
     }
 
-    public override WorldPanelType Type => _isInBattle && _task != null && _task.GetNameUid() == "ManualAttackTask" ? WorldPanelType.Universal : WorldPanelType.Squad;
+    public override WorldPanelType Type => _isInBattle && _task != null && _task.GetTaskType() == TaskType.ManualAttack ? WorldPanelType.Universal : WorldPanelType.Squad;
 
     public override void FinishBattle()
     {
         base.FinishBattle();
-        if (_task != null && _task.GetNameUid() == "ManualAttackTask")
+        if (_task != null && _task.GetTaskType() == TaskType.ManualAttack)
         {
             _uiManager.ObjectPanelPool.RemovePanelObject((IInteractPanelObject)this);
             _uiManager.ObjectPanelPool.AddPanelObject(this);
@@ -192,7 +192,7 @@ public class PlayerSquadController : SquadController, IInteractPanelObject
 
     public override void Interact()
     {
-        if (_task != null && _task.GetNameUid() == "ManualAttackTask")
+        if (_task != null && _task.GetTaskType() == TaskType.ManualAttack)
         {
             ManualAttackTask manualAttackTask = (ManualAttackTask)_task;
             manualAttackTask.enemySquad.SetAction(ActionType.None);
@@ -207,7 +207,7 @@ public class PlayerSquadController : SquadController, IInteractPanelObject
 
     public override bool IsNeedShowPanel()
     {
-        if (_task != null && _task.GetNameUid() == "ManualAttackTask")
+        if (_task != null && _task.GetTaskType() == TaskType.ManualAttack)
             return true;
 
         return base.IsNeedShowPanel();
@@ -215,7 +215,7 @@ public class PlayerSquadController : SquadController, IInteractPanelObject
 
     public override Vector3 GetPanelPosition()
     {
-        if (_task != null && _task.GetNameUid() == "ManualAttackTask" && _isInBattle)
+        if (_task != null && _task.GetTaskType() == TaskType.ManualAttack && _isInBattle)
             return transform.position + Vector3.down * 2f;
 
         return base.GetPanelPosition();

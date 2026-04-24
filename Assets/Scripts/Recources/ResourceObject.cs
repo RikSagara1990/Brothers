@@ -1,6 +1,5 @@
-using System.Collections;
 using Cysharp.Threading.Tasks;
-using GoldenBoy.Extension;
+using static GoldenBoy.Extensions;
 using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;

@@ -18,6 +18,11 @@ public class PlayerResource : LoadDataObject
             _value = 0;
     }
 
+    public void SetValue(int value)
+    {
+       _value = value; 
+    }
+
     #region ILoadingDataObject
 
     public override string UID => Type.ToString();
@@ -25,7 +30,7 @@ public class PlayerResource : LoadDataObject
     {
         if (data == null)
             return;
-            
+
         _value = data["value"]?.Value<int>() ?? 0;
     }
 

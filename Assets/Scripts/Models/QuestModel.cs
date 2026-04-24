@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
-using static GoldenBoy.Extension.Extensions;
+using static GoldenBoy.Extensions;
 
 [CreateAssetMenu(fileName = "New Quest Model", menuName = "ScriptableObject/Quest")]
 public class QuestModel : ScriptableObject, IUidObject

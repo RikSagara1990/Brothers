@@ -3,7 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
@@ -11,7 +10,7 @@ using UnityEngine.UI;
 using Zenject;
 using Random = UnityEngine.Random;
 
-namespace GoldenBoy.Extension
+namespace GoldenBoy
 {
     public static class Extensions
     {

@@ -1,4 +1,4 @@
-using GoldenBoy.Extension;
+using static GoldenBoy.Extensions;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;

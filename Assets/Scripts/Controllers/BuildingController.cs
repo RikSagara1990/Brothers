@@ -4,7 +4,7 @@ using GoldenBoy.FileLogger;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 using Zenject;
-using static GoldenBoy.Extension.Extensions;
+using static GoldenBoy.Extensions;
 
 public class BuildingController : MonoLoadingDataObject, IPurchasePanelObject, ITimerPanelObject, IUidObject, ISelectableObject, IInitializeObject
 {

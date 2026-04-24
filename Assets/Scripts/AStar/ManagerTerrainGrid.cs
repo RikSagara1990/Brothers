@@ -4,7 +4,7 @@ using Cysharp.Threading.Tasks;
 using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
-using static GoldenBoy.Extension.Extensions;
+using static GoldenBoy.Extensions;
 using Debug = UnityEngine.Debug;
 
 public class ManagerTerrainGrid : MonoBehaviour

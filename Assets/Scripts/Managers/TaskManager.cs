@@ -1,9 +1,10 @@
 using System.Collections.Generic;
 using GoldenBoy.FileLogger;
+using Newtonsoft.Json.Linq;
 using UnityEngine;
 using Zenject;
 
-public class TaskManager : MonoBehaviour
+public class TaskManager : MonoLoadingDataObject
 {
     private Dictionary<string, List<ITask>> _sceneTasks = new();
     private PlayerData _playerData;
@@ -45,7 +46,7 @@ public class TaskManager : MonoBehaviour
         List<ITask> taskList = new();
         SquadWalkTask squadWalkTask = new SquadWalkTask(path, attackingSquad, _uiManager);
         taskList.Add(squadWalkTask);
-        AttackTask attackTask = new AttackTask(squadWalkTask.GetFinishTime(), attackingSquad, defendingSquad, _uiManager, _gameSettings);
+        AutoAttackTask attackTask = new AutoAttackTask(squadWalkTask.GetFinishTime(), attackingSquad, defendingSquad, _uiManager, _gameSettings);
         taskList.Add(attackTask);
         if (!_serviceRegistry.Has<SettlementController>())
         {
@@ -123,6 +124,9 @@ public class TaskManager : MonoBehaviour
         }
 
         FileLogger.Log($"Create task : {task.GetLogInfo()}", gameObject);
+        JObject data = task.ToJson();
+        _dataManager.SaveData(this, data);
+        //to do add in tasks
         AddTask(task);
         return task;
     }
@@ -151,7 +155,7 @@ public class TaskManager : MonoBehaviour
         List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(startPos, toPos, true);
         if (path == null)
         {
-            FileLogger.LogError($"You can't go to {gameObject.name}" , gameObject);
+            FileLogger.LogError($"You can't go to {gameObject.name}", gameObject);
             return null;
         }
         BuildTask task = new BuildTask(path, workerController, buildingController, level, _uiManager);
@@ -165,7 +169,7 @@ public class TaskManager : MonoBehaviour
     public TrainTask CreateTrainTask(MilitaryYardComponent militaryYard, WarriorModel warriorModel, int count)
     {
         TrainTask task = new TrainTask(_playerData, militaryYard, warriorModel, count, _uiManager);
-        FileLogger.Log($"Create task : {task.GetLogInfo()}" , gameObject);
+        FileLogger.Log($"Create task : {task.GetLogInfo()}", gameObject);
         AddTask(task);
         return task;
     }
@@ -201,4 +205,50 @@ public class TaskManager : MonoBehaviour
             }
         }
     }
+
+    #region MonoLoadingDataObject
+    public override string UID => "TaskManager";
+    public override void LoadData(JObject data)
+    {
+        if (data == null) return;
+
+        var tasksArray = data["tasks"] as JArray;
+        if (tasksArray == null) return;
+
+        foreach (var taskToken in tasksArray)
+        {
+            var taskData = taskToken as JObject;
+            if (taskData == null) continue;
+
+            var taskType = taskData["type"]?.Value<string>();
+            if (string.IsNullOrEmpty(taskType)) continue;
+
+            // switch (taskType)
+            // {
+            //     case "ResourceTask":
+            //         LoadResourceTask(taskData);
+            //         break;
+            //     case "BuildTask":
+            //         LoadBuildTask(taskData);
+            //         break;
+            //     case "TrainTask":
+            //         LoadTrainTask(taskData);
+            //         break;
+            //     case "ManualAttackTask":
+            //         LoadManualAttackTask(taskData);
+            //         break;
+            //     case "TaskQueue":
+            //         LoadTaskQueue(taskData);
+            //         break;
+            //     case "SquadWalkTask":
+            //         LoadSquadWalkTask(taskData);
+            //         break;
+            //     case "SquadReturnTask":
+            //         LoadSquadReturnTask(taskData);
+            //         break;
+            // }
+        }
+    }
+
+    #endregion MonoLoadingDataObject
 }

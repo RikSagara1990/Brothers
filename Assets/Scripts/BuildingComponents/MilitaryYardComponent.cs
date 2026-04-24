@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using GoldenBoy.Extension;
+using Newtonsoft.Json.Linq;
 using UnityEngine;
 
 public class MilitaryYardComponent : BuildingComponent, IInteractPanelObject
@@ -8,8 +8,6 @@ public class MilitaryYardComponent : BuildingComponent, IInteractPanelObject
     [SerializeField] private Sprite _icon;
     private KeyValuePair<TypeBySquadTurn, int> _production;
     private List<WarriorModel> _warriors;
-
-    public string UID => _buildingModel.UID;
     public int Level => _currentLevel;
     public List<WarriorModel> WarriorModels => _warriors;
     public TownComponent TowmComponent => _settlement.towmComponent;
@@ -43,7 +41,10 @@ public class MilitaryYardComponent : BuildingComponent, IInteractPanelObject
     {
         base.Enable();
 
-        Extensions.TryStringToEnumCount<TypeBySquadTurn>(_buildingModel.GetProduction, out TypeBySquadTurn resourcesType, out int count);
+        if( GoldenBoy.Extensions.TryStringToEnumCount<TypeBySquadTurn>(_buildingModel.GetProduction, out TypeBySquadTurn resourcesType, out int count))
+        {
+            
+        }
         _production = new KeyValuePair<TypeBySquadTurn, int>(resourcesType, count);
         _warriors = GameModelManager.GetAllModels<WarriorModel>();
         for (int i = 0; i < _warriors.Count; i++)
@@ -96,4 +97,12 @@ public class MilitaryYardComponent : BuildingComponent, IInteractPanelObject
 
     public bool IsActive => _currentLevel > 0;
     #endregion IInteractPanelObject
+
+    #region ILoadingDataObject
+    public override string UID => _buildingModel.UID + "MilitaryYardComponent";
+
+    public override void LoadData(JObject data)
+    {
+    }
+    #endregion ILoadingDataObject
 }

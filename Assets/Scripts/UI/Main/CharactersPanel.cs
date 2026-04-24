@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DG.Tweening;
-using GoldenBoy.Extension;
+using static GoldenBoy.Extensions;
 using UnityEngine;
 using UnityEngine.UI;
 using Zenject;
@@ -46,7 +46,7 @@ public class CharactersPanel : MonoBehaviour
         gameObject.SetActive(true);
         _building = building;
 
-        List<CharacterPanelNew> characterButtons = Extensions.AdjustObjectCount(_characterButtons, characters.Count + 4, _container);
+        List<CharacterPanelNew> characterButtons = AdjustObjectCount(_characterButtons, characters.Count + 4, _container);
         for (int i = 0; i < characterButtons.Count; i++)
         {
             CharacterPanelNew characterButton = characterButtons[i];

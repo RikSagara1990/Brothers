@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine.UI;
 using UnityEngine;
-using GoldenBoy.Extension;
+using static GoldenBoy.Extensions;
 using Zenject;
 
 public class SquadPanel : MonoBehaviour

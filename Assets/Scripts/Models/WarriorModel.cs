@@ -1,7 +1,6 @@
 using System.Collections.Generic;
-using UnityEditor;
 using UnityEngine;
-using static GoldenBoy.Extension.Extensions;
+using static GoldenBoy.Extensions;
 
 [CreateAssetMenu(fileName = "New Warrior", menuName = "ScriptableObject/Warrior")]
 public class WarriorModel : CharacterModel

@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using GoldenBoy.Extension;
+using static GoldenBoy.Extensions;
 using UnityEngine;
 using UnityEngine.UI;
 using Zenject;
@@ -66,7 +66,7 @@ public class ObjectSelectedPanel : MonoBehaviour
                 _buttons[i].SetOnClick(() =>
                 {
                     buttonData.Action.Invoke();
-                    StartCoroutine(Extensions.InvokeWithPause(() => Hide()));
+                    StartCoroutine(InvokeWithPause(() => Hide()));
                 });
                 _buttonIcons[i].sprite = buttonData.Icon;
             }

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using GoldenBoy.Extension;
+using static GoldenBoy.Extensions;
 using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
@@ -90,11 +89,11 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
                 characterAnimController.transform.rotation = Quaternion.Euler(0, randomY, 0);
                 float deadAnimTime = characterAnimController.GetCachedAnimationDuration("Dead");
                 characterAnimController.SetAction(actionType);
-                StartCoroutine(Extensions.InvokeWithTime(() => HideView(), deadAnimTime));
+                StartCoroutine(InvokeWithTime(() => HideView(), deadAnimTime));
             }
             else
             {
-                StartCoroutine(Extensions.InvokeWithTime(() => characterAnimController.SetAction(actionType), UnityEngine.Random.Range(0f, 0.6f)));
+                StartCoroutine(InvokeWithTime(() => characterAnimController.SetAction(actionType), UnityEngine.Random.Range(0f, 0.6f)));
             }
         }
     }
@@ -107,7 +106,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
         CharacterAnimController animController = SlotsCharacters[slotIndex].CharacterAnimController;
         if (animController == null)
             return;
-        StartCoroutine(Extensions.InvokeWithTime(() => animController.SetAction(actionType), UnityEngine.Random.Range(0.2f, 0.6f)));
+        StartCoroutine(InvokeWithTime(() => animController.SetAction(actionType), UnityEngine.Random.Range(0.2f, 0.6f)));
     }
 
     public void LookTo(Vector3 direction)
@@ -310,7 +309,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
 
     public bool IsShowHealthPanel()
     {
-        return _isInBattle && _task != null && _task.GetNameUid() != "ManualAttackTask";
+        return _isInBattle && _task != null && _task.GetTaskType() != TaskType.ManualAttack;
     }
 
     public virtual WorldPanelType Type => WorldPanelType.Squad;

@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using GoldenBoy.Extension;
+using static GoldenBoy.Extensions;
 using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
@@ -185,7 +185,7 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
         CharacterAnimController.transform.rotation = Quaternion.Euler(0, randomY, 0);
         float deadAnimTime = CharacterAnimController.GetCachedAnimationDuration("Dead");
         CharacterAnimController.SetAction(ActionType.Dead);
-        SquadController.StartCoroutine(Extensions.InvokeWithTime(() => DisableView(), deadAnimTime));
+        SquadController.StartCoroutine(InvokeWithTime(() => DisableView(), deadAnimTime));
     }
 
     #region IAnimControllerRunner

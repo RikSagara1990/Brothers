@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Cysharp.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -68,6 +67,11 @@ public enum QuestType
 public enum QuestAction
 {
     Upgraded, Extracted, Registered
+}
+
+public enum TaskType
+{
+    Resource, Build, Train, ManualAttack, Queue, SquadWalk, SquadReturn, AutoAttack
 }
 
 [Serializable]

@@ -1,6 +1,5 @@
 using System.Collections.Generic;
-using GoldenBoy.Extension;
-using Unity.VisualScripting;
+using static GoldenBoy.Extensions;
 using UnityEngine;
 using UnityEngine.UI;
 

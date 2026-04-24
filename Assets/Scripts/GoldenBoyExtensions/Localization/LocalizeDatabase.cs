@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
-using static GoldenBoy.Extension.Extensions;
+using static GoldenBoy.Extensions;
 
 [CreateAssetMenu(fileName = "LocalizeDatabase", menuName = "ScriptableObjects/Text/LocalizeDatabase")]
 public class LocalizeDatabase : ScriptableObject

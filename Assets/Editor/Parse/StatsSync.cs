@@ -1,7 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using GoldenBoy.Extension;
+using static GoldenBoy.Extensions;
 using UnityEngine;
 using TinyJson;
 
@@ -350,7 +350,7 @@ public class StatsSync
         return false;
     }
 
-    public static bool TryParseIntRangeObject(Dictionary<string, object> row, string field, out Extensions.MinMaxInt result)
+    public static bool TryParseIntRangeObject(Dictionary<string, object> row, string field, out MinMaxInt result)
     {
         object obj = row.ContainsKey(field) ? row[field] : null;
         if (obj is "-" or "")
@@ -361,25 +361,25 @@ public class StatsSync
 
         if (obj is int i)
         {
-            result = new Extensions.MinMaxInt(i);
+            result = new MinMaxInt(i);
             return true;
         }
 
         if (obj is float f)
         {
-            result = new Extensions.MinMaxInt((int)f);
+            result = new MinMaxInt((int)f);
             return true;
         }
 
         if (obj is double d)
         {
-            result = new Extensions.MinMaxInt((int)d);
+            result = new MinMaxInt((int)d);
             return true;
         }
 
         if (obj is string s)
         {
-            bool success = Extensions.MinMaxInt.TryParse(s, out result);
+            bool success = MinMaxInt.TryParse(s, out result);
             return success;
         }
 

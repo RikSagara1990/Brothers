@@ -1,7 +1,7 @@
 using Zenject;
 using TMPro;
 using UnityEngine;
-using GoldenBoy.Extension;
+using static GoldenBoy.Extensions;
 public class ResourcePanel : MonoBehaviour
 {
     [SerializeField] private ResourcesEnum _resourceType;

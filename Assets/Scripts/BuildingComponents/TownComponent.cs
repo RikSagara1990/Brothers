@@ -1,4 +1,5 @@
 using System;
+using Newtonsoft.Json.Linq;
 
 public class TownComponent : BuildingComponent
 {
@@ -47,4 +48,13 @@ public class TownComponent : BuildingComponent
     }
 
     #endregion BuildingComponent
+
+    #region ILoadingDataObject
+    public override string UID => _buildingModel.UID + "TownComponent";
+
+    public override void LoadData(JObject data)
+    {
+    }
+
+    #endregion ILoadingDataObject
 }

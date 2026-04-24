@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using GoldenBoy.Extension;
+using static GoldenBoy.Extensions;
 using UnityEditor;
 using UnityEngine;
 
@@ -28,13 +28,13 @@ public class ResourceSpawnModel : ScriptableObject, IUidObject
 
             ResourceSpawnModel resourceSpawnModel = Resources.Load<ResourceSpawnModel>($"{PathToResources}/{uid}");
             if (!resourceSpawnModel)
-                resourceSpawnModel = Extensions.EditorMethodsWrapper.CreateObjectInstance<ResourceSpawnModel>(uid, PathToResources);
+                resourceSpawnModel = EditorMethodsWrapper.CreateObjectInstance<ResourceSpawnModel>(uid, PathToResources);
 
             try
             {
                 resourceSpawnModel._uid = uid;
-                resourceSpawnModel._miningTime = Extensions.GetTimeInSeconds((string)row["Mining Time"]);
-                if (Extensions.TryStringToEnumCount<ResourcesEnum>((string)row["Production"], out ResourcesEnum resourceType, out int count))
+                resourceSpawnModel._miningTime = GetTimeInSeconds((string)row["Mining Time"]);
+                if (TryStringToEnumCount<ResourcesEnum>((string)row["Production"], out ResourcesEnum resourceType, out int count))
                 {
                     resourceSpawnModel._type = resourceType;
                     resourceSpawnModel._count = count;

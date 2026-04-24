@@ -1,10 +1,9 @@
 using System;
 using System.Collections.Generic;
-using GoldenBoy.Extension;
+using static GoldenBoy.Extensions;
 using UnityEngine;
 using UnityEngine.UI;
 using Zenject;
-using static GoldenBoy.Extension.Extensions;
 
 public class BuildingPanel : MonoBehaviour
 {
@@ -57,7 +56,7 @@ public class BuildingPanel : MonoBehaviour
         _confirmationPanel.SetActive(false);
         List<BuildingController> buildingControllers = _serviceRegistry.Get<SettlementController>().GetUnbuiltBuildings(buildingType);
         ShowTypeButton(buildingType);
-        List<CostPanel> buildingButtons = Extensions.AdjustObjectCount(_buildingButtons, buildingControllers.Count);
+        List<CostPanel> buildingButtons = AdjustObjectCount(_buildingButtons, buildingControllers.Count);
         for (int i = 0; i < buildingControllers.Count; i++)
         {
             BuildingController buildingController = buildingControllers[i];

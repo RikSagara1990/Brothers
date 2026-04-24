@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using GoldenBoy.Extension;
+using static GoldenBoy.Extensions;
 using GoldenBoy.FileLogger;
 using UnityEditor;
 using UnityEngine;
@@ -175,7 +175,7 @@ public class BuildingViewTool : EditorWindow
             return;
         }
 
-        List<SpriteRenderer> spriteRenderers = Extensions.GetComponentsInChildrenOnly<SpriteRenderer>(_prefabForLv.ParentGO.transform);
+        List<SpriteRenderer> spriteRenderers = GoldenBoy.Extensions.GetComponentsInChildrenOnly<SpriteRenderer>(_prefabForLv.ParentGO.transform);
         HashSet<Vector2Int> dictOccupiedNode = new();
         _prefabForLv.LocalOccupiedGridPositions = new();
         Vector2Int parentGridPos = _currentManagerTerrainGrid.Vector3ToGridPos(_prefabForLv.ParentGO.transform.position);

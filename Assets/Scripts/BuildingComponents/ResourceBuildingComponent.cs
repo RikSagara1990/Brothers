@@ -1,11 +1,10 @@
 using System;
 using System.Collections.Generic;
-using GoldenBoy.Extension;
+using static GoldenBoy.Extensions;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
-using Extensions = GoldenBoy.Extension.Extensions;
 
-public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel, ISendDataObject
+public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel, ISendDeltaDataObject
 {
     private KeyValuePair<ResourcesEnum, int> _baseProduction;
     private int _currentProductCount;
@@ -31,7 +30,7 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
         if (_baseProduction.Value != 0)
             return;
 
-        Extensions.TryStringToEnumCount<ResourcesEnum>(_buildingModel.GetProduction, out ResourcesEnum resourcesType, out int count);
+        TryStringToEnumCount<ResourcesEnum>(_buildingModel.GetProduction, out ResourcesEnum resourcesType, out int count);
         _baseProduction = new KeyValuePair<ResourcesEnum, int>(resourcesType, count);
         _delayForUpdateCount = GameSettings.BuildingResourceUpdateTIme;
     }

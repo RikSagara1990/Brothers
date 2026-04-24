@@ -1,10 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using GoldenBoy.Extension;
+using static GoldenBoy.Extensions;
 using UnityEditor;
 using UnityEngine;
-using static GoldenBoy.Extension.Extensions;
 
 [CreateAssetMenu(fileName = "New Building", menuName = "ScriptableObject/Building")]
 public class BuildingModel : ScriptableObject, IUidObject
@@ -68,7 +67,7 @@ public class BuildingModel : ScriptableObject, IUidObject
 
             BuildingModel buildingModel = Resources.Load<BuildingModel>($"{PathToResources}/{uid}");
             if (!buildingModel)
-                buildingModel = Extensions.EditorMethodsWrapper.CreateObjectInstance<BuildingModel>(uid, PathToResources);
+                buildingModel = EditorMethodsWrapper.CreateObjectInstance<BuildingModel>(uid, PathToResources);
 
             try
             {
@@ -79,12 +78,12 @@ public class BuildingModel : ScriptableObject, IUidObject
                 buildingModel._baseCost = new();
                 foreach (KeyValuePair<ResourcesEnum, int> resource in cost)
                     buildingModel._baseCost.Add(resource.Key, resource.Value);
-                buildingModel._productionCost = Extensions.GetTimeInSeconds((string)row["Production Cost"]);
+                buildingModel._productionCost = GetTimeInSeconds((string)row["Production Cost"]);
                 buildingModel._production = (string)row["Production"];
                 string professionStr = (string)row["Profession"];
                 if (!string.IsNullOrEmpty(professionStr))
-                    buildingModel._profession = Extensions.ParseEnum<Profession>(professionStr);
-                buildingModel._type = Extensions.ParseEnum<BuildingType>((string)row["Type"]);
+                    buildingModel._profession = ParseEnum<Profession>(professionStr);
+                buildingModel._type = ParseEnum<BuildingType>((string)row["Type"]);
 
                 buildingModel._requirementsByLevel.Clear();
                 string requirementsStr = (string)row["Requirements"];

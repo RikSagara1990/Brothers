@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
-using static GoldenBoy.Extension.Extensions;
+using static GoldenBoy.Extensions;
 
 [CreateAssetMenu(fileName = "New Character", menuName = "ScriptableObject/Characters")]
 public class CharacterModel : ScriptableObject, IUidObject

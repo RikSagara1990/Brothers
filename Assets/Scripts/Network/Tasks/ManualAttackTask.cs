@@ -1,0 +1,112 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class ManualAttackTask : ITask
+{
+    public PlayerSquadController playerSquad;
+    public SquadController enemySquad;
+    public BattleData battleData;
+    private UIManager _uiManager;
+    protected PathTrack _toPath;
+    public bool _attack = true;
+
+    public ManualAttackTask(List<Vector3> path, PlayerSquadController playerSquad, SquadController enemySquad, UIManager uiManager, bool attack = true)
+    {
+        this.playerSquad = playerSquad;
+        this.enemySquad = enemySquad;
+        _uiManager = uiManager;
+        _attack = attack;
+        _toPath = new(path, GameSettings.CharacterSpeed);
+    }
+
+    public DateTime GetFinishTime()
+    {
+        return _toPath.TimeStamp.FinishTime;
+    }
+
+    public Sprite GetIcon()
+    {
+        return _uiManager.GetActionSprite(ActionType.Attack);
+    }
+
+    public string GetLogInfo()
+    {
+        if (_attack)
+            return $"ManualAttackTask: player squad {playerSquad.GetUID()} attack to {enemySquad.GetUID()}";
+        else
+            return $"ManualAttackTask: enemy {enemySquad.GetUID()} deattackfend to {playerSquad.GetUID()}";
+    }
+
+    public TaskType GetTaskType() => TaskType.ManualAttack;
+
+    public float GetProgress()
+    {
+        DateTime currentTime = DateTime.UtcNow;
+        TimeSpan totalTime = _toPath.TimeStamp.Duration;
+        TimeSpan elapsedTime = currentTime - _toPath.TimeStamp.FinishTime;
+
+        return Mathf.Clamp01((float)(elapsedTime.TotalSeconds / totalTime.TotalSeconds));
+    }
+
+    public double GetRemainingTimeInSecond()
+    {
+        TimeSpan remaining = _toPath.TimeStamp.FinishTime - DateTime.UtcNow;
+        return Math.Max(0, remaining.TotalSeconds);
+    }
+
+    public bool IsFinished()
+    {
+        return battleData != null;
+    }
+
+    public bool IsNeedToUpdateTimerPanel()
+    {
+        DateTime currentTime = DateTime.UtcNow;
+        return currentTime >= _toPath.TimeStamp.FinishTime;
+    }
+
+    public bool IsStartTask()
+    {
+        return playerSquad.IsHaveTask(this) && enemySquad.IsHaveTask(this);
+    }
+
+    public void StartTask()
+    {
+        playerSquad.SetTask(this);
+        enemySquad.SetTask(this);
+    }
+
+    public void UpdateTask()
+    {
+        if (IsFinished())
+            return;
+
+        if (!IsStartTask())
+            StartTask();
+
+        if (!_toPath.IsFinished())
+        {
+            if (_attack)
+                playerSquad.SetPositionWithRotation(_toPath.GetCurrentPosition());
+            else
+                enemySquad.SetPositionWithRotation(_toPath.GetCurrentPosition());
+            return;
+        }
+
+        if (battleData == null)
+        {
+            if (!playerSquad.IsInBattle)
+                playerSquad.StartBattle();
+            if (!enemySquad.IsInBattle)
+                enemySquad.StartBattle();
+        }
+        else
+        {
+            playerSquad.RemoveTask(this);
+            enemySquad.RemoveTask(this);
+            playerSquad.FinishBattle();
+            enemySquad.FinishBattle();
+        }
+    }
+}

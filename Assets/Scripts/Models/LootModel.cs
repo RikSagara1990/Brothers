@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using GoldenBoy.Extension;
+using static GoldenBoy.Extensions;
 using UnityEditor;
 using UnityEngine;
 
@@ -29,18 +29,18 @@ public class LootModel : ScriptableObject, IUidObject
 
             LootModel lootModel = Resources.Load<LootModel>($"{PathToResources}/{uid}");
             if (!lootModel)
-                lootModel = Extensions.EditorMethodsWrapper.CreateObjectInstance<LootModel>(uid, PathToResources);
+                lootModel = EditorMethodsWrapper.CreateObjectInstance<LootModel>(uid, PathToResources);
 
             try
             {
                 lootModel._uid = uid;
                 lootModel._uidName = (string)row["LUidName"];
-                lootModel._type = Extensions.ParseEnum<LootType>((string)row["Type"]);
+                lootModel._type = ParseEnum<LootType>((string)row["Type"]);
                 lootModel._lootStr = (string)row["Loot"];
                 string costStr = (string)row["Cost"];
                 if (!string.IsNullOrEmpty(costStr))
                 {
-                    if (Extensions.TryStringToEnumCount<ResourcesEnum>(costStr, out ResourcesEnum resourceType, out int count))
+                    if (TryStringToEnumCount<ResourcesEnum>(costStr, out ResourcesEnum resourceType, out int count))
                     {
                         lootModel._costType = resourceType;
                         lootModel._costValue = count;

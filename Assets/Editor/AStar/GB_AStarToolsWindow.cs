@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using GoldenBoy.Extension;
+using static GoldenBoy.Extensions;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -278,7 +278,7 @@ public class GB_AStarToolsWindow : EditorWindow
         if (!System.IO.Directory.Exists($"Assets/Resources/{TerrainGrid.PathToResources}"))
             System.IO.Directory.CreateDirectory($"Assets/Resources/{TerrainGrid.PathToResources}");
 
-        _currentTerainGrid = Extensions.EditorMethodsWrapper.CreateObjectInstance<TerrainGrid>(activeScene.name, TerrainGrid.PathToResources);
+        _currentTerainGrid = EditorMethodsWrapper.CreateObjectInstance<TerrainGrid>(activeScene.name, TerrainGrid.PathToResources);
         _currentTerainGrid.CalculateGrid(Terrain.activeTerrain, _nodeSize, _walkingAngle, _calculateNodeCorner, _calculateStaticOccupations);
     }
 

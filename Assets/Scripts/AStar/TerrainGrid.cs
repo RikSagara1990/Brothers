@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
-using static GoldenBoy.Extension.Extensions;
+using static GoldenBoy.Extensions;
 
 [CreateAssetMenu(menuName = "A*/Terrain grid")]
 public class TerrainGrid : ScriptableObject

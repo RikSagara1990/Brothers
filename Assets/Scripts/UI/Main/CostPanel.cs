@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Zenject;
-using static GoldenBoy.Extension.Extensions;
+using static GoldenBoy.Extensions;
 
 public class CostPanel : MonoBehaviour
 {

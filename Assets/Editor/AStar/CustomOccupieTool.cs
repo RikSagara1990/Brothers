@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using GoldenBoy.Extension;
 using UnityEditor;
 using UnityEngine;
 
@@ -191,7 +190,7 @@ public class CustomOccupieTool : EditorWindow
 
     private void CalculateSpriteBounds()
     {
-        List<SpriteRenderer> spriteRenderers = Extensions.GetComponentsInChildrenOnly<SpriteRenderer>(_customOccupieNode.transform);
+        List<SpriteRenderer> spriteRenderers = GoldenBoy.Extensions.GetComponentsInChildrenOnly<SpriteRenderer>(_customOccupieNode.transform);
         HashSet<Vector2Int> dictOccupiedNode = new();
         List<Vector2Int> localOccupiedGridPositions = new();
         Vector2Int parentGridPos = _currentManagerTerrainGrid.Vector3ToGridPos(_customOccupieNode.GetParentPosition());

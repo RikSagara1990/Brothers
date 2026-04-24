@@ -27,6 +27,8 @@ public class PlayerCharacterController : CharacterBaseController, ITaskRunner, I
         _dataManager = dataManager;
         _loadSceneManager.StartedUnloadScene += HideView;
         _dataManager.SubscribeSerializeObject(this);
+        JObject data = _dataManager.LoadData(this);
+        LoadData(data);
     }
 
     public void Dispose()
@@ -47,7 +49,7 @@ public class PlayerCharacterController : CharacterBaseController, ITaskRunner, I
             return $"#SquadChoosePanelPlayerSquad {_playerData.Squads.IndexOf((PlayerSquadController)SquadController) + 1}";
 
         if (_task != null)
-            return _task.GetNameUid();
+            return _task.GetTaskType().ToString() + "Task";
 
         return "";
     }

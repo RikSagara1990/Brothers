@@ -7,17 +7,13 @@ public class EnemySquadControllerer : SquadController, IInitializeObject
 {
     [SerializeField] private List<CharacterValue> slotsValue = new();
     [SerializeField] private bool _autoBattle = true;
-    private GameSettings _gameSettings;
-    private ManagerTerrainGrid _managerTerrainGrid;
-    private PlayerData _playerData;
+    private DataManager _dataManager;
     private bool _initialized;
 
     [Inject]
-    public void Construct(GameSettings gameSettings, ManagerTerrainGrid managerTerrainGrid, PlayerData playerData)
+    public void Construct(DataManager dataManager)
     {
-        _gameSettings = gameSettings;
-        _managerTerrainGrid = managerTerrainGrid;
-        _playerData = playerData;
+        _dataManager = dataManager;
     }
 
     public async UniTask Initialize()
@@ -54,7 +50,7 @@ public class EnemySquadControllerer : SquadController, IInitializeObject
     public override List<SelectablePanelButtonData> GetSelectableButtonData()
     {
         List<SelectablePanelButtonData> buttonDatas = new();
-        if (_task == null || _task.GetNameUid() != "SquadReturn")
+        if (_task == null || _task.GetTaskType() != TaskType.SquadReturn)
         {
             buttonDatas.Add(new SelectablePanelButtonData
             {
@@ -76,7 +72,6 @@ public class EnemySquadControllerer : SquadController, IInitializeObject
 
     public void SetDestroyed()
     {
-        _playerData.enemyDestroyedDataPairs.Add(GetUID());
         foreach (CharacterBaseController characterBaseController in SlotsCharacters.Values)
             RemoveCharacter(characterBaseController);
             

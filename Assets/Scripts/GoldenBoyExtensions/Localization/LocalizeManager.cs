@@ -1,13 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using GoldenBoy.Extension;
+using static GoldenBoy.Extensions;
 using GoldenBoy.FileLogger;
 using TinyJson;
 using Unity.VisualScripting;
 using UnityEngine;
 using Zenject;
-using static GoldenBoy.Extension.Extensions;
 
 public class LocalizeManager
 {
@@ -100,7 +99,7 @@ public class LocalizeManager
 #if UNITY_EDITOR
         if (!_localizeConfig)
         {
-            _localizeConfig = Extensions.EditorMethodsWrapper.CreateObjectInstance<LocalizeConfig>("LocalizeConfig", LocalizeConfig.PathToResources);
+            _localizeConfig = EditorMethodsWrapper.CreateObjectInstance<LocalizeConfig>("LocalizeConfig", LocalizeConfig.PathToResources);
         }
 #endif
     }
@@ -160,7 +159,7 @@ public class LocalizeManager
             {
                 _availableLanguages.Add(language);
                 Debug.Log($"Language {language} discovered!");
-                Extensions.EditorMethodsWrapper.CreateObjectInstance<LocalizeDatabase>(language.ToString(), LocalizeDatabase.PathToResources);
+                EditorMethodsWrapper.CreateObjectInstance<LocalizeDatabase>(language.ToString(), LocalizeDatabase.PathToResources);
                 Debug.Log($"Created LocalizeDatabase for {language}");
                 UnityEditor.EditorUtility.SetDirty(_localizeConfig);
             }

@@ -36,7 +36,7 @@ public interface ITask : IGetLogInformation
     public void UpdateTask();
     public bool IsNeedToUpdateTimerPanel();
     public double GetRemainingTimeInSecond();
-    public string GetNameUid();
+    public TaskType GetTaskType();
     public Sprite GetIcon();
     public void StartTask();
     public bool IsStartTask();
@@ -136,7 +136,12 @@ public interface ILoadingDataObject : IUidObject
     public void LoadData(JObject data);
 }
 
-public interface ISendDataObject : IUidObject
+public interface ISendDeltaDataObject : IUidObject
 {
     public void SendDeltaData();
+}
+
+public interface IToJson : IUidObject
+{
+    public JObject ToJson();
 }

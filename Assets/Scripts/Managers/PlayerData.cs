@@ -35,7 +35,9 @@ public class PlayerData : MonoLoadingDataObject, IInitializeObject
 
     public async UniTask Initialize()
     {
-        await LoadData();
+        await UniTask.WaitWhile(() => !_dataManager.IsInitialized);
+        JObject data = _dataManager.LoadData(this);
+        LoadData(data);
     }
 
     public void GetDefaultData()
@@ -68,6 +70,16 @@ public class PlayerData : MonoLoadingDataObject, IInitializeObject
         _currentResources[type].Add(count);
 
         AddResourcesEvent?.Invoke(type, count, silent);
+    }
+
+    private void SetResource(ResourcesEnum type, int count)
+    {
+        if (!_currentResources.ContainsKey(type))
+            CreateResource(type);
+
+        _currentResources[type].SetValue(count);
+
+        AddResourcesEvent?.Invoke(type, count, true);
     }
 
     private void CreateResource(ResourcesEnum type)
@@ -201,8 +213,13 @@ public class PlayerData : MonoLoadingDataObject, IInitializeObject
     public override void LoadData(JObject data)
     {
         if (data == null)
+        {
             GetDefaultData();
+            return;
+        }
 
+
+        _currentResources.Clear();
         if (data.TryGetValue("resources", out var resourcesToken))
         {
             if (resourcesToken is JObject resourcesObj)
@@ -212,8 +229,21 @@ public class PlayerData : MonoLoadingDataObject, IInitializeObject
                     if (Enum.TryParse<ResourcesEnum>(prop.Name, out ResourcesEnum type))
                     {
                         if (!_currentResources.ContainsKey(type))
-                            CreateResource(type);
+                            SetResource(type, prop.Value.Value<int>());
                     }
+                }
+            }
+        }
+
+        List<string> CharacterUIDs = data["characters"]?.ToObject<List<string>>() ?? null;
+        if (CharacterUIDs != null)
+        {
+            foreach (string CharacterUID in CharacterUIDs)
+            {
+                if (!_uidCharacterPairs.ContainsKey(CharacterUID))
+                {
+                    CharacterModel model = GameModelManager.GetModel<CharacterModel>(CharacterUID);
+                    AddCharacter(model);
                 }
             }
         }
