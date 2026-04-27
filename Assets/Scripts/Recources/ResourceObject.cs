@@ -51,7 +51,7 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
         if (_isInitialized)
         {
             _managerTerrainGrid.SetActiveOccupiedNodeObject(this, false);
-            _wordObjectRegistrationManager.UnregisterWordObject(this);
+            _wordObjectRegistrationManager.UnregisterObject(this);
         }
     }
 
@@ -77,7 +77,7 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
 
         gameObject.SetActive(true);
         await SetActiveOccupiedNodeObject();
-        _wordObjectRegistrationManager.RegisterWordObject(this, this);
+        _wordObjectRegistrationManager.RegisterObject(this);
 
         _isInitialized = true;
     }

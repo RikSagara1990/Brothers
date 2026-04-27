@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using GoldenBoy.FileLogger;
 using Newtonsoft.Json.Linq;
@@ -208,11 +209,50 @@ public class TaskManager : MonoLoadingDataObject
 
     #region MonoLoadingDataObject
     public override string UID => "TaskManager";
+
+    //     public JObject ToJson()
+    // {
+    //     var json = new JObject();
+
+    //     json["type"] = GetTaskType().ToString();
+    //     json["scene"] = _resource.gameObject.scene.name;
+    //     Vector3 startPos = _toPath.Path[0];
+    //     json["startPos"] = new JArray { startPos.x, startPos.z };
+    //     Vector3 toPos = _toPath.Path[^1];
+    //     json["toPos"] = new JArray { toPos.x, toPos.z };
+    //     json["resourceUid"] = _resource.UID;
+    //     json["miningFinishTime"] = _miningFinishTime.ToUnixTimestamp();
+    //     json["scene"] = _resource.gameObject.scene.name;
+    //     if (_fromPath != null && _fromPath.Path.Count > 0)
+    //     {
+    //         var exitPos = _fromPath.Path[^1];
+    //         json["exitPos"] = new JArray { exitPos.x, exitPos.z };
+    //     }
+
+    //     return json;
+    // }
     public override void LoadData(JObject data)
     {
         if (data == null) return;
 
-        var tasksArray = data["tasks"] as JArray;
+        foreach (var prop in data.Properties())
+        {
+            if (Enum.TryParse<TaskType>(prop.Name, out TaskType taskType))
+            {
+                switch (taskType)
+                {
+                    case TaskType.Resource:
+                        LoadResourceTask(prop.Value as JObject);
+                        break;
+                        
+                    default:
+                        FileLogger.LogError($"Unknown task type {taskType} in saved data", gameObject);
+                        break;
+                }
+            }
+        }
+
+            var tasksArray = data["tasks"] as JArray;
         if (tasksArray == null) return;
 
         foreach (var taskToken in tasksArray)

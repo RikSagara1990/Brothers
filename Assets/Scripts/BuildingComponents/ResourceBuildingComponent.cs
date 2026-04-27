@@ -114,7 +114,7 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
         _lostValue = _currentValue;
         _lastTimeExtractResource = DateTime.UtcNow;
         UpdateCurrentProduction();
-        SendDeltaData();
+        SendData();
     }
 
     #region ICustomInteractPanel
@@ -135,7 +135,7 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
         _currentValue = 0;
         _lastTimeExtractResource = DateTime.UtcNow;
         SetActiveResourcePanel(false);
-        SendDeltaData();
+        SendData();
     }
 
     public bool IsNeedToUpdate()
@@ -190,7 +190,7 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
     #endregion ILoadingDataObject
 
     #region ISendDataObject
-    public void SendDeltaData()
+    public void SendData()
     {
         JObject oldData = _dataManager.LoadData(this) ?? new JObject();
         JObject delta = new JObject();

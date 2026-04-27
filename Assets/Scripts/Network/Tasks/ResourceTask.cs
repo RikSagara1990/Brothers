@@ -2,33 +2,62 @@ using System;
 using System.Collections.Generic;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
+using Zenject;
 
-public class ResourceTask : ITask
+public class ResourceTask : ITask, ILoadingDataObject, IToJson
 {
     private PathTrack _toPath, _fromPath;
     private DateTime _miningFinishTime;
     private ITaskRunner _runner;
     private ResourceObject _resource;
-    private UIManager _uiManager;
-    public ResourceTask(List<Vector3> path, ITaskRunner worker, ResourceObject resource, UIManager uiManager, List<Vector3> pathFrom = null)
+    private JObject _jobject;
+
+    [Inject] private UIManager _uiManager;
+    [Inject] private WorldObjectRegistrationManager _worldObjectRegistrationManager;
+
+    public ResourceTask(List<Vector3> path, ITaskRunner worker, ResourceObject resource, List<Vector3> pathFrom = null)
     {
         _runner = worker;
         _resource = resource;
-        _uiManager = uiManager;
         _toPath = new(path, GameSettings.CharacterSpeed);
         _miningFinishTime = _toPath.TimeStamp.FinishTime.AddSeconds(resource.MiningTime);
         if (pathFrom == null)
             _fromPath = null;
         else
             _fromPath = new(pathFrom, GameSettings.CharacterSpeed, _miningFinishTime);
+
+        _jobject = ToJson();
+    }
+
+    public ResourceTask(PlayerData playerData, JObject jobject)
+    {
+        string runnerUid = jobject["runner"].Value<string>();
+        _runner = playerData.GetCharacter(runnerUid);
+        string resourceUid = jobject["resourceUid"].Value<string>();
+        IPanelObject panelObject = _worldObjectRegistrationManager.GetPanelObject(resourceUid);
+        _resource =
+    }
+
+    public void LoadData(JObject data)
+    {
+        if (_runner == null)
+        {
+            string runnerUid = data["runner"].Value<string>();
+            _runner = _worldObjectRegistrationManager.GetObject<PlayerCharacterController>(runnerUid);
+        }
     }
 
     public JObject ToJson()
     {
+        if (_jobject != null)
+            return _jobject;
+
         var json = new JObject();
 
-        Vector3 startPos = _toPath.Path[0];
+        json["type"] = GetTaskType().ToString();
+        json["runner"] = _runner.GetUID();
         json["scene"] = _resource.gameObject.scene.name;
+        Vector3 startPos = _toPath.Path[0];
         json["startPos"] = new JArray { startPos.x, startPos.z };
         Vector3 toPos = _toPath.Path[^1];
         json["toPos"] = new JArray { toPos.x, toPos.z };
@@ -41,6 +70,7 @@ public class ResourceTask : ITask
             json["exitPos"] = new JArray { exitPos.x, exitPos.z };
         }
 
+        _jobject = json;
         return json;
     }
 

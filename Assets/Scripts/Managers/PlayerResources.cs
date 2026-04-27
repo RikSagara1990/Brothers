@@ -1,6 +1,6 @@
-using Newtonsoft.Json.Linq;
+//using Newtonsoft.Json.Linq;
 
-public class PlayerResource : LoadDataObject
+public class PlayerResource //: LoadDataObject
 {
     public ResourcesEnum Type;
     public int Amount => _value;
@@ -23,16 +23,16 @@ public class PlayerResource : LoadDataObject
        _value = value; 
     }
 
-    #region ILoadingDataObject
+    // #region ILoadingDataObject
 
-    public override string UID => Type.ToString();
-    public override void LoadData(JObject data)
-    {
-        if (data == null)
-            return;
+    // public override string UID => Type.ToString();
+    // public override void LoadData(JObject data)
+    // {
+    //     if (data == null)
+    //         return;
 
-        _value = data["value"]?.Value<int>() ?? 0;
-    }
+    //     _value = data["value"]?.Value<int>() ?? 0;
+    // }
 
-    #endregion ILoadingDataObject
+    // #endregion ILoadingDataObject
 }

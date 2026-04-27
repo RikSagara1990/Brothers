@@ -138,7 +138,7 @@ public interface ILoadingDataObject : IUidObject
 
 public interface ISendDeltaDataObject : IUidObject
 {
-    public void SendDeltaData();
+    public void SendData();
 }
 
 public interface IToJson : IUidObject

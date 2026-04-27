@@ -218,8 +218,6 @@ public class PlayerData : MonoLoadingDataObject, IInitializeObject
             return;
         }
 
-
-        _currentResources.Clear();
         if (data.TryGetValue("resources", out var resourcesToken))
         {
             if (resourcesToken is JObject resourcesObj)
@@ -228,22 +226,28 @@ public class PlayerData : MonoLoadingDataObject, IInitializeObject
                 {
                     if (Enum.TryParse<ResourcesEnum>(prop.Name, out ResourcesEnum type))
                     {
-                        if (!_currentResources.ContainsKey(type))
-                            SetResource(type, prop.Value.Value<int>());
+                        SetResource(type, prop.Value.Value<int>());
                     }
                 }
             }
         }
 
-        List<string> CharacterUIDs = data["characters"]?.ToObject<List<string>>() ?? null;
-        if (CharacterUIDs != null)
+        if (data.TryGetValue("characters", out var charactersToken))
         {
-            foreach (string CharacterUID in CharacterUIDs)
+            if (charactersToken is JObject charactersObj)
             {
-                if (!_uidCharacterPairs.ContainsKey(CharacterUID))
+                foreach (var prop in charactersObj.Properties())
                 {
-                    CharacterModel model = GameModelManager.GetModel<CharacterModel>(CharacterUID);
-                    AddCharacter(model);
+                    string characterUid = prop.Name;
+                    PlayerCharacterController character = GetCharacter(characterUid);
+                    if (character == null)
+                    {
+                        CharacterModel model = GameModelManager.GetModel<CharacterModel>(characterUid);
+                        AddCharacter(model);
+                        character = GetCharacter(characterUid);
+                    }
+                    if (character != null)
+                        character.LoadData(prop.Value as JObject);
                 }
             }
         }

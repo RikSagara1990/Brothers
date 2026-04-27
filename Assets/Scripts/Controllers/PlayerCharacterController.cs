@@ -16,18 +16,26 @@ public class PlayerCharacterController : CharacterBaseController, ITaskRunner, I
     public bool IsFree => _currentBuilding == null && _task == null && SquadController == null;
     public BuildingController CurrentBuilding => _currentBuilding;
     protected DataManager _dataManager;
+    protected WorldObjectRegistrationManager _worldObjectRegistrationManager;
     protected ITask _task;
     private bool _isDisposed = false;
 
     [Inject]
-    public void Construct(PlayerData playerData, LoadSceneManager loadSceneManager, DataManager dataManager)
+    public void Construct(
+        PlayerData playerData,
+        LoadSceneManager loadSceneManager,
+        DataManager dataManager,
+        WorldObjectRegistrationManager worldObjectRegistrationManager)
     {
         _loadSceneManager = loadSceneManager;
         _playerData = playerData;
         _dataManager = dataManager;
+        _worldObjectRegistrationManager = worldObjectRegistrationManager;
         _loadSceneManager.StartedUnloadScene += HideView;
+        _worldObjectRegistrationManager.RegisterObject(this);
         _dataManager.SubscribeSerializeObject(this);
         JObject data = _dataManager.LoadData(this);
+
         LoadData(data);
     }
 
@@ -37,6 +45,8 @@ public class PlayerCharacterController : CharacterBaseController, ITaskRunner, I
 
         _loadSceneManager.StartedUnloadScene -= HideView;
         _dataManager.UnsubscribeSerializeObject(this);
+        _worldObjectRegistrationManager.UnregisterObject(this);
+
         _isDisposed = true;
     }
 
