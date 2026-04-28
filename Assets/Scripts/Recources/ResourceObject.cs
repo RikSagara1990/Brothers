@@ -51,7 +51,7 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
         if (_isInitialized)
         {
             _managerTerrainGrid.SetActiveOccupiedNodeObject(this, false);
-            _wordObjectRegistrationManager.UnregisterObject(this);
+            _wordObjectRegistrationManager.UnregistrationObject(this);
         }
     }
 
@@ -77,7 +77,7 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
 
         gameObject.SetActive(true);
         await SetActiveOccupiedNodeObject();
-        _wordObjectRegistrationManager.RegisterObject(this);
+        _wordObjectRegistrationManager.RegistrationObject(this);
 
         _isInitialized = true;
     }
@@ -118,7 +118,7 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
         _managerTerrainGrid.SetActiveOccupiedNodeObject(this, false);
         gameObject.SetActive(false);
         _uiManager.ObjectPanelPool.RemovePanelObject(this);
-        _wordObjectRegistrationManager.SetEventInRegisterWordObject(this, QuestAction.Extracted);
+        _wordObjectRegistrationManager.SetEventInRegistredObject(this, QuestAction.Extracted);
         FileLogger.Log($"Extract Resource {type} Count : {count} in ObjectOnNode {gameObject.name}", gameObject);
     }
 

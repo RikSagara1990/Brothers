@@ -17,8 +17,8 @@ public class ResourceQuest : Quest
                 _conditions.Remove(uidObject);
             else if (questAction == QuestAction.Registered)
             {
-                IPanelObject panelObject = _wordObjectRegistrationManager.GetPanelObject(uidObject);
-                if (panelObject != null && !panelObject.IsActive)
+                ResourceObject resourceObject = _wordObjectRegistrationManager.GetObject<ResourceObject>(uidObject);
+                if (resourceObject != null && !resourceObject.IsExtracted())
                     _conditions.Remove(uidObject);
             }
 
@@ -35,11 +35,11 @@ public class ResourceQuest : Quest
     {
         foreach (string condition in _conditions)
         {
-            IPanelObject panelObject = _wordObjectRegistrationManager.GetPanelObject(condition);
-            if (panelObject != null)
+            ResourceObject resourceObject = _wordObjectRegistrationManager.GetObject<ResourceObject>(condition);
+            if (resourceObject != null)
             {
-                _cameraManager.ShowPosition(panelObject.GetPosition());
-                _uiManager.Hint.Show(panelObject);
+                _cameraManager.ShowPosition(resourceObject.GetPosition());
+                _uiManager.Hint.Show(resourceObject);
             }
         }
     }

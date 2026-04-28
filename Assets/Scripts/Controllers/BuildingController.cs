@@ -56,7 +56,7 @@ public class BuildingController : MonoLoadingDataObject, IPurchasePanelObject, I
         _wordObjectRegistrationManager = wordObjectRegistrationManager;
         _playerData = playerData;
         _managerTerrainGrid = managerTerrainGrid;
-        _wordObjectRegistrationManager.RegisterWordObject(this, this);
+        _wordObjectRegistrationManager.RegistrationObject(this);
         _buildingView.SetBuildingController(this);
     }
 
@@ -87,7 +87,7 @@ public class BuildingController : MonoLoadingDataObject, IPurchasePanelObject, I
         if (Level > -1)
         {
             _buildingView.SetActiveOccupiedNode(true);
-            _wordObjectRegistrationManager.SetEventInRegisterWordObject(this, QuestAction.Upgraded);
+            _wordObjectRegistrationManager.SetEventInRegistredObject(this, QuestAction.Upgraded);
             FileLogger.Log($"Set active occupiedNodes for Building {_buildingModel.UID} Level : {_currentLevel}", gameObject);
         }
     }
@@ -408,7 +408,7 @@ public class BuildingController : MonoLoadingDataObject, IPurchasePanelObject, I
         SerializationUtility.CheckAndAddDelta(oldData, delta, "worker", _currentWorker?.UID);
 
         if (delta.HasValues)
-            _dataManager.SaveData(this, delta);
+            _dataManager.SendData(this, delta);
     }
     #endregion ISendDataObject
 }

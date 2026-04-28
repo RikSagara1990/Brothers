@@ -5,7 +5,7 @@ using Newtonsoft.Json.Linq;
 using UnityEngine;
 using Zenject;
 
-public class TaskManager : MonoLoadingDataObject
+public class TaskManager : MonoLoadingDataObject, ISendDeltaDataObject
 {
     private Dictionary<string, List<ITask>> _sceneTasks = new();
     private PlayerData _playerData;
@@ -14,6 +14,7 @@ public class TaskManager : MonoLoadingDataObject
     private LoadSceneManager _loadSceneManager;
     private UIManager _uiManager;
     private GameSettings _gameSettings;
+    private DiContainer _container;
 
 
     [Inject]
@@ -23,7 +24,8 @@ public class TaskManager : MonoLoadingDataObject
     LoadSceneManager loadSceneManager,
     UIManager uiManager,
     GameSettings gameSettings,
-    ServiceRegistry serviceRegistry
+    ServiceRegistry serviceRegistry,
+    DiContainer container
     )
     {
         _playerData = playerData;
@@ -32,6 +34,7 @@ public class TaskManager : MonoLoadingDataObject
         _uiManager = uiManager;
         _gameSettings = gameSettings;
         _serviceRegistry = serviceRegistry;
+        _container = container;
     }
 
     public ManualAttackTask CreateManualAttackTask(PlayerSquadController playerSquadController, SquadController enemySquad, bool attack, List<Vector3> path)
@@ -115,18 +118,18 @@ public class TaskManager : MonoLoadingDataObject
         SettlementController settlementController = _serviceRegistry.Get<SettlementController>();
         if (settlementController.IsPointInBounds(toPos))
         {
-            task = new ResourceTask(path, workerController, resource, _uiManager);
+            task = _container.Instantiate<ResourceTask>(new object[] { path, workerController, resource, _uiManager });
         }
         else
         {
             Vector3 resourceBuildingExit = settlementController.GetResourcesBuildingExit;
             List<Vector3> fromPath = _managerTerrainGrid.GetPathOnVectors(toPos, resourceBuildingExit, true);
-            task = new ResourceTask(path, workerController, resource, _uiManager, fromPath);
+            task = _container.Instantiate<ResourceTask>(new object[] { path, workerController, resource, _uiManager, fromPath });
         }
 
         FileLogger.Log($"Create task : {task.GetLogInfo()}", gameObject);
         JObject data = task.ToJson();
-        _dataManager.SaveData(this, data);
+        SendDeltaData(data);
         //to do add in tasks
         AddTask(task);
         return task;
@@ -208,7 +211,7 @@ public class TaskManager : MonoLoadingDataObject
     }
 
     #region MonoLoadingDataObject
-    public override string UID => "TaskManager";
+    public override string UID => "Tasks";
 
     //     public JObject ToJson()
     // {
@@ -242,9 +245,9 @@ public class TaskManager : MonoLoadingDataObject
                 switch (taskType)
                 {
                     case TaskType.Resource:
-                        LoadResourceTask(prop.Value as JObject);
+                        //LoadResourceTask(prop.Value as JObject);
                         break;
-                        
+
                     default:
                         FileLogger.LogError($"Unknown task type {taskType} in saved data", gameObject);
                         break;
@@ -252,7 +255,7 @@ public class TaskManager : MonoLoadingDataObject
             }
         }
 
-            var tasksArray = data["tasks"] as JArray;
+        var tasksArray = data["tasks"] as JArray;
         if (tasksArray == null) return;
 
         foreach (var taskToken in tasksArray)
@@ -291,4 +294,33 @@ public class TaskManager : MonoLoadingDataObject
     }
 
     #endregion MonoLoadingDataObject
+
+    #region ISendDeltaDataObject
+    public void SendDeltaData(JObject delta)
+    {
+        if (delta == null) return;
+
+        _dataManager.SendData(this, delta);
+
+        string sceneName = delta["scene"]?.Value<string>();
+
+        JObject allData = _dataManager.LoadData(this);
+        if (allData != null)
+        {
+            if (allData[sceneName] == null)
+                allData[sceneName] = new JObject();
+
+            JObject sceneData = allData[sceneName] as JObject;
+            string taskUid = delta["taskUid"]?.Value<string>();
+            if (string.IsNullOrEmpty(taskUid))
+                
+                return;
+            sceneData[taskUid] = delta;
+        }
+        else
+        {
+            
+        }
+    }
+    #endregion ISendDeltaDataObject
 }

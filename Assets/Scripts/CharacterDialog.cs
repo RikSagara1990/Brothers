@@ -14,16 +14,14 @@ public class CharacterDialog : MonoBehaviour, IInteractPanelObject, IAnimControl
     private PlayerData _playerData;
     private GameSettings _gameSettings;
     private MainAnimControllerPool _mainAnimControllerPool;
-    private WorldObjectRegistrationManager _worldObjectRegistrationManager;
 
     [Inject]
-    public void Construct(MainAnimControllerPool mainAnimControllerPool, PlayerData playerData, UIManager uiManager, GameSettings gameSettings, WorldObjectRegistrationManager worldObjectRegistrationManager)
+    public void Construct(MainAnimControllerPool mainAnimControllerPool, PlayerData playerData, UIManager uiManager, GameSettings gameSettings)
     {
         _mainAnimControllerPool = mainAnimControllerPool;
         _uiManager = uiManager;
         _playerData = playerData;
         _gameSettings = gameSettings;
-        _worldObjectRegistrationManager = worldObjectRegistrationManager;
         if (_characterModel == null || !_characterAnimController)
         {
             FileLogger.LogError($"Can't Initialize CharacterAnimController on {this} because missing CharacterModel or CharacterAnimController");
@@ -55,7 +53,6 @@ public class CharacterDialog : MonoBehaviour, IInteractPanelObject, IAnimControl
     {
         _characterAnimController.Initialize(_characterModel, this);
         _characterAnimController.TeleportToPosition(transform.position);
-        _worldObjectRegistrationManager.RegisterWordObject(_characterModel, this);
         _uiManager.ObjectPanelPool.AddPanelObject(this);
     }
 

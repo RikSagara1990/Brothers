@@ -32,7 +32,7 @@ public class PlayerCharacterController : CharacterBaseController, ITaskRunner, I
         _dataManager = dataManager;
         _worldObjectRegistrationManager = worldObjectRegistrationManager;
         _loadSceneManager.StartedUnloadScene += HideView;
-        _worldObjectRegistrationManager.RegisterObject(this);
+        _worldObjectRegistrationManager.RegistrationObject(this);
         _dataManager.SubscribeSerializeObject(this);
         JObject data = _dataManager.LoadData(this);
 
@@ -45,7 +45,7 @@ public class PlayerCharacterController : CharacterBaseController, ITaskRunner, I
 
         _loadSceneManager.StartedUnloadScene -= HideView;
         _dataManager.UnsubscribeSerializeObject(this);
-        _worldObjectRegistrationManager.UnregisterObject(this);
+        _worldObjectRegistrationManager.UnregistrationObject(this);
 
         _isDisposed = true;
     }

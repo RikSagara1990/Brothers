@@ -8,7 +8,15 @@ public class DataManager
     private Dictionary<string, ILoadingDataObject> _serializeObjectByUid = new Dictionary<string, ILoadingDataObject>();
     public bool IsInitialized = true;
 
-    public void SaveData(ILoadingDataObject serializeObject, JObject newData)
+    public void SaveData(ILoadingDataObject serializeObject, JObject data)
+    {
+        if (_uidData.ContainsKey(serializeObject.UID))
+            _uidData[serializeObject.UID] = data;
+        else
+            _uidData[serializeObject.UID] = data;
+    }
+
+    public void SendData(ILoadingDataObject serializeObject, JObject newData)
     {
         if (newData == null)
             return;

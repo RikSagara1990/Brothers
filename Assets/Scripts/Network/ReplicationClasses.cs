@@ -1,12 +1,15 @@
 using System;
 using System.Collections.Generic;
+using Newtonsoft.Json.Linq;
 using UnityEngine;
+using Zenject;
 
-public class PathTrack : IGetLogInformation
+public class PathTrack : IGetLogInformation, IToJson, IFromJson
 {
     public TimeStamp TimeStamp;
     public List<Vector3> Path;
     private float[] _segmentProgress;
+    [Inject] private ManagerTerrainGrid _managerTerrainGrid;
     public PathTrack(List<Vector3> path, float speed, DateTime? startTime = null)
     {
         if (path == null || path.Count < 2)
@@ -24,6 +27,11 @@ public class PathTrack : IGetLogInformation
         TimeStamp.FinishTime = TimeStamp.StartTime.AddSeconds(travelTime);
     }
 
+    public PathTrack(JObject jobject)
+    {
+        FromJson(jobject);
+    }
+
     public string GetLogInfo()
     {
         string path = "";
@@ -31,6 +39,33 @@ public class PathTrack : IGetLogInformation
             path += $"{pos},";
 
         return $"PathTask : path {path}, TimeStamp {TimeStamp.GetLogInfo()} ";
+    }
+
+    public JObject ToJson()
+    {
+        JObject jobject = new JObject();
+        jobject["startPos"] = new JArray { Path[0].x, Path[0].z };
+        jobject["toPos"] = new JArray { Path[Path.Count - 1].x, Path[Path.Count - 1].z };
+        jobject["startTime"] = TimeStamp.StartTime.ToUnixTimestamp();
+        return jobject;
+    }
+
+    public void FromJson(JObject jobject)
+    {
+        if (Path == null)
+        {
+            Vector3 startPos = new Vector3(jobject["startPos"][0].Value<float>(), 0, jobject["startPos"][1].Value<float>());
+            Vector3 toPos = new Vector3(jobject["toPos"][0].Value<float>(), 0, jobject["toPos"][1].Value<float>());
+            Path = _managerTerrainGrid.GetPathOnVectors(startPos, toPos, true);
+        }
+        if (TimeStamp == null || TimeStamp.StartTime == default)
+        {
+            TimeStamp.StartTime = jobject["startTime"].Value<long>().FromUnixTimestamp();
+            float travelTime = TimeManager.CalculatePathTime(Path, GameSettings.CharacterSpeed);
+            TimeStamp.FinishTime = TimeStamp.StartTime.AddSeconds(travelTime);
+        }
+        if (_segmentProgress == null)
+            CalculateSegmentProgress();
     }
 
     private void CalculateSegmentProgress()

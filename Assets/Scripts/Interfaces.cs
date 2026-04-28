@@ -59,6 +59,7 @@ public interface IPanelObject
     public UnityEngine.Vector3 GetPosition();
     public WorldPanelType Type => WorldPanelType.Universal;
     public bool IsActive { get;}
+    
 }
 
 public interface IInvisibleUpdatingPosButton : IInteractInvisibleButton
@@ -136,12 +137,22 @@ public interface ILoadingDataObject : IUidObject
     public void LoadData(JObject data);
 }
 
-public interface ISendDeltaDataObject : IUidObject
+public interface ISendDataObject : IUidObject
 {
     public void SendData();
 }
 
-public interface IToJson : IUidObject
+public interface ISendDeltaDataObject : IUidObject
+{
+    public void SendDeltaData(JObject delta);
+}
+
+public interface IToJson
 {
     public JObject ToJson();
+}
+
+public interface IFromJson
+{
+    public void FromJson(JObject data);
 }

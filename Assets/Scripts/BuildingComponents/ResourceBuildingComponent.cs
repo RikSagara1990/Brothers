@@ -4,7 +4,7 @@ using static GoldenBoy.Extensions;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
-public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel, ISendDeltaDataObject
+public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel, ISendDataObject
 {
     private KeyValuePair<ResourcesEnum, int> _baseProduction;
     private int _currentProductCount;
@@ -199,7 +199,7 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
         SerializationUtility.CheckAndAddDelta(oldData, delta, "lostValue", _lostValue);
 
         if (delta.HasValues)
-            _dataManager.SaveData(this, delta);
+            _dataManager.SendData(this, delta);
     }
     #endregion ISendDataObject
 }
