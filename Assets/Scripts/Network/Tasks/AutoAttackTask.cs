@@ -32,7 +32,7 @@ public class AutoAttackTask : ITask
         return $"AttackTask: {_attackingSquad.GetUID()} to {_defendingSquad.GetUID()}";
     }
 
-    public TaskType GetTaskType() => TaskType.AutoAttack;
+    public TaskType GetTaskType() => TaskType.AutoAttackTask;
 
     public void StartTask()
     {

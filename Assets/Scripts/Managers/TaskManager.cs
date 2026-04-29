@@ -5,7 +5,7 @@ using Newtonsoft.Json.Linq;
 using UnityEngine;
 using Zenject;
 
-public class TaskManager : MonoLoadingDataObject, ISendDeltaDataObject
+public class TaskManager : MonoLoadingDataObject
 {
     private Dictionary<string, List<ITask>> _sceneTasks = new();
     private PlayerData _playerData;
@@ -118,18 +118,16 @@ public class TaskManager : MonoLoadingDataObject, ISendDeltaDataObject
         SettlementController settlementController = _serviceRegistry.Get<SettlementController>();
         if (settlementController.IsPointInBounds(toPos))
         {
-            task = _container.Instantiate<ResourceTask>(new object[] { path, workerController, resource, _uiManager });
+            task = _container.Instantiate<ResourceTask>(new object[] { path, workerController, resource });
         }
         else
         {
             Vector3 resourceBuildingExit = settlementController.GetResourcesBuildingExit;
             List<Vector3> fromPath = _managerTerrainGrid.GetPathOnVectors(toPos, resourceBuildingExit, true);
-            task = _container.Instantiate<ResourceTask>(new object[] { path, workerController, resource, _uiManager, fromPath });
+            task = _container.Instantiate<ResourceTask>(new object[] { path, workerController, resource, fromPath });
         }
 
         FileLogger.Log($"Create task : {task.GetLogInfo()}", gameObject);
-        JObject data = task.ToJson();
-        SendDeltaData(data);
         //to do add in tasks
         AddTask(task);
         return task;
@@ -178,13 +176,16 @@ public class TaskManager : MonoLoadingDataObject, ISendDeltaDataObject
         return task;
     }
 
-    public void AddTask(ITask task)
+    public void AddTask(ITask task, string sceneName = null)
     {
-        if (_sceneTasks.ContainsKey(_loadSceneManager.CurrentSceneName))
-            _sceneTasks[_loadSceneManager.CurrentSceneName].Add(task);
+        if (string.IsNullOrEmpty(sceneName))
+            sceneName = _loadSceneManager.CurrentSceneName;
+
+        if (_sceneTasks.ContainsKey(sceneName))
+            _sceneTasks[sceneName].Add(task);
         else
         {
-            _sceneTasks.Add(_loadSceneManager.CurrentSceneName, new List<ITask>() { task });
+            _sceneTasks.Add(sceneName, new List<ITask>() { task });
         }
     }
 
@@ -238,89 +239,33 @@ public class TaskManager : MonoLoadingDataObject, ISendDeltaDataObject
     {
         if (data == null) return;
 
-        foreach (var prop in data.Properties())
-        {
-            if (Enum.TryParse<TaskType>(prop.Name, out TaskType taskType))
-            {
-                switch (taskType)
-                {
-                    case TaskType.Resource:
-                        //LoadResourceTask(prop.Value as JObject);
-                        break;
-
-                    default:
-                        FileLogger.LogError($"Unknown task type {taskType} in saved data", gameObject);
-                        break;
-                }
-            }
-        }
-
-        var tasksArray = data["tasks"] as JArray;
+        JArray tasksArray = data["tasks"] as JArray;
         if (tasksArray == null) return;
 
-        foreach (var taskToken in tasksArray)
+        foreach (JToken taskToken in tasksArray)
         {
-            var taskData = taskToken as JObject;
+            JObject taskData = taskToken as JObject;
             if (taskData == null) continue;
 
-            var taskType = taskData["type"]?.Value<string>();
-            if (string.IsNullOrEmpty(taskType)) continue;
+            string taskTypeStr = taskData["type"]?.Value<string>();
+            if (string.IsNullOrEmpty(taskTypeStr))
+            {
+                FileLogger.LogError($"Can't get type task from taskTypeStr {taskData}");
+                continue;
+            }
 
-            // switch (taskType)
-            // {
-            //     case "ResourceTask":
-            //         LoadResourceTask(taskData);
-            //         break;
-            //     case "BuildTask":
-            //         LoadBuildTask(taskData);
-            //         break;
-            //     case "TrainTask":
-            //         LoadTrainTask(taskData);
-            //         break;
-            //     case "ManualAttackTask":
-            //         LoadManualAttackTask(taskData);
-            //         break;
-            //     case "TaskQueue":
-            //         LoadTaskQueue(taskData);
-            //         break;
-            //     case "SquadWalkTask":
-            //         LoadSquadWalkTask(taskData);
-            //         break;
-            //     case "SquadReturnTask":
-            //         LoadSquadReturnTask(taskData);
-            //         break;
-            // }
+            TaskType taskType = (TaskType)Enum.Parse(typeof(TaskType), taskData["type"]?.Value<string>());
+            ITask task = null;
+            switch (taskType)
+            {
+                case TaskType.ResourceTask:
+                    task = _container.Instantiate<ResourceTask>(new object[] { taskData});
+                    break;
+            }
+            string sceneName = taskData["scene"]?.Value<string>();
+            AddTask(task, sceneName);
         }
     }
 
     #endregion MonoLoadingDataObject
-
-    #region ISendDeltaDataObject
-    public void SendDeltaData(JObject delta)
-    {
-        if (delta == null) return;
-
-        _dataManager.SendData(this, delta);
-
-        string sceneName = delta["scene"]?.Value<string>();
-
-        JObject allData = _dataManager.LoadData(this);
-        if (allData != null)
-        {
-            if (allData[sceneName] == null)
-                allData[sceneName] = new JObject();
-
-            JObject sceneData = allData[sceneName] as JObject;
-            string taskUid = delta["taskUid"]?.Value<string>();
-            if (string.IsNullOrEmpty(taskUid))
-                
-                return;
-            sceneData[taskUid] = delta;
-        }
-        else
-        {
-            
-        }
-    }
-    #endregion ISendDeltaDataObject
 }

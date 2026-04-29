@@ -6,7 +6,7 @@ using UnityEngine;
 using Zenject;
 using static GoldenBoy.Extensions;
 
-public class BuildingController : MonoLoadingDataObject, IPurchasePanelObject, ITimerPanelObject, IUidObject, ISelectableObject, IInitializeObject
+public class BuildingController : MonoLoadingDataObject, IPurchasePanelObject, ITimerPanelObject, IUidObject, ISelectableObject, IInitializeObject, ISendDataObject
 {
     [SerializeField] private BuildingModel _buildingModel;
     [SerializeField] private BuildingView _buildingView;
@@ -91,7 +91,6 @@ public class BuildingController : MonoLoadingDataObject, IPurchasePanelObject, I
             FileLogger.Log($"Set active occupiedNodes for Building {_buildingModel.UID} Level : {_currentLevel}", gameObject);
         }
     }
-
 
     public void ShowPreview()
     {
@@ -238,7 +237,7 @@ public class BuildingController : MonoLoadingDataObject, IPurchasePanelObject, I
             _currentWorker.SetWorkerInBuilding(null);
 
         _currentWorker = workerController;
-        SendDeltaData();
+        SendData();
 
         if (workerController == null)
             return;
@@ -401,7 +400,7 @@ public class BuildingController : MonoLoadingDataObject, IPurchasePanelObject, I
     #endregion MonoLoadingDataObject
 
     #region ISendDataObject
-    public void SendDeltaData()
+    public void SendData()
     {
         JObject oldData = _dataManager.LoadData(this) ?? new JObject();
         JObject delta = new JObject();

@@ -104,7 +104,7 @@ public class BuildTask : ITask
         return Math.Max(0, remaining.TotalSeconds);
     }
 
-    public TaskType GetTaskType() => TaskType.Build;
+    public TaskType GetTaskType() => TaskType.BuildTask;
 
     public Sprite GetIcon()
     {

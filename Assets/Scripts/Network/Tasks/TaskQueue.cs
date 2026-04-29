@@ -25,7 +25,7 @@ public class TaskQueue : ITask
 
         return logInfo;
     }
-    public TaskType GetTaskType() => TaskType.Queue;
+    public TaskType GetTaskType() => TaskType.QueueTask;
 
     public void StartTask()
     {

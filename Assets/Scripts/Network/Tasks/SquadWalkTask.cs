@@ -22,7 +22,7 @@ public class SquadWalkTask : ITask
         return $"SquadWalk: {_squadController.GetUID()}, ToPath: {_toPath.GetLogInfo()}. ";
     }
 
-    public virtual TaskType GetTaskType() => TaskType.Queue;
+    public virtual TaskType GetTaskType() => TaskType.QueueTask;
 
     public virtual void StartTask()
     {

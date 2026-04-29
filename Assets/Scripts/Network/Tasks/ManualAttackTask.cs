@@ -38,7 +38,7 @@ public class ManualAttackTask : ITask
             return $"ManualAttackTask: enemy {enemySquad.GetUID()} deattackfend to {playerSquad.GetUID()}";
     }
 
-    public TaskType GetTaskType() => TaskType.ManualAttack;
+    public TaskType GetTaskType() => TaskType.ManualAttackTask;
 
     public float GetProgress()
     {

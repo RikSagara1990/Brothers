@@ -50,7 +50,7 @@ public class EnemySquadControllerer : SquadController, IInitializeObject
     public override List<SelectablePanelButtonData> GetSelectableButtonData()
     {
         List<SelectablePanelButtonData> buttonDatas = new();
-        if (_task == null || _task.GetTaskType() != TaskType.SquadReturn)
+        if (_task == null || _task.GetTaskType() != TaskType.SquadReturnTask)
         {
             buttonDatas.Add(new SelectablePanelButtonData
             {

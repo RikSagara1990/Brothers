@@ -4,9 +4,9 @@ using Newtonsoft.Json.Linq;
 using UnityEngine;
 using Zenject;
 
-public class ResourceTask : ITask, ILoadingDataObject, IToJson
+public class ResourceTask : ITask, ILoadingDataObject, ISendDataObject
 {
-    public string UID => $"{GetTaskType()}Task:{_jobject["resourceUid"]}";
+    public string UID => GetTaskType().ToString();
     private PathTrack _toPath, _fromPath;
     private DateTime _miningFinishTime;
     private ITaskRunner _runner;
@@ -29,7 +29,7 @@ public class ResourceTask : ITask, ILoadingDataObject, IToJson
         else
             _fromPath = new(pathFrom, GameSettings.CharacterSpeed, _miningFinishTime);
 
-        _jobject = ToJson();
+        SendData();
     }
 
     public ResourceTask(JObject data)
@@ -144,7 +144,7 @@ public class ResourceTask : ITask, ILoadingDataObject, IToJson
         return IsMining();
     }
 
-    public TaskType GetTaskType() => TaskType.Resource;
+    public TaskType GetTaskType() => TaskType.ResourceTask;
 
     public Sprite GetIcon()
     {
@@ -186,13 +186,22 @@ public class ResourceTask : ITask, ILoadingDataObject, IToJson
     }
     #endregion ILoadingDataObject
 
-    #region IToJson
-    public JObject ToJson()
+    #region ISendDataObject
+    public void SendData()
     {
         if (_jobject != null)
-            return _jobject;
+            return;
 
-        var json = new JObject();
+        CreateData();
+        _dataManager.SendData(this, _jobject);
+    }
+
+    public void CreateData()
+    {
+        if (_jobject != null)
+            return;
+
+        JObject json = new JObject();
 
         json["type"] = GetTaskType().ToString();
         json["runner"] = _runner.GetUID();
@@ -207,7 +216,6 @@ public class ResourceTask : ITask, ILoadingDataObject, IToJson
         }
 
         _jobject = json;
-        return json;
     }
-    #endregion IToJson
+    #endregion ISendDataObject
 }

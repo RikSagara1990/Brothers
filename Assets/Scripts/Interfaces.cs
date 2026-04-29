@@ -142,11 +142,6 @@ public interface ISendDataObject : IUidObject
     public void SendData();
 }
 
-public interface ISendDeltaDataObject : IUidObject
-{
-    public void SendDeltaData(JObject delta);
-}
-
 public interface IToJson
 {
     public JObject ToJson();

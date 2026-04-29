@@ -31,7 +31,7 @@ public class SquadReturnTask : SquadWalkTask
         return $"SquadReturn: {_squadController.GetUID()}";
     }
 
-    public override TaskType GetTaskType() => TaskType.SquadReturn;
+    public override TaskType GetTaskType() => TaskType.SquadReturnTask;
 
     public override Sprite GetIcon()
     {

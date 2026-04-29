@@ -25,7 +25,7 @@ public class TrainTask : ITask
         return $"Train warriors: {_warriorModel.UID}, Count : {_count}, Runner: {_militaryYard.UID}, InBuilding: {_militaryYard.UID}, TimeInfo : {_tampStamp.GetLogInfo()}. ";
     }
 
-    public TaskType GetTaskType() => TaskType.Train;
+    public TaskType GetTaskType() => TaskType.TrainTask;
 
     public void StartTask()
     {

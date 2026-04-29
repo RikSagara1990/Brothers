@@ -309,7 +309,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
 
     public bool IsShowHealthPanel()
     {
-        return _isInBattle && _task != null && _task.GetTaskType() != TaskType.ManualAttack;
+        return _isInBattle && _task != null && _task.GetTaskType() != TaskType.ManualAttackTask;
     }
 
     public virtual WorldPanelType Type => WorldPanelType.Squad;

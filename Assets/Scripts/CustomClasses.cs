@@ -71,7 +71,7 @@ public enum QuestAction
 
 public enum TaskType
 {
-    Resource, Build, Train, ManualAttack, Queue, SquadWalk, SquadReturn, AutoAttack
+    ResourceTask, BuildTask, TrainTask, ManualAttackTask, QueueTask, SquadWalkTask, SquadReturnTask, AutoAttackTask
 }
 
 [Serializable]

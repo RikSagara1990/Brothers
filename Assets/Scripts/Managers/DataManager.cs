@@ -1,45 +1,34 @@
 using System.Collections.Generic;
+using System.IO;
+using Cysharp.Threading.Tasks;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using UnityEngine;
 
-public class DataManager
+public class DataManager : MonoBehaviour, IInitializeObject
 {
     private Dictionary<string, JObject> _uidData = new Dictionary<string, JObject>();
-    private Dictionary<string, JObject> _forServerData = new Dictionary<string, JObject>();
     private Dictionary<string, ILoadingDataObject> _serializeObjectByUid = new Dictionary<string, ILoadingDataObject>();
-    public bool IsInitialized = true;
+    public bool IsInitialized => _initialized;
+    private bool _initialized = false;
 
-    public void SaveData(ILoadingDataObject serializeObject, JObject data)
+    public async UniTask Initialize()
     {
-        if (_uidData.ContainsKey(serializeObject.UID))
-            _uidData[serializeObject.UID] = data;
-        else
-            _uidData[serializeObject.UID] = data;
+        if (_initialized)
+            return;
+
+        LoadDataFromFile();
+        _initialized = true;
     }
 
-    public void SendData(ILoadingDataObject serializeObject, JObject newData)
+    public void SendData(IUidObject serializeObject, JObject newData)
     {
-        if (newData == null)
+        if (serializeObject == null || newData == null)
             return;
 
-        if (!_uidData.TryGetValue(serializeObject.UID, out JObject existingData))
-        {
-            _uidData[serializeObject.UID] = newData;
-            MarkDirty(serializeObject.UID, newData);
-            return;
-        }
-
-        JObject delta = new JObject();
-        foreach (var property in newData.Properties())
-        {
-            if (!JToken.DeepEquals(existingData[property.Name], property.Value))
-            {
-                existingData[property.Name] = property.Value;
-                delta.Add(property.Name, property.Value);
-            }
-        }
-
-        if (delta.HasValues)
-            MarkDirty(serializeObject.UID, delta);
+        JObject packedData = new JObject();
+        packedData[serializeObject.UID] = newData;
+        SaveData(packedData);
     }
 
     public JObject LoadData(ILoadingDataObject serializeObject)
@@ -63,29 +52,79 @@ public class DataManager
             _serializeObjectByUid.Remove(serializeObject.UID);
     }
 
-    private void MarkDirty(string uid, JObject delta)
+    private void LoadDataFromFile()
     {
-        if (!_forServerData.TryGetValue(uid, out JObject existing))
-        {
-            _forServerData.Add(uid, delta);
+        string filePath = Path.Combine(Application.persistentDataPath, "game_data.json");
+
+        if (!File.Exists(filePath))
             return;
+
+        string json = File.ReadAllText(filePath);
+        JObject allData = JObject.Parse(json);
+
+        _uidData.Clear();
+
+        foreach (var prop in allData.Properties())
+        {
+            string uid = prop.Name;
+            JObject data = prop.Value as JObject;
+
+            if (data != null)
+            {
+                _uidData[uid] = data;
+                if (_serializeObjectByUid.TryGetValue(uid, out var serializeObject))
+                {
+                    serializeObject.LoadData(data);
+                }
+            }
+        }
+    }
+
+    private void SaveData(JObject packedData)
+    {
+        string filePath = Path.Combine(Application.persistentDataPath, "game_data.json");
+
+        JObject existingData = new JObject();
+        if (File.Exists(filePath))
+        {
+            string existingJson = File.ReadAllText(filePath);
+            existingData = JObject.Parse(existingJson);
         }
 
-        foreach (var prop in delta.Properties())
-            existing[prop.Name] = prop.Value;
+        MergeDeep(existingData, packedData);
+
+        string json = existingData.ToString(Formatting.Indented);
+        File.WriteAllText(filePath, json);
     }
 
-    public JObject GetPendingDeltas()
+    private void MergeDeep(JObject target, JObject source)
     {
-        var result = new JObject();
-        foreach (var kvp in _forServerData)
-            result[kvp.Key] = kvp.Value;
+        foreach (var sourceProp in source.Properties())
+        {
+            var targetToken = target[sourceProp.Name];
 
-        return result;
-    }
-
-    public void ClearPendingDeltas()
-    {
-        _forServerData.Clear();
+            if (targetToken == null)
+            {
+                target[sourceProp.Name] = sourceProp.Value.DeepClone();
+            }
+            else if (sourceProp.Value is JObject sourceObj && targetToken is JObject targetObj)
+            {
+                MergeDeep(targetObj, sourceObj);
+            }
+            else if (sourceProp.Value is JArray sourceArray && targetToken is JArray targetArray)
+            {
+                if (!JToken.DeepEquals(sourceArray, targetArray))
+                {
+                    target[sourceProp.Name] = sourceArray.DeepClone();
+                }
+            }
+            else
+            {
+                if (!JToken.DeepEquals(targetToken, sourceProp.Value))
+                {
+                    target[sourceProp.Name] = sourceProp.Value.DeepClone();
+                }
+            }
+        }
     }
 }
