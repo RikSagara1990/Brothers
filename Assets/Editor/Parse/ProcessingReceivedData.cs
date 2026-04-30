@@ -36,11 +36,6 @@ public static class ProcessingReceivedData
                 CharacterModel.ParseData(tableRaw);
                 continue;
             }
-            else if (objTypeNames[i] == "ResourceSpawn")
-            {
-                ResourceSpawnModel.ParseData(tableRaw);
-                continue;
-            }
             else if (objTypeNames[i] == "Loots")
             {
                 LootModel.ParseData(tableRaw);

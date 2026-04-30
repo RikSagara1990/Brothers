@@ -6,19 +6,35 @@ using Zenject;
 
 public class ResourceTask : ITask, ILoadingDataObject, ISendDataObject
 {
-    public string UID => GetTaskType().ToString();
+    public string UID => GameSettings.TasksUid;
+    public bool IsInitialized => _isInitialized;
     private PathTrack _toPath, _fromPath;
     private DateTime _miningFinishTime;
     private ITaskRunner _runner;
     private ResourceObject _resource;
     private JObject _jobject;
+    private bool _isInitialized = false;
 
-    [Inject] private UIManager _uiManager;
-    [Inject] private WorldObjectRegistrationManager _worldObjectRegistrationManager;
-    [Inject] private ManagerTerrainGrid _managerTerrainGrid;
-    [Inject] private DataManager _dataManager;
 
-    public ResourceTask(List<Vector3> path, ITaskRunner worker, ResourceObject resource, List<Vector3> pathFrom = null)
+    private UIManager _uiManager;
+    private WorldObjectRegistrationManager _worldObjectRegistrationManager;
+    private ManagerTerrainGrid _managerTerrainGrid;
+    private DataManager _dataManager;
+
+    [Inject]
+    public void Construct(
+        UIManager uiManager,
+        WorldObjectRegistrationManager worldObjectRegistrationManager,
+        ManagerTerrainGrid managerTerrainGrid,
+        DataManager dataManager)
+    {
+        _uiManager = uiManager;
+        _worldObjectRegistrationManager = worldObjectRegistrationManager;
+        _managerTerrainGrid = managerTerrainGrid;
+        _dataManager = dataManager;
+    }
+
+    public void Initialize(List<Vector3> path, ITaskRunner worker, ResourceObject resource, List<Vector3> pathFrom = null)
     {
         _runner = worker;
         _resource = resource;
@@ -29,12 +45,15 @@ public class ResourceTask : ITask, ILoadingDataObject, ISendDataObject
         else
             _fromPath = new(pathFrom, GameSettings.CharacterSpeed, _miningFinishTime);
 
+
+
         SendData();
     }
 
-    public ResourceTask(JObject data)
+    public void Initialize(JObject data)
     {
         LoadData(data);
+        _isInitialized = true;
     }
 
     public void StartTask()
@@ -101,7 +120,7 @@ public class ResourceTask : ITask, ILoadingDataObject, ISendDataObject
 
     public void UpdateTask()
     {
-        if (IsFinished())
+        if (IsFinished() || !_isInitialized)
             return;
 
         if (!IsStartTask())
@@ -214,8 +233,12 @@ public class ResourceTask : ITask, ILoadingDataObject, ISendDataObject
             var exitPos = _fromPath.Path[^1];
             json["exitPos"] = new JArray { exitPos.x, exitPos.z };
         }
+        json["finishTime"] = GetFinishTime().ToUnixTimestamp();
 
-        _jobject = json;
+        _jobject = new JObject
+        {
+            [_resource.UID] = json
+        };
     }
     #endregion ISendDataObject
 }

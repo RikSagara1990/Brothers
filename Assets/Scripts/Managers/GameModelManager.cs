@@ -26,7 +26,6 @@ public static class GameModelManager
 
         PreloadModels<CharacterModel>(CharacterModel.PathToResources);
         PreloadModels<BuildingModel>(BuildingModel.PathToResources);
-        PreloadModels<ResourceSpawnModel>(ResourceSpawnModel.PathToResources);
         PreloadModels<LootModel>(LootModel.PathToResources);
         PreloadModels<QuestModel>(QuestModel.PathToResources);
         Debug.Log("All models preloaded successfully!");

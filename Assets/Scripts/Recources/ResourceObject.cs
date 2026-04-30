@@ -3,20 +3,23 @@ using static GoldenBoy.Extensions;
 using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
+using Newtonsoft.Json.Linq;
 
 public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPanelObject, IUidObject, IInitializeObject
 {
     [SerializeField] public string _uid;
-    [SerializeField] ResourcesEnum _type;
     [SerializeField] Transform _workerPosition;
-    [SerializeField] ResourceSpawnModel _model;
     [SerializeField] Vector3 PanelOffset = Vector3.up * 15;
 
     public string UID => _uid;
-    public int MiningTime => _model.MiningTime;
+    public int MiningTime => _miningTime;
     public ResourcesEnum Type => _type;
-    public int ResourceCount => _model.Count;
+    public int ResourceCount => _resourceCount;
     public Vector3 WorkingPosition => _workerPosition ? _workerPosition.position : transform.position;
+
+    [SerializeField] private int _miningTime;
+    [SerializeField] private int _resourceCount;
+    [SerializeField] private ResourcesEnum _type;
 
     private PlayerData _playerData;
     private ResourceTask _resourceTask = null;
@@ -25,8 +28,6 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
     private UIManager _uiManager;
     private WorldObjectRegistrationManager _wordObjectRegistrationManager;
     private bool _isInitialized;
-
-
 
     [Inject]
     public void Construct(PlayerData playerData, ManagerTerrainGrid managerTerrainGrid, TaskManager taskManager, UIManager uiManager, WorldObjectRegistrationManager wordObjectRegistrationManager)
@@ -38,14 +39,6 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
         _wordObjectRegistrationManager = wordObjectRegistrationManager;
     }
 
-    private void OnEnable()
-    {
-        if (_model != null)
-            Initialize(_model).Forget();
-        else
-            gameObject.SetActive(false);
-    }
-
     private void OnDisable()
     {
         if (_isInitialized)
@@ -55,10 +48,11 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
         }
     }
 
-    public async UniTask Initialize(ResourceSpawnModel model = null)
+    public async UniTask Initialize(int miningTime, int resourceCount, ResourcesEnum type)
     {
-        if (model != null)
-            _model = model;
+        _miningTime = miningTime;
+        _resourceCount = resourceCount;
+        _type = type;
 
         await Initialize();
     }
@@ -68,7 +62,7 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
         if (_isInitialized)
             return;
 
-        if (_model == null)
+        if (_miningTime > 0 && _resourceCount > 0)
         {
             gameObject.SetActive(false);
             _isInitialized = true;
@@ -112,14 +106,13 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
         if (IsExtracted())
             return;
 
-        _model.GetResource(out ResourcesEnum type, out int count);
-        _playerData.AddResources(type, count);
+        _playerData.AddResources(Type, ResourceCount);
         _resourceTask = null;
         _managerTerrainGrid.SetActiveOccupiedNodeObject(this, false);
         gameObject.SetActive(false);
         _uiManager.ObjectPanelPool.RemovePanelObject(this);
         _wordObjectRegistrationManager.SetEventInRegistredObject(this, QuestAction.Extracted);
-        FileLogger.Log($"Extract Resource {type} Count : {count} in ObjectOnNode {gameObject.name}", gameObject);
+        FileLogger.Log($"Extract Resource {Type} Count : {ResourceCount} in ObjectOnNode {gameObject.name}", gameObject);
     }
 
     public bool IsExtracted()
@@ -202,5 +195,5 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
     {
         return _uiManager.GetResourceSprite(Type);
     }
-    #endregion
+    #endregion ITimerPanelObject
 }

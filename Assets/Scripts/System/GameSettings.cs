@@ -39,6 +39,7 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
     public const int MaxWarriorsCount = 100000;
     public const float AttackTimeInSecond = 2f;
     public const float ProfessionProductMultiply = 0.5f;
+    public const string TasksUid = "tasks";
 
     public int CalculateBuildingTime(int constructionTime, int buildingLevel)
     {

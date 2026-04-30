@@ -1,10 +1,10 @@
 using System.Collections.Generic;
-using System.Linq;
 using Cysharp.Threading.Tasks;
+using Newtonsoft.Json.Linq;
 using UnityEngine;
 using Zenject;
 
-public class SpawnRecourceManager : MonoBehaviour
+public class SpawnRecourceManager : MonoLoadingDataObject
 {
     [SerializeField] private List<ResourceObject> _resourceObjectPool = new();
     [SerializeField] private float _spawnTime = 60f;
@@ -25,51 +25,51 @@ public class SpawnRecourceManager : MonoBehaviour
         }
     }
 
-    private void SetResourcesForTest()
-    {
-        Dictionary<ResourceSpawnModel, int> resourceSpawnModelsCount = new();
-        foreach (ResourceSpawnModel resourceSpawnModel in GameModelManager.GetAllModels<ResourceSpawnModel>())
-        {
-            resourceSpawnModelsCount.Add(resourceSpawnModel, 1);
-        }
-        SpawnRecources(resourceSpawnModelsCount).Forget();
-    }
+    // private void SetResourcesForTest()
+    // {
+    //     Dictionary<ResourceSpawnModel, int> resourceSpawnModelsCount = new();
+    //     foreach (ResourceSpawnModel resourceSpawnModel in GameModelManager.GetAllModels<ResourceSpawnModel>())
+    //     {
+    //         resourceSpawnModelsCount.Add(resourceSpawnModel, 1);
+    //     }
+    //     SpawnRecources(resourceSpawnModelsCount).Forget();
+    // }
 
-    private async UniTask SpawnRecources(Dictionary<ResourceSpawnModel, int> resourceModelsCount)
-    {
-       await UniTask.WaitWhile(() => !_managerTerrainGrid.IsInitialized);
-        foreach (KeyValuePair<ResourceSpawnModel, int> resourceModelCount in resourceModelsCount)
-        {
-            for (int i = 0; i < resourceModelCount.Value; i++)
-            {
-                ResourceObject resourceObject = GetRandomDisableResourceObject(resourceModelCount.Key.Type);
-                if (resourceObject != null)
-                    await resourceObject.Initialize(resourceModelCount.Key);
-            }
-        }
-    }
+    // private async UniTask SpawnRecources(Dictionary<ResourceSpawnModel, int> resourceModelsCount)
+    // {
+    //     await UniTask.WaitWhile(() => !_managerTerrainGrid.IsInitialized);
+    //     foreach (KeyValuePair<ResourceSpawnModel, int> resourceModelCount in resourceModelsCount)
+    //     {
+    //         for (int i = 0; i < resourceModelCount.Value; i++)
+    //         {
+    //             ResourceObject resourceObject = GetRandomDisableResourceObject(resourceModelCount.Key.Type);
+    //             if (resourceObject != null)
+    //                 await resourceObject.Initialize(resourceModelCount.Key);
+    //         }
+    //     }
+    // }
 
-    private ResourceObject GetRandomDisableResourceObject(ResourcesEnum type)
-    {
-        if (_resourceObjectPool == null || _resourceObjectPool.Count == 0)
-        {
-            Debug.LogWarning("Resource object pool is empty or null");
-            return null;
-        }
+    // private ResourceObject GetRandomDisableResourceObject(ResourcesEnum type)
+    // {
+    //     if (_resourceObjectPool == null || _resourceObjectPool.Count == 0)
+    //     {
+    //         Debug.LogWarning("Resource object pool is empty or null");
+    //         return null;
+    //     }
 
-        var disabledObjectsOfType = _resourceObjectPool
-            .Where(obj => !obj.gameObject.activeInHierarchy && obj.Type == type)
-            .ToList();
+    //     var disabledObjectsOfType = _resourceObjectPool
+    //         .Where(obj => !obj.gameObject.activeInHierarchy && obj.Type == type)
+    //         .ToList();
 
-        if (disabledObjectsOfType.Count == 0)
-        {
-            Debug.LogWarning($"Not found resource objects of type {type} in pool");
-            return null;
-        }
+    //     if (disabledObjectsOfType.Count == 0)
+    //     {
+    //         Debug.LogWarning($"Not found resource objects of type {type} in pool");
+    //         return null;
+    //     }
 
-        ResourceObject resourceObject = disabledObjectsOfType[Random.Range(0, disabledObjectsOfType.Count)];
-        return resourceObject;
-    }
+    //     ResourceObject resourceObject = disabledObjectsOfType[Random.Range(0, disabledObjectsOfType.Count)];
+    //     return resourceObject;
+    // }
 
     // private void Update()
     // {
@@ -83,4 +83,42 @@ public class SpawnRecourceManager : MonoBehaviour
     //         _currentTimeToSpawn -= Time.deltaTime;
     //     }
     // }
+
+    #region ILoadingDataObject
+    public override string UID => "resources";
+    public override void LoadData(JObject data)
+    {
+        if (data == null) return;
+
+        Dictionary<string, JObject> resourceDatas = new Dictionary<string, JObject>();
+        foreach (var taskToken in data)
+        {
+            JObject resourceData = taskToken.Value as JObject;
+            if (resourceData == null) continue;
+            resourceDatas.Add(taskToken.Key, resourceData);
+        }
+
+        SetResources(resourceDatas);
+    }
+
+    private void SetResources(Dictionary<string, JObject> resourceDatas)
+    {
+        foreach (ResourceObject resourceObject in _resourceObjectPool)
+        {
+            if (resourceDatas.ContainsKey(resourceObject.UID))
+            {
+                JObject data = resourceDatas[resourceObject.UID];
+                int miningTime = data["miningTime"].Value<int>();
+                int resourceCount = data["resourceCount"].Value<int>();
+                ResourcesEnum type = data["type"].Value<ResourcesEnum>();
+                resourceObject.Initialize(miningTime, resourceCount, type).Forget();
+            }
+            else
+            {
+                resourceObject.gameObject.SetActive(false);
+            }
+        }
+    }
+
+    #endregion ILoadingDataObject
 }

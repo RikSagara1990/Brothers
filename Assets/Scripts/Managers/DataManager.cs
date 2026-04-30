@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using Cysharp.Threading.Tasks;
@@ -57,10 +58,11 @@ public class DataManager : MonoBehaviour, IInitializeObject
         string filePath = Path.Combine(Application.persistentDataPath, "game_data.json");
 
         if (!File.Exists(filePath))
-            return;
+            CreateDefaultData();
 
         string json = File.ReadAllText(filePath);
         JObject allData = JObject.Parse(json);
+        CheckDoneTasks(allData);
 
         _uidData.Clear();
 
@@ -78,6 +80,63 @@ public class DataManager : MonoBehaviour, IInitializeObject
                 }
             }
         }
+    }
+
+    private void CreateDefaultData()
+    {
+        JObject defaultData = new JObject
+        {
+            ["PlayerData"] = new JObject
+            {
+                ["characters"] = new JObject { ["CommonHero1"] = new JObject { ["level"] = 1 } }
+            },
+            ["spawnResources"] = new JObject
+            {
+                ["SpawnFood1"] = new JObject
+                {
+                    ["miningTime"] = 10,
+                    ["resourceCount"] = 1000,
+                    ["type"] = ResourcesEnum.food.ToString()
+                },
+                ["SpawnWood2"] = new JObject
+                {
+                    ["miningTime"] = 10,
+                    ["resourceCount"] = 1000,
+                    ["type"] = ResourcesEnum.food.ToString()
+                },
+                ["SpawnStone3"] = new JObject
+                {
+                    ["miningTime"] = 10,
+                    ["resourceCount"] = 1000,
+                    ["type"] = ResourcesEnum.food.ToString()
+                },
+                ["SpawnStone4"] = new JObject
+                {
+                    ["miningTime"] = 10,
+                    ["resourceCount"] = 1000,
+                    ["type"] = ResourcesEnum.food.ToString()
+                },
+                ["SpawnCooper1"] = new JObject
+                {
+                    ["miningTime"] = 10,
+                    ["resourceCount"] = 1000,
+                    ["type"] = ResourcesEnum.copper.ToString()
+                },
+                ["SpawnCooper2"] = new JObject
+                {
+                    ["miningTime"] = 10,
+                    ["resourceCount"] = 1000,
+                    ["type"] = ResourcesEnum.copper.ToString()
+                },
+                ["SpawnWood1"] = new JObject
+                {
+                    ["miningTime"] = 10,
+                    ["resourceCount"] = 1500,
+                    ["type"] = ResourcesEnum.wood.ToString()
+                }
+            }
+        };
+        SaveData(defaultData);
     }
 
     private void SaveData(JObject packedData)
@@ -123,6 +182,36 @@ public class DataManager : MonoBehaviour, IInitializeObject
                 if (!JToken.DeepEquals(targetToken, sourceProp.Value))
                 {
                     target[sourceProp.Name] = sourceProp.Value.DeepClone();
+                }
+            }
+        }
+    }
+
+    private void CheckDoneTasks(JObject allData)
+    {
+        JArray tasksArray = allData["tasks"] as JArray;
+        if (tasksArray == null) return;
+
+        long currentTime = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
+        foreach (JToken taskToken in tasksArray)
+        {
+            JObject taskData = taskToken as JObject;
+            if (taskData == null) continue;
+
+            JToken finishTimeToken = taskData["finishTime"];
+            if (finishTimeToken == null)
+            {
+                long finishTime = finishTimeToken.Value<long>();
+                if (finishTime <= currentTime)
+                {
+                    TaskType taskType = (TaskType)Enum.Parse<TaskType>(taskData["type"]?.Value<string>());
+                    switch (taskType)
+                    {
+                        case TaskType.ResourceTask:
+                            string resourceUid = taskData["resourceUid"]?.Value<string>();
+                            break;
+                    }
                 }
             }
         }

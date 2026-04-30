@@ -118,13 +118,15 @@ public class TaskManager : MonoLoadingDataObject
         SettlementController settlementController = _serviceRegistry.Get<SettlementController>();
         if (settlementController.IsPointInBounds(toPos))
         {
-            task = _container.Instantiate<ResourceTask>(new object[] { path, workerController, resource });
+            task = _container.Instantiate<ResourceTask>();
+            task.Initialize(path, workerController, resource);
         }
         else
         {
             Vector3 resourceBuildingExit = settlementController.GetResourcesBuildingExit;
             List<Vector3> fromPath = _managerTerrainGrid.GetPathOnVectors(toPos, resourceBuildingExit, true);
-            task = _container.Instantiate<ResourceTask>(new object[] { path, workerController, resource, fromPath });
+            task = _container.Instantiate<ResourceTask>();
+            task.Initialize(path, workerController, resource, fromPath);
         }
 
         FileLogger.Log($"Create task : {task.GetLogInfo()}", gameObject);
@@ -212,7 +214,7 @@ public class TaskManager : MonoLoadingDataObject
     }
 
     #region MonoLoadingDataObject
-    public override string UID => "Tasks";
+    public override string UID => GameSettings.TasksUid;
 
     //     public JObject ToJson()
     // {
@@ -239,12 +241,9 @@ public class TaskManager : MonoLoadingDataObject
     {
         if (data == null) return;
 
-        JArray tasksArray = data["tasks"] as JArray;
-        if (tasksArray == null) return;
-
-        foreach (JToken taskToken in tasksArray)
+        foreach (var taskToken in data)
         {
-            JObject taskData = taskToken as JObject;
+            JObject taskData = taskToken.Value as JObject;
             if (taskData == null) continue;
 
             string taskTypeStr = taskData["type"]?.Value<string>();
@@ -254,13 +253,23 @@ public class TaskManager : MonoLoadingDataObject
                 continue;
             }
 
-            TaskType taskType = (TaskType)Enum.Parse(typeof(TaskType), taskData["type"]?.Value<string>());
+            if (!Enum.TryParse(taskTypeStr, out TaskType taskType))
+            {
+                FileLogger.LogError($"Invalid task type: {taskTypeStr}");
+                continue;
+            }
+
             ITask task = null;
             switch (taskType)
             {
                 case TaskType.ResourceTask:
-                    task = _container.Instantiate<ResourceTask>(new object[] { taskData});
+                    ResourceTask resourceTask = _container.Instantiate<ResourceTask>();
+                    resourceTask.Initialize(taskData);
+                    task = resourceTask;
                     break;
+                default:
+                    FileLogger.LogWarning($"Unhandled task type: {taskType}");
+                    continue;
             }
             string sceneName = taskData["scene"]?.Value<string>();
             AddTask(task, sceneName);

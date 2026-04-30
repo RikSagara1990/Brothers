@@ -163,7 +163,6 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
                 CharacterAnimController.SetAction(ActionType.Hit);
             }
         }
-        FileLogger.Log($"{UID} changed hp : {_hp}", CharacterAnimController.gameObject);
 
         ChangeHealthEvent?.Invoke(value);
     }
@@ -171,7 +170,6 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
     protected void SetHealth(int value)
     {
         _hp = value;
-        FileLogger.Log($"{UID} set hp : {_hp}", CharacterAnimController.gameObject);
 
         ChangeHealthEvent?.Invoke(value);
     }

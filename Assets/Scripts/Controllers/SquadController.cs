@@ -223,7 +223,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
     public void SetPath(List<Vector3> pathPoints)
     {
         //todo
-        Debug.LogError("SquadController SetPath not implemented");
+        Debug.LogError("SquadController SetPath not implemented", this);
     }
 
     #endregion ITaskRunner
@@ -520,7 +520,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
     public void ChangeHealth(int slot, int value)
     {
         SlotsCharacters[slot].ChangeHealth(value);
-        Debug.LogError($"Squad {gameObject.name} _currentHealth {_currentHealth}");
+        Debug.LogError($"Squad {gameObject.name} _currentHealth {_currentHealth}", this);
         ChangeHealthEvent?.Invoke();
 
         if (_currentHealth <= 0)
@@ -535,7 +535,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
     }
     public virtual void FinishBattle()
     {
-        Debug.LogError($"Squad {gameObject.name} FinishBattle");
+        Debug.LogError($"Squad {gameObject.name} FinishBattle", this);
         _isInBattle = false;
         SetAction(ActionType.None);
         FinishBattleEvent?.Invoke();
