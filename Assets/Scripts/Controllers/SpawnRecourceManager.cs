@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
+using GoldenBoy.FileLogger;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 using Zenject;
@@ -85,11 +87,9 @@ public class SpawnRecourceManager : MonoLoadingDataObject
     // }
 
     #region ILoadingDataObject
-    public override string UID => "resources";
+    public override string UID => "spawnResources";
     public override void LoadData(JObject data)
     {
-        if (data == null) return;
-
         Dictionary<string, JObject> resourceDatas = new Dictionary<string, JObject>();
         foreach (var taskToken in data)
         {
@@ -110,8 +110,16 @@ public class SpawnRecourceManager : MonoLoadingDataObject
                 JObject data = resourceDatas[resourceObject.UID];
                 int miningTime = data["miningTime"].Value<int>();
                 int resourceCount = data["resourceCount"].Value<int>();
-                ResourcesEnum type = data["type"].Value<ResourcesEnum>();
-                resourceObject.Initialize(miningTime, resourceCount, type).Forget();
+                string typeString = data["type"].Value<string>();
+                if (Enum.TryParse<ResourcesEnum>(typeString, out ResourcesEnum resourceType))
+                {
+                    resourceObject.Initialize(miningTime, resourceCount, resourceType).Forget();
+                }         
+                else
+                {
+                    FileLogger.LogError($"Failed to parse resource type from string: {typeString} in resource data for {resourceObject.UID}");
+                    resourceObject.gameObject.SetActive(false);
+                }
             }
             else
             {

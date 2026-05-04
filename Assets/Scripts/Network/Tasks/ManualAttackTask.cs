@@ -1,23 +1,37 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Zenject;
 
 public class ManualAttackTask : ITask
 {
     public PlayerSquadController playerSquad;
     public SquadController enemySquad;
     public BattleData battleData;
-    private UIManager _uiManager;
     protected PathTrack _toPath;
     public bool _attack = true;
+    private bool _isInitialized = false;
 
-    public ManualAttackTask(List<Vector3> path, PlayerSquadController playerSquad, SquadController enemySquad, UIManager uiManager, bool attack = true)
+    private UIManager _uiManager;
+    private TaskManager _taskManager;
+
+    [Inject]
+    public void Construct(
+        UIManager uiManager,
+        TaskManager taskManager)
+    {
+        _uiManager = uiManager;
+        _taskManager = taskManager;
+    }
+
+    public void Initialize(List<Vector3> path, PlayerSquadController playerSquad, SquadController enemySquad, bool attack = true)
     {
         this.playerSquad = playerSquad;
         this.enemySquad = enemySquad;
-        _uiManager = uiManager;
         _attack = attack;
-        _toPath = new(path, GameSettings.CharacterSpeed);
+        _toPath = _taskManager.CreatePathTrack();
+        _toPath.Initialize(path, GameSettings.CharacterSpeed);
+        _isInitialized = true;
     }
 
     public DateTime GetFinishTime()
@@ -79,7 +93,7 @@ public class ManualAttackTask : ITask
 
     public void UpdateTask()
     {
-        if (IsFinished())
+        if (IsFinished() || _isInitialized)
             return;
 
         if (!IsStartTask())

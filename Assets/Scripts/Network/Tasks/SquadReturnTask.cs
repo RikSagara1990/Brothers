@@ -6,11 +6,12 @@ public class SquadReturnTask : SquadWalkTask
 {
     private CharacterBridgehead _characterBridgehead;
     private PlayerSquadController _playerSquadController;
-    public SquadReturnTask(List<Vector3> path, PlayerSquadController squadController, UIManager uiManager, CharacterBridgehead characterBridgehead, DateTime? startTime = null)
-        : base(path, squadController, uiManager, startTime != null ? startTime : null)
+
+
+    public void Initialize(List<Vector3> path, PlayerSquadController squadController, CharacterBridgehead characterBridgehead, DateTime? startTime = null)
     {
+        base.Initialize(path, squadController, startTime);
         _squadController = squadController;
-        _uiManager = uiManager;
         _characterBridgehead = characterBridgehead;
         _playerSquadController = squadController;
         _squadController.transform.position = path[0];

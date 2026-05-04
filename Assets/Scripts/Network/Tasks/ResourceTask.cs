@@ -15,45 +15,49 @@ public class ResourceTask : ITask, ILoadingDataObject, ISendDataObject
     private JObject _jobject;
     private bool _isInitialized = false;
 
-
     private UIManager _uiManager;
     private WorldObjectRegistrationManager _worldObjectRegistrationManager;
     private ManagerTerrainGrid _managerTerrainGrid;
     private DataManager _dataManager;
+    private TaskManager _taskManager;
 
     [Inject]
     public void Construct(
         UIManager uiManager,
         WorldObjectRegistrationManager worldObjectRegistrationManager,
         ManagerTerrainGrid managerTerrainGrid,
-        DataManager dataManager)
+        DataManager dataManager,
+        TaskManager taskManager)
     {
         _uiManager = uiManager;
         _worldObjectRegistrationManager = worldObjectRegistrationManager;
         _managerTerrainGrid = managerTerrainGrid;
         _dataManager = dataManager;
+        _taskManager = taskManager;
     }
 
     public void Initialize(List<Vector3> path, ITaskRunner worker, ResourceObject resource, List<Vector3> pathFrom = null)
     {
         _runner = worker;
         _resource = resource;
-        _toPath = new(path, GameSettings.CharacterSpeed);
+        _toPath = _taskManager.CreatePathTrack();
+        _toPath.Initialize(path, GameSettings.CharacterSpeed);
         _miningFinishTime = _toPath.TimeStamp.FinishTime.AddSeconds(resource.MiningTime);
         if (pathFrom == null)
             _fromPath = null;
         else
-            _fromPath = new(pathFrom, GameSettings.CharacterSpeed, _miningFinishTime);
-
-
+        {
+            _fromPath = _taskManager.CreatePathTrack();
+            _fromPath.Initialize(pathFrom, GameSettings.CharacterSpeed, _miningFinishTime);
+        }
 
         SendData();
+        _isInitialized = true;
     }
 
-    public void Initialize(JObject data)
+    public void SetData(JObject data)
     {
-        LoadData(data);
-        _isInitialized = true;
+        _jobject = data;
     }
 
     public void StartTask()
@@ -107,6 +111,9 @@ public class ResourceTask : ITask, ILoadingDataObject, ISendDataObject
 
     public bool IsFinished()
     {
+        if (!IsInitialized && _jobject != null)
+            LoadData(_jobject);
+
         DateTime currentTime = DateTime.UtcNow;
         return _resource.IsExtracted() && !_runner.IsHaveTask() && (_fromPath == null || currentTime >= _fromPath.TimeStamp.FinishTime);
     }
@@ -189,7 +196,8 @@ public class ResourceTask : ITask, ILoadingDataObject, ISendDataObject
         if (_toPath == null)
         {
             JObject pathData = data["path"] as JObject;
-            _toPath = new PathTrack(pathData);
+            _toPath = _taskManager.CreatePathTrack();
+            _toPath.Initialize(pathData);
         }
         if (_miningFinishTime == default)
         {
@@ -200,8 +208,10 @@ public class ResourceTask : ITask, ILoadingDataObject, ISendDataObject
         {
             Vector3 exitPos = new Vector3(exitPosToken[0].Value<float>(), 0, exitPosToken[1].Value<float>());
             List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(_toPath.Path[^1], exitPos, true);
-            _fromPath = new PathTrack(path, GameSettings.CharacterSpeed, _miningFinishTime);
+            _fromPath = _taskManager.CreatePathTrack();
+            _fromPath.Initialize(path, GameSettings.CharacterSpeed, _miningFinishTime);
         }
+        _isInitialized = true;
     }
     #endregion ILoadingDataObject
 
@@ -237,7 +247,7 @@ public class ResourceTask : ITask, ILoadingDataObject, ISendDataObject
 
         _jobject = new JObject
         {
-            [_resource.UID] = json
+            [GetTaskType().ToString() + _resource.UID] = json
         };
     }
     #endregion ISendDataObject

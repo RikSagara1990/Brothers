@@ -62,10 +62,10 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
         if (_isInitialized)
             return;
 
-        if (_miningTime > 0 && _resourceCount > 0)
+        if (_miningTime <= 0 || _resourceCount <= 0)
         {
             gameObject.SetActive(false);
-            _isInitialized = true;
+            _isInitialized = false;
             return;
         }
 

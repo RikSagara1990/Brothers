@@ -1,20 +1,37 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Zenject;
 
 public class SquadWalkTask : ITask
 {
     protected SquadController _squadController;
     protected PathTrack _toPath;
-    protected UIManager _uiManager;
+    private bool _isInitialized = false;
 
-    public SquadWalkTask(List<Vector3> path, SquadController squadController, UIManager uiManager, DateTime? startTime = null)
+    protected UIManager _uiManager;
+    private TaskManager _taskManager;
+
+
+    [Inject]
+    public void Construct(
+        UIManager uiManager,
+        TaskManager taskManager)
+    {
+        _uiManager = uiManager;
+        _taskManager = taskManager;
+    }
+
+
+    public void Initialize(List<Vector3> path, SquadController squadController, DateTime? startTime = null)
     {
         _squadController = squadController;
-        _uiManager = uiManager;
-        _toPath = new(path, GameSettings.CharacterSpeed, startTime != null ? startTime : null);
+        _toPath = _taskManager.CreatePathTrack();
+        _toPath.Initialize(path, GameSettings.CharacterSpeed, startTime != null ? startTime : null);
         if (!squadController.IsActive)
             squadController.ShowView();
+
+        _isInitialized = true;
     }
 
     public virtual string GetLogInfo()
@@ -69,7 +86,7 @@ public class SquadWalkTask : ITask
 
     public virtual void UpdateTask()
     {
-        if (IsFinished())
+        if (IsFinished() || !_isInitialized)
             return;
 
         if (!IsStartTask())

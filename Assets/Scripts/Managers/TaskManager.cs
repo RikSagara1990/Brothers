@@ -25,8 +25,7 @@ public class TaskManager : MonoLoadingDataObject
     UIManager uiManager,
     GameSettings gameSettings,
     ServiceRegistry serviceRegistry,
-    DiContainer container
-    )
+    DiContainer container)
     {
         _playerData = playerData;
         _managerTerrainGrid = managerTerrainGrid;
@@ -39,7 +38,8 @@ public class TaskManager : MonoLoadingDataObject
 
     public ManualAttackTask CreateManualAttackTask(PlayerSquadController playerSquadController, SquadController enemySquad, bool attack, List<Vector3> path)
     {
-        ManualAttackTask task = new ManualAttackTask(path, playerSquadController, enemySquad, _uiManager, attack);
+        ManualAttackTask task = _container.Instantiate<ManualAttackTask>();
+        task.Initialize(path, playerSquadController, enemySquad, attack);
         FileLogger.Log($"Create task : {task.GetLogInfo()}", gameObject);
         AddTask(task);
         return task;
@@ -48,7 +48,8 @@ public class TaskManager : MonoLoadingDataObject
     public TaskQueue CreateTaskQueue(PlayerSquadController attackingSquad, SquadController defendingSquad, List<Vector3> path)
     {
         List<ITask> taskList = new();
-        SquadWalkTask squadWalkTask = new SquadWalkTask(path, attackingSquad, _uiManager);
+        SquadWalkTask squadWalkTask = _container.Instantiate<SquadWalkTask>();
+        squadWalkTask.Initialize(path, attackingSquad);
         taskList.Add(squadWalkTask);
         AutoAttackTask attackTask = new AutoAttackTask(squadWalkTask.GetFinishTime(), attackingSquad, defendingSquad, _uiManager, _gameSettings);
         taskList.Add(attackTask);
@@ -59,7 +60,8 @@ public class TaskManager : MonoLoadingDataObject
         }
         SettlementController settlementController = _serviceRegistry.Get<SettlementController>();
         List<Vector3> returnPath = _managerTerrainGrid.GetPathOnVectors(path[path.Count - 1], settlementController.characterBridgehead.transform.position, false);
-        SquadReturnTask squadReturnTask = new SquadReturnTask(returnPath, attackingSquad, _uiManager, settlementController.characterBridgehead, attackTask.GetFinishTime());
+        SquadReturnTask squadReturnTask = _container.Instantiate<SquadReturnTask>();
+        squadReturnTask.Initialize(returnPath, attackingSquad, settlementController.characterBridgehead, attackTask.GetFinishTime());
         taskList.Add(squadReturnTask);
 
         TaskQueue taskQueue = new TaskQueue(taskList);
@@ -76,7 +78,8 @@ public class TaskManager : MonoLoadingDataObject
             return null;
         }
         SettlementController settlementController = _serviceRegistry.Get<SettlementController>();
-        SquadReturnTask task = new SquadReturnTask(path, squadController, _uiManager, settlementController.characterBridgehead);
+        SquadReturnTask task = _container.Instantiate<SquadReturnTask>();
+        task.Initialize(path, squadController, settlementController.characterBridgehead);
         FileLogger.Log($"Create task : {task.GetLogInfo()}", gameObject);
         AddTask(task);
         return task;
@@ -84,10 +87,16 @@ public class TaskManager : MonoLoadingDataObject
 
     public SquadWalkTask CreateSquadWalkTask(List<Vector3> path, SquadController squadController)
     {
-        SquadWalkTask task = new SquadWalkTask(path, squadController, _uiManager);
+        SquadWalkTask task = _container.Instantiate<SquadWalkTask>();
+        task.Initialize(path, squadController);
         FileLogger.Log($"Create task : {task.GetLogInfo()}", gameObject);
         AddTask(task);
         return task;
+    }
+
+    public PathTrack CreatePathTrack()
+    {
+        return _container.Instantiate<PathTrack>();
     }
 
     public ResourceTask CreateResourceTask(ResourceObject resource)
@@ -162,7 +171,8 @@ public class TaskManager : MonoLoadingDataObject
             FileLogger.LogError($"You can't go to {gameObject.name}", gameObject);
             return null;
         }
-        BuildTask task = new BuildTask(path, workerController, buildingController, level, _uiManager);
+        BuildTask task = _container.Instantiate<BuildTask>();
+        task.Initialize(path, workerController, buildingController, level);
         _playerData.RemoveResource(buildingController.GetPurchaseCost());
         buildingController.SetTask(task);
         FileLogger.Log($"Create task : {task.GetLogInfo()}");
@@ -264,15 +274,15 @@ public class TaskManager : MonoLoadingDataObject
             {
                 case TaskType.ResourceTask:
                     ResourceTask resourceTask = _container.Instantiate<ResourceTask>();
-                    resourceTask.Initialize(taskData);
+                    resourceTask.SetData(taskData);
                     task = resourceTask;
+                    string sceneName = taskData["scene"]?.Value<string>();
+                    AddTask(task, sceneName);
                     break;
                 default:
                     FileLogger.LogWarning($"Unhandled task type: {taskType}");
                     continue;
             }
-            string sceneName = taskData["scene"]?.Value<string>();
-            AddTask(task, sceneName);
         }
     }
 

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Zenject;
 
 public class BuildTask : ITask
 {
@@ -9,16 +10,29 @@ public class BuildTask : ITask
     private BuildingController _buildingController;
     private DateTime _finishTime;
     private int _level;
+    private bool _isInitialized = false;
     private UIManager _uiManager;
-    public BuildTask(List<Vector3> path, ITaskRunner worker, BuildingController buildingController, int level, UIManager uiManager)
+    private TaskManager _taskManager;
+
+    [Inject]
+    public void Construct(
+      UIManager uiManager, TaskManager taskManager)
+    {
+        _uiManager = uiManager;
+        _taskManager = taskManager;
+    }
+    
+    public void Initialize(List<Vector3> path, ITaskRunner worker, BuildingController buildingController, int level)
     {
         _runner = worker;
         _level = level;
         _buildingController = buildingController;
-        _toPath = new(path, GameSettings.CharacterSpeed);
+        _toPath = _taskManager.CreatePathTrack();
+        _toPath.Initialize(path, GameSettings.CharacterSpeed);
         _finishTime = _toPath.TimeStamp.FinishTime.AddSeconds(buildingController.GetUpdateTime());
-        _uiManager = uiManager;
         _buildingController.SetTask(this);
+
+        _isInitialized = true;
     }
 
     public string GetLogInfo()
@@ -71,7 +85,7 @@ public class BuildTask : ITask
 
     public void UpdateTask()
     {
-        if (IsFinished())
+        if (IsFinished() || !_isInitialized)
             return;
 
         if (!IsStartTask())

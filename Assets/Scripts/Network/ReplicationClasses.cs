@@ -10,7 +10,8 @@ public class PathTrack : IGetLogInformation, IToJson, IFromJson
     public List<Vector3> Path;
     private float[] _segmentProgress;
     [Inject] private ManagerTerrainGrid _managerTerrainGrid;
-    public PathTrack(List<Vector3> path, float speed, DateTime? startTime = null)
+
+    public void Initialize(List<Vector3> path, float speed, DateTime? startTime = null)
     {
         if (path == null || path.Count < 2)
             throw new ArgumentException("Path must contain at least 2 points");
@@ -27,7 +28,7 @@ public class PathTrack : IGetLogInformation, IToJson, IFromJson
         TimeStamp.FinishTime = TimeStamp.StartTime.AddSeconds(travelTime);
     }
 
-    public PathTrack(JObject jobject)
+    public void Initialize(JObject jobject)
     {
         FromJson(jobject);
     }
@@ -60,7 +61,9 @@ public class PathTrack : IGetLogInformation, IToJson, IFromJson
         }
         if (TimeStamp == null || TimeStamp.StartTime == default)
         {
-            TimeStamp.StartTime = jobject["startTime"].Value<long>().FromUnixTimestamp();
+            TimeStamp = new TimeStamp();
+            long startTimeUnix = jobject["startTime"].Value<long>();
+            TimeStamp.StartTime = startTimeUnix.FromUnixTimestamp();
             float travelTime = TimeManager.CalculatePathTime(Path, GameSettings.CharacterSpeed);
             TimeStamp.FinishTime = TimeStamp.StartTime.AddSeconds(travelTime);
         }

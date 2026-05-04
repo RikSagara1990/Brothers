@@ -5,6 +5,7 @@ using Cysharp.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
+using Zenject;
 
 public class DataManager : MonoBehaviour, IInitializeObject
 {
@@ -12,6 +13,14 @@ public class DataManager : MonoBehaviour, IInitializeObject
     private Dictionary<string, ILoadingDataObject> _serializeObjectByUid = new Dictionary<string, ILoadingDataObject>();
     public bool IsInitialized => _initialized;
     private bool _initialized = false;
+    private ManagerTerrainGrid _managerTerrainGrid;
+
+    [Inject]
+    public void Construct(
+       ManagerTerrainGrid managerTerrainGrid)
+    {
+        _managerTerrainGrid = managerTerrainGrid;
+    }
 
     public async UniTask Initialize()
     {
@@ -139,7 +148,7 @@ public class DataManager : MonoBehaviour, IInitializeObject
         SaveData(defaultData);
     }
 
-    private void SaveData(JObject packedData)
+    private void SaveData(JObject packedData, bool mergeWithExisting = true)
     {
         string filePath = Path.Combine(Application.persistentDataPath, "game_data.json");
 
@@ -150,7 +159,14 @@ public class DataManager : MonoBehaviour, IInitializeObject
             existingData = JObject.Parse(existingJson);
         }
 
-        MergeDeep(existingData, packedData);
+        if (mergeWithExisting)
+        {
+            MergeDeep(existingData, packedData);
+        }
+        else
+        {
+            existingData = packedData;
+        }
 
         string json = existingData.ToString(Formatting.Indented);
         File.WriteAllText(filePath, json);
@@ -189,31 +205,82 @@ public class DataManager : MonoBehaviour, IInitializeObject
 
     private void CheckDoneTasks(JObject allData)
     {
-        JArray tasksArray = allData["tasks"] as JArray;
-        if (tasksArray == null) return;
+        JObject tasksObj = allData["tasks"] as JObject;
+        if (tasksObj == null) return;
 
         long currentTime = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        List<string> taskKeysForDeleted = new List<string>();
 
-        foreach (JToken taskToken in tasksArray)
+        foreach (var prop in tasksObj)
         {
-            JObject taskData = taskToken as JObject;
+            JObject taskData = prop.Value as JObject;
             if (taskData == null) continue;
-
             JToken finishTimeToken = taskData["finishTime"];
-            if (finishTimeToken == null)
+            long finishTime = finishTimeToken.Value<long>();
+
+            if (finishTime <= currentTime)
             {
-                long finishTime = finishTimeToken.Value<long>();
-                if (finishTime <= currentTime)
-                {
-                    TaskType taskType = (TaskType)Enum.Parse<TaskType>(taskData["type"]?.Value<string>());
-                    switch (taskType)
-                    {
-                        case TaskType.ResourceTask:
-                            string resourceUid = taskData["resourceUid"]?.Value<string>();
-                            break;
-                    }
-                }
+                FinishTask(allData, taskData);
+                taskKeysForDeleted.Add(prop.Key);
             }
         }
+
+        if (taskKeysForDeleted.Count > 0)
+        {
+            foreach (string taskKey in taskKeysForDeleted)
+                tasksObj.Remove(taskKey);
+
+            SaveData(allData, false);
+        }
+    }
+
+    private void FinishTask(JObject allData, JObject taskData)
+    {
+        TaskType taskType = (TaskType)Enum.Parse<TaskType>(taskData["type"]?.Value<string>());
+        switch (taskType)
+        {
+            case TaskType.ResourceTask:
+                string resourceUid = taskData["resourceUid"]?.Value<string>();
+                if (resourceUid != null)
+                {
+                    JObject spawnResources = allData["spawnResources"] as JObject;
+                    if (spawnResources != null && spawnResources[resourceUid] != null)
+                    {
+                        if (spawnResources[resourceUid] is JObject spawnResourcesObj)
+                        {
+                            string resourceType = spawnResourcesObj["type"]?.Value<string>();
+                            if (Enum.TryParse<ResourcesEnum>(resourceType, out ResourcesEnum type))
+                            {
+                                int resourceCount = spawnResourcesObj["resourceCount"].Value<int>();
+                                if (resourceCount > 0)
+                                    AddPlayerResources(allData, type, resourceCount);
+                            }
+                            spawnResources.Remove(resourceUid);
+                        }
+                    }
+                }
+                break;
+        }
+    }
+
+    private void AddPlayerResources(JObject allData, ResourcesEnum resourceType, int resourceCount)
+    {
+        if (allData["PlayerData"]["resources"] == null)
+        {
+            allData["PlayerData"]["resources"] = new JObject()
+            {
+                [resourceType.ToString()] = resourceCount
+            };
+        }
+        else if (allData["PlayerData"]["resources"][resourceType.ToString()] == null)
+        {
+            allData["PlayerData"]["resources"][resourceType.ToString()] = resourceCount;
+        }
+        else
+        {
+            int existingCount = allData["PlayerData"]["resources"][resourceType.ToString()].Value<int>();
+            allData["PlayerData"]["resources"][resourceType.ToString()] = existingCount + resourceCount;
+        }
+
     }
 }

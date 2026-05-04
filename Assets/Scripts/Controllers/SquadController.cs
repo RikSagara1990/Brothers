@@ -380,9 +380,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
         {
             _maxHealth += character.GetMaxHp;
             _currentHealth += character.GetHp;
-            FileLogger.Log($"{character.UID} Hp : {character.GetHp} , max Hp : {character.GetMaxHp}");
         }
-        FileLogger.Log($"{GetUID()} changed hp : {_currentHealth}", gameObject);
 
         ChangeHealthEvent?.Invoke();
     }
@@ -520,7 +518,6 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
     public void ChangeHealth(int slot, int value)
     {
         SlotsCharacters[slot].ChangeHealth(value);
-        Debug.LogError($"Squad {gameObject.name} _currentHealth {_currentHealth}", this);
         ChangeHealthEvent?.Invoke();
 
         if (_currentHealth <= 0)
@@ -535,7 +532,6 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
     }
     public virtual void FinishBattle()
     {
-        Debug.LogError($"Squad {gameObject.name} FinishBattle", this);
         _isInBattle = false;
         SetAction(ActionType.None);
         FinishBattleEvent?.Invoke();
