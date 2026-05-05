@@ -41,7 +41,7 @@ public class SquadWalkTask : ITask
 
     public virtual TaskType GetTaskType() => TaskType.QueueTask;
 
-    public virtual void StartTask()
+    public virtual void InitializeData()
     {
         _squadController.SetTask(this);
     }
@@ -90,7 +90,7 @@ public class SquadWalkTask : ITask
             return;
 
         if (!IsStartTask())
-            StartTask();
+            InitializeData();
 
         if (!_toPath.IsFinished())
         {

@@ -18,7 +18,7 @@ public abstract class MonoLoadingDataObject : MonoBehaviour, ILoadingDataObject
         _dataManager.SubscribeSerializeObject(this);
     }
 
-    public void OnDestroy()
+    protected virtual void OnDestroy()
     {
         Unsubscribe();
     }

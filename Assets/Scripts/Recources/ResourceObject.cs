@@ -3,7 +3,6 @@ using static GoldenBoy.Extensions;
 using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
-using Newtonsoft.Json.Linq;
 
 public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPanelObject, IUidObject, IInitializeObject
 {
@@ -118,6 +117,13 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
     public bool IsExtracted()
     {
         return !gameObject.activeSelf;
+    }
+
+    public void SetTask(ResourceTask resourceTask)
+    {
+        _resourceTask = resourceTask;
+        if (_resourceTask != null)
+            _uiManager.ObjectPanelPool.AddPanelObject(this);
     }
 
     #region IInteractableObject

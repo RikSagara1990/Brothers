@@ -28,6 +28,12 @@ public class PathTrack : IGetLogInformation, IToJson, IFromJson
         TimeStamp.FinishTime = TimeStamp.StartTime.AddSeconds(travelTime);
     }
 
+    public void Initialize(Vector3 startPos, Vector3 toPos, float speed, DateTime? startTime = null)
+    {
+        List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(startPos, toPos, true);
+        Initialize(path, speed, startTime);
+    }
+
     public void Initialize(JObject jobject)
     {
         FromJson(jobject);

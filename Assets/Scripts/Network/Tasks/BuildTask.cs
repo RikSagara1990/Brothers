@@ -1,27 +1,34 @@
 using System;
 using System.Collections.Generic;
+using Newtonsoft.Json.Linq;
 using UnityEngine;
 using Zenject;
 
 public class BuildTask : ITask
 {
+    public string UID => GetTaskType().ToString() + "_" + _buildingController.UID;
+    public bool IsInitialized => _isInitialized;
     private PathTrack _toPath;
     private ITaskRunner _runner;
     private BuildingController _buildingController;
     private DateTime _finishTime;
     private int _level;
+    private JObject _jobject;
     private bool _isInitialized = false;
+
     private UIManager _uiManager;
+    private WorldObjectRegistrationManager _worldObjectRegistrationManager;
     private TaskManager _taskManager;
 
     [Inject]
     public void Construct(
-      UIManager uiManager, TaskManager taskManager)
+      UIManager uiManager, TaskManager taskManager, WorldObjectRegistrationManager worldObjectRegistrationManager)
     {
         _uiManager = uiManager;
         _taskManager = taskManager;
+        _worldObjectRegistrationManager = worldObjectRegistrationManager;
     }
-    
+
     public void Initialize(List<Vector3> path, ITaskRunner worker, BuildingController buildingController, int level)
     {
         _runner = worker;
@@ -40,9 +47,18 @@ public class BuildTask : ITask
         return $"Build Building: {_buildingController.UID}, Runner: {_runner.GetUID()}, ToPath: {_toPath.GetLogInfo()}. ";
     }
 
-    public void StartTask()
+    public void InitializeData()
     {
+        if (!_isInitialized)
+            LoadData(_jobject);
+
         _runner.SetTask(this);
+    }
+
+    public void DeinitializationData()
+    {
+        _buildingController = null;
+        _isInitialized = false;
     }
 
     public bool IsStartTask()
@@ -85,11 +101,11 @@ public class BuildTask : ITask
 
     public void UpdateTask()
     {
+        if (!IsStartTask())
+            InitializeData();
+
         if (IsFinished() || !_isInitialized)
             return;
-
-        if (!IsStartTask())
-            StartTask();
 
         if (!_toPath.IsFinished())
         {
@@ -124,4 +140,66 @@ public class BuildTask : ITask
     {
         return _uiManager.GetActionSprite(ActionType.Building);
     }
+    #region ISendDataObject
+    public void SendData()
+    {
+        if (_jobject != null)
+            return;
+
+        _jobject = ToJson();
+        _taskManager.SendData(this, _jobject);
+    }
+    #endregion ISendDataObject
+
+    #region IFromJson
+    public JObject ToJson()
+    {
+        if (_jobject != null)
+            return _jobject;
+
+        JObject json = new JObject();
+
+        json["runner"] = _runner.GetUID();
+        json["type"] = GetTaskType().ToString();
+        json["buildingUid"] = _buildingController.UID;
+        json["scene"] = _buildingController.gameObject.scene.name;
+        json["path"] = _toPath.ToJson();
+        json["finishTime"] = GetFinishTime().ToUnixTimestamp();
+
+        JObject taskJson = new JObject
+        {
+            [UID] = json
+        };
+        return taskJson;
+    }
+    #endregion IFromJson
+
+    #region ILoadingDataObject
+    public void LoadData(JObject data)
+    {
+        if (_runner == null)
+        {
+            string runnerUid = data["runner"].Value<string>();
+            _runner = _worldObjectRegistrationManager.GetObject<PlayerCharacterController>(runnerUid);
+        }
+        if (_buildingController == null)
+        {
+            string buildingUid = data["buildingUid"].Value<string>();
+            _buildingController = _worldObjectRegistrationManager.GetObject<BuildingController>(buildingUid);
+            _buildingController.SetTask(this);
+        }
+        if (_level == 0)
+        {
+            _level = _buildingController.GetCurrentLevel + 1;
+        }
+        if (_toPath == null)
+        {
+            JObject pathData = data["path"] as JObject;
+            _toPath = _taskManager.CreatePathTrack();
+            _toPath.Initialize(pathData);
+        }
+
+        _isInitialized = true;
+    }
+    #endregion ILoadingDataObject
 }

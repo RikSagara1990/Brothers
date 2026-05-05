@@ -10,7 +10,7 @@ public class LoadSceneManager : MonoBehaviour, IInitializable
     public bool IsLoading = false;
     public event Action<float> OnLoadingProgress;
     public event Action<string> OnLoadingComplete;
-    public event Action StartedUnloadScene;
+    public event Action<string> StartedUnloadScene;
     public string CurrentSceneName => _currentScene.name;
 
     private string _worldSceneName = "LocalMapOnly";
@@ -163,7 +163,7 @@ public class LoadSceneManager : MonoBehaviour, IInitializable
         string sceneName = scene.name;
         FileLogger.Log($"Start unloading scene: {sceneName}", gameObject);
         _currentScene = _uiManager.gameObject.scene;
-        StartedUnloadScene?.Invoke();
+        StartedUnloadScene?.Invoke(sceneName);
         if (scene.isLoaded)
         {
             var op = SceneManager.UnloadSceneAsync(scene);

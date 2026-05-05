@@ -15,6 +15,7 @@ public class TaskManager : MonoLoadingDataObject
     private UIManager _uiManager;
     private GameSettings _gameSettings;
     private DiContainer _container;
+    private bool _isInitializedTasks = false;
 
 
     [Inject]
@@ -34,6 +35,15 @@ public class TaskManager : MonoLoadingDataObject
         _gameSettings = gameSettings;
         _serviceRegistry = serviceRegistry;
         _container = container;
+        _loadSceneManager.StartedUnloadScene += DeinitializationTask;
+        _loadSceneManager.OnLoadingComplete += InitializationTask;
+    }
+
+    protected override void OnDestroy()
+    {
+        base.OnDestroy();
+        _loadSceneManager.StartedUnloadScene -= DeinitializationTask;
+        _loadSceneManager.OnLoadingComplete -= InitializationTask;
     }
 
     public ManualAttackTask CreateManualAttackTask(PlayerSquadController playerSquadController, SquadController enemySquad, bool attack, List<Vector3> path)
@@ -203,11 +213,15 @@ public class TaskManager : MonoLoadingDataObject
 
     private void Update()
     {
+        if (!_isInitializedTasks)
+            return;
+
         if (_sceneTasks == null || _sceneTasks.Count == 0 || string.IsNullOrEmpty(_loadSceneManager.CurrentSceneName) || !_sceneTasks.ContainsKey(_loadSceneManager.CurrentSceneName))
             return;
 
         foreach (ITask task in _sceneTasks[_loadSceneManager.CurrentSceneName])
         {
+            task.UpdateTask();
             if (task.IsFinished())
             {
                 FileLogger.Log($"Finish task : {task.GetLogInfo()}", gameObject);
@@ -216,11 +230,42 @@ public class TaskManager : MonoLoadingDataObject
                     _sceneTasks.Remove(_loadSceneManager.CurrentSceneName);
                 break;
             }
-            else
-            {
-                task.UpdateTask();
-            }
         }
+    }
+
+    private void DeinitializationTask(string sceneName)
+    {
+        if (!_sceneTasks.ContainsKey(sceneName))
+            return;
+
+        foreach (ITask task in _sceneTasks[sceneName])
+            task.DeinitializationData();
+
+        _isInitializedTasks = false;
+    }
+
+    private void InitializationTask(string sceneName)
+    {
+        if (!_sceneTasks.ContainsKey(sceneName))
+            return;
+
+        foreach (ITask task in _sceneTasks[sceneName])
+            task.InitializeData();
+
+        _isInitializedTasks = true;
+    }
+
+    public void SendData(ITask task , JObject taskData)
+    {
+        if (task == null || taskData == null)
+            return;
+
+        JObject data = new JObject
+        {
+            [UID] = taskData
+        };
+
+        _dataManager.SendData(this, data);
     }
 
     #region MonoLoadingDataObject

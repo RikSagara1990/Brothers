@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using UnityEditor;
 using UnityEngine;
 using Zenject;
 
@@ -222,13 +221,13 @@ public class ManagerPanelPool : MonoBehaviour
     private void AddListeners()
     {
         _cameraManager.MovedCamera += UpdateAllPanels;
-        _loadSceneManager.StartedUnloadScene += DisableAllPanels;
+        _loadSceneManager.StartedUnloadScene += (sceneName) => DisableAllPanels();
     }
 
     private void RemoveListeners()
     {
         _cameraManager.MovedCamera -= UpdateAllPanels;
-        _loadSceneManager.StartedUnloadScene -= DisableAllPanels;
+        _loadSceneManager.StartedUnloadScene -= (sceneName) => DisableAllPanels();
     }
 
     private void FixedUpdate()

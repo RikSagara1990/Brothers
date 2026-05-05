@@ -4,9 +4,9 @@ using Newtonsoft.Json.Linq;
 using UnityEngine;
 using Zenject;
 
-public class ResourceTask : ITask, ILoadingDataObject, ISendDataObject
+public class ResourceTask : ITask
 {
-    public string UID => GameSettings.TasksUid;
+    public string UID => GetTaskType().ToString() + "_" + _resource.UID;
     public bool IsInitialized => _isInitialized;
     private PathTrack _toPath, _fromPath;
     private DateTime _miningFinishTime;
@@ -17,22 +17,16 @@ public class ResourceTask : ITask, ILoadingDataObject, ISendDataObject
 
     private UIManager _uiManager;
     private WorldObjectRegistrationManager _worldObjectRegistrationManager;
-    private ManagerTerrainGrid _managerTerrainGrid;
-    private DataManager _dataManager;
     private TaskManager _taskManager;
 
     [Inject]
     public void Construct(
         UIManager uiManager,
         WorldObjectRegistrationManager worldObjectRegistrationManager,
-        ManagerTerrainGrid managerTerrainGrid,
-        DataManager dataManager,
         TaskManager taskManager)
     {
         _uiManager = uiManager;
         _worldObjectRegistrationManager = worldObjectRegistrationManager;
-        _managerTerrainGrid = managerTerrainGrid;
-        _dataManager = dataManager;
         _taskManager = taskManager;
     }
 
@@ -60,13 +54,19 @@ public class ResourceTask : ITask, ILoadingDataObject, ISendDataObject
         _jobject = data;
     }
 
-    public void StartTask()
+    public void InitializeData()
     {
+        if (!_isInitialized)
+            LoadData(_jobject);
+
         _runner.SetTask(this);
     }
 
     public bool IsStartTask()
     {
+        if (_runner == null)
+            return false;
+
         return _runner.IsHaveTask(this);
     }
 
@@ -111,9 +111,6 @@ public class ResourceTask : ITask, ILoadingDataObject, ISendDataObject
 
     public bool IsFinished()
     {
-        if (!IsInitialized && _jobject != null)
-            LoadData(_jobject);
-
         DateTime currentTime = DateTime.UtcNow;
         return _resource.IsExtracted() && !_runner.IsHaveTask() && (_fromPath == null || currentTime >= _fromPath.TimeStamp.FinishTime);
     }
@@ -127,11 +124,11 @@ public class ResourceTask : ITask, ILoadingDataObject, ISendDataObject
 
     public void UpdateTask()
     {
-        if (IsFinished() || !_isInitialized)
-            return;
-
         if (!IsStartTask())
-            StartTask();
+            InitializeData();
+
+        if (IsFinished())
+            return;
 
         if (!_toPath.IsFinished())
         {
@@ -140,12 +137,18 @@ public class ResourceTask : ITask, ILoadingDataObject, ISendDataObject
         }
         else if (!IsFinishedMining())
         {
+            if (_runner.GetPosition() != _toPath.Path[^1])
+            {
+                _runner.SetPositionWithRotation(_toPath.Path[^1]);
+                _runner.LookTo(_resource.transform.position);
+            }
+
             _runner.SetAction(GetActionType());
             return;
         }
         else if (!_resource.IsExtracted())
         {
-            _runner.SetAction(GetActionType());
+            //_runner.SetAction(GetActionType());
             _resource.Extract();
         }
         else if (_fromPath != null && !_fromPath.IsFinished())
@@ -180,6 +183,12 @@ public class ResourceTask : ITask, ILoadingDataObject, ISendDataObject
             return _uiManager.SquadReturnIcon;
     }
 
+    public void DeinitializationData()
+    {
+        _resource = null;
+        _isInitialized = false;
+    }
+
     #region ILoadingDataObject
     public void LoadData(JObject data)
     {
@@ -192,6 +201,7 @@ public class ResourceTask : ITask, ILoadingDataObject, ISendDataObject
         {
             string resourceUid = data["resourceUid"].Value<string>();
             _resource = _worldObjectRegistrationManager.GetObject<ResourceObject>(resourceUid);
+            _resource.SetTask(this);
         }
         if (_toPath == null)
         {
@@ -207,9 +217,8 @@ public class ResourceTask : ITask, ILoadingDataObject, ISendDataObject
         if (_fromPath == null && data.TryGetValue("exitPos", out var exitPosToken))
         {
             Vector3 exitPos = new Vector3(exitPosToken[0].Value<float>(), 0, exitPosToken[1].Value<float>());
-            List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(_toPath.Path[^1], exitPos, true);
             _fromPath = _taskManager.CreatePathTrack();
-            _fromPath.Initialize(path, GameSettings.CharacterSpeed, _miningFinishTime);
+            _fromPath.Initialize(_toPath.Path[^1], exitPos, GameSettings.CharacterSpeed, _miningFinishTime);
         }
         _isInitialized = true;
     }
@@ -221,14 +230,16 @@ public class ResourceTask : ITask, ILoadingDataObject, ISendDataObject
         if (_jobject != null)
             return;
 
-        CreateData();
-        _dataManager.SendData(this, _jobject);
+        _jobject = ToJson();
+        _taskManager.SendData(this, _jobject);
     }
+    #endregion ISendDataObject
 
-    public void CreateData()
+    #region IFromJson
+    public JObject ToJson()
     {
         if (_jobject != null)
-            return;
+            return _jobject;
 
         JObject json = new JObject();
 
@@ -245,10 +256,11 @@ public class ResourceTask : ITask, ILoadingDataObject, ISendDataObject
         }
         json["finishTime"] = GetFinishTime().ToUnixTimestamp();
 
-        _jobject = new JObject
+        JObject taskJson = new JObject
         {
-            [GetTaskType().ToString() + _resource.UID] = json
+            [UID] = json
         };
+        return taskJson;
     }
-    #endregion ISendDataObject
+    #endregion IFromJson
 }

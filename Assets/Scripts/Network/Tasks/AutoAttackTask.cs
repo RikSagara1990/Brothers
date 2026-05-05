@@ -34,7 +34,7 @@ public class AutoAttackTask : ITask
 
     public TaskType GetTaskType() => TaskType.AutoAttackTask;
 
-    public void StartTask()
+    public void InitializeData()
     {
         if (_currentDoneStep != -1)
             return;
@@ -132,7 +132,7 @@ public class AutoAttackTask : ITask
             return;
 
         if (!IsStartTask())
-            StartTask();
+            InitializeData();
 
         if (IsNeedChangeHealth())
             ShowBattleStep();

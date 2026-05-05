@@ -5,7 +5,6 @@ using Cysharp.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
-using Zenject;
 
 public class DataManager : MonoBehaviour, IInitializeObject
 {
@@ -13,14 +12,6 @@ public class DataManager : MonoBehaviour, IInitializeObject
     private Dictionary<string, ILoadingDataObject> _serializeObjectByUid = new Dictionary<string, ILoadingDataObject>();
     public bool IsInitialized => _initialized;
     private bool _initialized = false;
-    private ManagerTerrainGrid _managerTerrainGrid;
-
-    [Inject]
-    public void Construct(
-       ManagerTerrainGrid managerTerrainGrid)
-    {
-        _managerTerrainGrid = managerTerrainGrid;
-    }
 
     public async UniTask Initialize()
     {
@@ -75,9 +66,16 @@ public class DataManager : MonoBehaviour, IInitializeObject
 
         _uidData.Clear();
 
+        JObject jplayerData = allData["PlayerData"] as JObject;
+        if (_serializeObjectByUid.TryGetValue("PlayerData", out var playerData))
+            playerData.LoadData(jplayerData);
+
         foreach (var prop in allData.Properties())
         {
             string uid = prop.Name;
+            if (uid == "PlayerData")
+                continue;
+
             JObject data = prop.Value as JObject;
 
             if (data != null)

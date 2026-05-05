@@ -29,7 +29,7 @@ public interface ITaskRunner
     public void SetPath(List<Vector3> pathPoints);
 }
 
-public interface ITask : IGetLogInformation
+public interface ITask : IGetLogInformation, ISendDataObject, ILoadingDataObject, IToJson
 {
     public float GetProgress();
     public bool IsFinished();
@@ -38,9 +38,10 @@ public interface ITask : IGetLogInformation
     public double GetRemainingTimeInSecond();
     public TaskType GetTaskType();
     public Sprite GetIcon();
-    public void StartTask();
+    public void InitializeData();
     public bool IsStartTask();
     public DateTime GetFinishTime();
+    public void DeinitializationData();
 }
 
 public interface ISelectableObject
