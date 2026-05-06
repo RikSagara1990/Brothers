@@ -7,7 +7,7 @@ using Zenject;
 public class ResourceTask : ITask
 {
     public string UID => GetTaskType().ToString() + "_" + _resource.UID;
-    public bool IsInitialized => _isInitialized;
+    public bool IsLoadingData() => _isInitialized;
     private PathTrack _toPath, _fromPath;
     private DateTime _miningFinishTime;
     private ITaskRunner _runner;
@@ -54,7 +54,7 @@ public class ResourceTask : ITask
         _jobject = data;
     }
 
-    public void InitializeData()
+    public void StartTask()
     {
         if (!_isInitialized)
             LoadData(_jobject);
@@ -125,7 +125,7 @@ public class ResourceTask : ITask
     public void UpdateTask()
     {
         if (!IsStartTask())
-            InitializeData();
+            StartTask();
 
         if (IsFinished())
             return;
@@ -183,7 +183,7 @@ public class ResourceTask : ITask
             return _uiManager.SquadReturnIcon;
     }
 
-    public void DeinitializationData()
+    public void UnloadingData()
     {
         _resource = null;
         _isInitialized = false;

@@ -38,10 +38,11 @@ public interface ITask : IGetLogInformation, ISendDataObject, ILoadingDataObject
     public double GetRemainingTimeInSecond();
     public TaskType GetTaskType();
     public Sprite GetIcon();
-    public void InitializeData();
+    public void StartTask();
     public bool IsStartTask();
     public DateTime GetFinishTime();
-    public void DeinitializationData();
+    public void UnloadingData();
+    public bool IsLoadingData();
 }
 
 public interface ISelectableObject

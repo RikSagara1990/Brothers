@@ -25,6 +25,7 @@ public class BuildingController : MonoLoadingDataObject, IPurchasePanelObject, I
     public bool IsMaxLevel => _currentLevel == _gameSettings.MaxBuildingLv;
     public Vector3 GetExitPosition => _buildingView.GetExitPosition;
     public PlayerCharacterController GetCurrentWorker => _currentWorker;
+    public BuildingComponent BuildingComponent => _buildingComponent;
     public bool IsUpdate() => _state == State.Update;
     private CameraManager _cameraManager;
     protected int _currentLevel = -1;
@@ -162,7 +163,7 @@ public class BuildingController : MonoLoadingDataObject, IPurchasePanelObject, I
 
     public void SetTask(ITask task)
     {
-        if (task == null)
+        if (task == null || _task == task)
             return;
 
         _task = task;

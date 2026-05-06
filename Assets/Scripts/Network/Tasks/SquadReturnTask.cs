@@ -17,7 +17,7 @@ public class SquadReturnTask : SquadWalkTask
         _squadController.transform.position = path[0];
     }
 
-    public override void InitializeData()
+    public override void StartTask()
     {
         _squadController.SetTask(this);
     }

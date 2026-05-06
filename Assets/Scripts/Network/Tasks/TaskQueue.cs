@@ -27,13 +27,13 @@ public class TaskQueue : ITask
     }
     public TaskType GetTaskType() => TaskType.QueueTask;
 
-    public void InitializeData()
+    public void StartTask()
     {
         if (_currentIndex != -1)
             return;
 
         _currentIndex = 0;
-        _queue[_currentIndex].InitializeData(); ;
+        _queue[_currentIndex].StartTask(); ;
     }
 
     public bool IsStartTask()
@@ -72,7 +72,7 @@ public class TaskQueue : ITask
             return;
 
         if (!IsStartTask())
-            InitializeData();
+            StartTask();
 
         _queue[_currentIndex].UpdateTask();
 
@@ -82,7 +82,7 @@ public class TaskQueue : ITask
                 return;
 
             _currentIndex++;
-            _queue[_currentIndex].InitializeData();
+            _queue[_currentIndex].StartTask();
             FileLogger.Log($"next task in queue {_queue[_currentIndex].GetLogInfo()}");
         }
     }

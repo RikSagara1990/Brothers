@@ -5,7 +5,7 @@ using Zenject;
 public class TrainTask : ITask
 {
     public string UID => GetTaskType().ToString() + "_" + _militaryYard.UID;
-    public bool IsInitialized => _isInitialized;
+    public bool IsLoadingData() => _isInitialized;
     private MilitaryYardComponent _militaryYard;
     private WarriorModel _warriorModel;
     private int _count;
@@ -19,24 +19,27 @@ public class TrainTask : ITask
 
     [Inject]
     public void Construct(
-      UIManager uiManager, TaskManager taskManager, WorldObjectRegistrationManager worldObjectRegistrationManager)
+      UIManager uiManager, TaskManager taskManager, WorldObjectRegistrationManager worldObjectRegistrationManager, PlayerData playerData)
     {
         _uiManager = uiManager;
         _taskManager = taskManager;
         _worldObjectRegistrationManager = worldObjectRegistrationManager;
+        _playerData = playerData;
     }
 
-    public void Initialize(PlayerData playerData, MilitaryYardComponent militaryYard, WarriorModel warriorModel, int count, UIManager uiManager)
+    public void Initialize(MilitaryYardComponent militaryYard, WarriorModel warriorModel, int count)
     {
         _militaryYard = militaryYard;
         _warriorModel = warriorModel;
-        _playerData = playerData;
         _count = count;
         _tampStamp = new TimeStamp();
         _tampStamp.StartTime = DateTime.UtcNow;
         int durationBySeconds = warriorModel.GetCost[ResourcesEnum.seconds] * count;
         _tampStamp.FinishTime = _tampStamp.StartTime.AddSeconds(durationBySeconds);
-        _uiManager = uiManager;
+        _militaryYard.GetBuildingController.SetTask(this);
+
+        SendData();
+        _isInitialized = true;
     }
     public string GetLogInfo()
     {
@@ -45,7 +48,7 @@ public class TrainTask : ITask
 
     public TaskType GetTaskType() => TaskType.TrainTask;
 
-    public void InitializeData()
+    public void StartTask()
     {
         if (!_isInitialized)
             LoadData(_jobject);
@@ -53,7 +56,7 @@ public class TrainTask : ITask
         _militaryYard.SetTask(this);
     }
 
-    public void DeinitializationData()
+    public void UnloadingData()
     {
         _militaryYard = null;
         _isInitialized = false;
@@ -99,11 +102,11 @@ public class TrainTask : ITask
 
     public void UpdateTask()
     {
+        if (!IsStartTask())
+            StartTask();
+            
         if (IsFinished())
             return;
-
-        if (!IsStartTask())
-            InitializeData();
 
         if (DateTime.UtcNow < _tampStamp.FinishTime)
             return;
@@ -129,19 +132,6 @@ public class TrainTask : ITask
     #endregion ISendDataObject
 
     #region IFromJson
-
-    //     public void Initialize(PlayerData playerData, MilitaryYardComponent militaryYard, WarriorModel warriorModel, int count, UIManager uiManager)
-    // {
-    //     _militaryYard = militaryYard;
-    //     _warriorModel = warriorModel;
-    //     _playerData = playerData;
-    //     _count = count;
-    //     _tampStamp = new TimeStamp();
-    //     _tampStamp.StartTime = DateTime.UtcNow;
-    //     int durationBySeconds = warriorModel.GetCost[ResourcesEnum.seconds] * count;
-    //     _tampStamp.FinishTime = _tampStamp.StartTime.AddSeconds(durationBySeconds);
-    //     _uiManager = uiManager;
-    // }
     public JObject ToJson()
     {
         if (_jobject != null)
@@ -149,11 +139,11 @@ public class TrainTask : ITask
 
         JObject json = new JObject();
 
-        json["runner"] = _runner.GetUID();
         json["type"] = GetTaskType().ToString();
-        json["buildingUid"] = _buildingController.UID;
-        json["scene"] = _buildingController.gameObject.scene.name;
-        json["path"] = _toPath.ToJson();
+        json["buildingUid"] = _militaryYard.GetBuildingController.UID;
+        json["warriorModel"] = _warriorModel.UID;
+        json["count"] = _count;
+        json["scene"] = _militaryYard.gameObject.scene.name;
         json["finishTime"] = GetFinishTime().ToUnixTimestamp();
 
         JObject taskJson = new JObject
@@ -167,26 +157,30 @@ public class TrainTask : ITask
     #region ILoadingDataObject
     public void LoadData(JObject data)
     {
-        if (_runner == null)
-        {
-            string runnerUid = data["runner"].Value<string>();
-            _runner = _worldObjectRegistrationManager.GetObject<PlayerCharacterController>(runnerUid);
-        }
-        if (_buildingController == null)
+        if (_militaryYard == null)
         {
             string buildingUid = data["buildingUid"].Value<string>();
-            _buildingController = _worldObjectRegistrationManager.GetObject<BuildingController>(buildingUid);
-            _buildingController.SetTask(this);
+            BuildingController buildingController = _worldObjectRegistrationManager.GetObject<BuildingController>(buildingUid);
+            buildingController.SetTask(this);
+            _militaryYard = (MilitaryYardComponent)buildingController.BuildingComponent;
         }
-        if (_level == 0)
+        if (_warriorModel == null)
         {
-            _level = _buildingController.GetCurrentLevel + 1;
+            string modelUid = data["warriorModel"].Value<string>();
+            _warriorModel = GameModelManager.GetModel<WarriorModel>(modelUid);
         }
-        if (_toPath == null)
+        if (_count == 0)
         {
-            JObject pathData = data["path"] as JObject;
-            _toPath = _taskManager.CreatePathTrack();
-            _toPath.Initialize(pathData);
+            _count = data["count"].Value<int>();
+        }
+
+        if (_tampStamp == null)
+        {
+            _tampStamp = new TimeStamp();
+            long finishTimeUnix = data["finishTime"].Value<long>();
+            _tampStamp.FinishTime = finishTimeUnix.FromUnixTimestamp();
+            int durationBySeconds = _warriorModel.GetCost[ResourcesEnum.seconds] * _count;
+            _tampStamp.StartTime = _tampStamp.FinishTime.AddSeconds(-durationBySeconds);
         }
 
         _isInitialized = true;

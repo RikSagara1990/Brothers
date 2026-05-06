@@ -183,8 +183,7 @@ public class TaskManager : MonoLoadingDataObject
         }
         BuildTask task = _container.Instantiate<BuildTask>();
         task.Initialize(path, workerController, buildingController, level);
-        _playerData.RemoveResource(buildingController.GetPurchaseCost());
-        buildingController.SetTask(task);
+
         FileLogger.Log($"Create task : {task.GetLogInfo()}");
         AddTask(task);
         return task;
@@ -192,7 +191,8 @@ public class TaskManager : MonoLoadingDataObject
 
     public TrainTask CreateTrainTask(MilitaryYardComponent militaryYard, WarriorModel warriorModel, int count)
     {
-        TrainTask task = new TrainTask(_playerData, militaryYard, warriorModel, count, _uiManager);
+        TrainTask task = _container.Instantiate<TrainTask>();
+        task.Initialize(militaryYard, warriorModel, count);
         FileLogger.Log($"Create task : {task.GetLogInfo()}", gameObject);
         AddTask(task);
         return task;
@@ -239,7 +239,7 @@ public class TaskManager : MonoLoadingDataObject
             return;
 
         foreach (ITask task in _sceneTasks[sceneName])
-            task.DeinitializationData();
+            task.UnloadingData();
 
         _isInitializedTasks = false;
     }
@@ -250,12 +250,12 @@ public class TaskManager : MonoLoadingDataObject
             return;
 
         foreach (ITask task in _sceneTasks[sceneName])
-            task.InitializeData();
+            task.StartTask();
 
         _isInitializedTasks = true;
     }
 
-    public void SendData(ITask task , JObject taskData)
+    public void SendData(ITask task, JObject taskData)
     {
         if (task == null || taskData == null)
             return;

@@ -7,7 +7,7 @@ using Zenject;
 public class BuildTask : ITask
 {
     public string UID => GetTaskType().ToString() + "_" + _buildingController.UID;
-    public bool IsInitialized => _isInitialized;
+    public bool IsLoadingData() => _isInitialized;
     private PathTrack _toPath;
     private ITaskRunner _runner;
     private BuildingController _buildingController;
@@ -19,14 +19,16 @@ public class BuildTask : ITask
     private UIManager _uiManager;
     private WorldObjectRegistrationManager _worldObjectRegistrationManager;
     private TaskManager _taskManager;
+    private PlayerData _playerData;
 
     [Inject]
     public void Construct(
-      UIManager uiManager, TaskManager taskManager, WorldObjectRegistrationManager worldObjectRegistrationManager)
+      UIManager uiManager, TaskManager taskManager, WorldObjectRegistrationManager worldObjectRegistrationManager, PlayerData playerData)
     {
         _uiManager = uiManager;
         _taskManager = taskManager;
         _worldObjectRegistrationManager = worldObjectRegistrationManager;
+        _playerData = playerData;
     }
 
     public void Initialize(List<Vector3> path, ITaskRunner worker, BuildingController buildingController, int level)
@@ -37,8 +39,10 @@ public class BuildTask : ITask
         _toPath = _taskManager.CreatePathTrack();
         _toPath.Initialize(path, GameSettings.CharacterSpeed);
         _finishTime = _toPath.TimeStamp.FinishTime.AddSeconds(buildingController.GetUpdateTime());
+        _playerData.RemoveResource(buildingController.GetPurchaseCost());
         _buildingController.SetTask(this);
 
+        SendData();
         _isInitialized = true;
     }
 
@@ -47,7 +51,7 @@ public class BuildTask : ITask
         return $"Build Building: {_buildingController.UID}, Runner: {_runner.GetUID()}, ToPath: {_toPath.GetLogInfo()}. ";
     }
 
-    public void InitializeData()
+    public void StartTask()
     {
         if (!_isInitialized)
             LoadData(_jobject);
@@ -55,7 +59,7 @@ public class BuildTask : ITask
         _runner.SetTask(this);
     }
 
-    public void DeinitializationData()
+    public void UnloadingData()
     {
         _buildingController = null;
         _isInitialized = false;
@@ -102,7 +106,7 @@ public class BuildTask : ITask
     public void UpdateTask()
     {
         if (!IsStartTask())
-            InitializeData();
+            StartTask();
 
         if (IsFinished() || !_isInitialized)
             return;
@@ -197,6 +201,10 @@ public class BuildTask : ITask
             JObject pathData = data["path"] as JObject;
             _toPath = _taskManager.CreatePathTrack();
             _toPath.Initialize(pathData);
+        }
+        if (_finishTime == null)
+        {
+            _finishTime = _toPath.TimeStamp.FinishTime.AddSeconds(_buildingController.GetUpdateTime());
         }
 
         _isInitialized = true;

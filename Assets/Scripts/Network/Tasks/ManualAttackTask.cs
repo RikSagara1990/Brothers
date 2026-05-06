@@ -85,7 +85,7 @@ public class ManualAttackTask : ITask
         return playerSquad.IsHaveTask(this) && enemySquad.IsHaveTask(this);
     }
 
-    public void InitializeData()
+    public void StartTask()
     {
         playerSquad.SetTask(this);
         enemySquad.SetTask(this);
@@ -97,7 +97,7 @@ public class ManualAttackTask : ITask
             return;
 
         if (!IsStartTask())
-            InitializeData();
+            StartTask();
 
         if (!_toPath.IsFinished())
         {
