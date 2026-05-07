@@ -9,7 +9,7 @@ public class ManualAttackTask : ITask
     public SquadController enemySquad;
     public BattleData battleData;
     protected PathTrack _toPath;
-    public bool _attack = true;
+    public bool IsAttack = true;
     private bool _isInitialized = false;
 
     private UIManager _uiManager;
@@ -28,7 +28,7 @@ public class ManualAttackTask : ITask
     {
         this.playerSquad = playerSquad;
         this.enemySquad = enemySquad;
-        _attack = attack;
+        IsAttack = attack;
         _toPath = _taskManager.CreatePathTrack();
         _toPath.Initialize(path, GameSettings.CharacterSpeed);
         _isInitialized = true;
@@ -46,7 +46,7 @@ public class ManualAttackTask : ITask
 
     public string GetLogInfo()
     {
-        if (_attack)
+        if (IsAttack)
             return $"ManualAttackTask: player squad {playerSquad.GetUID()} attack to {enemySquad.GetUID()}";
         else
             return $"ManualAttackTask: enemy {enemySquad.GetUID()} deattackfend to {playerSquad.GetUID()}";
@@ -101,7 +101,7 @@ public class ManualAttackTask : ITask
 
         if (!_toPath.IsFinished())
         {
-            if (_attack)
+            if (IsAttack)
                 playerSquad.SetPositionWithRotation(_toPath.GetCurrentPosition());
             else
                 enemySquad.SetPositionWithRotation(_toPath.GetCurrentPosition());

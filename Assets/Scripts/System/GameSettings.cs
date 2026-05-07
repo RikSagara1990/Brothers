@@ -208,9 +208,9 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
 
     public BattleData CalculateBattle(SquadController attackingSquad, SquadController defendingSquad)
     {
-        BattleSquadValue attackingSquadValue = new(attackingSquad);
-        BattleSquadValue defendingSquadValue = new(defendingSquad);
-        BattleData battleData = new();
+        BattleSquadValue attackingSquadValue = new(attackingSquad, 0);
+        BattleSquadValue defendingSquadValue = new(defendingSquad, 1);
+        BattleData battleData = new() { SquadControllersUIDs = new List<string>() { attackingSquad.GetUID(), defendingSquad.GetUID() } };
         List<string> battleLog = new();
         battleLog.Add($"Calculate battle : {attackingSquad.transform.name} attack to {defendingSquad.transform.name}");
         battleLog.Add($"{attackingSquad.transform.name} health: {attackingSquadValue.Health}");
@@ -235,7 +235,9 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
                         winner = attackingSquadValue;
 
                     battleLog.Add($"Step {battleData.battleSteps.Count}:");
-                    battleLog.Add($"{attackingSquad.transform.name} attacked {defendingSquad.transform.name} with damage {step.Value}");
+                    battleLog.Add($"{attackingSquad.transform.name} attacked {defendingSquad.transform.name}");
+                    foreach (BattleAction action in step.Actions)
+                        battleLog.Add($"Attacked {action.CharacterTargetUid} with damage {action.Value}");
                     battleLog.Add($"{defendingSquad.transform.name} have health {defendingSquadValue.Health}");
                 }
 
@@ -252,7 +254,9 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
                         winner = defendingSquadValue;
 
                     battleLog.Add($"Step {battleData.battleSteps.Count}:");
-                    battleLog.Add($"{defendingSquad.transform.name} attacked {attackingSquad.transform.name} with damage {step.Value}");
+                    battleLog.Add($"{defendingSquad.transform.name} attacked {attackingSquad.transform.name}");
+                    foreach (BattleAction action in step.Actions)
+                        battleLog.Add($"Attacked {action.CharacterTargetUid} with damage {action.Value}");
                     battleLog.Add($"{attackingSquad.transform.name} have health {attackingSquadValue.Health}");
                 }
 

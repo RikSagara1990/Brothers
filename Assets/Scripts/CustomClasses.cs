@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Newtonsoft.Json.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -135,17 +136,87 @@ public class StringIntPairList
 }
 
 #region BattleData
-public class BattleData
+public class BattleData : IToJson
 {
+    public List<string> SquadControllersUIDs = new();
     public List<BattleStep> battleSteps = new();
+    public JObject ToJson()
+    {
+        JObject json = new JObject();
+        json["squadControllersUIDs"] = new JArray(SquadControllersUIDs);
+
+        JArray battleStepsArray = new JArray();
+        foreach (BattleStep step in battleSteps)
+        {
+            JObject stepJson = new JObject();
+            stepJson["squadTurnIndex"] = step.SquadTurnIndex;
+            stepJson["characterTurnUid"] = step.CharacterTurnUid;
+
+            JArray actionsArray = new JArray();
+            foreach (BattleAction action in step.Actions)
+            {
+                JObject actionJson = new JObject();
+                actionJson["squadTargetIndex"] = action.SquadTargetIndex;
+                actionJson["characterTargetUid"] = action.CharacterTargetUid;
+                actionJson["value"] = action.Value;
+                actionsArray.Add(actionJson);
+            }
+            stepJson["actions"] = actionsArray;
+            battleStepsArray.Add(stepJson);
+        }
+
+        json["battleSteps"] = battleStepsArray;
+        return json;
+    }
+
+    public static BattleData FromJson(JObject json)
+    {
+        BattleData data = new BattleData();
+
+        JArray squadUidsArray = json["squadControllersUIDs"] as JArray;
+        data.SquadControllersUIDs = squadUidsArray.ToObject<List<string>>();
+
+        JArray battleStepsArray = json["battleSteps"] as JArray;
+        if (battleStepsArray != null)
+        {
+            foreach (JObject stepObj in battleStepsArray)
+            {
+                BattleStep step = new BattleStep();
+                step.SquadTurnIndex = stepObj["squadTurnIndex"]?.Value<int>() ?? 0;
+                step.CharacterTurnUid = stepObj["characterTurnUid"]?.Value<string>() ?? "";
+
+                JArray actionsArray = stepObj["actions"] as JArray;
+                if (actionsArray != null)
+                {
+                    foreach (JObject actionObj in actionsArray)
+                    {
+                        BattleAction action = new BattleAction();
+                        action.SquadTargetIndex = actionObj["squadTargetIndex"]?.Value<int>() ?? 0;
+                        action.CharacterTargetUid = actionObj["characterTargetUid"]?.Value<string>() ?? "";
+                        action.Value = actionObj["value"]?.Value<int>() ?? 0;
+                        step.Actions.Add(action);
+                    }
+                }
+
+                data.battleSteps.Add(step);
+            }
+        }
+
+        return data;
+    }
 }
 
 public class BattleStep
 {
-    public SquadController SquadTurn;
-    public SquadController SquadTarget;
-    public int TurnSlotIndex;
-    public int TargetSlotIndex;
+    public int SquadTurnIndex;
+    public string CharacterTurnUid;
+    public List<BattleAction> Actions = new();
+}
+
+public class BattleAction
+{
+    public int SquadTargetIndex;
+    public string CharacterTargetUid;
     public int Value;
 }
 
@@ -189,10 +260,12 @@ public class BattleSquadValue
 {
     public Dictionary<int, BattleCharacterValue> BattleSlots = new();
     public SquadController SquadController;
+    public int BattleSquadIndex;
     public int Health;
-    public BattleSquadValue(SquadController squadController)
+    public BattleSquadValue(SquadController squadController, int battleSquadIndex)
     {
         SquadController = squadController;
+        BattleSquadIndex = battleSquadIndex;
 
         foreach (KeyValuePair<int, CharacterBaseController> kvp in squadController.SlotsCharacters)
             BattleSlots.Add(kvp.Key, new BattleCharacterValue(kvp.Value));
@@ -260,6 +333,7 @@ public class BattleSquadValue
 
         int targetSlot = -1;
         int currentChangeValue = 0;
+        BattleStep battleStep = new BattleStep() { SquadTurnIndex = BattleSquadIndex, CharacterTurnUid = attackingCharacter.Model.UID };
         if (attackingCharacter.Model.GetClass == CharacterClass.Support)
         {
             foreach (int targetSlotIndex in possibleTargetSlotsIndexList)
@@ -276,7 +350,8 @@ public class BattleSquadValue
             }
             BattleSlots[targetSlot].Health += attackingCharacter.Attack;
             UpdateHealth();
-            return new BattleStep() { SquadTurn = SquadController, SquadTarget = SquadController, TurnSlotIndex = slotTurn, TargetSlotIndex = targetSlot, Value = currentChangeValue };
+            BattleAction battleActiont = new() { SquadTargetIndex = BattleSquadIndex, CharacterTargetUid = BattleSlots[targetSlot].Model.UID, Value = currentChangeValue };
+            battleStep.Actions.Add(battleActiont);
         }
         else
         {
@@ -285,8 +360,10 @@ public class BattleSquadValue
             if (target.BattleSlots[targetSlot].Health <= 0)
                 target.BattleSlots.Remove(targetSlot);
             target.UpdateHealth();
-            return new BattleStep() { SquadTurn = SquadController, SquadTarget = target.SquadController, TurnSlotIndex = slotTurn, TargetSlotIndex = targetSlot, Value = currentChangeValue };
+            BattleAction battleActiont = new() { SquadTargetIndex = target.BattleSquadIndex, CharacterTargetUid = target.BattleSlots[targetSlot].Model.UID, Value = currentChangeValue };
+            battleStep.Actions.Add(battleActiont);
         }
+        return battleStep;
     }
 
     public void UpdateHealth()

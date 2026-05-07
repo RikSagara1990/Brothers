@@ -18,6 +18,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
     [SerializeField] protected Transform _panelPosition;
     [SerializeField] protected Transform _selectedPosition;
     public Dictionary<int, CharacterBaseController> SlotsCharacters = new();
+    private Dictionary<string, int> _characterUidToSlotIndex = new();
     public bool IsActive => _active;
     public bool IsEmpty => SlotsCharacters.Count == 0;
     public int MaxHealth
@@ -339,6 +340,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
 
         int currentslotIndex = character.SquadSlot;
         SlotsCharacters.Remove(currentslotIndex);
+        _characterUidToSlotIndex.Remove(character.UID);
         character.ChangeHealthEvent -= (value) => UpdateStats();
         UpdateSquad();
         UpdateStats();
@@ -356,6 +358,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
 
             SlotsCharacters[slot].RemoveSquad();
             SlotsCharacters.Remove(slot);
+            _characterUidToSlotIndex.Remove(SlotsCharacters[slot].UID);
         }
 
         if (character != null)
@@ -366,6 +369,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
             SlotsCharacters.Add(slot, character);
             character.SetSquad(slot, this);
             character.ChangeHealthEvent += (value) => UpdateStats();
+            _characterUidToSlotIndex.Add(character.UID, slot);
         }
 
         UpdateSquad();
@@ -543,5 +547,15 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
             return -1;
 
         return characterBaseController.SquadSlot;
+    }
+
+    public CharacterBaseController GetCharacterByUid(string Uid)
+    {
+        if (_characterUidToSlotIndex.ContainsKey(Uid))
+        {
+            int slotIndex = _characterUidToSlotIndex[Uid];
+            return SlotsCharacters[slotIndex];
+        }
+        return null;
     }
 }

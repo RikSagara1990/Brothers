@@ -62,10 +62,20 @@ public class BattleManager : MonoBehaviour
     private void StartBattle()
     {
         _manualAttackTask.battleData = new();
+        if (_manualAttackTask.IsAttack)
+        {
+            _manualAttackTask.battleData.SquadControllersUIDs.Add(_manualAttackTask.playerSquad.GetUID());
+            _manualAttackTask.battleData.SquadControllersUIDs.Add(_manualAttackTask.enemySquad.GetUID());
+        }
+        else
+        {
+            _manualAttackTask.battleData.SquadControllersUIDs.Add(_manualAttackTask.enemySquad.GetUID());
+            _manualAttackTask.battleData.SquadControllersUIDs.Add(_manualAttackTask.playerSquad.GetUID());
+        }
         _cameraManager.Camera.enabled = false;
         _battleCamera.gameObject.SetActive(true);
         _inputManager.SetState(GameState.Battle);
-        if (_manualAttackTask._attack)
+        if (_manualAttackTask.IsAttack)
             FileLogger.Log($"Start battle :  {_manualAttackTask.playerSquad.transform.name} attack to {_manualAttackTask.enemySquad.transform.name}");
         else
             FileLogger.Log($"Start battle :  {_manualAttackTask.playerSquad.transform.name} deffence from {_manualAttackTask.enemySquad.transform.name}");
@@ -79,7 +89,7 @@ public class BattleManager : MonoBehaviour
         charactersLine.Clear();
 
         List<CharacterBaseController> attackCharacters = new();
-        SquadController attackSquad = _manualAttackTask._attack ? _manualAttackTask.playerSquad : _manualAttackTask.enemySquad;
+        SquadController attackSquad = _manualAttackTask.IsAttack ? _manualAttackTask.playerSquad : _manualAttackTask.enemySquad;
         attackCharacters.AddRange(attackSquad.SlotsCharacters.Values);
         for (int i = 0; i < attackCharacters.Count; i++)
         {
@@ -87,7 +97,7 @@ public class BattleManager : MonoBehaviour
                 attackCharacters.RemoveAt(i);
         }
 
-        SquadController defenceSquad = _manualAttackTask._attack ? _manualAttackTask.enemySquad : _manualAttackTask.playerSquad;
+        SquadController defenceSquad = _manualAttackTask.IsAttack ? _manualAttackTask.enemySquad : _manualAttackTask.playerSquad;
         List<CharacterBaseController> defenceCharacters = new();
         defenceCharacters.AddRange(defenceSquad.SlotsCharacters.Values);
         for (int i = 0; i < defenceCharacters.Count; i++)
@@ -173,12 +183,16 @@ public class BattleManager : MonoBehaviour
         int valueDamage = GetAttackValue(currentCharacter);
         BattleStep battleStep = new()
         {
-            SquadTurn = currentCharacter.SquadController,
-            SquadTarget = _targetCharacter.SquadController,
-            TurnSlotIndex = currentCharacter.SquadSlot,
-            TargetSlotIndex = _targetCharacter.SquadSlot,
+            SquadTurnIndex = currentCharacter.SquadController.IsPlayerSquad && _manualAttackTask.IsAttack ? 0 : 1,
+            CharacterTurnUid = currentCharacter.CharacterModel.UID,
+        };
+        BattleAction battleAction = new()
+        {
+            SquadTargetIndex = _targetCharacter.SquadController.IsPlayerSquad && _manualAttackTask.IsAttack ? 0 : 1,
+            CharacterTargetUid = _targetCharacter.CharacterModel.UID,
             Value = valueDamage
         };
+        battleStep.Actions.Add(battleAction);
         _manualAttackTask.battleData.battleSteps.Add(battleStep);
         FileLogger.Log($"Step {_manualAttackTask.battleData.battleSteps.Count}:");
         FileLogger.Log($"{currentCharacter.SquadController.transform.name} attacked {_targetCharacter.SquadController.transform.name}");

@@ -15,17 +15,20 @@ public class AutoAttackTask : ITask
     private BattleData _battleData;
     private int _currentDoneStep = -1;
     private JObject _jobject;
-
     private UIManager _uiManager;
     private GameSettings _gameSettings;
+    private TaskManager _taskManager;
+    private WorldObjectRegistrationManager _worldObjectRegistrationManager;
 
 
     [Inject]
     public void Construct(
-      UIManager uiManager, GameSettings gameSettings)
+      UIManager uiManager, GameSettings gameSettings, TaskManager taskManager, WorldObjectRegistrationManager worldObjectRegistrationManager)
     {
         _uiManager = uiManager;
         _gameSettings = gameSettings;
+        _taskManager = taskManager;
+        _worldObjectRegistrationManager = worldObjectRegistrationManager;
     }
 
     public void Initialize(DateTime StartTime, SquadController attackingSquad, SquadController defendingSquad)
@@ -108,12 +111,16 @@ public class AutoAttackTask : ITask
         {
             _currentDoneStep++;
             BattleStep battleStep = _battleData.battleSteps[_currentDoneStep];
-            //battleStep.SquadTurn.SetAction(ActionType.Attack, battleStep.TurnSlotIndex);
-            battleStep.SquadTarget.ChangeHealth(battleStep.TargetSlotIndex, battleStep.Value);
-
-            if (_currentDoneStep >= _battleData.battleSteps.Count - 1 || battleStep.SquadTarget.Health <= 0)
+            foreach (BattleAction action in battleStep.Actions)
             {
-                _currentDoneStep = _battleData.battleSteps.Count - 1;
+                SquadController squadTarget = action.SquadTargetIndex == 0 ? _attackingSquad : _defendingSquad;
+                CharacterBaseController character = squadTarget.GetCharacterByUid(action.CharacterTargetUid);
+                character.ChangeHealth(action.Value);
+            }
+
+
+            if (_currentDoneStep >= _battleData.battleSteps.Count - 1)
+            {
                 _attackingSquad.FinishBattle();
                 _defendingSquad.FinishBattle();
                 FileLogger.Log($"Finish battle : {_tampStamp.StartTime}", _attackingSquad.gameObject);
@@ -169,19 +176,28 @@ public class AutoAttackTask : ITask
     }
 
     #region ILoadingDataObject
+
+    // _attackingSquad = attackingSquad;
+    // _defendingSquad = defendingSquad;
+    // _tampStamp = new();
+    // _tampStamp.StartTime = StartTime;
+    // _battleData = _gameSettings.CalculateBattle(attackingSquad, defendingSquad);
+    // double fightDuraction = _battleData.battleSteps.Count * GameSettings.AttackTimeInSecond;
+    // _tampStamp.FinishTime = _tampStamp.StartTime.AddSeconds(fightDuraction);
     public void LoadData(JObject data)
     {
-        if (_runner == null)
+        if (_battleData == null)
         {
-            string runnerUid = data["runner"].Value<string>();
-            _runner = _worldObjectRegistrationManager.GetObject<PlayerCharacterController>(runnerUid);
+            _battleData = BattleData.FromJson(data["battleData"] as JObject);
         }
-        if (_resource == null)
+        if (_attackingSquad == null)
         {
-            string resourceUid = data["resourceUid"].Value<string>();
-            _resource = _worldObjectRegistrationManager.GetObject<ResourceObject>(resourceUid);
-            _resource.SetTask(this);
+            string attackingSquadUid = _battleData.SquadControllersUIDs[0];
+            _attackingSquad = _worldObjectRegistrationManager.GetObject<SquadController>(attackingSquadUid);
         }
+
+
+
         if (_toPath == null)
         {
             JObject pathData = data["path"] as JObject;
@@ -215,17 +231,6 @@ public class AutoAttackTask : ITask
     #endregion ISendDataObject
 
     #region IFromJson
-
-            //     _attackingSquad = attackingSquad;
-        // _defendingSquad = defendingSquad;
-        // _tampStamp = new();
-        // _tampStamp.StartTime = StartTime;
-        // _battleData = _gameSettings.CalculateBattle(attackingSquad, defendingSquad);
-        // double fightDuraction = _battleData.battleSteps.Count * GameSettings.AttackTimeInSecond;
-        // _tampStamp.FinishTime = _tampStamp.StartTime.AddSeconds(fightDuraction);
-
-        // SendData();
-        // _isInitialized = true;
     public JObject ToJson()
     {
         if (_jobject != null)
@@ -234,16 +239,8 @@ public class AutoAttackTask : ITask
         JObject json = new JObject();
 
         json["type"] = GetTaskType().ToString();
-        json["attackingSquad"] = _attackingSquad.GetUID();
-        json["scene"] = _resource.gameObject.scene.name;
-        json["path"] = _toPath.ToJson();
-        json["resourceUid"] = _resource.UID;
-        json["scene"] = _resource.gameObject.scene.name;
-        if (_fromPath != null && _fromPath.Path.Count > 0)
-        {
-            var exitPos = _fromPath.Path[^1];
-            json["exitPos"] = new JArray { exitPos.x, exitPos.z };
-        }
+        json["scene"] = _attackingSquad.gameObject.scene.name;
+        json["battleData"] = _battleData.ToJson();
         json["finishTime"] = GetFinishTime().ToUnixTimestamp();
 
         JObject taskJson = new JObject
