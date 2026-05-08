@@ -248,7 +248,6 @@ public class ResourceTask : ITask
         json["scene"] = _resource.gameObject.scene.name;
         json["path"] = _toPath.ToJson();
         json["resourceUid"] = _resource.UID;
-        json["scene"] = _resource.gameObject.scene.name;
         if (_fromPath != null && _fromPath.Path.Count > 0)
         {
             var exitPos = _fromPath.Path[^1];

@@ -1,27 +1,34 @@
 using System;
 using System.Collections.Generic;
+using Newtonsoft.Json.Linq;
+using Unity.VisualScripting;
 using UnityEngine;
 using Zenject;
 
 public class SquadWalkTask : ITask
 {
+    public string UID => $"{GetTaskType()}_{_toPath.Path[^1].x}:{_toPath.Path[^1].z}";
+    public bool IsLoadingData() => _isInitialized;
     protected SquadController _squadController;
     protected PathTrack _toPath;
+    private JObject _jobject;
     private bool _isInitialized = false;
 
     protected UIManager _uiManager;
+    private WorldObjectRegistrationManager _worldObjectRegistrationManager;
     private TaskManager _taskManager;
 
 
     [Inject]
     public void Construct(
         UIManager uiManager,
+        WorldObjectRegistrationManager worldObjectRegistrationManager,
         TaskManager taskManager)
     {
         _uiManager = uiManager;
+        _worldObjectRegistrationManager = worldObjectRegistrationManager;
         _taskManager = taskManager;
     }
-
 
     public void Initialize(List<Vector3> path, SquadController squadController, DateTime? startTime = null)
     {
@@ -31,7 +38,13 @@ public class SquadWalkTask : ITask
         if (!squadController.IsActive)
             squadController.ShowView();
 
+        SendData();
         _isInitialized = true;
+    }
+
+    public void SetData(JObject data)
+    {
+        _jobject = data;
     }
 
     public virtual string GetLogInfo()
@@ -43,6 +56,9 @@ public class SquadWalkTask : ITask
 
     public virtual void StartTask()
     {
+        if (!_isInitialized)
+            LoadData(_jobject);
+
         _squadController.SetTask(this);
     }
 
@@ -86,11 +102,11 @@ public class SquadWalkTask : ITask
 
     public virtual void UpdateTask()
     {
-        if (IsFinished() || !_isInitialized)
-            return;
-
         if (!IsStartTask())
             StartTask();
+
+        if (IsFinished() || !_isInitialized)
+            return;
 
         if (!_toPath.IsFinished())
         {
@@ -107,4 +123,63 @@ public class SquadWalkTask : ITask
     {
         return _uiManager.GetActionSprite(ActionType.Move);
     }
+
+    public void UnloadingData()
+    {
+        if (!_squadController.IsPlayerSquad)
+            _squadController = null;
+
+        _isInitialized = false;
+    }
+
+    #region ILoadingDataObject
+    public void LoadData(JObject data)
+    {
+        if (_squadController == null)
+        {
+            string runnerUid = data["runner"].Value<string>();
+            _squadController = _worldObjectRegistrationManager.GetObject<SquadController>(runnerUid);
+        }
+        if (_toPath == null)
+        {
+            JObject pathData = data["path"] as JObject;
+            _toPath = _taskManager.CreatePathTrack();
+            _toPath.Initialize(pathData);
+        }
+        _isInitialized = true;
+    }
+    #endregion ILoadingDataObject
+
+    #region ISendDataObject
+    public void SendData()
+    {
+        if (_jobject != null)
+            return;
+
+        _jobject = ToJson();
+        _taskManager.SendData(this, _jobject);
+    }
+    #endregion ISendDataObject
+
+    #region IFromJson
+    public JObject ToJson()
+    {
+        if (_jobject != null)
+            return _jobject;
+
+        JObject json = new JObject();
+
+        json["type"] = GetTaskType().ToString();
+        json["runner"] = _squadController.GetUID();
+        json["scene"] = _squadController.gameObject.scene.name;
+        json["path"] = _toPath.ToJson();
+        json["finishTime"] = GetFinishTime().ToUnixTimestamp();
+
+        JObject taskJson = new JObject
+        {
+            [UID] = json
+        };
+        return taskJson;
+    }
+    #endregion IFromJson
 }

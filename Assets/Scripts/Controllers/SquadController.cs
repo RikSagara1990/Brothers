@@ -5,7 +5,7 @@ using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
 
-public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
+public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel, IUidObject
 {
     public class CharacterPosValue
     {
@@ -43,6 +43,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
     }
     public virtual bool IsPlayerSquad => false;
     public bool IsInBattle => _isInBattle;
+    public string UID => GetUID();
 
     private Dictionary<CharacterAnimController, CharacterPosValue> _controllerSquadPosPairs = new();
     private bool _isNeedUpdateCharactersPosition;
@@ -57,9 +58,14 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
     protected UIManager _uiManager;
     protected MainAnimControllerPool _mainAnimControllerPool;
     protected ManagerTerrainGrid _managerTerrainGrid;
+    public WorldObjectRegistrationManager _worldObjectRegistrationManager;
 
     [Inject]
-    public void Construct(UIManager uiManager, MainAnimControllerPool mainAnimControllerPool, ManagerTerrainGrid managerTerrainGrid)
+    public void Construct(
+        UIManager uiManager,
+    MainAnimControllerPool mainAnimControllerPool,
+    ManagerTerrainGrid managerTerrainGrid,
+    WorldObjectRegistrationManager worldObjectRegistrationManager)
     {
         _uiManager = uiManager;
         _mainAnimControllerPool = mainAnimControllerPool;
@@ -154,16 +160,12 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
         _uiManager.ObjectPanelPool.RemovePanelObject(this);
     }
 
-    public string GetUID()
+    public void OnDestroy()
     {
-        string uids = "";
-        foreach (KeyValuePair<int, CharacterBaseController> slotCharacter in SlotsCharacters)
-        {
-            uids += $"{slotCharacter.Key}:{slotCharacter.Value.UID},";
-        }
-        uids += $"Position:{GetGridPosition()}";
-        return uids;
+        _worldObjectRegistrationManager.UnregistrationObject(this);
     }
+
+    public abstract string GetUID();
 
     public virtual void SetTask(ITask task)
     {
@@ -323,6 +325,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel
             SetCharacter(slotCharacter.Key, slotCharacter.Value);
 
         UpdateStats();
+        _worldObjectRegistrationManager.RegistrationObject(this);
         _isInitialized = true;
     }
 

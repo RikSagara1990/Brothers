@@ -74,7 +74,7 @@ public class AutoAttackTask : ITask
 
     public bool IsStartTask()
     {
-        return _currentDoneStep > -1;
+        return _currentDoneStep > -1 && _isInitialized;
     }
 
     public float GetProgress()
@@ -170,20 +170,14 @@ public class AutoAttackTask : ITask
 
     public void UnloadingData()
     {
-        _attackingSquad = null;
-        _defendingSquad = null;
+        if (!_attackingSquad.IsPlayerSquad)
+            _attackingSquad = null;
+        if (!_defendingSquad.IsPlayerSquad)
+            _defendingSquad = null;
         _isInitialized = false;
     }
 
     #region ILoadingDataObject
-
-    // _attackingSquad = attackingSquad;
-    // _defendingSquad = defendingSquad;
-    // _tampStamp = new();
-    // _tampStamp.StartTime = StartTime;
-    // _battleData = _gameSettings.CalculateBattle(attackingSquad, defendingSquad);
-    // double fightDuraction = _battleData.battleSteps.Count * GameSettings.AttackTimeInSecond;
-    // _tampStamp.FinishTime = _tampStamp.StartTime.AddSeconds(fightDuraction);
     public void LoadData(JObject data)
     {
         if (_battleData == null)
@@ -195,26 +189,20 @@ public class AutoAttackTask : ITask
             string attackingSquadUid = _battleData.SquadControllersUIDs[0];
             _attackingSquad = _worldObjectRegistrationManager.GetObject<SquadController>(attackingSquadUid);
         }
-
-
-
-        if (_toPath == null)
+        if (_defendingSquad == null)
         {
-            JObject pathData = data["path"] as JObject;
-            _toPath = _taskManager.CreatePathTrack();
-            _toPath.Initialize(pathData);
+            string _defendingSquadUid = _battleData.SquadControllersUIDs[1];
+            _defendingSquad = _worldObjectRegistrationManager.GetObject<SquadController>(_defendingSquadUid);
         }
-        if (_miningFinishTime == default)
+        if (_tampStamp == null)
         {
-            _miningFinishTime = _toPath.TimeStamp.FinishTime.AddSeconds(_resource.MiningTime);
+            _tampStamp = new();
+            long finishTimeUnix = data["finishTime"].Value<long>();
+            _tampStamp.FinishTime = finishTimeUnix.FromUnixTimestamp();
+            double fightDuraction = _battleData.battleSteps.Count * GameSettings.AttackTimeInSecond;
+            _tampStamp.StartTime = _tampStamp.FinishTime.AddSeconds(-fightDuraction);
         }
 
-        if (_fromPath == null && data.TryGetValue("exitPos", out var exitPosToken))
-        {
-            Vector3 exitPos = new Vector3(exitPosToken[0].Value<float>(), 0, exitPosToken[1].Value<float>());
-            _fromPath = _taskManager.CreatePathTrack();
-            _fromPath.Initialize(_toPath.Path[^1], exitPos, GameSettings.CharacterSpeed, _miningFinishTime);
-        }
         _isInitialized = true;
     }
     #endregion ILoadingDataObject

@@ -52,7 +52,7 @@ public class PathTrack : IGetLogInformation, IToJson, IFromJson
     {
         JObject jobject = new JObject();
         jobject["startPos"] = new JArray { Path[0].x, Path[0].z };
-        jobject["toPos"] = new JArray { Path[Path.Count - 1].x, Path[Path.Count - 1].z };
+        jobject["toPos"] = new JArray { Path[^1].x, Path[^1].z };
         jobject["startTime"] = TimeStamp.StartTime.ToUnixTimestamp();
         return jobject;
     }

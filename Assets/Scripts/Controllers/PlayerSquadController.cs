@@ -15,16 +15,19 @@ public class PlayerSquadController : SquadController, IInteractPanelObject
     private bool _isOnBridgehead = true;
     private ServiceRegistry _serviceRegistry;
     private LoadSceneManager _loadSceneManager;
+    private PlayerData _playerData;
 
     [Inject]
     public void Construct(
         TaskManager taskManager,
         ServiceRegistry serviceRegistry,
-        LoadSceneManager loadSceneManager)
+        LoadSceneManager loadSceneManager,
+        PlayerData playerData)
     {
         _taskManager = taskManager;
         _serviceRegistry = serviceRegistry;
         _loadSceneManager = loadSceneManager;
+        _playerData = playerData;
     }
 
     #region CharacterTaskRunner
@@ -55,7 +58,7 @@ public class PlayerSquadController : SquadController, IInteractPanelObject
     {
         if (_task != null && _task.GetTaskType() == TaskType.ManualAttackTask)
             return null;
-            
+
         List<SelectablePanelButtonData> buttonDatas = new();
         if (_task == null || _task.GetTaskType() != TaskType.SquadReturnTask)
         {
@@ -219,5 +222,10 @@ public class PlayerSquadController : SquadController, IInteractPanelObject
             return transform.position + Vector3.down * 2f;
 
         return base.GetPanelPosition();
+    }
+
+    public override string GetUID()
+    {
+        return "PlayerSquad" + _playerData.Squads.IndexOf(this);
     }
 }

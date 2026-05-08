@@ -7,6 +7,7 @@ public class WorldObjectRegistrationManager
     private Dictionary<string, ResourceObject> _resourceByUid = new();
     private Dictionary<string, PlayerCharacterController> _playerCharactersByUid = new();
     private Dictionary<string, BuildingController> _buildingsByUid = new();
+    private Dictionary<string, SquadController> _squadByUid = new();
 
     public T GetObject<T>(string uidObject) where T : class, IUidObject
     {
@@ -48,6 +49,10 @@ public class WorldObjectRegistrationManager
             case BuildingController buildingController:
                 if (!_buildingsByUid.ContainsKey(buildingController.UID))
                     _buildingsByUid.Add(buildingController.UID, buildingController);
+                break;
+            case SquadController squadController:
+                if (!_squadByUid.ContainsKey(squadController.UID))
+                    _squadByUid.Add(squadController.UID, squadController);
                 break;
         }
     }

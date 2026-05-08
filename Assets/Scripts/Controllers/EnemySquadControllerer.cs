@@ -74,7 +74,19 @@ public class EnemySquadControllerer : SquadController, IInitializeObject
     {
         foreach (CharacterBaseController characterBaseController in SlotsCharacters.Values)
             RemoveCharacter(characterBaseController);
-            
+
         HideView();
+        OnDestroy();
+    }
+
+    public override string GetUID()
+    {
+        string uids = "";
+        foreach (KeyValuePair<int, CharacterBaseController> slotCharacter in SlotsCharacters)
+        {
+            uids += $"{slotCharacter.Key}:{slotCharacter.Value.UID},";
+        }
+        uids += $"Position:{GetGridPosition()}";
+        return uids;
     }
 }

@@ -19,6 +19,7 @@ public class LoadSceneManager : MonoBehaviour, IInitializable
     private Scene _currentScene;
     private SceneDependencies _sceneDependencies;
     private BattleSceneDependencies _battleSceneDependencies;
+    private ManualAttackTask _loadedTask;
 
     [Inject] private ZenjectSceneLoader _sceneLoader;
     [Inject] private UIManager _uiManager;
@@ -51,6 +52,13 @@ public class LoadSceneManager : MonoBehaviour, IInitializable
 
         if (!SceneManager.GetSceneByName(_worldSceneName).isLoaded)
             await LoadSceneAdditiveAsync(_worldSceneName);
+
+        _loadedTask = null;
+    }
+
+    public bool IsCurrentLoadTask(ITask task)
+    {
+        return _loadedTask == task;
     }
 
     public async UniTask StartCombatAsync(ManualAttackTask manualAttackTask)
@@ -58,6 +66,7 @@ public class LoadSceneManager : MonoBehaviour, IInitializable
         if (_currentScene.name == _combatSceneName)
             return;
 
+        _loadedTask = manualAttackTask;
         FileLogger.Log($"Start loading scene: {_combatSceneName}", gameObject);
         _sceneDependencies = null;
         _battleSceneDependencies = null;
