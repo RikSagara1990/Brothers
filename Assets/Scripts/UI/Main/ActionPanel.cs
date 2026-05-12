@@ -138,7 +138,7 @@ public class ActionPanel : MonoBehaviour
             if (_autoBattleToggle.isOn)
                 _taskManager.CreateTaskQueue(_playerSquadController, enemySquadController, path);
             else
-                _taskManager.CreateManualAttackTask(_playerSquadController, enemySquadController, true, path);
+                _taskManager.CreateManualAttackTask(_playerSquadController, enemySquadController, path, true);
 
             Close();
         });

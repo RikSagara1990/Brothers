@@ -1,23 +1,37 @@
 using System;
 using System.Collections.Generic;
 using GoldenBoy.FileLogger;
+using Newtonsoft.Json.Linq;
 using UnityEngine;
 
-public class TaskQueue : ITask
+public class TaskQueue : Task<List<ITask>>
 {
+    public override string UID => GetUID();
+    public override TaskType GetTaskType => TaskType.QueueTask;
     private List<ITask> _queue;
     private int _currentIndex = -1;
-    public TaskQueue(List<ITask> queue)
+
+    public override void Initialize(List<ITask> queue)
     {
         _queue = queue;
+
+        base.Initialize(queue);
     }
 
-    public Sprite GetIcon()
+    private string GetUID()
+    {
+        string uidTask = GetTaskType.ToString() + "_";
+        foreach (ITask task in _queue)
+            uidTask += task.UID + "_";
+        return uidTask;
+    }
+
+    public override Sprite GetIcon()
     {
         return _queue[_currentIndex].GetIcon();
     }
 
-    public string GetLogInfo()
+    public override string GetLogInfo()
     {
         string logInfo = "TaskQueue: ";
         foreach (ITask task in _queue)
@@ -25,10 +39,11 @@ public class TaskQueue : ITask
 
         return logInfo;
     }
-    public TaskType GetTaskType() => TaskType.QueueTask;
 
-    public void StartTask()
+    public override void StartTask()
     {
+        base.StartTask();
+
         if (_currentIndex != -1)
             return;
 
@@ -36,43 +51,42 @@ public class TaskQueue : ITask
         _queue[_currentIndex].StartTask(); ;
     }
 
-    public bool IsStartTask()
+    public override bool IsStartTask()
     {
         return _queue[0].IsStartTask();
     }
 
-    public float GetProgress()
+    public override float GetProgress()
     {
         return _queue[_currentIndex].GetProgress() / (_currentIndex / _queue.Count - 1);
     }
 
-    public double GetRemainingTimeInSecond()
+    public override double GetRemainingTimeInSecond()
     {
         return _queue[_currentIndex].GetRemainingTimeInSecond();
     }
 
-    public bool IsFinished()
+    public override bool IsFinished()
     {
         return _queue[_queue.Count - 1].IsFinished();
     }
 
-    public DateTime GetFinishTime()
+    public override DateTime GetFinishTime()
     {
         return _queue[_queue.Count - 1].GetFinishTime();
     }
 
-    public bool IsNeedToUpdateTimerPanel()
+    public override bool IsNeedToUpdateTimerPanel()
     {
         return _queue[_currentIndex].IsNeedToUpdateTimerPanel();
     }
 
-    public void UpdateTask()
+    public override void UpdateTask()
     {
+        base.UpdateTask();
+
         if (IsFinished())
             return;
-
-        if (!IsStartTask())
-            StartTask();
 
         _queue[_currentIndex].UpdateTask();
 
@@ -85,5 +99,55 @@ public class TaskQueue : ITask
             _queue[_currentIndex].StartTask();
             FileLogger.Log($"next task in queue {_queue[_currentIndex].GetLogInfo()}");
         }
+    }
+
+    public override void UnloadingData()
+    {
+        foreach (ITask task in _queue)
+            task.UnloadingData();
+
+        base.UnloadingData();
+    }
+    public override void LoadData(JObject data)
+    {
+        _queue ??= new List<ITask>();
+
+        for (int i = 0; i < data.Count; i++)
+        {
+            JObject taskData = data[i.ToString()] as JObject;
+            if (_queue.Count < i)
+            {
+                TaskType taskType = Enum.Parse<TaskType>(data["taskType"].Value<string>());
+                ITask task = _taskManager.CreateTask(taskType);
+                task.SetData(taskData);
+                task.LoadData(taskData);
+                _queue.Add(task);
+            }
+            else
+            {
+                if (_queue[i].IsLoadingData())
+                    _queue[i].LoadData(taskData);
+            }
+        }
+
+        base.LoadData(data);
+    }
+
+    public override JObject ToJson()
+    {
+        if (_jobject != null)
+            return _jobject;
+
+        JObject json = new JObject();
+        for (int i = 0; i < _queue.Count; i++)
+        {
+            json[i] = _queue[i].ToJson();
+        }
+
+        JObject taskJson = new JObject
+        {
+            [UID] = json
+        };
+        return taskJson;
     }
 }

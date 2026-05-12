@@ -23,7 +23,7 @@ public interface ITaskRunner
     public bool IsLookToVector(Vector3 vector3);
     public void SetPositionWithRotation(Vector3 vector3);
     public Vector3 GetPosition();
-    public  void SetTask(ITask task);
+    public void SetTask(ITask task);
     public void RemoveTask(ITask task);
     public bool IsHaveTask(ITask task = null);
     public void SetPath(List<Vector3> pathPoints);
@@ -36,13 +36,14 @@ public interface ITask : IGetLogInformation, ISendDataObject, ILoadingDataObject
     public void UpdateTask();
     public bool IsNeedToUpdateTimerPanel();
     public double GetRemainingTimeInSecond();
-    public TaskType GetTaskType();
+    public TaskType GetTaskType { get; }
     public Sprite GetIcon();
     public void StartTask();
     public bool IsStartTask();
     public DateTime GetFinishTime();
     public void UnloadingData();
     public bool IsLoadingData();
+    public void SetData(JObject data);
 }
 
 public interface ISelectableObject
@@ -53,15 +54,15 @@ public interface ISelectableObject
     public void ToSelectObject();
     public void UnselectObject();
 }
-    
+
 public interface IPanelObject
 {
     public bool IsNeedShowPanel();
     public UnityEngine.Vector3 GetPanelPosition();
     public UnityEngine.Vector3 GetPosition();
     public WorldPanelType Type => WorldPanelType.Universal;
-    public bool IsActive { get;}
-    
+    public bool IsActive { get; }
+
 }
 
 public interface IInvisibleUpdatingPosButton : IInteractInvisibleButton

@@ -5,8 +5,9 @@ using static GoldenBoy.Extensions;
 using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
+using Newtonsoft.Json.Linq;
 
-public class PlayerSquadController : SquadController, IInteractPanelObject
+public class PlayerSquadController : SquadController, IInteractPanelObject, ISendDataObject
 {
     public event Action<Sprite> ChangeStateEvent;
     public override bool IsPlayerSquad => true;
@@ -16,6 +17,7 @@ public class PlayerSquadController : SquadController, IInteractPanelObject
     private ServiceRegistry _serviceRegistry;
     private LoadSceneManager _loadSceneManager;
     private PlayerData _playerData;
+    private JObject _data;
 
     [Inject]
     public void Construct(
@@ -56,11 +58,11 @@ public class PlayerSquadController : SquadController, IInteractPanelObject
 
     public override List<SelectablePanelButtonData> GetSelectableButtonData()
     {
-        if (_task != null && _task.GetTaskType() == TaskType.ManualAttackTask)
+        if (_task != null && _task.GetTaskType == TaskType.ManualAttackTask)
             return null;
 
         List<SelectablePanelButtonData> buttonDatas = new();
-        if (_task == null || _task.GetTaskType() != TaskType.SquadReturnTask)
+        if (_task == null || _task.GetTaskType != TaskType.SquadReturnTask)
         {
             buttonDatas.Add(new SelectablePanelButtonData
             {
@@ -151,7 +153,7 @@ public class PlayerSquadController : SquadController, IInteractPanelObject
 
     private void ToReturn()
     {
-        if (IsHaveTask() && _task.GetTaskType() == TaskType.SquadReturnTask)
+        if (IsHaveTask() && _task.GetTaskType == TaskType.SquadReturnTask)
             return;
 
         if (IsHaveTask())
@@ -169,19 +171,19 @@ public class PlayerSquadController : SquadController, IInteractPanelObject
     public override void StartBattle()
     {
         base.StartBattle();
-        if (_task != null && _task.GetTaskType() == TaskType.ManualAttackTask)
+        if (_task != null && _task.GetTaskType == TaskType.ManualAttackTask)
         {
             _uiManager.ObjectPanelPool.RemovePanelObject(this);
             _uiManager.ObjectPanelPool.AddPanelObject((IInteractPanelObject)this);
         }
     }
 
-    public override WorldPanelType Type => _isInBattle && _task != null && _task.GetTaskType() == TaskType.ManualAttackTask ? WorldPanelType.Universal : WorldPanelType.Squad;
+    public override WorldPanelType Type => _isInBattle && _task != null && _task.GetTaskType == TaskType.ManualAttackTask ? WorldPanelType.Universal : WorldPanelType.Squad;
 
     public override void FinishBattle()
     {
         base.FinishBattle();
-        if (_task != null && _task.GetTaskType() == TaskType.ManualAttackTask)
+        if (_task != null && _task.GetTaskType == TaskType.ManualAttackTask)
         {
             _uiManager.ObjectPanelPool.RemovePanelObject((IInteractPanelObject)this);
             _uiManager.ObjectPanelPool.AddPanelObject(this);
@@ -195,7 +197,7 @@ public class PlayerSquadController : SquadController, IInteractPanelObject
 
     public override void Interact()
     {
-        if (_task != null && _task.GetTaskType() == TaskType.ManualAttackTask)
+        if (_task != null && _task.GetTaskType == TaskType.ManualAttackTask)
         {
             ManualAttackTask manualAttackTask = (ManualAttackTask)_task;
             manualAttackTask.enemySquad.SetAction(ActionType.None);
@@ -210,7 +212,7 @@ public class PlayerSquadController : SquadController, IInteractPanelObject
 
     public override bool IsNeedShowPanel()
     {
-        if (_task != null && _task.GetTaskType() == TaskType.ManualAttackTask)
+        if (_task != null && _task.GetTaskType == TaskType.ManualAttackTask)
             return true;
 
         return base.IsNeedShowPanel();
@@ -218,7 +220,7 @@ public class PlayerSquadController : SquadController, IInteractPanelObject
 
     public override Vector3 GetPanelPosition()
     {
-        if (_task != null && _task.GetTaskType() == TaskType.ManualAttackTask && _isInBattle)
+        if (_task != null && _task.GetTaskType == TaskType.ManualAttackTask && _isInBattle)
             return transform.position + Vector3.down * 2f;
 
         return base.GetPanelPosition();
@@ -228,4 +230,31 @@ public class PlayerSquadController : SquadController, IInteractPanelObject
     {
         return "PlayerSquad" + _playerData.Squads.IndexOf(this);
     }
+
+    #region ILoadingDataObject
+    public override void LoadData(JObject data)
+    {
+        if (data == null)
+            return;
+
+        _data = data;
+
+        for (int i = 0; i < 5; i++)
+        {
+            if (data[i.ToString()] != null)
+            {
+                string characterUid = data[i.ToString()].Value<string>();
+                PlayerCharacterController character = _playerData.GetCharacter(characterUid);
+                SetCharacter(i, character);
+            }
+        }
+    }
+
+    #endregion ILoadingDataObject
+    #region ISendDataObject
+    public void SendData()
+    {
+
+    }
+    #endregion ISendDataObject
 }

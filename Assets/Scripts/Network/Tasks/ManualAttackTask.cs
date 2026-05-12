@@ -4,58 +4,52 @@ using Newtonsoft.Json.Linq;
 using UnityEngine;
 using Zenject;
 
-public class ManualAttackTask : ITask
+public class ManualAttackTask : Task<(List<Vector3> path, PlayerSquadController playerSquad, SquadController enemySquad, bool attack)>
 {
-    public string UID => GetTaskType().ToString() + "_" + enemySquad.GetGridPosition();
-    public bool IsLoadingData() => _isInitialized;
+    public override string UID => GetTaskType.ToString() + "_" + enemySquad.GetGridPosition();
+    public override TaskType GetTaskType => TaskType.ManualAttackTask;
     public PlayerSquadController playerSquad;
     public SquadController enemySquad;
     public BattleData battleData;
     protected PathTrack _toPath;
     public bool IsAttack = true;
-    private bool _isInitialized = false;
-    private JObject _jobject;
     private UIManager _uiManager;
-    private TaskManager _taskManager;
     private WorldObjectRegistrationManager _worldObjectRegistrationManager;
     private LoadSceneManager _loadSceneManager;
 
     [Inject]
     public void Construct(
         UIManager uiManager,
-        TaskManager taskManager,
-        WorldObjectRegistrationManager worldObjectRegistrationManager, 
+        WorldObjectRegistrationManager worldObjectRegistrationManager,
         LoadSceneManager loadSceneManager)
     {
         _uiManager = uiManager;
-        _taskManager = taskManager;
         _worldObjectRegistrationManager = worldObjectRegistrationManager;
         _loadSceneManager = loadSceneManager;
     }
 
-    public void Initialize(List<Vector3> path, PlayerSquadController playerSquad, SquadController enemySquad, bool attack = true)
+    public override void Initialize((List<Vector3> path, PlayerSquadController playerSquad, SquadController enemySquad, bool attack) parameters)
     {
-        this.playerSquad = playerSquad;
-        this.enemySquad = enemySquad;
-        IsAttack = attack;
+        this.playerSquad = parameters.playerSquad;
+        this.enemySquad = parameters.enemySquad;
+        IsAttack = parameters.attack;
         _toPath = _taskManager.CreatePathTrack();
-        _toPath.Initialize(path, GameSettings.CharacterSpeed);
+        _toPath.Initialize(parameters.path, GameSettings.CharacterSpeed);
 
-        SendData();
-        _isInitialized = true;
+        base.Initialize(parameters);
     }
 
-    public DateTime GetFinishTime()
+    public override DateTime GetFinishTime()
     {
         return _toPath.TimeStamp.FinishTime;
     }
 
-    public Sprite GetIcon()
+    public override Sprite GetIcon()
     {
         return _uiManager.GetActionSprite(ActionType.Attack);
     }
 
-    public string GetLogInfo()
+    public override string GetLogInfo()
     {
         if (IsAttack)
             return $"ManualAttackTask: player squad {playerSquad.GetUID()} attack to {enemySquad.GetUID()}";
@@ -63,9 +57,7 @@ public class ManualAttackTask : ITask
             return $"ManualAttackTask: enemy {enemySquad.GetUID()} deattackfend to {playerSquad.GetUID()}";
     }
 
-    public TaskType GetTaskType() => TaskType.ManualAttackTask;
-
-    public float GetProgress()
+    public override float GetProgress()
     {
         DateTime currentTime = DateTime.UtcNow;
         TimeSpan totalTime = _toPath.TimeStamp.Duration;
@@ -74,44 +66,42 @@ public class ManualAttackTask : ITask
         return Mathf.Clamp01((float)(elapsedTime.TotalSeconds / totalTime.TotalSeconds));
     }
 
-    public double GetRemainingTimeInSecond()
+    public override double GetRemainingTimeInSecond()
     {
         TimeSpan remaining = _toPath.TimeStamp.FinishTime - DateTime.UtcNow;
         return Math.Max(0, remaining.TotalSeconds);
     }
 
-    public bool IsFinished()
+    public override bool IsFinished()
     {
         return battleData != null;
     }
 
-    public bool IsNeedToUpdateTimerPanel()
+    public override bool IsNeedToUpdateTimerPanel()
     {
         DateTime currentTime = DateTime.UtcNow;
         return currentTime >= _toPath.TimeStamp.FinishTime;
     }
 
-    public bool IsStartTask()
+    public override bool IsStartTask()
     {
         return playerSquad.IsHaveTask(this) && enemySquad.IsHaveTask(this) && _isInitialized;
     }
 
-    public void StartTask()
+    public override void StartTask()
     {
-        if (!_isInitialized)
-            LoadData(_jobject);
+        base.StartTask();
 
         playerSquad.SetTask(this);
         enemySquad.SetTask(this);
     }
 
-    public void UpdateTask()
+    public override void UpdateTask()
     {
-        if (IsFinished() || _isInitialized)
-            return;
+        base.UpdateTask();
 
-        if (!IsStartTask())
-            StartTask();
+        if (IsFinished())
+            return;
 
         if (!_toPath.IsFinished())
         {
@@ -138,14 +128,15 @@ public class ManualAttackTask : ITask
         }
     }
 
-    public void UnloadingData()
+    public override void UnloadingData()
     {
         if (!_loadSceneManager.IsCurrentLoadTask(this))
             enemySquad = null;
+
+        base.UnloadingData();
     }
 
-    #region ILoadingDataObject
-    public void LoadData(JObject data)
+    public override void LoadData(JObject data)
     {
         if (playerSquad == null)
         {
@@ -167,30 +158,17 @@ public class ManualAttackTask : ITask
             _toPath.Initialize(pathData);
         }
 
-        _isInitialized = true;
+        base.LoadData(data);
     }
-    #endregion ILoadingDataObject
 
-    #region ISendDataObject
-    public void SendData()
-    {
-        if (_jobject != null)
-            return;
-
-        _jobject = ToJson();
-        _taskManager.SendData(this, _jobject);
-    }
-    #endregion ISendDataObject
-
-    #region IFromJson
-    public JObject ToJson()
+    public override JObject ToJson()
     {
         if (_jobject != null)
             return _jobject;
 
         JObject json = new JObject();
 
-        json["type"] = GetTaskType().ToString();
+        json["type"] = GetTaskType.ToString();
         json["scene"] = enemySquad.gameObject.scene.name;
         json["playerSquad"] = playerSquad.UID;
         json["enemySquad"] = enemySquad.UID;
@@ -204,5 +182,4 @@ public class ManualAttackTask : ITask
         };
         return taskJson;
     }
-    #endregion IFromJson
 }

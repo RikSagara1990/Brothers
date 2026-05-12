@@ -2,72 +2,67 @@ using System;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 using Zenject;
-public class TrainTask : ITask
+public class TrainTask : Task<(MilitaryYardComponent militaryYard, WarriorModel warriorModel, int count)>
 {
-    public string UID => GetTaskType().ToString() + "_" + _militaryYard.UID;
-    public bool IsLoadingData() => _isInitialized;
+    public override string UID => GetTaskType.ToString() + "_" + _militaryYard.UID;
+    public override TaskType GetTaskType => TaskType.TrainTask;
     private MilitaryYardComponent _militaryYard;
     private WarriorModel _warriorModel;
     private int _count;
     private TimeStamp _tampStamp;
-    private JObject _jobject;
-    private bool _isInitialized = false;
     private PlayerData _playerData;
     private UIManager _uiManager;
     private WorldObjectRegistrationManager _worldObjectRegistrationManager;
-    private TaskManager _taskManager;
 
     [Inject]
     public void Construct(
-      UIManager uiManager, TaskManager taskManager, WorldObjectRegistrationManager worldObjectRegistrationManager, PlayerData playerData)
+      UIManager uiManager,
+      WorldObjectRegistrationManager worldObjectRegistrationManager,
+      PlayerData playerData)
     {
         _uiManager = uiManager;
-        _taskManager = taskManager;
         _worldObjectRegistrationManager = worldObjectRegistrationManager;
         _playerData = playerData;
     }
 
-    public void Initialize(MilitaryYardComponent militaryYard, WarriorModel warriorModel, int count)
+    public override void Initialize((MilitaryYardComponent militaryYard, WarriorModel warriorModel, int count) parameter)
     {
-        _militaryYard = militaryYard;
-        _warriorModel = warriorModel;
-        _count = count;
+        _militaryYard = parameter.militaryYard;
+        _warriorModel = parameter.warriorModel;
+        _count = parameter.count;
         _tampStamp = new TimeStamp();
         _tampStamp.StartTime = DateTime.UtcNow;
-        int durationBySeconds = warriorModel.GetCost[ResourcesEnum.seconds] * count;
+        int durationBySeconds = parameter.warriorModel.GetCost[ResourcesEnum.seconds] * parameter.count;
         _tampStamp.FinishTime = _tampStamp.StartTime.AddSeconds(durationBySeconds);
         _militaryYard.GetBuildingController.SetTask(this);
 
-        SendData();
-        _isInitialized = true;
+        base.Initialize(parameter);
     }
-    public string GetLogInfo()
+    public override string GetLogInfo()
     {
         return $"Train warriors: {_warriorModel.UID}, Count : {_count}, Runner: {_militaryYard.UID}, InBuilding: {_militaryYard.UID}, TimeInfo : {_tampStamp.GetLogInfo()}. ";
     }
 
-    public TaskType GetTaskType() => TaskType.TrainTask;
-
-    public void StartTask()
+    public override void StartTask()
     {
-        if (!_isInitialized)
-            LoadData(_jobject);
+        base.StartTask();
 
         _militaryYard.SetTask(this);
     }
 
-    public void UnloadingData()
+    public override void UnloadingData()
     {
+
         _militaryYard = null;
-        _isInitialized = false;
+        base.UnloadingData();
     }
 
-    public bool IsStartTask()
+    public override bool IsStartTask()
     {
         return _militaryYard.IsHaveTask(this);
     }
 
-    public float GetProgress()
+    public override float GetProgress()
     {
         if (IsFinished()) return 1f;
 
@@ -78,33 +73,32 @@ public class TrainTask : ITask
         return Mathf.Clamp01((float)(elapsedTime.TotalSeconds / totalTime.TotalSeconds));
     }
 
-    public double GetRemainingTimeInSecond()
+    public override double GetRemainingTimeInSecond()
     {
         TimeSpan remaining = _tampStamp.FinishTime - DateTime.UtcNow;
         return Math.Max(0, remaining.TotalSeconds);
     }
 
-    public bool IsFinished()
+    public override bool IsFinished()
     {
         DateTime currentTime = DateTime.UtcNow;
         return currentTime >= _tampStamp.FinishTime && !_militaryYard.IsHaveTask(this);
     }
 
-    public DateTime GetFinishTime()
+    public override DateTime GetFinishTime()
     {
         return _tampStamp.FinishTime;
     }
 
-    public bool IsNeedToUpdateTimerPanel()
+    public override bool IsNeedToUpdateTimerPanel()
     {
         return !IsFinished();
     }
 
-    public void UpdateTask()
+    public override void UpdateTask()
     {
-        if (!IsStartTask())
-            StartTask();
-            
+        base.UpdateTask();
+
         if (IsFinished())
             return;
 
@@ -115,31 +109,19 @@ public class TrainTask : ITask
         _playerData.AddWarriors(_warriorModel, _count, _militaryYard);
     }
 
-    public Sprite GetIcon()
+    public override Sprite GetIcon()
     {
         return _uiManager.GetProfessionSprite(Profession.Instructor);
     }
 
-    #region ISendDataObject
-    public void SendData()
-    {
-        if (_jobject != null)
-            return;
-
-        _jobject = ToJson();
-        _taskManager.SendData(this, _jobject);
-    }
-    #endregion ISendDataObject
-
-    #region IFromJson
-    public JObject ToJson()
+    public override JObject ToJson()
     {
         if (_jobject != null)
             return _jobject;
 
         JObject json = new JObject();
 
-        json["type"] = GetTaskType().ToString();
+        json["type"] = GetTaskType.ToString();
         json["buildingUid"] = _militaryYard.GetBuildingController.UID;
         json["warriorModel"] = _warriorModel.UID;
         json["count"] = _count;
@@ -152,10 +134,8 @@ public class TrainTask : ITask
         };
         return taskJson;
     }
-    #endregion IFromJson
 
-    #region ILoadingDataObject
-    public void LoadData(JObject data)
+    public override void LoadData(JObject data)
     {
         if (_militaryYard == null)
         {
@@ -183,7 +163,6 @@ public class TrainTask : ITask
             _tampStamp.StartTime = _tampStamp.FinishTime.AddSeconds(-durationBySeconds);
         }
 
-        _isInitialized = true;
+        base.LoadData(data);
     }
-    #endregion ILoadingDataObject
 }

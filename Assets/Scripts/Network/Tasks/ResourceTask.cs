@@ -4,65 +4,53 @@ using Newtonsoft.Json.Linq;
 using UnityEngine;
 using Zenject;
 
-public class ResourceTask : ITask
+public class ResourceTask : Task<(List<Vector3> path, ITaskRunner worker, ResourceObject resource, List<Vector3> pathFrom)>
 {
-    public string UID => GetTaskType().ToString() + "_" + _resource.UID;
-    public bool IsLoadingData() => _isInitialized;
+    public override string UID => GetTaskType.ToString() + "_" + _resource.UID;
+    public override TaskType GetTaskType => TaskType.ResourceTask;
     private PathTrack _toPath, _fromPath;
     private DateTime _miningFinishTime;
     private ITaskRunner _runner;
     private ResourceObject _resource;
-    private JObject _jobject;
-    private bool _isInitialized = false;
 
     private UIManager _uiManager;
     private WorldObjectRegistrationManager _worldObjectRegistrationManager;
-    private TaskManager _taskManager;
 
     [Inject]
     public void Construct(
         UIManager uiManager,
-        WorldObjectRegistrationManager worldObjectRegistrationManager,
-        TaskManager taskManager)
+        WorldObjectRegistrationManager worldObjectRegistrationManager)
     {
         _uiManager = uiManager;
         _worldObjectRegistrationManager = worldObjectRegistrationManager;
-        _taskManager = taskManager;
     }
 
-    public void Initialize(List<Vector3> path, ITaskRunner worker, ResourceObject resource, List<Vector3> pathFrom = null)
+    public override void Initialize((List<Vector3> path, ITaskRunner worker, ResourceObject resource, List<Vector3> pathFrom) parameter)
     {
-        _runner = worker;
-        _resource = resource;
+        _runner = parameter.worker;
+        _resource = parameter.resource;
         _toPath = _taskManager.CreatePathTrack();
-        _toPath.Initialize(path, GameSettings.CharacterSpeed);
-        _miningFinishTime = _toPath.TimeStamp.FinishTime.AddSeconds(resource.MiningTime);
-        if (pathFrom == null)
+        _toPath.Initialize(parameter.path, GameSettings.CharacterSpeed);
+        _miningFinishTime = _toPath.TimeStamp.FinishTime.AddSeconds(parameter.resource.MiningTime);
+        if (parameter.pathFrom == null)
             _fromPath = null;
         else
         {
             _fromPath = _taskManager.CreatePathTrack();
-            _fromPath.Initialize(pathFrom, GameSettings.CharacterSpeed, _miningFinishTime);
+            _fromPath.Initialize(parameter.pathFrom, GameSettings.CharacterSpeed, _miningFinishTime);
         }
 
-        SendData();
-        _isInitialized = true;
+        base.Initialize(parameter);
     }
 
-    public void SetData(JObject data)
+    public override void StartTask()
     {
-        _jobject = data;
-    }
-
-    public void StartTask()
-    {
-        if (!_isInitialized)
-            LoadData(_jobject);
+        base.StartTask();
 
         _runner.SetTask(this);
     }
 
-    public bool IsStartTask()
+    public override bool IsStartTask()
     {
         if (_runner == null)
             return false;
@@ -70,7 +58,7 @@ public class ResourceTask : ITask
         return _runner.IsHaveTask(this);
     }
 
-    public string GetLogInfo()
+    public override string GetLogInfo()
     {
         if (_fromPath != null)
             return $"Resource: {_resource.UID}, Runner: {_runner.GetUID()}, ToPath: {_toPath.GetLogInfo()}, FromPath: {_fromPath.GetLogInfo()}. ";
@@ -78,7 +66,7 @@ public class ResourceTask : ITask
             return $"Resource: {_resource.UID}, Runner: {_runner.GetUID()}, ToPath: {_toPath.GetLogInfo()}. ";
     }
 
-    public float GetProgress()
+    public override float GetProgress()
     {
         if (IsFinished()) return 1f;
 
@@ -93,7 +81,7 @@ public class ResourceTask : ITask
         return Mathf.Clamp01((float)(elapsedTime.TotalSeconds / totalTime.TotalSeconds));
     }
 
-    public DateTime GetFinishTime()
+    public override DateTime GetFinishTime()
     {
         return _fromPath != null ? _fromPath.TimeStamp.FinishTime : _miningFinishTime;
     }
@@ -109,7 +97,7 @@ public class ResourceTask : ITask
         return _toPath.IsFinished() && !IsFinishedMining();
     }
 
-    public bool IsFinished()
+    public override bool IsFinished()
     {
         DateTime currentTime = DateTime.UtcNow;
         return _resource.IsExtracted() && !_runner.IsHaveTask() && (_fromPath == null || currentTime >= _fromPath.TimeStamp.FinishTime);
@@ -122,10 +110,9 @@ public class ResourceTask : ITask
         return ActionType.None;
     }
 
-    public void UpdateTask()
+    public override void UpdateTask()
     {
-        if (!IsStartTask())
-            StartTask();
+        base.UpdateTask();
 
         if (IsFinished())
             return;
@@ -162,20 +149,18 @@ public class ResourceTask : ITask
         }
     }
 
-    public double GetRemainingTimeInSecond()
+    public override double GetRemainingTimeInSecond()
     {
         TimeSpan remaining = _miningFinishTime - DateTime.UtcNow;
         return Math.Max(0, remaining.TotalSeconds);
     }
 
-    public bool IsNeedToUpdateTimerPanel()
+    public override bool IsNeedToUpdateTimerPanel()
     {
         return IsMining();
     }
 
-    public TaskType GetTaskType() => TaskType.ResourceTask;
-
-    public Sprite GetIcon()
+    public override Sprite GetIcon()
     {
         if (!IsFinishedMining())
             return _uiManager.GetResourceSprite(_resource.Type);
@@ -183,14 +168,13 @@ public class ResourceTask : ITask
             return _uiManager.SquadReturnIcon;
     }
 
-    public void UnloadingData()
+    public override void UnloadingData()
     {
         _resource = null;
-        _isInitialized = false;
+        base.UnloadingData();
     }
 
-    #region ILoadingDataObject
-    public void LoadData(JObject data)
+    public override void LoadData(JObject data)
     {
         if (_runner == null)
         {
@@ -220,30 +204,18 @@ public class ResourceTask : ITask
             _fromPath = _taskManager.CreatePathTrack();
             _fromPath.Initialize(_toPath.Path[^1], exitPos, GameSettings.CharacterSpeed, _miningFinishTime);
         }
-        _isInitialized = true;
+
+        base.LoadData(data);
     }
-    #endregion ILoadingDataObject
 
-    #region ISendDataObject
-    public void SendData()
-    {
-        if (_jobject != null)
-            return;
-
-        _jobject = ToJson();
-        _taskManager.SendData(this, _jobject);
-    }
-    #endregion ISendDataObject
-
-    #region IFromJson
-    public JObject ToJson()
+    public override JObject ToJson()
     {
         if (_jobject != null)
             return _jobject;
 
         JObject json = new JObject();
 
-        json["type"] = GetTaskType().ToString();
+        json["type"] = GetTaskType.ToString();
         json["runner"] = _runner.GetUID();
         json["scene"] = _resource.gameObject.scene.name;
         json["path"] = _toPath.ToJson();
@@ -261,5 +233,4 @@ public class ResourceTask : ITask
         };
         return taskJson;
     }
-    #endregion IFromJson
 }

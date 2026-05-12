@@ -251,6 +251,21 @@ public class PlayerData : MonoLoadingDataObject, IInitializeObject
                 }
             }
         }
+
+        if (data.TryGetValue("squads", out var squadsToken))
+        {
+            if (squadsToken is JObject squadsObj)
+            {
+                for (int i = 0; i < Squads.Count -1; i++)
+                {
+                    if (squadsObj.TryGetValue(i.ToString(), out var squadData))
+                    {
+                        PlayerSquadController squad = Squads[i];
+                        squad.LoadData(squadData as JObject);
+                    }
+                }
+            }
+        }
     }
 
     #endregion MonoLoadingDataObject

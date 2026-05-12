@@ -46,10 +46,10 @@ public class TaskManager : MonoLoadingDataObject
         _loadSceneManager.OnLoadingComplete -= InitializationTask;
     }
 
-    public ManualAttackTask CreateManualAttackTask(PlayerSquadController playerSquadController, SquadController enemySquad, bool attack, List<Vector3> path)
+    public ManualAttackTask CreateManualAttackTask(PlayerSquadController playerSquadController, SquadController enemySquad, List<Vector3> path, bool attack = true)
     {
         ManualAttackTask task = _container.Instantiate<ManualAttackTask>();
-        task.Initialize(path, playerSquadController, enemySquad, attack);
+        task.Initialize((path, playerSquadController, enemySquad, attack));
         FileLogger.Log($"Create task : {task.GetLogInfo()}", gameObject);
         AddTask(task);
         return task;
@@ -58,10 +58,11 @@ public class TaskManager : MonoLoadingDataObject
     public TaskQueue CreateTaskQueue(PlayerSquadController attackingSquad, SquadController defendingSquad, List<Vector3> path)
     {
         List<ITask> taskList = new();
-        SquadWalkTask squadWalkTask = _container.Instantiate<SquadWalkTask>();
-        squadWalkTask.Initialize(path, attackingSquad);
+        SquadWalkTask<SquadController> squadWalkTask = _container.Instantiate<SquadWalkTask<SquadController>>();
+        squadWalkTask.Initialize((path, attackingSquad, null));
         taskList.Add(squadWalkTask);
-        AutoAttackTask attackTask = new AutoAttackTask(squadWalkTask.GetFinishTime(), attackingSquad, defendingSquad, _uiManager, _gameSettings);
+        AutoAttackTask attackTask = _container.Instantiate<AutoAttackTask>();
+        attackTask.Initialize((squadWalkTask.GetFinishTime(), attackingSquad, defendingSquad));
         taskList.Add(attackTask);
         if (!_serviceRegistry.Has<SettlementController>())
         {
@@ -71,10 +72,11 @@ public class TaskManager : MonoLoadingDataObject
         SettlementController settlementController = _serviceRegistry.Get<SettlementController>();
         List<Vector3> returnPath = _managerTerrainGrid.GetPathOnVectors(path[path.Count - 1], settlementController.characterBridgehead.transform.position, false);
         SquadReturnTask squadReturnTask = _container.Instantiate<SquadReturnTask>();
-        squadReturnTask.Initialize(returnPath, attackingSquad, settlementController.characterBridgehead, attackTask.GetFinishTime());
+        squadReturnTask.Initialize((returnPath, attackingSquad, attackTask.GetFinishTime()));
         taskList.Add(squadReturnTask);
 
-        TaskQueue taskQueue = new TaskQueue(taskList);
+        TaskQueue taskQueue = _container.Instantiate<TaskQueue>();
+        taskQueue.Initialize(taskList);
         FileLogger.Log($"Create task : {taskQueue.GetLogInfo()}", gameObject);
         AddTask(taskQueue);
         return taskQueue;
@@ -89,16 +91,16 @@ public class TaskManager : MonoLoadingDataObject
         }
         SettlementController settlementController = _serviceRegistry.Get<SettlementController>();
         SquadReturnTask task = _container.Instantiate<SquadReturnTask>();
-        task.Initialize(path, squadController, settlementController.characterBridgehead);
+        task.Initialize((path, squadController, null));
         FileLogger.Log($"Create task : {task.GetLogInfo()}", gameObject);
         AddTask(task);
         return task;
     }
 
-    public SquadWalkTask CreateSquadWalkTask(List<Vector3> path, SquadController squadController)
+    public SquadWalkTask<SquadController> CreateSquadWalkTask(List<Vector3> path, SquadController squadController)
     {
-        SquadWalkTask task = _container.Instantiate<SquadWalkTask>();
-        task.Initialize(path, squadController);
+        SquadWalkTask<SquadController> task = _container.Instantiate<SquadWalkTask<SquadController>>();
+        task.Initialize((path, squadController, null));
         FileLogger.Log($"Create task : {task.GetLogInfo()}", gameObject);
         AddTask(task);
         return task;
@@ -138,14 +140,14 @@ public class TaskManager : MonoLoadingDataObject
         if (settlementController.IsPointInBounds(toPos))
         {
             task = _container.Instantiate<ResourceTask>();
-            task.Initialize(path, workerController, resource);
+            task.Initialize((path, workerController, resource, null));
         }
         else
         {
             Vector3 resourceBuildingExit = settlementController.GetResourcesBuildingExit;
             List<Vector3> fromPath = _managerTerrainGrid.GetPathOnVectors(toPos, resourceBuildingExit, true);
             task = _container.Instantiate<ResourceTask>();
-            task.Initialize(path, workerController, resource, fromPath);
+            task.Initialize((path, workerController, resource, fromPath));
         }
 
         FileLogger.Log($"Create task : {task.GetLogInfo()}", gameObject);
@@ -182,7 +184,7 @@ public class TaskManager : MonoLoadingDataObject
             return null;
         }
         BuildTask task = _container.Instantiate<BuildTask>();
-        task.Initialize(path, workerController, buildingController, level);
+        task.Initialize((path, workerController, buildingController, level));
 
         FileLogger.Log($"Create task : {task.GetLogInfo()}");
         AddTask(task);
@@ -192,9 +194,37 @@ public class TaskManager : MonoLoadingDataObject
     public TrainTask CreateTrainTask(MilitaryYardComponent militaryYard, WarriorModel warriorModel, int count)
     {
         TrainTask task = _container.Instantiate<TrainTask>();
-        task.Initialize(militaryYard, warriorModel, count);
+        task.Initialize((militaryYard, warriorModel, count));
         FileLogger.Log($"Create task : {task.GetLogInfo()}", gameObject);
         AddTask(task);
+        return task;
+    }
+
+    public ITask CreateTask(TaskType taskType)
+    {
+        ITask task = null;
+        switch (taskType)
+        {
+            case TaskType.SquadWalkTask:
+                task = _container.Instantiate<SquadWalkTask<SquadController>>();
+                break;
+            case TaskType.AutoAttackTask:
+                task = _container.Instantiate<AutoAttackTask>();
+                break;
+            case TaskType.ResourceTask:
+                task = _container.Instantiate<ResourceTask>();
+                break;
+            case TaskType.BuildTask:
+                task = _container.Instantiate<BuildTask>();
+                break;
+            case TaskType.TrainTask:
+                task = _container.Instantiate<TrainTask>();
+                break;
+            default:
+                FileLogger.LogError($"Can't create task with type {taskType}", gameObject);
+                break;
+        }
+
         return task;
     }
 

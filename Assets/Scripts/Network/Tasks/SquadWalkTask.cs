@@ -1,73 +1,58 @@
 using System;
 using System.Collections.Generic;
 using Newtonsoft.Json.Linq;
-using Unity.VisualScripting;
 using UnityEngine;
 using Zenject;
 
-public class SquadWalkTask : ITask
+public class SquadWalkTask<TSquad> : Task<(List<Vector3> path, TSquad squadController, DateTime? startTime)>
+    where TSquad : SquadController
 {
-    public string UID => $"{GetTaskType()}_{_toPath.Path[^1].x}:{_toPath.Path[^1].z}";
-    public bool IsLoadingData() => _isInitialized;
-    protected SquadController _squadController;
+    public override string UID => $"{GetTaskType}_{_toPath.Path[^1].x}:{_toPath.Path[^1].z}";
+    public override TaskType GetTaskType => TaskType.QueueTask;
+    protected TSquad _squadController;
     protected PathTrack _toPath;
-    private JObject _jobject;
-    private bool _isInitialized = false;
-
     protected UIManager _uiManager;
     private WorldObjectRegistrationManager _worldObjectRegistrationManager;
-    private TaskManager _taskManager;
 
 
     [Inject]
     public void Construct(
         UIManager uiManager,
-        WorldObjectRegistrationManager worldObjectRegistrationManager,
-        TaskManager taskManager)
+        WorldObjectRegistrationManager worldObjectRegistrationManager)
     {
         _uiManager = uiManager;
         _worldObjectRegistrationManager = worldObjectRegistrationManager;
-        _taskManager = taskManager;
     }
 
-    public void Initialize(List<Vector3> path, SquadController squadController, DateTime? startTime = null)
+    public override void Initialize((List<Vector3> path, TSquad squadController, DateTime? startTime) parameter)
     {
-        _squadController = squadController;
+        _squadController = parameter.squadController;
         _toPath = _taskManager.CreatePathTrack();
-        _toPath.Initialize(path, GameSettings.CharacterSpeed, startTime != null ? startTime : null);
-        if (!squadController.IsActive)
-            squadController.ShowView();
+        _toPath.Initialize(parameter.path, GameSettings.CharacterSpeed, parameter.startTime != null ? parameter.startTime : null);
+        if (!parameter.squadController.IsActive)
+            parameter.squadController.ShowView();
 
-        SendData();
-        _isInitialized = true;
+        base.Initialize(parameter);
     }
 
-    public void SetData(JObject data)
-    {
-        _jobject = data;
-    }
-
-    public virtual string GetLogInfo()
+    public override string GetLogInfo()
     {
         return $"SquadWalk: {_squadController.GetUID()}, ToPath: {_toPath.GetLogInfo()}. ";
     }
 
-    public virtual TaskType GetTaskType() => TaskType.QueueTask;
-
-    public virtual void StartTask()
+    public override void StartTask()
     {
-        if (!_isInitialized)
-            LoadData(_jobject);
+        base.StartTask();
 
         _squadController.SetTask(this);
     }
 
-    public virtual bool IsStartTask()
+    public override bool IsStartTask()
     {
         return _squadController.IsHaveTask(this);
     }
 
-    public float GetProgress()
+    public override float GetProgress()
     {
         if (IsFinished()) return 1f;
 
@@ -78,32 +63,31 @@ public class SquadWalkTask : ITask
         return Mathf.Clamp01((float)(elapsedTime.TotalSeconds / totalTime.TotalSeconds));
     }
 
-    public double GetRemainingTimeInSecond()
+    public override double GetRemainingTimeInSecond()
     {
         TimeSpan remaining = _toPath.TimeStamp.FinishTime - DateTime.UtcNow;
         return Math.Max(0, remaining.TotalSeconds);
     }
 
-    public bool IsFinished()
+    public override bool IsFinished()
     {
         DateTime currentTime = DateTime.UtcNow;
         return currentTime >= _toPath.TimeStamp.FinishTime && !_squadController.IsHaveTask();
     }
 
-    public DateTime GetFinishTime()
+    public override DateTime GetFinishTime()
     {
         return _toPath.TimeStamp.FinishTime;
     }
 
-    public bool IsNeedToUpdateTimerPanel()
+    public override bool IsNeedToUpdateTimerPanel()
     {
         return !IsFinished();
     }
 
-    public virtual void UpdateTask()
+    public override void UpdateTask()
     {
-        if (!IsStartTask())
-            StartTask();
+        base.UpdateTask();
 
         if (IsFinished() || !_isInitialized)
             return;
@@ -119,26 +103,25 @@ public class SquadWalkTask : ITask
         }
     }
 
-    public virtual Sprite GetIcon()
+    public override Sprite GetIcon()
     {
         return _uiManager.GetActionSprite(ActionType.Move);
     }
 
-    public void UnloadingData()
+    public override void UnloadingData()
     {
         if (!_squadController.IsPlayerSquad)
             _squadController = null;
 
-        _isInitialized = false;
+        base.UnloadingData();
     }
 
-    #region ILoadingDataObject
-    public void LoadData(JObject data)
+    public override void LoadData(JObject data)
     {
         if (_squadController == null)
         {
             string runnerUid = data["runner"].Value<string>();
-            _squadController = _worldObjectRegistrationManager.GetObject<SquadController>(runnerUid);
+            _squadController = _worldObjectRegistrationManager.GetObject<TSquad>(runnerUid);
         }
         if (_toPath == null)
         {
@@ -146,30 +129,18 @@ public class SquadWalkTask : ITask
             _toPath = _taskManager.CreatePathTrack();
             _toPath.Initialize(pathData);
         }
-        _isInitialized = true;
+
+        base.LoadData(data);
     }
-    #endregion ILoadingDataObject
 
-    #region ISendDataObject
-    public void SendData()
-    {
-        if (_jobject != null)
-            return;
-
-        _jobject = ToJson();
-        _taskManager.SendData(this, _jobject);
-    }
-    #endregion ISendDataObject
-
-    #region IFromJson
-    public JObject ToJson()
+    public override JObject ToJson()
     {
         if (_jobject != null)
             return _jobject;
 
         JObject json = new JObject();
 
-        json["type"] = GetTaskType().ToString();
+        json["type"] = GetTaskType.ToString();
         json["runner"] = _squadController.GetUID();
         json["scene"] = _squadController.gameObject.scene.name;
         json["path"] = _toPath.ToJson();
@@ -181,5 +152,4 @@ public class SquadWalkTask : ITask
         };
         return taskJson;
     }
-    #endregion IFromJson
 }

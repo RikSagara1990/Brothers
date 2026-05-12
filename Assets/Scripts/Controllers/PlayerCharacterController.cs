@@ -59,7 +59,7 @@ public class PlayerCharacterController : CharacterBaseController, ITaskRunner, I
             return $"#SquadChoosePanelPlayerSquad {_playerData.Squads.IndexOf((PlayerSquadController)SquadController) + 1}";
 
         if (_task != null)
-            return _task.GetTaskType().ToString() + "Task";
+            return _task.GetTaskType.ToString() + "Task";
 
         return "";
     }

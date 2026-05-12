@@ -5,7 +5,7 @@ using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
 
-public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel, IUidObject
+public abstract class SquadController : MonoLoadingDataObject, ITaskRunner, ISquadPanel, IUidObject
 {
     public class CharacterPosValue
     {
@@ -43,7 +43,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel,
     }
     public virtual bool IsPlayerSquad => false;
     public bool IsInBattle => _isInBattle;
-    public string UID => GetUID();
+    public override string UID => GetUID();
 
     private Dictionary<CharacterAnimController, CharacterPosValue> _controllerSquadPosPairs = new();
     private bool _isNeedUpdateCharactersPosition;
@@ -160,9 +160,10 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel,
         _uiManager.ObjectPanelPool.RemovePanelObject(this);
     }
 
-    public void OnDestroy()
+    protected override void OnDestroy()
     {
         _worldObjectRegistrationManager.UnregistrationObject(this);
+        base.OnDestroy();
     }
 
     public abstract string GetUID();
@@ -312,7 +313,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel,
 
     public bool IsShowHealthPanel()
     {
-        return _isInBattle && _task != null && _task.GetTaskType() != TaskType.ManualAttackTask;
+        return _isInBattle && _task != null && _task.GetTaskType != TaskType.ManualAttackTask;
     }
 
     public virtual WorldPanelType Type => WorldPanelType.Squad;

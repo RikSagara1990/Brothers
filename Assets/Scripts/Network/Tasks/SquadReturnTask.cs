@@ -1,20 +1,28 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Zenject;
 
-public class SquadReturnTask : SquadWalkTask
+public class SquadReturnTask : SquadWalkTask<PlayerSquadController>
 {
+    public override TaskType GetTaskType => TaskType.SquadReturnTask;
     private CharacterBridgehead _characterBridgehead;
     private PlayerSquadController _playerSquadController;
 
-
-    public void Initialize(List<Vector3> path, PlayerSquadController squadController, CharacterBridgehead characterBridgehead, DateTime? startTime = null)
+    [Inject]
+    public void Construct(
+    CharacterBridgehead characterBridgehead)
     {
-        base.Initialize(path, squadController, startTime);
-        _squadController = squadController;
         _characterBridgehead = characterBridgehead;
-        _playerSquadController = squadController;
-        _squadController.transform.position = path[0];
+    }
+
+
+    public override void Initialize((List<Vector3> path, PlayerSquadController squadController, DateTime? startTime) parameter)
+    {
+        _playerSquadController = parameter.squadController;
+        _squadController.transform.position = parameter.path[0];
+        
+        base.Initialize(parameter);
     }
 
     public override void StartTask()
@@ -31,8 +39,6 @@ public class SquadReturnTask : SquadWalkTask
     {
         return $"SquadReturn: {_squadController.GetUID()}";
     }
-
-    public override TaskType GetTaskType() => TaskType.SquadReturnTask;
 
     public override Sprite GetIcon()
     {
