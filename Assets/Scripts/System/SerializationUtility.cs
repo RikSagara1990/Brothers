@@ -22,7 +22,8 @@ public static class SerializationUtility
         }
         else
         {
-            delta[key] = JToken.FromObject(newValue);
+            if (newValue != null)
+                delta[key] = JToken.FromObject(newValue);
         }
     }
 }

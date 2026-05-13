@@ -145,6 +145,11 @@ public interface ISendDataObject : IUidObject
     public void SendData();
 }
 
+public interface ISendChildDataObject : IUidObject
+{
+    public void SendData(ISendDataObject sendDataObject, JObject data);
+}
+
 public interface IToJson
 {
     public JObject ToJson();

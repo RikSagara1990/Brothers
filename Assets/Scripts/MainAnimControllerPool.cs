@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEngine;
 using Zenject;
 
-public class MainAnimControllerPool : MonoBehaviour
+public class MainCharacterControllerPool : MonoBehaviour
 {
     [SerializeField] private CharacterAnimController _characterAnimControllersPrefab;
     private HashSet<CharacterAnimController> _freeCharacterAnimControllersPool = new();
@@ -14,13 +14,11 @@ public class MainAnimControllerPool : MonoBehaviour
     [SerializeField] private Transform _workerControllersParent;
 
     private DiContainer _container;
-    private LoadSceneManager _loadSceneManager;
 
     [Inject]
-    public void Construct(DiContainer container, LoadSceneManager loadSceneManager)
+    public void Construct(DiContainer container)
     {
         _container = container;
-        _loadSceneManager = loadSceneManager;
     }
 
     public CharacterAnimController GetCharacterAnimController(CharacterModel characterModel, CharacterBaseController controller = null)

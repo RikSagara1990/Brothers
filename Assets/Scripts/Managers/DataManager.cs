@@ -27,9 +27,16 @@ public class DataManager : MonoBehaviour, IInitializeObject
         if (serializeObject == null || newData == null)
             return;
 
-        JObject packedData = new JObject();
-        packedData[serializeObject.UID] = newData;
-        SaveData(packedData);
+        JObject uidData = new()
+        {
+            [serializeObject.UID] = newData
+        };
+        SendData(uidData);
+
+        //local merge data
+        if (_uidData.ContainsKey(serializeObject.UID))
+            _uidData.Add(serializeObject.UID, new());
+        MergeDeep(_uidData[serializeObject.UID], newData);
     }
 
     public JObject LoadData(ILoadingDataObject serializeObject)
@@ -143,10 +150,13 @@ public class DataManager : MonoBehaviour, IInitializeObject
                 }
             }
         };
-        SaveData(defaultData);
+        SendData(defaultData);
     }
 
-    private void SaveData(JObject packedData, bool mergeWithExisting = true)
+/// <summary>
+/// Teample saving in local
+/// </summary>
+    private void SendData(JObject packedData, bool mergeWithExisting = true)
     {
         string filePath = Path.Combine(Application.persistentDataPath, "game_data.json");
 
@@ -228,7 +238,7 @@ public class DataManager : MonoBehaviour, IInitializeObject
             foreach (string taskKey in taskKeysForDeleted)
                 tasksObj.Remove(taskKey);
 
-            SaveData(allData, false);
+            SendData(allData, false);
         }
     }
 

@@ -12,7 +12,7 @@ public class PersistentSceneInstaller : BaseSceneInstaller
     //[SerializeField] private QuestManager _questManager;
     [SerializeField] private LoadSceneManager _loadSceneManager;
     [SerializeField] private ManagerTerrainGrid _managerTerrainGrid;
-    [SerializeField] private MainAnimControllerPool _mainAnimControllerPool;
+    [SerializeField] private MainCharacterControllerPool _mainAnimControllerPool;
     //[SerializeField] private WorldObjectRegistrationManager _worldObjectRegistrationManager;
 
 

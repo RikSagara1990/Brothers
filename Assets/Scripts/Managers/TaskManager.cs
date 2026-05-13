@@ -5,7 +5,7 @@ using Newtonsoft.Json.Linq;
 using UnityEngine;
 using Zenject;
 
-public class TaskManager : MonoLoadingDataObject
+public class TaskManager : MonoLoadingDataObject, ISendChildDataObject
 {
     private Dictionary<string, List<ITask>> _sceneTasks = new();
     private PlayerData _playerData;

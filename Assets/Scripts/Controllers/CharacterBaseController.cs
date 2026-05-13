@@ -24,7 +24,7 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
     public bool IsDead => _hp < 1;
 
     protected SettlementController _settlementController;
-    protected MainAnimControllerPool _mainAnimControllerPool;
+    protected MainCharacterControllerPool _mainAnimControllerPool;
     protected ManagerTerrainGrid _managerTerrainGrid;
     protected GameSettings _gameSettings;
     protected CharacterModel _model;
@@ -37,7 +37,7 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
     public void Construct(
         CharacterModel model,
         CharacterAnimController characterAnimController,
-        MainAnimControllerPool mainAnimControllerPool,
+        MainCharacterControllerPool mainAnimControllerPool,
         ManagerTerrainGrid managerTerrainGrid,
         GameSettings gameSettings)
     {

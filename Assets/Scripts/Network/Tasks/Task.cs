@@ -3,7 +3,7 @@ using Newtonsoft.Json.Linq;
 using UnityEngine;
 using Zenject;
 
-public abstract class Task<TParameter> : ITask
+public abstract class Task<TParameter> : ITask, ISendDataObject, IToJson, ILoadingDataObject
 {
     public abstract string UID { get; }
     public abstract TaskType GetTaskType { get; }
@@ -78,7 +78,7 @@ public abstract class Task<TParameter> : ITask
     }
     #endregion ISendDataObject
 
-    #region IFromJson
+    #region IToJson
     public abstract JObject ToJson();
-    #endregion IFromJson
+    #endregion IToJson
 }

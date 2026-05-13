@@ -254,7 +254,18 @@ public class PlayerSquadController : SquadController, IInteractPanelObject, ISen
     #region ISendDataObject
     public void SendData()
     {
+        JObject delta = new JObject();
+        for (int i = 0; i < 5; i++)
+        {
+            SlotsCharacters.TryGetValue(i, out CharacterBaseController character);
+            SerializationUtility.CheckAndAddDelta(_data, delta, i.ToString(), character?.UID);
 
+            if (_data[i.ToString()] == null && character == null)
+                continue;
+        }
+
+        if (delta.HasValues)
+            _playerData.SendData(this, delta);
     }
     #endregion ISendDataObject
 }

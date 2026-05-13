@@ -5,27 +5,27 @@ using Cysharp.Threading.Tasks;
 using GoldenBoy.FileLogger;
 using Newtonsoft.Json.Linq;
 using Zenject;
-public class PlayerData : MonoLoadingDataObject, IInitializeObject
+public class PlayerData : MonoLoadingDataObject, IInitializeObject, ISendChildDataObject
 {
     public event Action<ResourcesEnum, int, bool> AddResourcesEvent, RemoveResourcesEvent;
     public event Action<SquadController> UpdateSquadEvent;
     public List<PlayerCharacterController> GetCharacters => _uidCharacterPairs.Values.ToList();
     public List<PlayerSquadController> Squads = new();
-    public Dictionary<string, BuildingData> UidBuildingDataPairs = new();
+    public Dictionary<string, JObject> UidBuildingDataPairs = new();
     public bool IsInitialized() => _isInizialized;
     public override string UID => "PlayerData";
 
     public Dictionary<ResourcesEnum, PlayerResource> _currentResources = new();
     private Dictionary<string, PlayerCharacterController> _uidCharacterPairs = new();
     private bool _isInizialized;
-    private MainAnimControllerPool _mainCharacterPool;
+    private MainCharacterControllerPool _mainCharacterPool;
     private DiContainer _container;
     private ServiceRegistry _serviceRegistry;
 
     [Inject]
     public void Construct(
         DiContainer container,
-        MainAnimControllerPool mainAnimControllerPool,
+        MainCharacterControllerPool mainAnimControllerPool,
         ServiceRegistry serviceRegistry)
     {
         _container = container;
@@ -208,6 +208,17 @@ public class PlayerData : MonoLoadingDataObject, IInitializeObject
         return null;
     }
 
+    public void SendData(ISendDataObject sendDataObject, JObject data)
+    {
+        JObject dataWrap = new JObject();
+        if (sendDataObject is PlayerCharacterController)
+            dataWrap["squads"] = data;
+        else if (sendDataObject is BuildingComponent)
+            dataWrap["buildings"] = data;
+
+        _dataManager.SendData(this, data);
+    }
+
     #region MonoLoadingDataObject
 
     public override void LoadData(JObject data)
@@ -230,6 +241,13 @@ public class PlayerData : MonoLoadingDataObject, IInitializeObject
                     }
                 }
             }
+        }
+
+        if (data.TryGetValue("buildings", out var buildingsToken))
+        {
+            if (buildingsToken is JObject buildingsObj)
+                foreach (var prop in buildingsObj.Properties())
+                    UidBuildingDataPairs.Add(prop.Name, prop.Value as JObject);
         }
 
         if (data.TryGetValue("characters", out var charactersToken))
@@ -256,13 +274,10 @@ public class PlayerData : MonoLoadingDataObject, IInitializeObject
         {
             if (squadsToken is JObject squadsObj)
             {
-                for (int i = 0; i < Squads.Count -1; i++)
+                foreach (PlayerSquadController squad in Squads)
                 {
-                    if (squadsObj.TryGetValue(i.ToString(), out var squadData))
-                    {
-                        PlayerSquadController squad = Squads[i];
-                        squad.LoadData(squadData as JObject);
-                    }
+                    if (squadsObj[squad.UID] != null)
+                        squad.LoadData(squadsObj[squad.UID] as JObject);
                 }
             }
         }

@@ -6,7 +6,7 @@ using UnityEngine;
 using Zenject;
 using static GoldenBoy.Extensions;
 
-public class BuildingController : MonoLoadingDataObject, IPurchasePanelObject, ITimerPanelObject, IUidObject, ISelectableObject, IInitializeObject, ISendDataObject
+public class BuildingController : MonoBehaviour, IPurchasePanelObject, ITimerPanelObject, IUidObject, ISelectableObject, IInitializeObject, ISendDataObject
 {
     [SerializeField] private BuildingModel _buildingModel;
     [SerializeField] private BuildingView _buildingView;
@@ -17,7 +17,7 @@ public class BuildingController : MonoLoadingDataObject, IPurchasePanelObject, I
     public bool IsInitialized => _initialized;
 
     public BuildingType BuildingType => _buildingModel.GetBuildingType;
-    public override string UID => _buildingModel.UID;
+    public string UID => _buildingModel.UID;
     public string GetName => _buildingModel.GetName;
     public string GetDescription => _buildingModel.GetDescription;
     public Dictionary<ResourcesEnum, int> Cost => _buildingModel.GetBaseCost;
@@ -127,10 +127,11 @@ public class BuildingController : MonoLoadingDataObject, IPurchasePanelObject, I
         }
 
         await UniTask.WaitWhile(() => !_managerTerrainGrid.IsInitialized);
-        await UniTask.WaitWhile(() => !_dataManager.IsInitialized);
+        await UniTask.WaitWhile(() => !_playerData.IsInitialized());
 
-        JObject data = _dataManager.LoadData(this);
-        LoadData(data);
+        _playerData.UidBuildingDataPairs.TryGetValue(UID, out JObject data);
+        if (data != null)
+            LoadData(data);
 
         _initialized = true;
 
@@ -374,9 +375,9 @@ public class BuildingController : MonoLoadingDataObject, IPurchasePanelObject, I
     }
     #endregion ISelectableObject
 
-    #region MonoLoadingDataObject
+    #region ILoadingDataObject
 
-    public override void LoadData(JObject data)
+    public void LoadData(JObject data)
     {
         if (data == null)
             return;
@@ -398,17 +399,18 @@ public class BuildingController : MonoLoadingDataObject, IPurchasePanelObject, I
         }
     }
 
-    #endregion MonoLoadingDataObject
+    #endregion ILoadingDataObject
 
     #region ISendDataObject
     public void SendData()
     {
-        JObject oldData = _dataManager.LoadData(this) ?? new JObject();
-        JObject delta = new JObject();
-        SerializationUtility.CheckAndAddDelta(oldData, delta, "worker", _currentWorker?.UID);
+        _playerData.UidBuildingDataPairs.TryGetValue(UID, out JObject oldData);
+        JObject deltaData = new JObject();
 
-        if (delta.HasValues)
-            _dataManager.SendData(this, delta);
+        SerializationUtility.CheckAndAddDelta(oldData, deltaData, "worker", _currentWorker?.UID);
+
+        if (deltaData.HasValues)
+            _playerData.SendData(this, new JObject(){[UID] = deltaData});
     }
     #endregion ISendDataObject
 }

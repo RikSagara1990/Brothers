@@ -1,13 +1,16 @@
 using System;
 using System.Collections.Generic;
+using Newtonsoft.Json.Linq;
 
-public class WorldObjectRegistrationManager
+public class WorldObjectRegistrationManager : LoadDataObject
 {
+    public override string UID => "WorldObjects";
     public Action<string, QuestAction> ObjectUidWithActionEvent;
     private Dictionary<string, ResourceObject> _resourceByUid = new();
     private Dictionary<string, PlayerCharacterController> _playerCharactersByUid = new();
     private Dictionary<string, BuildingController> _buildingsByUid = new();
     private Dictionary<string, SquadController> _squadByUid = new();
+    private Dictionary<string, JObject> _objectData;
 
     public T GetObject<T>(string uidObject) where T : class, IUidObject
     {
@@ -80,5 +83,27 @@ public class WorldObjectRegistrationManager
     public void SetEventInRegistredObject(IUidObject uidObject, QuestAction questAction)
     {
         ObjectUidWithActionEvent?.Invoke(uidObject.UID, questAction);
+    }
+
+    public override void LoadData(JObject data)
+    {
+        if (data == null)
+        {
+            _objectData.Clear();
+            return;
+        }
+
+        if (data.TryGetValue("enemies", out var enemiesToken))
+        {
+            if (enemiesToken is JObject enemiesObj)
+                foreach (var prop in enemiesObj.Properties())
+                {
+                    JObject enemyData = prop.Value as JObject;
+                    _objectData.Add(prop.Name, enemyData);
+                    _squadByUid.TryGetValue(prop.Name, out SquadController squadController);
+                    if(squadController != null)
+                    squadController.LoadData(enemyData);
+                }
+        }
     }
 }

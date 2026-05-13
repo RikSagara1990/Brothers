@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
+using Newtonsoft.Json.Linq;
 using UnityEngine;
 using Zenject;
 
@@ -89,4 +90,9 @@ public class EnemySquadControllerer : SquadController, IInitializeObject
         uids += $"Position:{GetGridPosition()}";
         return uids;
     }
+
+    public override void LoadData(JObject data)
+    {
+        
+    } 
 }

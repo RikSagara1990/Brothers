@@ -4,8 +4,9 @@ using static GoldenBoy.Extensions;
 using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
+using Newtonsoft.Json.Linq;
 
-public abstract class SquadController : MonoLoadingDataObject, ITaskRunner, ISquadPanel, IUidObject
+public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel, ILoadingDataObject
 {
     public class CharacterPosValue
     {
@@ -43,7 +44,7 @@ public abstract class SquadController : MonoLoadingDataObject, ITaskRunner, ISqu
     }
     public virtual bool IsPlayerSquad => false;
     public bool IsInBattle => _isInBattle;
-    public override string UID => GetUID();
+    public string UID => GetUID();
 
     private Dictionary<CharacterAnimController, CharacterPosValue> _controllerSquadPosPairs = new();
     private bool _isNeedUpdateCharactersPosition;
@@ -56,14 +57,14 @@ public abstract class SquadController : MonoLoadingDataObject, ITaskRunner, ISqu
     protected bool _isMoving;
     protected ITask _task;
     protected UIManager _uiManager;
-    protected MainAnimControllerPool _mainAnimControllerPool;
+    protected MainCharacterControllerPool _mainAnimControllerPool;
     protected ManagerTerrainGrid _managerTerrainGrid;
     public WorldObjectRegistrationManager _worldObjectRegistrationManager;
 
     [Inject]
     public void Construct(
         UIManager uiManager,
-    MainAnimControllerPool mainAnimControllerPool,
+    MainCharacterControllerPool mainAnimControllerPool,
     ManagerTerrainGrid managerTerrainGrid,
     WorldObjectRegistrationManager worldObjectRegistrationManager)
     {
@@ -160,10 +161,9 @@ public abstract class SquadController : MonoLoadingDataObject, ITaskRunner, ISqu
         _uiManager.ObjectPanelPool.RemovePanelObject(this);
     }
 
-    protected override void OnDestroy()
+    protected void OnDestroy()
     {
         _worldObjectRegistrationManager.UnregistrationObject(this);
-        base.OnDestroy();
     }
 
     public abstract string GetUID();
@@ -562,4 +562,8 @@ public abstract class SquadController : MonoLoadingDataObject, ITaskRunner, ISqu
         }
         return null;
     }
+
+    #region ILoadingDataObject
+    public abstract void LoadData(JObject data);
+    #endregion ILoadingDataObject
 }
