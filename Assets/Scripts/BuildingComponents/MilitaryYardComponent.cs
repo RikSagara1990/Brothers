@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Newtonsoft.Json.Linq;
 using UnityEngine;
 
 public class MilitaryYardComponent : BuildingComponent, IInteractPanelObject
@@ -11,6 +10,7 @@ public class MilitaryYardComponent : BuildingComponent, IInteractPanelObject
     public int Level => _currentLevel;
     public List<WarriorModel> WarriorModels => _warriors;
     public TownComponent TowmComponent => _settlement.towmComponent;
+    public override string UID => _buildingModel.UID + "MilitaryYardComponent";
 
     public int GetMaxTrainCount()
     {
@@ -97,12 +97,4 @@ public class MilitaryYardComponent : BuildingComponent, IInteractPanelObject
 
     public bool IsActive => _currentLevel > 0;
     #endregion IInteractPanelObject
-
-    #region ILoadingDataObject
-    public override string UID => _buildingModel.UID + "MilitaryYardComponent";
-
-    public override void LoadData(JObject data)
-    {
-    }
-    #endregion ILoadingDataObject
 }

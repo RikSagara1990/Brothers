@@ -5,6 +5,7 @@ public class TownComponent : BuildingComponent
 {
     public int GetMaxWarriorCount => _maxWarriorCount;
     public Action UpdateMaxWarriorsCount;
+    public override string UID => _buildingModel.UID + "TownComponent";
     private int _baseWarriorCounts;
     private int _maxWarriorCount;
 
@@ -48,13 +49,4 @@ public class TownComponent : BuildingComponent
     }
 
     #endregion BuildingComponent
-
-    #region ILoadingDataObject
-    public override string UID => _buildingModel.UID + "TownComponent";
-
-    public override void LoadData(JObject data)
-    {
-    }
-
-    #endregion ILoadingDataObject
 }

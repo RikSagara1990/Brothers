@@ -153,11 +153,7 @@ public class BuildTask : Task<(List<Vector3> path, ITaskRunner worker, BuildingC
         json["path"] = _toPath.ToJson();
         json["finishTime"] = GetFinishTime().ToUnixTimestamp();
 
-        JObject taskJson = new JObject
-        {
-            [UID] = json
-        };
-        return taskJson;
+        return json;
     }
     #endregion IFromJson
 

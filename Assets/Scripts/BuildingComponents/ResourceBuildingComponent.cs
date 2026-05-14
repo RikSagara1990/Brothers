@@ -4,8 +4,9 @@ using static GoldenBoy.Extensions;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
-public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel, ISendDataObject
+public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel, ISendDataObject, ILoadingDataObject
 {
+    public override string UID => _buildingModel.UID + "ResourceComponent";
     private KeyValuePair<ResourcesEnum, int> _baseProduction;
     private int _currentProductCount;
     private DateTime _lastTimeExtractResource;
@@ -174,9 +175,8 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
     #endregion ICustomInteractPanel
 
     #region ILoadingDataObject
-    public override string UID => _buildingModel.UID + "ResourceComponent";
 
-    public override void LoadData(JObject data)
+    public void LoadData(JObject data)
     {
         if (data == null)
             return;
@@ -192,14 +192,14 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
     #region ISendDataObject
     public void SendData()
     {
-        JObject oldData = _dataManager.LoadData(this) ?? new JObject();
+        _playerData.UidBuildingDataPairs.TryGetValue(UID, out JObject oldData);
         JObject delta = new JObject();
 
         SerializationUtility.CheckAndAddDelta(oldData, delta, "extractTime", _lastTimeExtractResource.ToUnixTimestamp());
         SerializationUtility.CheckAndAddDelta(oldData, delta, "lostValue", _lostValue);
 
         if (delta.HasValues)
-            _dataManager.SendData(this, delta);
+            _playerData.SendData(this, delta);
     }
     #endregion ISendDataObject
 }

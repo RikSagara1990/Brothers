@@ -227,10 +227,6 @@ public class ResourceTask : Task<(List<Vector3> path, ITaskRunner worker, Resour
         }
         json["finishTime"] = GetFinishTime().ToUnixTimestamp();
 
-        JObject taskJson = new JObject
-        {
-            [UID] = json
-        };
-        return taskJson;
+        return json;
     }
 }

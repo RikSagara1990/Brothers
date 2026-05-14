@@ -176,10 +176,6 @@ public class ManualAttackTask : Task<(List<Vector3> path, PlayerSquadController 
         json["path"] = _toPath.ToJson();
         json["finishTime"] = GetFinishTime().ToUnixTimestamp();
 
-        JObject taskJson = new JObject
-        {
-            [UID] = json
-        };
-        return taskJson;
+        return json;
     }
 }

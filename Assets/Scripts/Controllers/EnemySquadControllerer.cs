@@ -24,12 +24,10 @@ public class EnemySquadControllerer : SquadController, IInitializeObject
 
         await UniTask.WaitWhile(() => !_managerTerrainGrid.IsInitialized);
         transform.position = _managerTerrainGrid.Vector3ToTerrainPos(transform.position);
-
-        if (slotsValue.Count == 0)
+        JObject data = _worldObjectRegistrationManager.GetData(this);
+        if (data != null)
         {
-            HideView();
-            gameObject.SetActive(false);
-            _initialized = true;
+            LoadData(data);
             return;
         }
 
@@ -39,6 +37,7 @@ public class EnemySquadControllerer : SquadController, IInitializeObject
             if (slotsValue[i].Model != null && slotsValue[i].Level != 0)
             {
                 CharacterBaseController heroController = _mainAnimControllerPool.CreateCharacterController(slotsValue[i].Model);
+                heroController.SetLevel(slotsValue[i].Level);
                 slotsCharactersPair.Add(i, heroController);
             }
         }
@@ -46,6 +45,12 @@ public class EnemySquadControllerer : SquadController, IInitializeObject
         Create(slotsCharactersPair);
         ShowView();
         _initialized = true;
+    }
+
+    public override void Create(Dictionary<int, CharacterBaseController> slotsCharactersPair)
+    {
+        _worldObjectRegistrationManager.RegistrationObject(this);
+        base.Create(slotsCharactersPair);
     }
 
     public override List<SelectablePanelButtonData> GetSelectableButtonData()
@@ -77,7 +82,7 @@ public class EnemySquadControllerer : SquadController, IInitializeObject
             RemoveCharacter(characterBaseController);
 
         HideView();
-        OnDestroy();
+        Destroy(this);
     }
 
     public override string GetUID()
@@ -93,6 +98,43 @@ public class EnemySquadControllerer : SquadController, IInitializeObject
 
     public override void LoadData(JObject data)
     {
-        
-    } 
+        if (data == null)
+            return;
+
+        if (_isInitialized)
+            return;
+
+        bool isDead = data["dead"].Value<bool>();
+        if (isDead)
+        {
+            SetDestroyed();
+            return;
+        }
+
+        if (data["slots"] != null)
+        {
+            Dictionary<int, CharacterBaseController> slotsCharactersPair = new();
+            for (int i = 0; i < 5; i++)
+            {
+                slotsValue.Add(new CharacterValue());
+                if (data[i.ToString()] != null)
+                {
+                    JObject slotData = data[i.ToString()] as JObject;
+                    string characterUid = slotData["Uid"].Value<string>();
+                    int characterLevel = slotData["lv"].Value<int>();
+                    CharacterModel model = GameModelManager.GetModel<CharacterModel>(characterUid);
+
+                    CharacterBaseController heroController = _mainAnimControllerPool.CreateCharacterController(model);
+                    heroController.SetLevel(characterLevel);
+                    slotsCharactersPair.Add(i, heroController);
+
+                    slotsValue[i].Model = model;
+                    slotsValue[i].Level = characterLevel;
+                }
+            }
+            Create(slotsCharactersPair);
+            ShowView();
+            _initialized = true;
+        }
+    }
 }

@@ -9,14 +9,20 @@ using Zenject;
 public class SpawnRecourceManager : MonoLoadingDataObject
 {
     [SerializeField] private List<ResourceObject> _resourceObjectPool = new();
-    [SerializeField] private float _spawnTime = 60f;
-    private float _currentTimeToSpawn;
+    //[SerializeField] private float _spawnTime = 60f;
+    //private float _currentTimeToSpawn;
+    private Dictionary<string, JObject> _resourceDatas;
     private ManagerTerrainGrid _managerTerrainGrid;
+    private LoadSceneManager _loadSceneManager;
 
     [Inject]
-    public void Construct(ManagerTerrainGrid managerTerrainGrid)
+    public void Construct(
+        ManagerTerrainGrid managerTerrainGrid,
+        LoadSceneManager loadSceneManager)
     {
         _managerTerrainGrid = managerTerrainGrid;
+        _loadSceneManager = loadSceneManager;
+        _loadSceneManager.OnLoadingComplete += (sceneName) => SetResources();
     }
 
     private void DisableAllPool()
@@ -98,33 +104,18 @@ public class SpawnRecourceManager : MonoLoadingDataObject
             resourceDatas.Add(taskToken.Key, resourceData);
         }
 
-        SetResources(resourceDatas);
+        _resourceDatas = resourceDatas;
+        SetResources();
     }
 
-    private void SetResources(Dictionary<string, JObject> resourceDatas)
+    private void SetResources()
     {
         foreach (ResourceObject resourceObject in _resourceObjectPool)
         {
-            if (resourceDatas.ContainsKey(resourceObject.UID))
-            {
-                JObject data = resourceDatas[resourceObject.UID];
-                int miningTime = data["miningTime"].Value<int>();
-                int resourceCount = data["resourceCount"].Value<int>();
-                string typeString = data["type"].Value<string>();
-                if (Enum.TryParse<ResourcesEnum>(typeString, out ResourcesEnum resourceType))
-                {
-                    resourceObject.Initialize(miningTime, resourceCount, resourceType).Forget();
-                }         
-                else
-                {
-                    FileLogger.LogError($"Failed to parse resource type from string: {typeString} in resource data for {resourceObject.UID}");
-                    resourceObject.gameObject.SetActive(false);
-                }
-            }
-            else
-            {
-                resourceObject.gameObject.SetActive(false);
-            }
+            if (resourceObject.IsInitialized)
+                return;
+            _resourceDatas.TryGetValue(resourceObject.UID, out JObject data);
+            resourceObject.LoadData(data);
         }
     }
 

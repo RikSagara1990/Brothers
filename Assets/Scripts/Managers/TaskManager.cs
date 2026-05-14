@@ -13,7 +13,6 @@ public class TaskManager : MonoLoadingDataObject, ISendChildDataObject
     private ManagerTerrainGrid _managerTerrainGrid;
     private LoadSceneManager _loadSceneManager;
     private UIManager _uiManager;
-    private GameSettings _gameSettings;
     private DiContainer _container;
     private bool _isInitializedTasks = false;
 
@@ -24,7 +23,6 @@ public class TaskManager : MonoLoadingDataObject, ISendChildDataObject
     ManagerTerrainGrid managerTerrainGrid,
     LoadSceneManager loadSceneManager,
     UIManager uiManager,
-    GameSettings gameSettings,
     ServiceRegistry serviceRegistry,
     DiContainer container)
     {
@@ -32,7 +30,6 @@ public class TaskManager : MonoLoadingDataObject, ISendChildDataObject
         _managerTerrainGrid = managerTerrainGrid;
         _loadSceneManager = loadSceneManager;
         _uiManager = uiManager;
-        _gameSettings = gameSettings;
         _serviceRegistry = serviceRegistry;
         _container = container;
         _loadSceneManager.StartedUnloadScene += DeinitializationTask;
@@ -285,15 +282,12 @@ public class TaskManager : MonoLoadingDataObject, ISendChildDataObject
         _isInitializedTasks = true;
     }
 
-    public void SendData(ITask task, JObject taskData)
+    public void SendData(ISendDataObject task, JObject taskData)
     {
         if (task == null || taskData == null)
             return;
 
-        JObject data = new JObject
-        {
-            [UID] = taskData
-        };
+        JObject data = new JObject { [task.UID] = taskData };
 
         _dataManager.SendData(this, data);
     }
@@ -301,27 +295,6 @@ public class TaskManager : MonoLoadingDataObject, ISendChildDataObject
     #region MonoLoadingDataObject
     public override string UID => GameSettings.TasksUid;
 
-    //     public JObject ToJson()
-    // {
-    //     var json = new JObject();
-
-    //     json["type"] = GetTaskType().ToString();
-    //     json["scene"] = _resource.gameObject.scene.name;
-    //     Vector3 startPos = _toPath.Path[0];
-    //     json["startPos"] = new JArray { startPos.x, startPos.z };
-    //     Vector3 toPos = _toPath.Path[^1];
-    //     json["toPos"] = new JArray { toPos.x, toPos.z };
-    //     json["resourceUid"] = _resource.UID;
-    //     json["miningFinishTime"] = _miningFinishTime.ToUnixTimestamp();
-    //     json["scene"] = _resource.gameObject.scene.name;
-    //     if (_fromPath != null && _fromPath.Path.Count > 0)
-    //     {
-    //         var exitPos = _fromPath.Path[^1];
-    //         json["exitPos"] = new JArray { exitPos.x, exitPos.z };
-    //     }
-
-    //     return json;
-    // }
     public override void LoadData(JObject data)
     {
         if (data == null) return;
@@ -344,20 +317,10 @@ public class TaskManager : MonoLoadingDataObject, ISendChildDataObject
                 continue;
             }
 
-            ITask task = null;
-            switch (taskType)
-            {
-                case TaskType.ResourceTask:
-                    ResourceTask resourceTask = _container.Instantiate<ResourceTask>();
-                    resourceTask.SetData(taskData);
-                    task = resourceTask;
-                    string sceneName = taskData["scene"]?.Value<string>();
-                    AddTask(task, sceneName);
-                    break;
-                default:
-                    FileLogger.LogWarning($"Unhandled task type: {taskType}");
-                    continue;
-            }
+            ITask task = _container.Instantiate<ResourceTask>();
+            task.SetData(taskData);
+             string sceneName = taskData["scene"]?.Value<string>();
+             AddTask(task, sceneName);
         }
     }
 

@@ -40,28 +40,6 @@ public class PlayerData : MonoLoadingDataObject, IInitializeObject, ISendChildDa
         LoadData(data);
     }
 
-    public void GetDefaultData()
-    {
-        CharacterModel defaultHero = GameModelManager.GetModel<CharacterModel>("CommonHero1");
-        AddCharacter(defaultHero);
-        CharacterModel workerModel = GameModelManager.GetModel<CharacterModel>("WorkerCommon1");
-        AddCharacter(workerModel);
-        workerModel = GameModelManager.GetModel<CharacterModel>("WorkerCommon2");
-        AddCharacter(workerModel);
-        workerModel = GameModelManager.GetModel<CharacterModel>("WorkerCommon3");
-        AddCharacter(workerModel);
-        workerModel = GameModelManager.GetModel<CharacterModel>("WorkerCommon4");
-        AddCharacter(workerModel);
-        workerModel = GameModelManager.GetModel<CharacterModel>("WorkerCommon5");
-        AddCharacter(workerModel);
-        AddResources(ResourcesEnum.copper, 5000);
-        AddResources(ResourcesEnum.food, 5000);
-        AddResources(ResourcesEnum.gold, 5000);
-        AddResources(ResourcesEnum.iron, 5000);
-        AddResources(ResourcesEnum.wood, 5000);
-        _isInizialized = true;
-    }
-
     public void AddResources(ResourcesEnum type, int count, bool silent = false)
     {
         if (!_currentResources.ContainsKey(type))
@@ -210,25 +188,20 @@ public class PlayerData : MonoLoadingDataObject, IInitializeObject, ISendChildDa
 
     public void SendData(ISendDataObject sendDataObject, JObject data)
     {
+        JObject dataWrapUid = new JObject(){[sendDataObject.UID] = data};
         JObject dataWrap = new JObject();
         if (sendDataObject is PlayerCharacterController)
-            dataWrap["squads"] = data;
-        else if (sendDataObject is BuildingComponent)
-            dataWrap["buildings"] = data;
+            dataWrap["squads"] = dataWrapUid;
+        else if (sendDataObject is BuildingComponent || sendDataObject is BuildingController)
+            dataWrap["buildings"] = dataWrapUid;
 
-        _dataManager.SendData(this, data);
+        _dataManager.SendData(this, dataWrap);
     }
 
     #region MonoLoadingDataObject
 
     public override void LoadData(JObject data)
     {
-        if (data == null)
-        {
-            GetDefaultData();
-            return;
-        }
-
         if (data.TryGetValue("resources", out var resourcesToken))
         {
             if (resourcesToken is JObject resourcesObj)
@@ -236,9 +209,7 @@ public class PlayerData : MonoLoadingDataObject, IInitializeObject, ISendChildDa
                 foreach (var prop in resourcesObj.Properties())
                 {
                     if (Enum.TryParse<ResourcesEnum>(prop.Name, out ResourcesEnum type))
-                    {
                         SetResource(type, prop.Value.Value<int>());
-                    }
                 }
             }
         }

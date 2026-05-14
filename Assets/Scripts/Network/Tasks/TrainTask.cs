@@ -128,11 +128,7 @@ public class TrainTask : Task<(MilitaryYardComponent militaryYard, WarriorModel 
         json["scene"] = _militaryYard.gameObject.scene.name;
         json["finishTime"] = GetFinishTime().ToUnixTimestamp();
 
-        JObject taskJson = new JObject
-        {
-            [UID] = json
-        };
-        return taskJson;
+        return json;
     }
 
     public override void LoadData(JObject data)

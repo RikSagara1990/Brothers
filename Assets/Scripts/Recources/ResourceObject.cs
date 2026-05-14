@@ -3,8 +3,10 @@ using static GoldenBoy.Extensions;
 using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
+using Newtonsoft.Json.Linq;
+using System;
 
-public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPanelObject, IUidObject, IInitializeObject
+public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPanelObject, IUidObject, IInitializeObject, ILoadingDataObject
 {
     [SerializeField] public string _uid;
     [SerializeField] Transform _workerPosition;
@@ -15,6 +17,7 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
     public ResourcesEnum Type => _type;
     public int ResourceCount => _resourceCount;
     public Vector3 WorkingPosition => _workerPosition ? _workerPosition.position : transform.position;
+    public bool IsInitialized => _isInitialized;
 
     [SerializeField] private int _miningTime;
     [SerializeField] private int _resourceCount;
@@ -202,4 +205,28 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
         return _uiManager.GetResourceSprite(Type);
     }
     #endregion ITimerPanelObject
+    #region ILoadingDataObject
+    public void LoadData(JObject data)
+    {
+        if (data == null)
+        {
+            gameObject.SetActive(false);
+            return;
+        }
+
+        int miningTime = data["miningTime"].Value<int>();
+        int resourceCount = data["resourceCount"].Value<int>();
+        string typeString = data["type"].Value<string>();
+        if (Enum.TryParse<ResourcesEnum>(typeString, out ResourcesEnum resourceType))
+        {
+            Initialize(miningTime, resourceCount, resourceType).Forget();
+        }
+        else
+        {
+            FileLogger.LogError($"Failed to parse resource type from string: {typeString} in resource data for {UID}");
+            gameObject.SetActive(false);
+        }
+
+    }
+    #endregion ILoadingDataObject
 }

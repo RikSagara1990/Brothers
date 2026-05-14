@@ -59,11 +59,11 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel,
     protected UIManager _uiManager;
     protected MainCharacterControllerPool _mainAnimControllerPool;
     protected ManagerTerrainGrid _managerTerrainGrid;
-    public WorldObjectRegistrationManager _worldObjectRegistrationManager;
+    protected WorldObjectRegistrationManager _worldObjectRegistrationManager;
 
     [Inject]
     public void Construct(
-        UIManager uiManager,
+    UIManager uiManager,
     MainCharacterControllerPool mainAnimControllerPool,
     ManagerTerrainGrid managerTerrainGrid,
     WorldObjectRegistrationManager worldObjectRegistrationManager)
@@ -71,6 +71,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel,
         _uiManager = uiManager;
         _mainAnimControllerPool = mainAnimControllerPool;
         _managerTerrainGrid = managerTerrainGrid;
+        _worldObjectRegistrationManager = worldObjectRegistrationManager;
     }
 
     public virtual void ShowView(Transform positionTr = null)

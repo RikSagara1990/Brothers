@@ -144,10 +144,6 @@ public class TaskQueue : Task<List<ITask>>
             json[i] = _queue[i].ToJson();
         }
 
-        JObject taskJson = new JObject
-        {
-            [UID] = json
-        };
-        return taskJson;
+        return json;
     }
 }

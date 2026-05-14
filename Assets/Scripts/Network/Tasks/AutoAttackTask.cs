@@ -215,10 +215,6 @@ public class AutoAttackTask : Task<(DateTime StartTime, SquadController attackin
         json["battleData"] = _battleData.ToJson();
         json["finishTime"] = GetFinishTime().ToUnixTimestamp();
 
-        JObject taskJson = new JObject
-        {
-            [UID] = json
-        };
-        return taskJson;
+        return json;
     }
 }

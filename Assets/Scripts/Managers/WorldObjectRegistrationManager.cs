@@ -8,9 +8,12 @@ public class WorldObjectRegistrationManager : LoadDataObject
     public Action<string, QuestAction> ObjectUidWithActionEvent;
     private Dictionary<string, ResourceObject> _resourceByUid = new();
     private Dictionary<string, PlayerCharacterController> _playerCharactersByUid = new();
+    private Dictionary<string, EnemySquadControllerer> _enemySquadControllerByUid = new();
+    private Dictionary<string, PlayerSquadController> _playerSquadControllerByUid = new();
     private Dictionary<string, BuildingController> _buildingsByUid = new();
+    private Dictionary<string, BuildingComponent> _buildingComponentsByUid = new();
     private Dictionary<string, SquadController> _squadByUid = new();
-    private Dictionary<string, JObject> _objectData;
+    private Dictionary<string, JObject> _objectDataByUid;
 
     public T GetObject<T>(string uidObject) where T : class, IUidObject
     {
@@ -20,7 +23,14 @@ public class WorldObjectRegistrationManager : LoadDataObject
                 if (_playerCharactersByUid.TryGetValue(uidObject, out PlayerCharacterController character))
                     return character as T;
                 break;
-
+            case nameof(EnemySquadControllerer):
+                if (_enemySquadControllerByUid.TryGetValue(uidObject, out EnemySquadControllerer enemySquadControllerer))
+                    return enemySquadControllerer as T;
+                break;
+            case nameof(PlayerSquadController):
+                if (_playerSquadControllerByUid.TryGetValue(uidObject, out PlayerSquadController playerSquadController))
+                    return playerSquadController as T;
+                break;
             case nameof(ResourceObject):
                 if (_resourceByUid.TryGetValue(uidObject, out ResourceObject resource))
                     return resource as T;
@@ -29,6 +39,10 @@ public class WorldObjectRegistrationManager : LoadDataObject
             case nameof(BuildingController):
                 if (_buildingsByUid.TryGetValue(uidObject, out BuildingController building))
                     return building as T;
+                break;
+            case nameof(BuildingComponent):
+                if (_buildingComponentsByUid.TryGetValue(uidObject, out BuildingComponent buildingComponent))
+                    return buildingComponent as T;
                 break;
             default:
                 return null;
@@ -44,7 +58,16 @@ public class WorldObjectRegistrationManager : LoadDataObject
                 if (!_playerCharactersByUid.ContainsKey(character.UID))
                     _playerCharactersByUid.Add(character.UID, character);
                 break;
-
+            case EnemySquadControllerer enemy:
+                if (!_enemySquadControllerByUid.ContainsKey(enemy.UID))
+                    _enemySquadControllerByUid.Add(enemy.UID, enemy);
+                _objectDataByUid.TryGetValue(uidObject.UID, out JObject data);
+                enemy.LoadData(data);
+                break;
+            case PlayerSquadController playerSquad:
+                if (!_playerSquadControllerByUid.ContainsKey(playerSquad.UID))
+                    _playerSquadControllerByUid.Add(playerSquad.UID, playerSquad);
+                break;
             case ResourceObject resourceObject:
                 if (!_resourceByUid.ContainsKey(resourceObject.UID))
                     _resourceByUid.Add(resourceObject.UID, resourceObject);
@@ -52,6 +75,10 @@ public class WorldObjectRegistrationManager : LoadDataObject
             case BuildingController buildingController:
                 if (!_buildingsByUid.ContainsKey(buildingController.UID))
                     _buildingsByUid.Add(buildingController.UID, buildingController);
+                break;
+            case BuildingComponent buildingComponent:
+                if (!_buildingComponentsByUid.ContainsKey(buildingComponent.UID))
+                    _buildingComponentsByUid.Add(buildingComponent.UID, buildingComponent);
                 break;
             case SquadController squadController:
                 if (!_squadByUid.ContainsKey(squadController.UID))
@@ -68,7 +95,14 @@ public class WorldObjectRegistrationManager : LoadDataObject
                 if (_playerCharactersByUid.ContainsKey(character.UID))
                     _playerCharactersByUid.Remove(character.UID);
                 break;
-
+            case EnemySquadControllerer enemy:
+                if (!_enemySquadControllerByUid.ContainsKey(enemy.UID))
+                    _enemySquadControllerByUid.Remove(enemy.UID);
+                break;
+            case PlayerSquadController playerSquad:
+                if (!_playerSquadControllerByUid.ContainsKey(playerSquad.UID))
+                    _playerSquadControllerByUid.Remove(playerSquad.UID);
+                break;
             case ResourceObject resourceObject:
                 if (_resourceByUid.ContainsKey(resourceObject.UID))
                     _resourceByUid.Remove(resourceObject.UID);
@@ -77,7 +111,17 @@ public class WorldObjectRegistrationManager : LoadDataObject
                 if (_buildingsByUid.ContainsKey(buildingController.UID))
                     _buildingsByUid.Remove(buildingController.UID);
                 break;
+            case BuildingComponent buildingComponent:
+                if (_buildingsByUid.ContainsKey(buildingComponent.UID))
+                    _buildingsByUid.Remove(buildingComponent.UID);
+                break;
         }
+    }
+
+    public JObject GetData(IUidObject uidObject)
+    {
+        _objectDataByUid.TryGetValue(uidObject.UID, out JObject data);
+        return data;
     }
 
     public void SetEventInRegistredObject(IUidObject uidObject, QuestAction questAction)
@@ -89,7 +133,7 @@ public class WorldObjectRegistrationManager : LoadDataObject
     {
         if (data == null)
         {
-            _objectData.Clear();
+            _objectDataByUid.Clear();
             return;
         }
 
@@ -99,10 +143,10 @@ public class WorldObjectRegistrationManager : LoadDataObject
                 foreach (var prop in enemiesObj.Properties())
                 {
                     JObject enemyData = prop.Value as JObject;
-                    _objectData.Add(prop.Name, enemyData);
+                    _objectDataByUid.Add(prop.Name, enemyData);
                     _squadByUid.TryGetValue(prop.Name, out SquadController squadController);
-                    if(squadController != null)
-                    squadController.LoadData(enemyData);
+                    if (squadController != null)
+                        squadController.LoadData(enemyData);
                 }
         }
     }

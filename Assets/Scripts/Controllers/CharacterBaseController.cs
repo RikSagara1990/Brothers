@@ -61,7 +61,7 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
         EnableView();
     }
 
-    protected void SetLevel(int Level)
+    public void SetLevel(int Level)
     {
         _level = Level;
         UpdateStats();
