@@ -2921,17 +2921,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 50a814ef228720a47aee36a546bfb2ed, type: 3}
---- !u!114 &358455288 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 4421317879745060002, guid: 50a814ef228720a47aee36a546bfb2ed, type: 3}
-  m_PrefabInstance: {fileID: 358455287}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 358455289}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7b77dfb58e4299047ad96f4c58992ce1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ResourceObject
 --- !u!1 &358455289 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 879495320432858843, guid: 50a814ef228720a47aee36a546bfb2ed, type: 3}
@@ -3838,46 +3827,46 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _initializeObjects:
   - {fileID: 260865421}
-  - {fileID: 6372857269892537093}
-  - {fileID: 1055417679}
-  - {fileID: 872954838}
-  - {fileID: 4548558780570730656}
-  - {fileID: 1301593629}
-  - {fileID: 648076511}
-  - {fileID: 1900794968}
-  - {fileID: 1932113387}
-  - {fileID: 506807331}
   - {fileID: 1831916081}
-  - {fileID: 1831600025}
-  - {fileID: 322642074}
-  - {fileID: 5743523706333788307}
-  - {fileID: 1005010039}
-  - {fileID: 358455289}
-  - {fileID: 3218963688128140675}
-  - {fileID: 4441288823021661794}
-  - {fileID: 879877669}
-  - {fileID: 1971168683}
   - {fileID: 292106473}
   - {fileID: 1302922517}
-  - {fileID: 652481517}
-  - {fileID: 991116522}
-  - {fileID: 2052577429}
-  - {fileID: 1783744030}
-  - {fileID: 582115141}
-  - {fileID: 1232621035}
-  - {fileID: 816007049}
-  - {fileID: 771559278}
-  - {fileID: 8157794199276447905}
-  - {fileID: 1401468063}
+  - {fileID: 3218963688128140675}
+  - {fileID: 1900794968}
   - {fileID: 1727330430}
-  - {fileID: 224295596}
-  - {fileID: 1717470337}
-  - {fileID: 1056251639}
-  - {fileID: 1009417213}
-  - {fileID: 137882892150908347}
-  - {fileID: 197753970}
-  - {fileID: 728530976}
   - {fileID: 2837527032527807082}
+  - {fileID: 1056251639}
+  - {fileID: 652481517}
+  - {fileID: 1005010039}
+  - {fileID: 506807331}
+  - {fileID: 6372857269892537093}
+  - {fileID: 358455289}
+  - {fileID: 4441288823021661794}
+  - {fileID: 1055417679}
+  - {fileID: 582115141}
+  - {fileID: 197753970}
+  - {fileID: 879877669}
+  - {fileID: 1971168683}
+  - {fileID: 816007049}
+  - {fileID: 1783744030}
+  - {fileID: 1401468063}
+  - {fileID: 771559278}
+  - {fileID: 872954838}
+  - {fileID: 1301593629}
+  - {fileID: 728530976}
+  - {fileID: 1009417213}
+  - {fileID: 5743523706333788307}
+  - {fileID: 991116522}
+  - {fileID: 8157794199276447905}
+  - {fileID: 1932113387}
+  - {fileID: 4548558780570730656}
+  - {fileID: 322642074}
+  - {fileID: 1232621035}
+  - {fileID: 224295596}
+  - {fileID: 1831600025}
+  - {fileID: 137882892150908347}
+  - {fileID: 1717470337}
+  - {fileID: 648076511}
+  - {fileID: 2052577429}
 --- !u!1001 &619577958
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6708,17 +6697,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2938818672237993492, guid: aafe58afdf1fcf447ab5885299ab3567, type: 3}
   m_PrefabInstance: {fileID: 991116519}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &991116521 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 1440983114804292730, guid: aafe58afdf1fcf447ab5885299ab3567, type: 3}
-  m_PrefabInstance: {fileID: 991116519}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 991116522}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7b77dfb58e4299047ad96f4c58992ce1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ResourceObject
 --- !u!1 &991116522 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1865083365687289652, guid: aafe58afdf1fcf447ab5885299ab3567, type: 3}
@@ -6994,17 +6972,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2938818672237993492, guid: aafe58afdf1fcf447ab5885299ab3567, type: 3}
   m_PrefabInstance: {fileID: 1009417210}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1009417212 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 1440983114804292730, guid: aafe58afdf1fcf447ab5885299ab3567, type: 3}
-  m_PrefabInstance: {fileID: 1009417210}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1009417213}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7b77dfb58e4299047ad96f4c58992ce1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ResourceObject
 --- !u!1 &1009417213 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1865083365687289652, guid: aafe58afdf1fcf447ab5885299ab3567, type: 3}
@@ -9574,17 +9541,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2938818672237993492, guid: aafe58afdf1fcf447ab5885299ab3567, type: 3}
   m_PrefabInstance: {fileID: 1302922514}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1302922516 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 1440983114804292730, guid: aafe58afdf1fcf447ab5885299ab3567, type: 3}
-  m_PrefabInstance: {fileID: 1302922514}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1302922517}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7b77dfb58e4299047ad96f4c58992ce1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ResourceObject
 --- !u!1 &1302922517 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1865083365687289652, guid: aafe58afdf1fcf447ab5885299ab3567, type: 3}
@@ -12987,7 +12943,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1886732994}
-  - component: {fileID: 1886732995}
   m_Layer: 0
   m_Name: Resources
   m_TagString: Untagged
@@ -13017,26 +12972,6 @@ Transform:
   - {fileID: 4039569821457779551}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1886732995
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1886732993}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 38cb89191d1e7bc4d908d85b7495de8b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SpawnRecourceManager
-  _resourceObjectPool:
-  - {fileID: 4441288823021661793}
-  - {fileID: 991116521}
-  - {fileID: 1009417212}
-  - {fileID: 1302922516}
-  - {fileID: 358455288}
-  - {fileID: 2837527032527807081}
-  _spawnTime: 60
 --- !u!4 &1900159224 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4212338377135446253, guid: b2a93b567ea2c4b47822d865851c4b5e, type: 3}
@@ -15529,17 +15464,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 3b05b71e69f30714f96577042e78deff, type: 3}
---- !u!114 &2837527032527807081 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8220598330697052504, guid: 3b05b71e69f30714f96577042e78deff, type: 3}
-  m_PrefabInstance: {fileID: 2837527032527807080}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2837527032527807082}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7b77dfb58e4299047ad96f4c58992ce1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ResourceObject
 --- !u!1 &2837527032527807082 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4832830853371776793, guid: 3b05b71e69f30714f96577042e78deff, type: 3}
@@ -15944,17 +15868,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: aafe58afdf1fcf447ab5885299ab3567, type: 3}
---- !u!114 &4441288823021661793 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 1440983114804292730, guid: aafe58afdf1fcf447ab5885299ab3567, type: 3}
-  m_PrefabInstance: {fileID: 4441288823021661792}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4441288823021661794}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7b77dfb58e4299047ad96f4c58992ce1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ResourceObject
 --- !u!1 &4441288823021661794 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1865083365687289652, guid: aafe58afdf1fcf447ab5885299ab3567, type: 3}

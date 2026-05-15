@@ -8,20 +8,13 @@ public class EnemySquadControllerer : SquadController, IInitializeObject
 {
     [SerializeField] private List<CharacterValue> slotsValue = new();
     [SerializeField] private bool _autoBattle = true;
-    private DataManager _dataManager;
-    private bool _initialized;
-
-    [Inject]
-    public void Construct(DataManager dataManager)
-    {
-        _dataManager = dataManager;
-    }
 
     public async UniTask Initialize()
     {
-        if (_initialized)
+        if (_isInitialized)
             return;
 
+        await UniTask.WaitWhile(() => !_managerTerrainGrid.IsInitialized);
         await UniTask.WaitWhile(() => !_managerTerrainGrid.IsInitialized);
         transform.position = _managerTerrainGrid.Vector3ToTerrainPos(transform.position);
         JObject data = _worldObjectRegistrationManager.GetData(this);
@@ -44,7 +37,6 @@ public class EnemySquadControllerer : SquadController, IInitializeObject
 
         Create(slotsCharactersPair);
         ShowView();
-        _initialized = true;
     }
 
     public override void Create(Dictionary<int, CharacterBaseController> slotsCharactersPair)
@@ -98,21 +90,16 @@ public class EnemySquadControllerer : SquadController, IInitializeObject
 
     public override void LoadData(JObject data)
     {
-        if (data == null)
-            return;
-
-        if (_isInitialized)
-            return;
-
-        bool isDead = data["dead"].Value<bool>();
-        if (isDead)
-        {
-            SetDestroyed();
-            return;
-        }
-
         if (data["slots"] != null)
         {
+            bool isDead = data["dead"].Value<bool>();
+            if (isDead)
+            {
+                SetDestroyed();
+                base.LoadData(data);
+                return;
+            }
+
             Dictionary<int, CharacterBaseController> slotsCharactersPair = new();
             for (int i = 0; i < 5; i++)
             {
@@ -134,7 +121,12 @@ public class EnemySquadControllerer : SquadController, IInitializeObject
             }
             Create(slotsCharactersPair);
             ShowView();
-            _initialized = true;
+            base.LoadData(data);
+        }
+        else
+        {
+            base.LoadData(data);
+            return;
         }
     }
 }

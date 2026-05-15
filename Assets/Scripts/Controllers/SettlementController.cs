@@ -6,7 +6,7 @@ using UnityEngine;
 using Zenject;
 using static ManagerTerrainGrid;
 
-public class SettlementController : MonoBehaviour, IInitializeObject
+public class SettlementController : MonoInitialize
 {
     public TownComponent towmComponent;
     [SerializeField] public CharacterBridgehead characterBridgehead;
@@ -64,7 +64,7 @@ public class SettlementController : MonoBehaviour, IInitializeObject
         return null;
     }
 
-    public async UniTask Initialize()
+    public override async UniTask Initialize()
     {
         if (_initialized)
             return;

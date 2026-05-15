@@ -5,8 +5,9 @@ using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
 using Newtonsoft.Json.Linq;
+using Cysharp.Threading.Tasks;
 
-public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel, ILoadingDataObject
+public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadPanel, ILoadingDataObject
 {
     public class CharacterPosValue
     {
@@ -19,6 +20,7 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel,
     [SerializeField] protected Transform _panelPosition;
     [SerializeField] protected Transform _selectedPosition;
     public Dictionary<int, CharacterBaseController> SlotsCharacters = new();
+    public bool IsInitialize => _isInitialized;
     private Dictionary<string, int> _characterUidToSlotIndex = new();
     public bool IsActive => _active;
     public bool IsEmpty => SlotsCharacters.Count == 0;
@@ -72,6 +74,12 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel,
         _mainAnimControllerPool = mainAnimControllerPool;
         _managerTerrainGrid = managerTerrainGrid;
         _worldObjectRegistrationManager = worldObjectRegistrationManager;
+    }
+
+    public override async UniTask Initialize()
+    {
+        await UniTask.WaitWhile(() => !_worldObjectRegistrationManager.IsInitialized);
+        _worldObjectRegistrationManager.RegistrationObject(this);
     }
 
     public virtual void ShowView(Transform positionTr = null)
@@ -320,15 +328,12 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel,
     public virtual WorldPanelType Type => WorldPanelType.Squad;
 
     #endregion ISquadPanel
-
     public virtual void Create(Dictionary<int, CharacterBaseController> slotsCharactersPair)
     {
         foreach (KeyValuePair<int, CharacterBaseController> slotCharacter in slotsCharactersPair)
             SetCharacter(slotCharacter.Key, slotCharacter.Value);
 
         UpdateStats();
-        _worldObjectRegistrationManager.RegistrationObject(this);
-        _isInitialized = true;
     }
 
     public virtual void UpdateSquad()
@@ -565,6 +570,9 @@ public abstract class SquadController : MonoBehaviour, ITaskRunner, ISquadPanel,
     }
 
     #region ILoadingDataObject
-    public abstract void LoadData(JObject data);
+    public virtual void LoadData(JObject data)
+    {
+        _isInitialized = true;
+    }
     #endregion ILoadingDataObject
 }

@@ -83,7 +83,6 @@ public class PlayerSquadController : SquadController, IInteractPanelObject, ISen
 
     public override void Create(Dictionary<int, CharacterBaseController> slotsCharactersPair)
     {
-        _worldObjectRegistrationManager.RegistrationObject(this);
         base.Create(slotsCharactersPair);
         FileLogger.Log($"Create player squad : {GetUID()}", gameObject);
         SetSquadPanel();
@@ -249,6 +248,7 @@ public class PlayerSquadController : SquadController, IInteractPanelObject, ISen
                 SetCharacter(i, character);
             }
         }
+        base.LoadData(data);
     }
 
     #endregion ILoadingDataObject

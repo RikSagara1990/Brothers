@@ -8,12 +8,10 @@ public class WorldObjectRegistrationManager : LoadDataObject
     public Action<string, QuestAction> ObjectUidWithActionEvent;
     private Dictionary<string, ResourceObject> _resourceByUid = new();
     private Dictionary<string, PlayerCharacterController> _playerCharactersByUid = new();
-    private Dictionary<string, EnemySquadControllerer> _enemySquadControllerByUid = new();
-    private Dictionary<string, PlayerSquadController> _playerSquadControllerByUid = new();
     private Dictionary<string, BuildingController> _buildingsByUid = new();
     private Dictionary<string, BuildingComponent> _buildingComponentsByUid = new();
     private Dictionary<string, SquadController> _squadByUid = new();
-    private Dictionary<string, JObject> _objectDataByUid;
+    private Dictionary<string, JObject> _objectDataByUid = new();
 
     public T GetObject<T>(string uidObject) where T : class, IUidObject
     {
@@ -23,13 +21,9 @@ public class WorldObjectRegistrationManager : LoadDataObject
                 if (_playerCharactersByUid.TryGetValue(uidObject, out PlayerCharacterController character))
                     return character as T;
                 break;
-            case nameof(EnemySquadControllerer):
-                if (_enemySquadControllerByUid.TryGetValue(uidObject, out EnemySquadControllerer enemySquadControllerer))
-                    return enemySquadControllerer as T;
-                break;
-            case nameof(PlayerSquadController):
-                if (_playerSquadControllerByUid.TryGetValue(uidObject, out PlayerSquadController playerSquadController))
-                    return playerSquadController as T;
+            case nameof(SquadController):
+                if (_squadByUid.TryGetValue(uidObject, out SquadController squadControllerer))
+                    return squadControllerer as T;
                 break;
             case nameof(ResourceObject):
                 if (_resourceByUid.TryGetValue(uidObject, out ResourceObject resource))
@@ -59,18 +53,23 @@ public class WorldObjectRegistrationManager : LoadDataObject
                     _playerCharactersByUid.Add(character.UID, character);
                 break;
             case EnemySquadControllerer enemy:
-                if (!_enemySquadControllerByUid.ContainsKey(enemy.UID))
-                    _enemySquadControllerByUid.Add(enemy.UID, enemy);
+                if (!_squadByUid.ContainsKey(enemy.UID))
+                    _squadByUid.Add(enemy.UID, enemy);
                 _objectDataByUid.TryGetValue(uidObject.UID, out JObject data);
                 enemy.LoadData(data);
                 break;
             case PlayerSquadController playerSquad:
-                if (!_playerSquadControllerByUid.ContainsKey(playerSquad.UID))
-                    _playerSquadControllerByUid.Add(playerSquad.UID, playerSquad);
+                if (!_squadByUid.ContainsKey(playerSquad.UID))
+                    _squadByUid.Add(playerSquad.UID, playerSquad);
                 break;
             case ResourceObject resourceObject:
                 if (!_resourceByUid.ContainsKey(resourceObject.UID))
                     _resourceByUid.Add(resourceObject.UID, resourceObject);
+                if (!resourceObject.IsInitialized)
+                {
+                    _objectDataByUid.TryGetValue(uidObject.UID, out JObject resourceData);
+                    resourceObject.LoadData(resourceData);
+                }
                 break;
             case BuildingController buildingController:
                 if (!_buildingsByUid.ContainsKey(buildingController.UID))
@@ -83,6 +82,11 @@ public class WorldObjectRegistrationManager : LoadDataObject
             case SquadController squadController:
                 if (!_squadByUid.ContainsKey(squadController.UID))
                     _squadByUid.Add(squadController.UID, squadController);
+                if (!squadController.IsInitialize)
+                {
+                    _objectDataByUid.TryGetValue(uidObject.UID, out JObject squadData);
+                    squadController.LoadData(squadData);
+                }
                 break;
         }
     }
@@ -95,14 +99,6 @@ public class WorldObjectRegistrationManager : LoadDataObject
                 if (_playerCharactersByUid.ContainsKey(character.UID))
                     _playerCharactersByUid.Remove(character.UID);
                 break;
-            case EnemySquadControllerer enemy:
-                if (!_enemySquadControllerByUid.ContainsKey(enemy.UID))
-                    _enemySquadControllerByUid.Remove(enemy.UID);
-                break;
-            case PlayerSquadController playerSquad:
-                if (!_playerSquadControllerByUid.ContainsKey(playerSquad.UID))
-                    _playerSquadControllerByUid.Remove(playerSquad.UID);
-                break;
             case ResourceObject resourceObject:
                 if (_resourceByUid.ContainsKey(resourceObject.UID))
                     _resourceByUid.Remove(resourceObject.UID);
@@ -114,6 +110,10 @@ public class WorldObjectRegistrationManager : LoadDataObject
             case BuildingComponent buildingComponent:
                 if (_buildingsByUid.ContainsKey(buildingComponent.UID))
                     _buildingsByUid.Remove(buildingComponent.UID);
+                break;
+            case SquadController squadController:
+                if (_squadByUid.ContainsKey(squadController.UID))
+                    _squadByUid.Remove(squadController.UID);
                 break;
         }
     }
@@ -147,6 +147,18 @@ public class WorldObjectRegistrationManager : LoadDataObject
                     _squadByUid.TryGetValue(prop.Name, out SquadController squadController);
                     if (squadController != null)
                         squadController.LoadData(enemyData);
+                }
+        }
+        if (data.TryGetValue("spawnResources", out var resourcesToken))
+        {
+            if (resourcesToken is JObject resourcesObj)
+                foreach (var prop in resourcesObj.Properties())
+                {
+                    JObject resourceData = prop.Value as JObject;
+                    _objectDataByUid.Add(prop.Name, resourceData);
+                    _resourceByUid.TryGetValue(prop.Name, out ResourceObject resourceObject);
+                    if (resourceObject != null)
+                        resourceObject.LoadData(resourceData);
                 }
         }
     }

@@ -39,15 +39,13 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
         _taskManager = taskManager;
         _uiManager = uiManager;
         _wordObjectRegistrationManager = wordObjectRegistrationManager;
+        _wordObjectRegistrationManager.RegistrationObject(this);
     }
 
-    private void OnDisable()
+    private void OnDestroy()
     {
-        if (_isInitialized)
-        {
-            _managerTerrainGrid.SetActiveOccupiedNodeObject(this, false);
-            _wordObjectRegistrationManager.UnregistrationObject(this);
-        }
+        _managerTerrainGrid.SetActiveOccupiedNodeObject(this, false);
+        _wordObjectRegistrationManager.UnregistrationObject(this);
     }
 
     public async UniTask Initialize(int miningTime, int resourceCount, ResourcesEnum type)
@@ -67,13 +65,12 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
         if (_miningTime <= 0 || _resourceCount <= 0)
         {
             gameObject.SetActive(false);
-            _isInitialized = false;
-            return;
         }
-
-        gameObject.SetActive(true);
-        await SetActiveOccupiedNodeObject();
-        _wordObjectRegistrationManager.RegistrationObject(this);
+        else
+        {
+            gameObject.SetActive(true);
+            await SetActiveOccupiedNodeObject();
+        }
 
         _isInitialized = true;
     }
@@ -211,6 +208,7 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
         if (data == null)
         {
             gameObject.SetActive(false);
+            _isInitialized = true;
             return;
         }
 
@@ -227,6 +225,7 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
             gameObject.SetActive(false);
         }
 
+        _isInitialized = true;
     }
     #endregion ILoadingDataObject
 }

@@ -1,8 +1,9 @@
+using Cysharp.Threading.Tasks;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 using Zenject;
 
-public abstract class MonoLoadingDataObject : MonoBehaviour, ILoadingDataObject
+public abstract class MonoLoadingDataObject : MonoBehaviour, ILoadingDataObject, IInitializeObject
 {
     protected DataManager _dataManager;
 
@@ -10,6 +11,11 @@ public abstract class MonoLoadingDataObject : MonoBehaviour, ILoadingDataObject
     public void Construct(DataManager dataManager)
     {
         _dataManager = dataManager;
+    }
+
+    public async UniTask Initialize()
+    {
+        await UniTask.WaitWhile(() => !_dataManager.IsInitialized);
         Subscribe();
     }
 

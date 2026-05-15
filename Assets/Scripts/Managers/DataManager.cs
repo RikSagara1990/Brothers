@@ -1,25 +1,24 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using Cysharp.Threading.Tasks;
+using GoldenBoy.FileLogger;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
-public class DataManager : MonoBehaviour, IInitializeObject
+public class DataManager
 {
     private Dictionary<string, JObject> _uidData = new Dictionary<string, JObject>();
     private Dictionary<string, ILoadingDataObject> _serializeObjectByUid = new Dictionary<string, ILoadingDataObject>();
-    public bool IsInitialized => _initialized;
-    private bool _initialized = false;
+    public bool IsInitialized => _isGotData;
+    private bool _isGotData = false;
 
-    public async UniTask Initialize()
+    public DataManager()
     {
-        if (_initialized)
+        if (_isGotData)
             return;
 
         LoadDataFromFile();
-        _initialized = true;
     }
 
     public void SendData(IUidObject serializeObject, JObject newData)
@@ -63,6 +62,7 @@ public class DataManager : MonoBehaviour, IInitializeObject
 
     private void LoadDataFromFile()
     {
+        FileLogger.Log($"Loadling data");
         string filePath = Path.Combine(Application.persistentDataPath, "game_data.json");
 
         if (!File.Exists(filePath))
@@ -95,6 +95,9 @@ public class DataManager : MonoBehaviour, IInitializeObject
                 }
             }
         }
+
+        _isGotData = true;
+        FileLogger.Log($"Finished Loadling data");
     }
 
     private void CreateDefaultData()
@@ -105,49 +108,52 @@ public class DataManager : MonoBehaviour, IInitializeObject
             {
                 ["characters"] = new JObject { ["CommonHero1"] = new JObject { ["level"] = 1 } }
             },
-            ["spawnResources"] = new JObject
+            ["WorldObjects"] = new JObject
             {
-                ["SpawnFood1"] = new JObject
+                ["spawnResources"] = new JObject
                 {
-                    ["miningTime"] = 10,
-                    ["resourceCount"] = 1000,
-                    ["type"] = ResourcesEnum.food.ToString()
-                },
-                ["SpawnWood2"] = new JObject
-                {
-                    ["miningTime"] = 10,
-                    ["resourceCount"] = 1000,
-                    ["type"] = ResourcesEnum.food.ToString()
-                },
-                ["SpawnStone3"] = new JObject
-                {
-                    ["miningTime"] = 10,
-                    ["resourceCount"] = 1000,
-                    ["type"] = ResourcesEnum.food.ToString()
-                },
-                ["SpawnStone4"] = new JObject
-                {
-                    ["miningTime"] = 10,
-                    ["resourceCount"] = 1000,
-                    ["type"] = ResourcesEnum.food.ToString()
-                },
-                ["SpawnCooper1"] = new JObject
-                {
-                    ["miningTime"] = 10,
-                    ["resourceCount"] = 1000,
-                    ["type"] = ResourcesEnum.copper.ToString()
-                },
-                ["SpawnCooper2"] = new JObject
-                {
-                    ["miningTime"] = 10,
-                    ["resourceCount"] = 1000,
-                    ["type"] = ResourcesEnum.copper.ToString()
-                },
-                ["SpawnWood1"] = new JObject
-                {
-                    ["miningTime"] = 10,
-                    ["resourceCount"] = 1500,
-                    ["type"] = ResourcesEnum.wood.ToString()
+                    ["SpawnFood1"] = new JObject
+                    {
+                        ["miningTime"] = 10,
+                        ["resourceCount"] = 1000,
+                        ["type"] = ResourcesEnum.food.ToString()
+                    },
+                    ["SpawnWood2"] = new JObject
+                    {
+                        ["miningTime"] = 10,
+                        ["resourceCount"] = 1000,
+                        ["type"] = ResourcesEnum.food.ToString()
+                    },
+                    ["SpawnStone3"] = new JObject
+                    {
+                        ["miningTime"] = 10,
+                        ["resourceCount"] = 1000,
+                        ["type"] = ResourcesEnum.food.ToString()
+                    },
+                    ["SpawnStone4"] = new JObject
+                    {
+                        ["miningTime"] = 10,
+                        ["resourceCount"] = 1000,
+                        ["type"] = ResourcesEnum.food.ToString()
+                    },
+                    ["SpawnCooper1"] = new JObject
+                    {
+                        ["miningTime"] = 10,
+                        ["resourceCount"] = 1000,
+                        ["type"] = ResourcesEnum.copper.ToString()
+                    },
+                    ["SpawnCooper2"] = new JObject
+                    {
+                        ["miningTime"] = 10,
+                        ["resourceCount"] = 1000,
+                        ["type"] = ResourcesEnum.copper.ToString()
+                    },
+                    ["SpawnWood1"] = new JObject
+                    {
+                        ["miningTime"] = 10,
+                        ["resourceCount"] = 1500,
+                        ["type"] = ResourcesEnum.wood.ToString()
+                    }
                 }
             }
         };

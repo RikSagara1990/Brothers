@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Cysharp.Threading.Tasks;
 using GoldenBoy.FileLogger;
 using Newtonsoft.Json.Linq;
 using Zenject;
@@ -31,13 +30,6 @@ public class PlayerData : MonoLoadingDataObject, IInitializeObject, ISendChildDa
         _container = container;
         _mainCharacterPool = mainAnimControllerPool;
         _serviceRegistry = serviceRegistry;
-    }
-
-    public async UniTask Initialize()
-    {
-        await UniTask.WaitWhile(() => !_dataManager.IsInitialized);
-        JObject data = _dataManager.LoadData(this);
-        LoadData(data);
     }
 
     public void AddResources(ResourcesEnum type, int count, bool silent = false)
