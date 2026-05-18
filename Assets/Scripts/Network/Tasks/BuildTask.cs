@@ -149,6 +149,7 @@ public class BuildTask : Task<(List<Vector3> path, ITaskRunner worker, BuildingC
         json["runner"] = _runner.GetUID();
         json["type"] = GetTaskType.ToString();
         json["buildingUid"] = _buildingController.UID;
+        json["level"] = _level;
         json["scene"] = _buildingController.gameObject.scene.name;
         json["path"] = _toPath.ToJson();
         json["finishTime"] = GetFinishTime().ToUnixTimestamp();

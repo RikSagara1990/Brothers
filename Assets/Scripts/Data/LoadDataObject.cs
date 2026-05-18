@@ -2,21 +2,19 @@ using Cysharp.Threading.Tasks;
 using Newtonsoft.Json.Linq;
 using Zenject;
 
-public abstract class LoadDataObject : ILoadingDataObject, IInitializeObject
+public abstract class LoadDataObject : MonoInitialize, ILoadingDataObject
 {
     public bool IsInitialized => _initialized;
     protected DataManager _dataManager;
-    private bool _isDisposed = false;
     private bool _initialized;
 
     [Inject]
     public void Construct(DataManager dataManager)
     {
         _dataManager = dataManager;
-        Initialize().Forget();
     }
 
-    public async UniTask Initialize()
+    public override async UniTask Initialize()
     {
         await UniTask.WaitWhile(() => !_dataManager.IsInitialized);
         Subscribe();
@@ -33,12 +31,9 @@ public abstract class LoadDataObject : ILoadingDataObject, IInitializeObject
         _dataManager.UnsubscribeSerializeObject(this);
     }
 
-    public virtual void Dispose()
+    public void OnDestroy()
     {
-        if (_isDisposed) return;
-
         Unsubscribe();
-        _isDisposed = true;
     }
 
     #region ILoadingDataObject

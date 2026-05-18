@@ -68,7 +68,7 @@ public class SettlementController : MonoInitialize
     {
         if (_initialized)
             return;
-            
+
         await UniTask.WaitWhile(() => !_managerTerrainGrid.IsInitialized);
 
         _managerTerrainGrid.UpdateRuntimeNodeData += UpdateResidentsPaths;
@@ -90,14 +90,16 @@ public class SettlementController : MonoInitialize
 
     private async UniTask LoadPlayerData()
     {
-        Debug.Log("Load player data for SettlementController");
+        FileLogger.Log("Load player data for SettlementController", gameObject);
         foreach (BuildingController buildingController in _buildingControllers)
         {
             if (buildingController.IsInitialized)
                 continue;
+
             await buildingController.Initialize();
         }
 
+        FileLogger.Log($"Set character as settlement", gameObject);
         foreach (PlayerCharacterController character in _playerData.GetCharacters)
         {
             if (character.CurrentBuilding != null)

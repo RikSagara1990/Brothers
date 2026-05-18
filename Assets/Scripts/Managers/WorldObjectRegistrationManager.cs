@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GoldenBoy.FileLogger;
 using Newtonsoft.Json.Linq;
 
 public class WorldObjectRegistrationManager : LoadDataObject
@@ -131,6 +132,7 @@ public class WorldObjectRegistrationManager : LoadDataObject
 
     public override void LoadData(JObject data)
     {
+        FileLogger.Log("Start loading wolrd object data");
         if (data == null)
         {
             _objectDataByUid.Clear();
@@ -161,5 +163,6 @@ public class WorldObjectRegistrationManager : LoadDataObject
                         resourceObject.LoadData(resourceData);
                 }
         }
+        FileLogger.Log("Finished Loading wolrd object data");
     }
 }

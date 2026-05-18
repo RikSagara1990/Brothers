@@ -180,7 +180,7 @@ public class PlayerData : MonoLoadingDataObject, IInitializeObject, ISendChildDa
 
     public void SendData(ISendDataObject sendDataObject, JObject data)
     {
-        JObject dataWrapUid = new JObject(){[sendDataObject.UID] = data};
+        JObject dataWrapUid = new JObject() { [sendDataObject.UID] = data };
         JObject dataWrap = new JObject();
         if (sendDataObject is PlayerCharacterController)
             dataWrap["squads"] = dataWrapUid;
@@ -194,6 +194,7 @@ public class PlayerData : MonoLoadingDataObject, IInitializeObject, ISendChildDa
 
     public override void LoadData(JObject data)
     {
+        FileLogger.Log("Loading resources data");
         if (data.TryGetValue("resources", out var resourcesToken))
         {
             if (resourcesToken is JObject resourcesObj)
@@ -206,6 +207,7 @@ public class PlayerData : MonoLoadingDataObject, IInitializeObject, ISendChildDa
             }
         }
 
+        FileLogger.Log("Loading buildings data");
         if (data.TryGetValue("buildings", out var buildingsToken))
         {
             if (buildingsToken is JObject buildingsObj)
@@ -213,6 +215,7 @@ public class PlayerData : MonoLoadingDataObject, IInitializeObject, ISendChildDa
                     UidBuildingDataPairs.Add(prop.Name, prop.Value as JObject);
         }
 
+        FileLogger.Log("Loading characters data");
         if (data.TryGetValue("characters", out var charactersToken))
         {
             if (charactersToken is JObject charactersObj)
@@ -233,6 +236,7 @@ public class PlayerData : MonoLoadingDataObject, IInitializeObject, ISendChildDa
             }
         }
 
+        FileLogger.Log("Loading squads data");
         if (data.TryGetValue("squads", out var squadsToken))
         {
             if (squadsToken is JObject squadsObj)
@@ -244,6 +248,9 @@ public class PlayerData : MonoLoadingDataObject, IInitializeObject, ISendChildDa
                 }
             }
         }
+
+        _isInizialized = true;
+        FileLogger.Log("Finished loading PlayerData");
     }
 
     #endregion MonoLoadingDataObject

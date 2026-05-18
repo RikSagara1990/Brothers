@@ -248,6 +248,16 @@ public class PlayerSquadController : SquadController, IInteractPanelObject, ISen
                 SetCharacter(i, character);
             }
         }
+
+        if (data["position"] != null)
+        {
+            JArray posArray = data["position"] as JArray;
+            Vector3 finishPos = new Vector3(posArray["position"][0].Value<float>(), 0, posArray["position"][1].Value<float>());
+            Vector3 onGridPos = _managerTerrainGrid.Vector3ToTerrainPos(finishPos);
+            ShowView();
+            SetPositionWithRotation(onGridPos);
+        }
+
         base.LoadData(data);
     }
 

@@ -2,14 +2,13 @@ using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
-using Zenject;
 
-public class EnemySquadControllerer : SquadController, IInitializeObject
+public class EnemySquadControllerer : SquadController
 {
     [SerializeField] private List<CharacterValue> slotsValue = new();
     [SerializeField] private bool _autoBattle = true;
 
-    public async UniTask Initialize()
+    public override async UniTask Initialize()
     {
         if (_isInitialized)
             return;

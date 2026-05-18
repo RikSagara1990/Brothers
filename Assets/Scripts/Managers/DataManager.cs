@@ -252,29 +252,90 @@ public class DataManager
     private void FinishTask(JObject allData, JObject taskData)
     {
         TaskType taskType = (TaskType)Enum.Parse<TaskType>(taskData["type"]?.Value<string>());
-        switch (taskType)
+        if (taskType == TaskType.AutoAttackTask)
         {
-            case TaskType.ResourceTask:
-                string resourceUid = taskData["resourceUid"]?.Value<string>();
-                if (resourceUid != null)
+            //     BattleData battleData = BattleData.FromJson(taskData["battleData"] as JObject);
+            //     JObject PlayerData = allData["PlayerData"] as JObject;
+            //     JObject charactersData = PlayerData["characters"] as JObject;
+        }
+        else if (taskType == TaskType.BuildTask)
+        {
+            string buildingUid = taskData["buildingUid"]?.Value<string>();
+            if (buildingUid != null)
+            {
+                JObject playerData = allData["PlayerData"] as JObject;
+                JObject BuildingsData = playerData["buildings"] as JObject;
+                if (BuildingsData[buildingUid] == null)
                 {
-                    JObject spawnResources = allData["spawnResources"] as JObject;
-                    if (spawnResources != null && spawnResources[resourceUid] != null)
+                    BuildingsData[buildingUid] = BuildingsData["level"];
+                }
+                else
+                {
+                    JObject BuildingData = BuildingsData[buildingUid] as JObject;
+                    int taskLevel = taskData["level"].Value<int>();
+                    int currentLevel = BuildingData["level"].Value<int>();
+                    if (taskLevel > currentLevel)
+                        BuildingData["level"] = taskLevel;
+                }
+            }
+        }
+        else if (taskType == TaskType.ManualAttackTask)
+        {
+
+        }
+        else if (taskType == TaskType.QueueTask)
+        {
+            JObject queueObject = new JObject();
+            for (int i = 0; i < queueObject.Count; i++)
+            {
+                JObject queueTaskData = queueObject[i.ToString()] as JObject;
+                FinishTask(queueTaskData, taskData);
+            }
+        }
+        else if (taskType == TaskType.ResourceTask)
+        {
+            string resourceUid = taskData["resourceUid"]?.Value<string>();
+            if (resourceUid != null)
+            {
+                JObject WorldData = allData["WorldObjects"] as JObject;
+                JObject spawnResources = WorldData["spawnResources"] as JObject;
+                if (spawnResources != null && spawnResources[resourceUid] != null)
+                {
+                    if (spawnResources[resourceUid] is JObject spawnResourcesObj)
                     {
-                        if (spawnResources[resourceUid] is JObject spawnResourcesObj)
+                        string resourceType = spawnResourcesObj["type"]?.Value<string>();
+                        if (Enum.TryParse<ResourcesEnum>(resourceType, out ResourcesEnum type))
                         {
-                            string resourceType = spawnResourcesObj["type"]?.Value<string>();
-                            if (Enum.TryParse<ResourcesEnum>(resourceType, out ResourcesEnum type))
-                            {
-                                int resourceCount = spawnResourcesObj["resourceCount"].Value<int>();
-                                if (resourceCount > 0)
-                                    AddPlayerResources(allData, type, resourceCount);
-                            }
-                            spawnResources.Remove(resourceUid);
+                            int resourceCount = spawnResourcesObj["resourceCount"].Value<int>();
+                            if (resourceCount > 0)
+                                AddPlayerResources(allData, type, resourceCount);
                         }
+                        spawnResources.Remove(resourceUid);
                     }
                 }
-                break;
+            }
+        }
+        else if (taskType == TaskType.SquadReturnTask)
+        {
+            string squadUid = taskData["runner"].Value<string>();
+            JObject playerData = allData["PlayerData"] as JObject;
+            JObject squads = playerData["squads"] as JObject;
+            JObject squadData = squads[squadUid] as JObject;
+            squadData["position"].Remove();
+        }
+        else if (taskType == TaskType.SquadWalkTask)
+        {
+            string squadUid = taskData["runner"].Value<string>();
+            JObject playerData = allData["PlayerData"] as JObject;
+            JObject squads = playerData["squads"] as JObject;
+            JObject squadData = squads[squadUid] as JObject;
+            JObject path = taskData["path"] as JObject;
+            JArray finishPosArray = path["toPos"] as JArray;
+            squadData["position"] = finishPosArray;
+        }
+        else if (taskType == TaskType.TrainTask)
+        {
+
         }
     }
 
@@ -296,6 +357,5 @@ public class DataManager
             int existingCount = allData["PlayerData"]["resources"][resourceType.ToString()].Value<int>();
             allData["PlayerData"]["resources"][resourceType.ToString()] = existingCount + resourceCount;
         }
-
     }
 }

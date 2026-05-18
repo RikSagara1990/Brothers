@@ -6,7 +6,7 @@ using UnityEngine;
 using Zenject;
 using static GoldenBoy.Extensions;
 
-public class BuildingController : MonoBehaviour, IPurchasePanelObject, ITimerPanelObject, IUidObject, ISelectableObject, IInitializeObject, ISendDataObject
+public class BuildingController : MonoInitialize, IPurchasePanelObject, ITimerPanelObject, IUidObject, ISelectableObject, ISendDataObject
 {
     [SerializeField] private BuildingModel _buildingModel;
     [SerializeField] private BuildingView _buildingView;
@@ -106,11 +106,13 @@ public class BuildingController : MonoBehaviour, IPurchasePanelObject, ITimerPan
         _buildingView.SetView(_currentLevel, false);
     }
 
-    public async UniTask Initialize()
+    public override async UniTask Initialize()
     {
         if (_initialized)
             return;
 
+
+        FileLogger.Log($"Initialize buildingController with UID {UID}", gameObject);
         if (!_buildingModel)
         {
             Debug.LogError("Missing BuildingModel!");
@@ -126,7 +128,9 @@ public class BuildingController : MonoBehaviour, IPurchasePanelObject, ITimerPan
             return;
         }
 
+        Debug.Log($"WaitWhile _managerTerrainGrid");
         await UniTask.WaitWhile(() => !_managerTerrainGrid.IsInitialized);
+        Debug.Log($"WaitWhile _playerData.IsInitialized");
         await UniTask.WaitWhile(() => !_playerData.IsInitialized());
 
         _playerData.UidBuildingDataPairs.TryGetValue(UID, out JObject data);
@@ -410,7 +414,7 @@ public class BuildingController : MonoBehaviour, IPurchasePanelObject, ITimerPan
         SerializationUtility.CheckAndAddDelta(oldData, deltaData, "worker", _currentWorker?.UID);
 
         if (deltaData.HasValues)
-            _playerData.SendData(this, new JObject(){[UID] = deltaData});
+            _playerData.SendData(this, new JObject() { [UID] = deltaData });
     }
     #endregion ISendDataObject
 }

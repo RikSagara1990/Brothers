@@ -3293,10 +3293,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _initializeObjects:
   - {fileID: 1190895854}
+  - {fileID: 149185051}
   _initializeMonoObjects:
   - {fileID: 1642854688}
-  - {fileID: 921140961}
   - {fileID: 1084924205}
+  - {fileID: 921140961}
 --- !u!1 &46374160
 GameObject:
   m_ObjectHideFlags: 0
@@ -13524,6 +13525,11 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 146246256}
   m_CullTransparentMesh: 1
+--- !u!1 &149185051 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7211660604903647790, guid: d73884eb8f33d204582f4d887a1bc4c4, type: 3}
+  m_PrefabInstance: {fileID: 4380033802671019068}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &150135393
 GameObject:
   m_ObjectHideFlags: 0
@@ -128483,7 +128489,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 154308016783231138, guid: d73884eb8f33d204582f4d887a1bc4c4, type: 3}
   m_PrefabInstance: {fileID: 4380033802671019068}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 149185051}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e305f23a8ccff5b409f819cc95a4f91b, type: 3}
