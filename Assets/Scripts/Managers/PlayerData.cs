@@ -1,36 +1,59 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Cysharp.Threading.Tasks;
 using GoldenBoy.FileLogger;
 using Newtonsoft.Json.Linq;
 using Zenject;
-public class PlayerData : MonoLoadingDataObject, IInitializeObject, ISendChildDataObject
+public class PlayerData : IInitializeObject, ISendChildDataObject, ILoadingDataObject
 {
     public event Action<ResourcesEnum, int, bool> AddResourcesEvent, RemoveResourcesEvent;
     public event Action<SquadController> UpdateSquadEvent;
     public List<PlayerCharacterController> GetCharacters => _uidCharacterPairs.Values.ToList();
     public List<PlayerSquadController> Squads = new();
     public Dictionary<string, JObject> UidBuildingDataPairs = new();
-    public bool IsInitialized() => _isInizialized;
-    public override string UID => "PlayerData";
+    public bool IsLoadedData => _isLoadedData;
+    public string UID => "PlayerData";
 
     public Dictionary<ResourcesEnum, PlayerResource> _currentResources = new();
     private Dictionary<string, PlayerCharacterController> _uidCharacterPairs = new();
-    private bool _isInizialized;
+    private bool _isLoadedData;
     private MainCharacterControllerPool _mainCharacterPool;
     private DiContainer _container;
     private ServiceRegistry _serviceRegistry;
+    private DataManager _dataManager;
 
     [Inject]
     public void Construct(
         DiContainer container,
         MainCharacterControllerPool mainAnimControllerPool,
-        ServiceRegistry serviceRegistry)
+        ServiceRegistry serviceRegistry,
+        DataManager dataManager)
     {
         _container = container;
         _mainCharacterPool = mainAnimControllerPool;
         _serviceRegistry = serviceRegistry;
+        _dataManager = dataManager;
+        Initialize().Forget();
     }
+
+    public async UniTask Initialize()
+    {
+        FileLogger.Log("Initializing PlayerData");
+        while (Squads.Count < 3)
+            Squads.Add(_mainCharacterPool.GetFreePlayerSquadController());
+
+        await UniTask.WaitWhile(() => !_dataManager.IsInitialized);
+        Subscribe();
+        await UniTask.WaitWhile(() => !_isLoadedData);
+        FileLogger.Log("Initialized PlayerData");
+    }
+
+    private void Subscribe()
+    {
+        _dataManager.SubscribeSerializeObject(this);
+    }
+
 
     public void AddResources(ResourcesEnum type, int count, bool silent = false)
     {
@@ -192,7 +215,7 @@ public class PlayerData : MonoLoadingDataObject, IInitializeObject, ISendChildDa
 
     #region MonoLoadingDataObject
 
-    public override void LoadData(JObject data)
+    public void LoadData(JObject data)
     {
         FileLogger.Log("Loading resources data");
         if (data.TryGetValue("resources", out var resourcesToken))
@@ -249,7 +272,7 @@ public class PlayerData : MonoLoadingDataObject, IInitializeObject, ISendChildDa
             }
         }
 
-        _isInizialized = true;
+        _isLoadedData = true;
         FileLogger.Log("Finished loading PlayerData");
     }
 

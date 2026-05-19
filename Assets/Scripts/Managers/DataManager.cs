@@ -81,8 +81,6 @@ public class DataManager
         foreach (var prop in allData.Properties())
         {
             string uid = prop.Name;
-            if (uid == "PlayerData")
-                continue;
 
             JObject data = prop.Value as JObject;
 

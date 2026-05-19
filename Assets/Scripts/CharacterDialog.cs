@@ -36,7 +36,7 @@ public class CharacterDialog : MonoBehaviour, IInteractPanelObject, IAnimControl
 
     private IEnumerator InitializationWithWait()
     {
-        yield return new WaitWhile(() => !_playerData.IsInitialized());
+        yield return new WaitWhile(() => !_playerData.IsLoadedData);
 
         if (_playerData.IsHaveCharacterModel(_characterModel) || _dialog.Count == 0)
         {

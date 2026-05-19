@@ -3,7 +3,7 @@ using UnityEngine;
 [DefaultExecutionOrder(-100)]
 public class PersistentSceneInstaller : BaseSceneInstaller
 {
-    [SerializeField] private PlayerData _playerData;
+    //[SerializeField] private PlayerData _playerData;
     [SerializeField] private TaskManager _taskManager;
     [SerializeField] private UIManager _uiManager;
     [SerializeField] private InputManager _inputManager;
@@ -17,9 +17,7 @@ public class PersistentSceneInstaller : BaseSceneInstaller
     public override void InstallBindings()
     {
         DontDestroyOnLoad(transform.parent.gameObject);
-
-        BindCriticalDependencies(_playerData);
-        Container.BindInterfacesAndSelfTo<WorldObjectRegistrationManager>().AsSingle().NonLazy();
+        Container.BindInterfacesAndSelfTo<PlayerData>().AsSingle().NonLazy();
         BindCriticalDependencies(_managerTerrainGrid);
         BindCriticalDependencies(_cameraManager);
         BindCriticalDependencies(_uiManager);

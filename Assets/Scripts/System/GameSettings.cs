@@ -237,7 +237,7 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
                     battleLog.Add($"Step {battleData.battleSteps.Count}:");
                     battleLog.Add($"{attackingSquad.transform.name} attacked {defendingSquad.transform.name}");
                     foreach (BattleAction action in step.Actions)
-                        battleLog.Add($"Attacked {action.CharacterTargetUid} with damage {action.Value}");
+                        battleLog.Add($"Attacked {defendingSquad.SlotsCharacters[action.CharacterTargetSlot]} with damage {action.Value}");
                     battleLog.Add($"{defendingSquad.transform.name} have health {defendingSquadValue.Health}");
                 }
 
@@ -256,7 +256,7 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
                     battleLog.Add($"Step {battleData.battleSteps.Count}:");
                     battleLog.Add($"{defendingSquad.transform.name} attacked {attackingSquad.transform.name}");
                     foreach (BattleAction action in step.Actions)
-                        battleLog.Add($"Attacked {action.CharacterTargetUid} with damage {action.Value}");
+                        battleLog.Add($"Attacked {defendingSquad.SlotsCharacters[action.CharacterTargetSlot]} with damage {action.Value}");
                     battleLog.Add($"{attackingSquad.transform.name} have health {attackingSquadValue.Health}");
                 }
 

@@ -11,16 +11,26 @@ public class SceneDependencies : MonoBehaviour
     [SerializeField] private List<GameObject> _initializeObjects = new List<GameObject>();
     [SerializeField] private List<MonoInitialize> _initializeMonoObjects = new List<MonoInitialize>();
     protected LoadSceneManager _loadSceneManager;
+    private PlayerData _playerData;
+    private WorldObjectRegistrationManager _worldRegistationManager;
 
     [Inject]
-    public void Construct(LoadSceneManager loadSceneManager)
+    public void Construct(
+        LoadSceneManager loadSceneManager,
+        PlayerData playerData,
+        WorldObjectRegistrationManager worldRegistationManager)
     {
         _loadSceneManager = loadSceneManager;
         _loadSceneManager.SetSceneDependencies(this);
+        _playerData = playerData;
+        _worldRegistationManager = worldRegistationManager;
     }
 
     public virtual async UniTask Initialize()
     {
+        await UniTask.WaitWhile(() => !_playerData.IsLoadedData);
+        await UniTask.WaitWhile(() => !_worldRegistationManager.IsInitialized);
+
         FileLogger.Log($"Start initializing scene dependencies on scene: {this.gameObject.scene.name}", gameObject);
         for (int i = 0; i < _initializeMonoObjects.Count; i++)
         {

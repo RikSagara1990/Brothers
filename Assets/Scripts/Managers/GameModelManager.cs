@@ -108,6 +108,18 @@ public static class GameModelManager
         return new List<T>();
     }
 
+    public static int GetModelCount<T>() where T : class, IUidObject
+    {
+        if (!_isInitialized)
+            Initialize();
+
+        var type = typeof(T);
+        if (_modelsCache.ContainsKey(type))
+            return _modelsCache[type].Count;
+
+        return 0;
+    }
+
 #if UNITY_EDITOR
     [UnityEditor.MenuItem("Tools/Game Models/Print Stats")]
     private static void PrintStatsMenu()

@@ -89,7 +89,7 @@ public class EnemySquadControllerer : SquadController
 
     public override void LoadData(JObject data)
     {
-        if (data["slots"] != null)
+        if (data != null && data["slots"] != null)
         {
             bool isDead = data["dead"].Value<bool>();
             if (isDead)

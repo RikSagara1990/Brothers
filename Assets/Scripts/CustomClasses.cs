@@ -150,14 +150,14 @@ public class BattleData : IToJson
         {
             JObject stepJson = new JObject();
             stepJson["squadTurnIndex"] = step.SquadTurnIndex;
-            stepJson["characterTurnUid"] = step.CharacterTurnUid;
+            stepJson["CharacterTurnSlot"] = step.CharacterTurnSlot;
 
             JArray actionsArray = new JArray();
             foreach (BattleAction action in step.Actions)
             {
                 JObject actionJson = new JObject();
                 actionJson["squadTargetIndex"] = action.SquadTargetIndex;
-                actionJson["characterTargetUid"] = action.CharacterTargetUid;
+                actionJson["characterTargetSlot"] = action.CharacterTargetSlot;
                 actionJson["value"] = action.Value;
                 actionsArray.Add(actionJson);
             }
@@ -183,7 +183,7 @@ public class BattleData : IToJson
             {
                 BattleStep step = new BattleStep();
                 step.SquadTurnIndex = stepObj["squadTurnIndex"]?.Value<int>() ?? 0;
-                step.CharacterTurnUid = stepObj["characterTurnUid"]?.Value<string>() ?? "";
+                step.CharacterTurnSlot = stepObj["CharacterTurnSlot"]?.Value<int>() ?? 0;
 
                 JArray actionsArray = stepObj["actions"] as JArray;
                 if (actionsArray != null)
@@ -192,7 +192,7 @@ public class BattleData : IToJson
                     {
                         BattleAction action = new BattleAction();
                         action.SquadTargetIndex = actionObj["squadTargetIndex"]?.Value<int>() ?? 0;
-                        action.CharacterTargetUid = actionObj["characterTargetUid"]?.Value<string>() ?? "";
+                        action.CharacterTargetSlot = actionObj["characterTargetSlot"]?.Value<int>() ?? 0;
                         action.Value = actionObj["value"]?.Value<int>() ?? 0;
                         step.Actions.Add(action);
                     }
@@ -209,14 +209,14 @@ public class BattleData : IToJson
 public class BattleStep
 {
     public int SquadTurnIndex;
-    public string CharacterTurnUid;
+    public int CharacterTurnSlot;
     public List<BattleAction> Actions = new();
 }
 
 public class BattleAction
 {
     public int SquadTargetIndex;
-    public string CharacterTargetUid;
+    public int CharacterTargetSlot;
     public int Value;
 }
 
@@ -333,7 +333,7 @@ public class BattleSquadValue
 
         int targetSlot = -1;
         int currentChangeValue = 0;
-        BattleStep battleStep = new BattleStep() { SquadTurnIndex = BattleSquadIndex, CharacterTurnUid = attackingCharacter.Model.UID };
+        BattleStep battleStep = new BattleStep() { SquadTurnIndex = BattleSquadIndex, CharacterTurnSlot = slotTurn };
         if (attackingCharacter.Model.GetClass == CharacterClass.Support)
         {
             foreach (int targetSlotIndex in possibleTargetSlotsIndexList)
@@ -350,7 +350,7 @@ public class BattleSquadValue
             }
             BattleSlots[targetSlot].Health += attackingCharacter.Attack;
             UpdateHealth();
-            BattleAction battleActiont = new() { SquadTargetIndex = BattleSquadIndex, CharacterTargetUid = BattleSlots[targetSlot].Model.UID, Value = currentChangeValue };
+            BattleAction battleActiont = new() { SquadTargetIndex = BattleSquadIndex, CharacterTargetSlot = targetSlot, Value = currentChangeValue };
             battleStep.Actions.Add(battleActiont);
         }
         else
@@ -360,7 +360,7 @@ public class BattleSquadValue
             if (target.BattleSlots[targetSlot].Health <= 0)
                 target.BattleSlots.Remove(targetSlot);
             target.UpdateHealth();
-            BattleAction battleActiont = new() { SquadTargetIndex = target.BattleSquadIndex, CharacterTargetUid = target.BattleSlots[targetSlot].Model.UID, Value = currentChangeValue };
+            BattleAction battleActiont = new() { SquadTargetIndex = target.BattleSquadIndex, CharacterTargetSlot = targetSlot, Value = currentChangeValue };
             battleStep.Actions.Add(battleActiont);
         }
         return battleStep;

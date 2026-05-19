@@ -1,11 +1,12 @@
 using System;
 using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
 using GoldenBoy.FileLogger;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 using Zenject;
 
-public class TaskManager : MonoLoadingDataObject, ISendChildDataObject
+public class TaskManager : MonoBehaviour, ILoadingDataObject, IInitializeObject, ISendChildDataObject
 {
     private Dictionary<string, List<ITask>> _sceneTasks = new();
     private PlayerData _playerData;
@@ -13,9 +14,9 @@ public class TaskManager : MonoLoadingDataObject, ISendChildDataObject
     private ManagerTerrainGrid _managerTerrainGrid;
     private LoadSceneManager _loadSceneManager;
     private UIManager _uiManager;
+    private DataManager _dataManager;
     private DiContainer _container;
     private bool _isInitializedTasks = false;
-
 
     [Inject]
     public void Construct(
@@ -24,7 +25,8 @@ public class TaskManager : MonoLoadingDataObject, ISendChildDataObject
     LoadSceneManager loadSceneManager,
     UIManager uiManager,
     ServiceRegistry serviceRegistry,
-    DiContainer container)
+    DiContainer container,
+    DataManager dataManager)
     {
         _playerData = playerData;
         _managerTerrainGrid = managerTerrainGrid;
@@ -32,22 +34,39 @@ public class TaskManager : MonoLoadingDataObject, ISendChildDataObject
         _uiManager = uiManager;
         _serviceRegistry = serviceRegistry;
         _container = container;
+        _dataManager = dataManager;
         _loadSceneManager.StartedUnloadScene += DeinitializationTask;
         _loadSceneManager.OnLoadingComplete += InitializationTask;
+        Initialize().Forget();
     }
 
-    protected override void OnDestroy()
+    public async UniTask Initialize()
     {
-        base.OnDestroy();
-        _loadSceneManager.StartedUnloadScene -= DeinitializationTask;
-        _loadSceneManager.OnLoadingComplete -= InitializationTask;
+        FileLogger.Log("Initializing task manager");
+        await UniTask.WaitWhile(() => !_dataManager.IsInitialized);
+        Subscribe();
+    }
+
+    private void Subscribe()
+    {
+        _dataManager.SubscribeSerializeObject(this);
+    }
+
+    private void OnDestroy()
+    {
+        Unsubscribe();
+    }
+
+    private void Unsubscribe()
+    {
+        _dataManager.UnsubscribeSerializeObject(this);
     }
 
     public ManualAttackTask CreateManualAttackTask(PlayerSquadController playerSquadController, SquadController enemySquad, List<Vector3> path, bool attack = true)
     {
         ManualAttackTask task = _container.Instantiate<ManualAttackTask>();
         task.Initialize((path, playerSquadController, enemySquad, attack));
-        FileLogger.Log($"Create task : {task.GetLogInfo()}", gameObject);
+        FileLogger.Log($"Create task : {task.GetLogInfo()}");
         AddTask(task);
         return task;
     }
@@ -63,7 +82,7 @@ public class TaskManager : MonoLoadingDataObject, ISendChildDataObject
         taskList.Add(attackTask);
         if (!_serviceRegistry.Has<SettlementController>())
         {
-            FileLogger.LogError("There is not loggic for scene without SettlementController", gameObject);
+            FileLogger.LogError("There is not loggic for scene without SettlementController");
             return null;
         }
         SettlementController settlementController = _serviceRegistry.Get<SettlementController>();
@@ -74,7 +93,7 @@ public class TaskManager : MonoLoadingDataObject, ISendChildDataObject
 
         TaskQueue taskQueue = _container.Instantiate<TaskQueue>();
         taskQueue.Initialize(taskList);
-        FileLogger.Log($"Create task : {taskQueue.GetLogInfo()}", gameObject);
+        FileLogger.Log($"Create task : {taskQueue.GetLogInfo()}");
         AddTask(taskQueue);
         return taskQueue;
     }
@@ -83,13 +102,13 @@ public class TaskManager : MonoLoadingDataObject, ISendChildDataObject
     {
         if (!_serviceRegistry.Has<SettlementController>())
         {
-            FileLogger.LogError("There is not loggic for scene without SettlementController", gameObject);
+            FileLogger.LogError("There is not loggic for scene without SettlementController");
             return null;
         }
         SettlementController settlementController = _serviceRegistry.Get<SettlementController>();
         SquadReturnTask task = _container.Instantiate<SquadReturnTask>();
         task.Initialize((path, squadController, null));
-        FileLogger.Log($"Create task : {task.GetLogInfo()}", gameObject);
+        FileLogger.Log($"Create task : {task.GetLogInfo()}");
         AddTask(task);
         return task;
     }
@@ -98,7 +117,7 @@ public class TaskManager : MonoLoadingDataObject, ISendChildDataObject
     {
         SquadWalkTask<SquadController> task = _container.Instantiate<SquadWalkTask<SquadController>>();
         task.Initialize((path, squadController, null));
-        FileLogger.Log($"Create task : {task.GetLogInfo()}", gameObject);
+        FileLogger.Log($"Create task : {task.GetLogInfo()}");
         AddTask(task);
         return task;
     }
@@ -113,7 +132,7 @@ public class TaskManager : MonoLoadingDataObject, ISendChildDataObject
         PlayerCharacterController workerController = _playerData.GetFreeCharacter();
         if (workerController == null)
         {
-            FileLogger.Log($"You haven't free workers", gameObject);
+            FileLogger.Log($"You haven't free workers");
             _uiManager.CharactersPanel.Show(_playerData.GetCharacters);
             return null;
         }
@@ -122,7 +141,7 @@ public class TaskManager : MonoLoadingDataObject, ISendChildDataObject
         List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(startPos, toPos, true);
         if (path == null)
         {
-            FileLogger.Log($"You can't go to {gameObject.name}", gameObject);
+            FileLogger.Log($"You can't go to {resource.gameObject.name}", resource.gameObject);
             return null;
         }
 
@@ -130,7 +149,7 @@ public class TaskManager : MonoLoadingDataObject, ISendChildDataObject
 
         if (!_serviceRegistry.Has<SettlementController>())
         {
-            FileLogger.LogError("There is not loggic for scene without SettlementController", gameObject);
+            FileLogger.LogError("There is not loggic for scene without SettlementController");
             return null;
         }
         SettlementController settlementController = _serviceRegistry.Get<SettlementController>();
@@ -147,7 +166,7 @@ public class TaskManager : MonoLoadingDataObject, ISendChildDataObject
             task.Initialize((path, workerController, resource, fromPath));
         }
 
-        FileLogger.Log($"Create task : {task.GetLogInfo()}", gameObject);
+        FileLogger.Log($"Create task : {task.GetLogInfo()}");
         //to do add in tasks
         AddTask(task);
         return task;
@@ -157,7 +176,7 @@ public class TaskManager : MonoLoadingDataObject, ISendChildDataObject
     {
         if (!_serviceRegistry.Has<SettlementController>())
         {
-            FileLogger.LogError("There is not loggic for scene without SettlementController", gameObject);
+            FileLogger.LogError("There is not loggic for scene without SettlementController");
             return null;
         }
         SettlementController settlementController = _serviceRegistry.Get<SettlementController>();
@@ -168,7 +187,7 @@ public class TaskManager : MonoLoadingDataObject, ISendChildDataObject
 
         if (workerController == null)
         {
-            FileLogger.Log($"You haven't free workers", gameObject);
+            FileLogger.Log($"You haven't free workers");
             _uiManager.CharactersPanel.Show(_playerData.GetCharacters);
             return null;
         }
@@ -177,7 +196,7 @@ public class TaskManager : MonoLoadingDataObject, ISendChildDataObject
         List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(startPos, toPos, true);
         if (path == null)
         {
-            FileLogger.LogError($"You can't go to {gameObject.name}", gameObject);
+            FileLogger.LogError($"You can't go to {buildingController.name}", buildingController.gameObject);
             return null;
         }
         BuildTask task = _container.Instantiate<BuildTask>();
@@ -192,7 +211,7 @@ public class TaskManager : MonoLoadingDataObject, ISendChildDataObject
     {
         TrainTask task = _container.Instantiate<TrainTask>();
         task.Initialize((militaryYard, warriorModel, count));
-        FileLogger.Log($"Create task : {task.GetLogInfo()}", gameObject);
+        FileLogger.Log($"Create task : {task.GetLogInfo()}");
         AddTask(task);
         return task;
     }
@@ -218,7 +237,7 @@ public class TaskManager : MonoLoadingDataObject, ISendChildDataObject
                 task = _container.Instantiate<TrainTask>();
                 break;
             default:
-                FileLogger.LogError($"Can't create task with type {taskType}", gameObject);
+                FileLogger.LogError($"Can't create task with type {taskType}");
                 break;
         }
 
@@ -246,13 +265,14 @@ public class TaskManager : MonoLoadingDataObject, ISendChildDataObject
         if (_sceneTasks == null || _sceneTasks.Count == 0 || string.IsNullOrEmpty(_loadSceneManager.CurrentSceneName) || !_sceneTasks.ContainsKey(_loadSceneManager.CurrentSceneName))
             return;
 
-        foreach (ITask task in _sceneTasks[_loadSceneManager.CurrentSceneName])
+        for (int i = _sceneTasks[_loadSceneManager.CurrentSceneName].Count - 1; i > -1; i--)
         {
+            ITask task = _sceneTasks[_loadSceneManager.CurrentSceneName][i];
             task.UpdateTask();
             if (task.IsFinished())
             {
-                FileLogger.Log($"Finish task : {task.GetLogInfo()}", gameObject);
-                _sceneTasks[_loadSceneManager.CurrentSceneName].Remove(task);
+                FileLogger.Log($"Finish task : {task.GetLogInfo()}");
+                _sceneTasks[_loadSceneManager.CurrentSceneName].RemoveAt(i);
                 if (_sceneTasks[_loadSceneManager.CurrentSceneName].Count == 0)
                     _sceneTasks.Remove(_loadSceneManager.CurrentSceneName);
                 break;
@@ -293,12 +313,13 @@ public class TaskManager : MonoLoadingDataObject, ISendChildDataObject
     }
 
     #region MonoLoadingDataObject
-    public override string UID => GameSettings.TasksUid;
+    public string UID => GameSettings.TasksUid;
 
-    public override void LoadData(JObject data)
+    public void LoadData(JObject data)
     {
         if (data == null) return;
 
+        FileLogger.Log("Loading task data");
         foreach (var taskToken in data)
         {
             JObject taskData = taskToken.Value as JObject;
@@ -317,11 +338,12 @@ public class TaskManager : MonoLoadingDataObject, ISendChildDataObject
                 continue;
             }
 
-            ITask task = _container.Instantiate<ResourceTask>();
+            ITask task = CreateTask(taskType);
             task.SetData(taskData);
-             string sceneName = taskData["scene"]?.Value<string>();
-             AddTask(task, sceneName);
+            string sceneName = taskData["scene"]?.Value<string>();
+            AddTask(task, sceneName);
         }
+        FileLogger.Log("Loaded task data");
     }
 
     #endregion MonoLoadingDataObject

@@ -1,11 +1,14 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using Cysharp.Threading.Tasks;
 using GoldenBoy.FileLogger;
 using Newtonsoft.Json.Linq;
+using Zenject;
 
-public class WorldObjectRegistrationManager : LoadDataObject
+public class WorldObjectRegistrationManager : ILoadingDataObject, IInitializeObject
 {
-    public override string UID => "WorldObjects";
+    public string UID => "WorldObjects";
     public Action<string, QuestAction> ObjectUidWithActionEvent;
     private Dictionary<string, ResourceObject> _resourceByUid = new();
     private Dictionary<string, PlayerCharacterController> _playerCharactersByUid = new();
@@ -13,6 +16,29 @@ public class WorldObjectRegistrationManager : LoadDataObject
     private Dictionary<string, BuildingComponent> _buildingComponentsByUid = new();
     private Dictionary<string, SquadController> _squadByUid = new();
     private Dictionary<string, JObject> _objectDataByUid = new();
+
+    public bool IsInitialized => _initialized;
+    private DataManager _dataManager;
+    private bool _initialized;
+
+    [Inject]
+    public void Construct(DataManager dataManager)
+    {
+        _dataManager = dataManager;
+        Initialize().Forget();
+    }
+
+    public async UniTask Initialize()
+    {
+        FileLogger.Log("Initializing WorldObjectRegistrationManager");
+        await UniTask.WaitWhile(() => !_dataManager.IsInitialized);
+        _dataManager.SubscribeSerializeObject(this);
+    }
+
+    private void OnDestroy()
+    {
+        _dataManager.UnsubscribeSerializeObject(this);
+    }
 
     public T GetObject<T>(string uidObject) where T : class, IUidObject
     {
@@ -130,9 +156,9 @@ public class WorldObjectRegistrationManager : LoadDataObject
         ObjectUidWithActionEvent?.Invoke(uidObject.UID, questAction);
     }
 
-    public override void LoadData(JObject data)
+    public void LoadData(JObject data)
     {
-        FileLogger.Log("Start loading wolrd object data");
+        FileLogger.Log("Start loading world object data");
         if (data == null)
         {
             _objectDataByUid.Clear();
@@ -163,6 +189,8 @@ public class WorldObjectRegistrationManager : LoadDataObject
                         resourceObject.LoadData(resourceData);
                 }
         }
+
+        _initialized = true;
         FileLogger.Log("Finished Loading wolrd object data");
     }
 }

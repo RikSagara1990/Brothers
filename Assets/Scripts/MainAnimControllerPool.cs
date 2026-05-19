@@ -6,12 +6,13 @@ using Zenject;
 public class MainCharacterControllerPool : MonoBehaviour
 {
     [SerializeField] private CharacterAnimController _characterAnimControllersPrefab;
-    private HashSet<CharacterAnimController> _freeCharacterAnimControllersPool = new();
     [SerializeField] private Transform _freeControllersParent;
     [SerializeField] private Transform _busyControllersParent;
     [SerializeField] private SquadController _squadControllersPrefab;
+    [SerializeField] private PlayerSquadController _playerSquadControllersPrefab;
+    private HashSet<CharacterAnimController> _freeCharacterAnimControllersPool = new();
+    private HashSet<SquadController> _freeSquadControllersPool;
     private HashSet<SquadController> _squadControllersPool;
-    [SerializeField] private Transform _workerControllersParent;
 
     private DiContainer _container;
 
@@ -41,6 +42,12 @@ public class MainCharacterControllerPool : MonoBehaviour
         CharacterAnimController newCharacterAnimController = _container.InstantiatePrefabForComponent<CharacterAnimController>(_characterAnimControllersPrefab, this.transform);
         newCharacterAnimController.transform.SetParent(_busyControllersParent, false);
         return newCharacterAnimController;
+    }
+
+    public PlayerSquadController GetFreePlayerSquadController()
+    {
+        PlayerSquadController newPlayerSquadController = _container.InstantiatePrefabForComponent<PlayerSquadController>(_playerSquadControllersPrefab, this.transform);
+        return newPlayerSquadController;
     }
 
     public void SetInFreeCharacterAnimControllers(CharacterAnimController characterAnimController)

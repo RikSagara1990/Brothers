@@ -27,12 +27,12 @@ public class ProjectContextInstaller : MonoInstaller
         }
         Container.Bind<ServiceRegistry>().AsSingle();
         Container.BindInterfacesAndSelfTo<WorldObjectRegistrationManager>().AsSingle().NonLazy();
+        //Container.Bind<TaskManager>().FromComponentInNewPrefab(_taskManager).AsSingle().NonLazy();
         //Container.Bind<PlayerData>().FromComponentInNewPrefab(_playerData).AsSingle().NonLazy();
 
         //need UIManager
         //Container.BindInterfacesAndSelfTo<LoadSceneManager>().AsSingle().NonLazy();
         //Container.Bind<ManagerTerrainGrid>().FromComponentInNewPrefab(_managerTerrainGrid).AsSingle().NonLazy();
-        //Container.Bind<TaskManager>().FromComponentInNewPrefab(_taskManager).AsSingle().NonLazy();
 
     }
 }

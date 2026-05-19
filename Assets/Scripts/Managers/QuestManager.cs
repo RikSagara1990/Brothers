@@ -1,33 +1,37 @@
 using System;
 using System.Collections.Generic;
-using UnityEngine;
+using Cysharp.Threading.Tasks;
 using Zenject;
 
-public class QuestManager
+public class QuestManager : IInitializeObject
 {
     public List<Quest> currentQuests = new();
     public Action<Quest> UpdateFirstQuestEvent;
 
     private DiContainer _container;
     private int currentQuestIndex = 0;
-    private WorldObjectRegistrationManager _wordObjectRegistrationManager;
     private PlayerData _playerData;
-    private QuestPanel _questPanel;
+    private WorldObjectRegistrationManager _worldObjectRegistrationManager;
 
     [Inject]
-    public void Construct(DiContainer container, WorldObjectRegistrationManager wordObjectRegistrationManager, PlayerData playerData)
-    {
+    public void Construct(
+        DiContainer container,
+        PlayerData playerData,
+        WorldObjectRegistrationManager worldObjectRegistrationManager
+
+    ){
         _container = container;
-        _wordObjectRegistrationManager = wordObjectRegistrationManager;
         _playerData = playerData;
-        SetCurrentQuests();
+        _worldObjectRegistrationManager = worldObjectRegistrationManager;
+
     }
 
-    // private void OnEnable()
-    // {
-    //     if (currentQuests.Count == 0)
-    //         SetCurrentQuests();
-    // }
+    public async UniTask Initialize()
+    {
+        await UniTask.WaitWhile(() => !_playerData.IsLoadedData);
+        await UniTask.WaitWhile(() => !_worldObjectRegistrationManager.IsInitialized);
+        SetCurrentQuests();
+    }
 
     private void SetCurrentQuests()
     {
@@ -35,7 +39,7 @@ public class QuestManager
         List<QuestModel> quests = GameModelManager.GetAllModels<QuestModel>();
 
         int maxIndex = 7 - currentQuestIndex % 7;
-        for (int i = 0; i < 11; i++)
+        for (int i = 0; i < GameModelManager.GetModelCount<QuestModel>(); i++)
         {
             QuestModel questModel = GameModelManager.GetModel<QuestModel>("Quest" + (i + currentQuestIndex));
             if (questModel != null)

@@ -184,12 +184,12 @@ public class BattleManager : MonoBehaviour
         BattleStep battleStep = new()
         {
             SquadTurnIndex = currentCharacter.SquadController.IsPlayerSquad && _manualAttackTask.IsAttack ? 0 : 1,
-            CharacterTurnUid = currentCharacter.CharacterModel.UID,
+            CharacterTurnSlot = currentCharacter.SquadSlot,
         };
         BattleAction battleAction = new()
         {
             SquadTargetIndex = _targetCharacter.SquadController.IsPlayerSquad && _manualAttackTask.IsAttack ? 0 : 1,
-            CharacterTargetUid = _targetCharacter.CharacterModel.UID,
+            CharacterTargetSlot = _targetCharacter.SquadSlot,
             Value = valueDamage
         };
         battleStep.Actions.Add(battleAction);

@@ -20,8 +20,8 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadPanel
     [SerializeField] protected Transform _panelPosition;
     [SerializeField] protected Transform _selectedPosition;
     public Dictionary<int, CharacterBaseController> SlotsCharacters = new();
+    private Dictionary<CharacterBaseController, int> _characterUidToSlotIndex = new();
     public bool IsInitialize => _isInitialized;
-    private Dictionary<string, int> _characterUidToSlotIndex = new();
     public bool IsActive => _active;
     public bool IsEmpty => SlotsCharacters.Count == 0;
     public int MaxHealth
@@ -350,7 +350,7 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadPanel
 
         int currentslotIndex = character.SquadSlot;
         SlotsCharacters.Remove(currentslotIndex);
-        _characterUidToSlotIndex.Remove(character.UID);
+        _characterUidToSlotIndex.Remove(character);
         character.ChangeHealthEvent -= (value) => UpdateStats();
         UpdateSquad();
         UpdateStats();
@@ -368,7 +368,7 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadPanel
 
             SlotsCharacters[slot].RemoveSquad();
             SlotsCharacters.Remove(slot);
-            _characterUidToSlotIndex.Remove(SlotsCharacters[slot].UID);
+            _characterUidToSlotIndex.Remove(SlotsCharacters[slot]);
         }
 
         if (character != null)
@@ -379,7 +379,7 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadPanel
             SlotsCharacters.Add(slot, character);
             character.SetSquad(slot, this);
             character.ChangeHealthEvent += (value) => UpdateStats();
-            _characterUidToSlotIndex.Add(character.UID, slot);
+            _characterUidToSlotIndex.Add(character, slot);
         }
 
         UpdateSquad();
@@ -559,12 +559,11 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadPanel
         return characterBaseController.SquadSlot;
     }
 
-    public CharacterBaseController GetCharacterByUid(string Uid)
+    public CharacterBaseController GetCharacterBySlotInt(int index)
     {
-        if (_characterUidToSlotIndex.ContainsKey(Uid))
+        if (SlotsCharacters.ContainsKey(index))
         {
-            int slotIndex = _characterUidToSlotIndex[Uid];
-            return SlotsCharacters[slotIndex];
+            return SlotsCharacters[index];
         }
         return null;
     }
