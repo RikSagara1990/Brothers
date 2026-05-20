@@ -23,7 +23,7 @@ public class QuestManager : IInitializeObject
         _container = container;
         _playerData = playerData;
         _worldObjectRegistrationManager = worldObjectRegistrationManager;
-
+        Initialize().Forget();
     }
 
     public async UniTask Initialize()

@@ -282,22 +282,18 @@ public class TaskManager : MonoBehaviour, ILoadingDataObject, IInitializeObject,
 
     private void DeinitializationTask(string sceneName)
     {
-        if (!_sceneTasks.ContainsKey(sceneName))
-            return;
-
-        foreach (ITask task in _sceneTasks[sceneName])
-            task.UnloadingData();
-
         _isInitializedTasks = false;
+
+        if (_sceneTasks.ContainsKey(sceneName))
+            foreach (ITask task in _sceneTasks[sceneName])
+                task.UnloadingData();
     }
 
     private void InitializationTask(string sceneName)
     {
-        if (!_sceneTasks.ContainsKey(sceneName))
-            return;
-
-        foreach (ITask task in _sceneTasks[sceneName])
-            task.StartTask();
+        if (_sceneTasks.ContainsKey(sceneName))
+            foreach (ITask task in _sceneTasks[sceneName])
+                task.StartTask();
 
         _isInitializedTasks = true;
     }

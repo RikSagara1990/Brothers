@@ -135,7 +135,7 @@ public class ResourceTask : Task<(List<Vector3> path, ITaskRunner worker, Resour
         }
         else if (!_resource.IsExtracted())
         {
-            //_runner.SetAction(GetActionType());
+            _runner.SetAction(GetActionType());
             _resource.Extract();
         }
         else if (_fromPath != null && !_fromPath.IsFinished())

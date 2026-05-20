@@ -263,14 +263,23 @@ public class DataManager
             {
                 JObject playerData = allData["PlayerData"] as JObject;
                 JObject BuildingsData = playerData["buildings"] as JObject;
+                if (BuildingsData == null)
+                {
+                    BuildingsData = new();
+                    playerData["buildings"] = BuildingsData;
+                }
+
+                int taskLevel = taskData["level"].Value<int>();
                 if (BuildingsData[buildingUid] == null)
                 {
-                    BuildingsData[buildingUid] = BuildingsData["level"];
+                    BuildingsData[buildingUid] = new JObject()
+                    {
+                        ["level"] = taskLevel
+                    };
                 }
                 else
                 {
                     JObject BuildingData = BuildingsData[buildingUid] as JObject;
-                    int taskLevel = taskData["level"].Value<int>();
                     int currentLevel = BuildingData["level"].Value<int>();
                     if (taskLevel > currentLevel)
                         BuildingData["level"] = taskLevel;

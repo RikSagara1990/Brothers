@@ -111,7 +111,6 @@ public class BuildingController : MonoInitialize, IPurchasePanelObject, ITimerPa
         if (_initialized)
             return;
 
-
         FileLogger.Log($"Initialize buildingController with UID {UID}", gameObject);
         if (!_buildingModel)
         {
@@ -134,8 +133,7 @@ public class BuildingController : MonoInitialize, IPurchasePanelObject, ITimerPa
         await UniTask.WaitWhile(() => !_playerData.IsLoadedData);
 
         _playerData.UidBuildingDataPairs.TryGetValue(UID, out JObject data);
-        if (data != null)
-            LoadData(data);
+        LoadData(data);
 
         _initialized = true;
 
@@ -384,7 +382,10 @@ public class BuildingController : MonoInitialize, IPurchasePanelObject, ITimerPa
     public void LoadData(JObject data)
     {
         if (data == null)
+        {
+            SetLevel(model.GetBaseLevel, false);
             return;
+        }
 
         if (data.TryGetValue("level", out var token))
         {
