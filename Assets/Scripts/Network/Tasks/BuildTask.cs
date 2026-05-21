@@ -113,8 +113,11 @@ public class BuildTask : Task<(List<Vector3> path, ITaskRunner worker, BuildingC
         }
         else if (!IsFinishedBuild())
         {
+            if (_runner.GetPosition() != _toPath.Path[^1])
+                _runner.SetPositionWithRotation(_toPath.Path[^1]);
             if (!_runner.IsLookToVector(_buildingController.transform.position))
                 _runner.LookTo(_buildingController.transform.position);
+                
             _runner.SetAction(ActionType.Building);
             _buildingController.StartUpdate();
             return;
@@ -182,7 +185,7 @@ public class BuildTask : Task<(List<Vector3> path, ITaskRunner worker, BuildingC
             _toPath = _taskManager.CreatePathTrack();
             _toPath.Initialize(pathData);
         }
-        if (_finishTime == null)
+        if (_finishTime == default)
         {
             _finishTime = _toPath.TimeStamp.FinishTime.AddSeconds(_buildingController.GetUpdateTime());
         }
