@@ -13,6 +13,7 @@ public class SceneDependencies : MonoBehaviour
     protected LoadSceneManager _loadSceneManager;
     private PlayerData _playerData;
     private WorldObjectRegistrationManager _worldRegistationManager;
+    private bool _destroyed;
 
     [Inject]
     public void Construct(
@@ -30,21 +31,33 @@ public class SceneDependencies : MonoBehaviour
     {
         await UniTask.WaitWhile(() => !_playerData.IsLoadedData);
         await UniTask.WaitWhile(() => !_worldRegistationManager.IsInitialized);
+        if (_destroyed)
+            return;
 
         FileLogger.Log($"Start initializing scene dependencies on scene: {this.gameObject.scene.name}", gameObject);
         for (int i = 0; i < _initializeMonoObjects.Count; i++)
         {
+            if (_destroyed)
+                return;
             OnLoadingProgress?.Invoke(i / (_initializeObjects.Count + _initializeMonoObjects.Count));
             FileLogger.Log($"Start initializing: {_initializeMonoObjects[i].gameObject.name}", _initializeMonoObjects[i].gameObject);
             await _initializeMonoObjects[i].Initialize();
         }
         for (int i = 0; i < _initializeObjects.Count; i++)
         {
+            if (_destroyed)
+                return;
             IInitializeObject initializeComponent = _initializeObjects[i].GetComponent<IInitializeObject>();
             OnLoadingProgress?.Invoke((_initializeMonoObjects.Count + i) / (_initializeObjects.Count + _initializeMonoObjects.Count));
             FileLogger.Log($"Start initializing: {_initializeObjects[i].gameObject.name}", _initializeObjects[i].gameObject);
             await initializeComponent.Initialize();
         }
         FileLogger.Log($"Finished initializing scene dependencies on scene: {this.gameObject.scene.name}", gameObject);
+    }
+
+    private void OnDestroy()
+    {
+        _destroyed = true;
+        _loadSceneManager.SetSceneDependencies(null);
     }
 }

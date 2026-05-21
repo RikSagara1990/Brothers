@@ -1,10 +1,12 @@
 using System.Collections;
 using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
 using GoldenBoy.FileLogger;
+using Newtonsoft.Json.Linq;
 using UnityEngine;
 using Zenject;
 
-public class CharacterDialog : MonoBehaviour, IInteractPanelObject, IAnimControllerRunner
+public class CharacterDialog : MonoInitialize, IInteractPanelObject, IAnimControllerRunner, ISendDataObject
 {
     [SerializeField] private CharacterAnimController _characterAnimController;
     [SerializeField] private CharacterModel _characterModel;
@@ -22,35 +24,27 @@ public class CharacterDialog : MonoBehaviour, IInteractPanelObject, IAnimControl
         _uiManager = uiManager;
         _playerData = playerData;
         _gameSettings = gameSettings;
-        if (_characterModel == null || !_characterAnimController)
+        if (_characterModel == null)
         {
-            FileLogger.LogError($"Can't Initialize CharacterAnimController on {this} because missing CharacterModel or CharacterAnimController");
-            if (_characterAnimController)
-                _characterAnimController.Disable();
+            FileLogger.LogError($"Can't Initialize CharacterAnimController on {this} because missing CharacterModel");
             gameObject.SetActive(false);
             return;
         }
-
-        _uiManager.StartCoroutine(InitializationWithWait());
     }
 
-    private IEnumerator InitializationWithWait()
+    public override async UniTask Initialize()
     {
-        yield return new WaitWhile(() => !_playerData.IsLoadedData);
+        await UniTask.WaitWhile(() => !_playerData.IsLoadedData);
 
         if (_playerData.IsHaveCharacterModel(_characterModel) || _dialog.Count == 0)
         {
             _characterAnimController.Disable();
-            yield return null;
             gameObject.SetActive(false);
-            yield break;
+            return;
         }
 
-        Initialize();
-    }
-
-    public void Initialize()
-    {
+        if (!_characterAnimController)
+            _characterAnimController = _mainAnimControllerPool.GetCharacterAnimController(_characterModel, null);
         _characterAnimController.Initialize(_characterModel, this);
         _characterAnimController.TeleportToPosition(transform.position);
         _uiManager.ObjectPanelPool.AddPanelObject(this);
@@ -81,16 +75,17 @@ public class CharacterDialog : MonoBehaviour, IInteractPanelObject, IAnimControl
         if (_dialog != null)
             yield return StartCoroutine(_uiManager.DialogPanel.ShowDialog(_dialog));
 
-        if (_characterModel.GetTypeBySquadTurn() == TypeBySquadTurn.Worker && _characterModel is CharacterModel workerModel)
+        if (!_playerData.IsHaveCharacterModel(_characterModel))
         {
-            PlayerCharacterController character = _mainAnimControllerPool.CreatePlayerCharacterController(workerModel, _characterAnimController);
+            PlayerCharacterController character = _mainAnimControllerPool.CreatePlayerCharacterController(_characterModel, _characterAnimController);
             CharacterAnimController characterAnimController = character.EnableView();
             if (characterAnimController != _characterAnimController)
                 characterAnimController.TeleportToPosition(transform.position);
 
             _playerData.AddCharacter(character);
+            SendData();
         }
-    }
+   }
 
     public bool IsNeedShowPanel()
     {
@@ -114,4 +109,14 @@ public class CharacterDialog : MonoBehaviour, IInteractPanelObject, IAnimControl
 
     public bool IsActive => gameObject.activeSelf;
     #endregion IInteractPanelObject
+
+    #region ISendDataObject
+    public string UID => _characterModel.UID;
+    public void SendData()
+    {
+        JObject data = new JObject();
+        data["level"] = 1;
+        _playerData.SendData(this, data);
+    }
+    #endregion ISendDataObject
 }

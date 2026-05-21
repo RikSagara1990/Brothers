@@ -209,6 +209,8 @@ public class PlayerData : IInitializeObject, ISendChildDataObject, ILoadingDataO
             dataWrap["squads"] = dataWrapUid;
         else if (sendDataObject is BuildingComponent || sendDataObject is BuildingController)
             dataWrap["buildings"] = dataWrapUid;
+        else if (sendDataObject is CharacterDialog)
+            dataWrap["characters"] = dataWrapUid;
 
         _dataManager.SendData(this, dataWrap);
     }
