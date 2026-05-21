@@ -6,7 +6,7 @@ using UnityEngine;
 
 public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel, ISendDataObject, ILoadingDataObject
 {
-    public override string UID => _buildingModel.UID + "ResourceComponent";
+    public override string UID => _buildingModel.UID;
     private KeyValuePair<ResourcesEnum, int> _baseProduction;
     private int _currentProductCount;
     private DateTime _lastTimeExtractResource;
@@ -24,6 +24,8 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
         _lastTimeExtractResource = DateTime.UtcNow;
         GetBaseProduction();
         UpdateCurrentProduction();
+        _playerData.UidBuildingDataPairs.TryGetValue(UID, out JObject data);
+        LoadData(data);
     }
 
     private void GetBaseProduction()

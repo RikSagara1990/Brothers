@@ -127,9 +127,7 @@ public class BuildingController : MonoInitialize, IPurchasePanelObject, ITimerPa
             return;
         }
 
-        Debug.Log($"WaitWhile _managerTerrainGrid");
         await UniTask.WaitWhile(() => !_managerTerrainGrid.IsInitialized);
-        Debug.Log($"WaitWhile _playerData.IsInitialized");
         await UniTask.WaitWhile(() => !_playerData.IsLoadedData);
 
         _playerData.UidBuildingDataPairs.TryGetValue(UID, out JObject data);
@@ -138,7 +136,9 @@ public class BuildingController : MonoInitialize, IPurchasePanelObject, ITimerPa
         _initialized = true;
 
         if (_buildingComponent && _currentLevel > 0)
+        {
             _buildingComponent.Enable();
+        }
     }
 
     public int GetUpdateTime()

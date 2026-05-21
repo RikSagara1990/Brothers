@@ -15,7 +15,7 @@ public static class SerializationUtility
 
     public static void CheckAndAddDelta(JObject oldData, JObject delta, string key, object newValue)
     {
-        if (oldData.TryGetValue(key, out var token))
+        if (oldData != null && oldData.TryGetValue(key, out var token))
         {
             if (!JToken.DeepEquals(token, JToken.FromObject(newValue)))
                 delta[key] = JToken.FromObject(newValue);

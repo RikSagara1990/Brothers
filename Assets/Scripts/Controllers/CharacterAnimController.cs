@@ -212,25 +212,29 @@ public class CharacterAnimController : MonoBehaviour
 
     private IEnumerator PathAnimation(List<List<Vector3>> path, bool loop = false, bool pauseBetween = false, UnityAction afterAction = null)
     {
-        for (int x = 0; x < path.Count; x++)
+        if (path != null)
         {
-            yield return MoveToPath(path[x], true);
-
-            if (pauseBetween)
-                yield return new WaitForSeconds(1f);
-
-            if (x == path.Count - 1 && loop)
+            for (int x = 0; x < path.Count; x++)
             {
-                for (int i = x; i > -1; i--)
-                {
-                    yield return MoveToPath(path[i], false);
+                yield return MoveToPath(path[x], true);
 
-                    if (pauseBetween)
-                        yield return new WaitForSeconds(1f);
+                if (pauseBetween)
+                    yield return new WaitForSeconds(1f);
+
+                if (x == path.Count - 1 && loop)
+                {
+                    for (int i = x; i > -1; i--)
+                    {
+                        yield return MoveToPath(path[i], false);
+
+                        if (pauseBetween)
+                            yield return new WaitForSeconds(1f);
+                    }
+                    x = -1;
                 }
-                x = -1;
             }
         }
+
         _movingCoroutine = null;
         afterAction?.Invoke();
     }
