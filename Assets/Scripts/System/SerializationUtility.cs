@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Newtonsoft.Json.Linq;
 
 public static class SerializationUtility
@@ -25,5 +26,30 @@ public static class SerializationUtility
             if (newValue != null)
                 delta[key] = JToken.FromObject(newValue);
         }
+    }
+
+    public static bool GetJobjectByKey(this JObject data, string key, out JObject jobject)
+    {
+        if (data[key] == null)
+        {
+            jobject = null;
+            return false;
+        }
+        jobject = data[key] as JObject;
+        return true;
+    }
+    public static bool GetJObjectByKeys(this JObject data, List<string> keys, out JObject jobject)
+    {
+        jobject = null;
+        JObject dataPart = data;
+        for (int i = 0; i < keys.Count; i++)
+        {
+            if (!dataPart.GetJobjectByKey(keys[i], out dataPart))
+            {
+                return false;
+            }
+        }
+        jobject = dataPart;
+        return true;
     }
 }

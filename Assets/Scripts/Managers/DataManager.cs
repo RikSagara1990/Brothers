@@ -4,6 +4,7 @@ using System.IO;
 using GoldenBoy.FileLogger;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using static GoldenBoy.Extensions;
 using UnityEngine;
 
 public class DataManager
@@ -30,7 +31,7 @@ public class DataManager
         {
             [serializeObject.UID] = newData
         };
-        SendData(uidData);
+        GetData(uidData);
 
         //local merge data
         if (!_uidData.ContainsKey(serializeObject.UID))
@@ -155,13 +156,13 @@ public class DataManager
                 }
             }
         };
-        SendData(defaultData);
+        GetData(defaultData);
     }
 
     /// <summary>
     /// Teample saving in local
     /// </summary>
-    private void SendData(JObject packedData, bool mergeWithExisting = true)
+    private void GetData(JObject packedData, bool mergeWithExisting = true)
     {
         string filePath = Path.Combine(Application.persistentDataPath, "game_data.json");
 
@@ -174,6 +175,7 @@ public class DataManager
 
         if (mergeWithExisting)
         {
+            PreprocessIncomingData(existingData, packedData);
             MergeDeep(existingData, packedData);
         }
         else
@@ -183,6 +185,59 @@ public class DataManager
 
         string json = existingData.ToString(Formatting.Indented);
         File.WriteAllText(filePath, json);
+    }
+
+    private void PreprocessIncomingData(JObject existing, JObject incoming)
+    {
+        TryToGetExtractResourceData(existing, incoming);
+    }
+
+    private void TryToGetExtractResourceData(JObject existing, JObject incoming)
+    {
+        List<string> pathWrapsByExistBuildingsData = new() { "PlayerData", "buildings" };
+        if (incoming.GetJObjectByKeys(pathWrapsByExistBuildingsData, out JObject buildingsData))
+        {
+            foreach (var prop in buildingsData)
+            {
+                JObject buildingData = prop.Value as JObject;
+                if (buildingData["extractTime"] != null)
+                {
+                    long nextExtractedTime = buildingData["extractTime"].Value<long>();
+                    List<string> pathWrapsByExistBuildData = new() { "PlayerData", "buildings", prop.Key };
+                    if (existing.GetJObjectByKeys(pathWrapsByExistBuildData, out JObject currentBuildData))
+                    {
+                        long currentExtractedTime = currentBuildData["extractTime"].Value<long>();
+                        long longPastTime = nextExtractedTime - currentExtractedTime;
+                        BuildingModel buildingModel = GameModelManager.GetModel<BuildingModel>(prop.Key);
+                        TryStringToEnumCount<ResourcesEnum>(buildingModel.GetProduction, out ResourcesEnum resourcesType, out int count);
+                        int buildingLv = currentBuildData["level"].Value<int>();
+                        int productCountByBuildLv = GameSettings.CalculateIncreasedResourceExtraction(count, buildingLv);
+                        if (currentBuildData["worker"] != null)
+                        {
+                            int workerProfessionsLv = 0;
+                            string workerUid = currentBuildData["worker"].Value<string>();
+                            Profession workerProfession = buildingModel.GetWorkerProfession;
+                            List<string> pathWrapsByExistWorkerData = new() { "PlayerData", "characters", workerUid };
+                            if (existing.GetJObjectByKeys(pathWrapsByExistWorkerData, out JObject workerData))
+                            {
+                                if (workerData["professions"] != null && workerData["professions"][workerProfession.ToString()] != null)
+                                    workerProfessionsLv = workerData["professions"][workerProfession.ToString()].Value<int>();
+                            }
+                            if (workerProfessionsLv == 0)
+                            {
+                                CharacterModel model = GameModelManager.GetModel<CharacterModel>(currentBuildData["worker"].Value<string>());
+                                workerProfessionsLv = model.GetProfessionLevel(workerProfession);
+                            }
+
+                            productCountByBuildLv = (int)(productCountByBuildLv + (workerProfessionsLv * GameSettings.ProfessionProductMultiply * productCountByBuildLv));
+                        }
+                        int productCountByTime = (int)(productCountByBuildLv * (longPastTime / buildingModel.GetProductionCost));
+                        AddPlayerResources(existing, resourcesType, productCountByTime);
+                    }
+
+                }
+            }
+        }
     }
 
     private void MergeDeep(JObject target, JObject source)
@@ -243,7 +298,7 @@ public class DataManager
             foreach (string taskKey in taskKeysForDeleted)
                 tasksObj.Remove(taskKey);
 
-            SendData(allData, false);
+            GetData(allData, false);
         }
     }
 
@@ -344,6 +399,7 @@ public class DataManager
 
         }
     }
+
 
     private void AddPlayerResources(JObject allData, ResourcesEnum resourceType, int resourceCount)
     {
