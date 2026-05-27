@@ -415,7 +415,7 @@ public class BuildingController : MonoInitialize, IPurchasePanelObject, ITimerPa
         SerializationUtility.CheckAndAddDelta(oldData, deltaData, "worker", _currentWorker?.UID);
 
         if (deltaData.HasValues)
-            _playerData.SendData(this, new JObject() { [UID] = deltaData });
+            _playerData.SendData(this, deltaData);
     }
     #endregion ISendDataObject
 }

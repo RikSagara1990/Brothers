@@ -119,7 +119,7 @@ public class PlayerCharacterController : CharacterBaseController, ITaskRunner, I
         if (buildingController.GetCurrentWorker != this)
             buildingController.SetWorker(this);
 
-        List<Vector3> pathPoints = _managerTerrainGrid.GetPathOnVectors(base.CharacterAnimController.transform.position, buildingController.GetExitPosition, true);
+        List<Vector3> pathPoints = _managerTerrainGrid.GetPathOnVectors(base.GetPosition(), buildingController.GetExitPosition, true);
         CharacterAnimController characterAnimController = EnableView();
         characterAnimController.SetPath(pathPoints, false, () => DisableView());
     }
