@@ -12,7 +12,7 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
     public CharacterAnimController CharacterAnimController;
     public TypeBySquadTurn TypeBySquadTurn => _model.GetTypeBySquadTurn();
     public CharacterModel CharacterModel => _model;
-    public string UID => CharacterModel.UID;
+    public virtual string UID => CharacterModel.UID + _squadController?.UID;
     public int Level => _level;
     public int GetAttack => _attack;
     public int GetDef => _def;

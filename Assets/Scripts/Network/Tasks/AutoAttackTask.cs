@@ -109,7 +109,7 @@ public class AutoAttackTask : Task<(DateTime StartTime, SquadController attackin
             foreach (BattleAction action in battleStep.Actions)
             {
                 SquadController squadTarget = action.SquadTargetIndex == 0 ? _attackingSquad : _defendingSquad;
-                CharacterBaseController character = squadTarget.GetCharacterBySlotInt(action.CharacterTargetSlot);
+                CharacterBaseController character = squadTarget.GetCharacterByUid(action.CharacterTargetUid);
                 character?.ChangeHealth(action.Value);
             }
 

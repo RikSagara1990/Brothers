@@ -36,7 +36,7 @@ public class CharacterDialog : MonoInitialize, IInteractPanelObject, IAnimContro
     {
         await UniTask.WaitWhile(() => !_playerData.IsLoadedData);
 
-        if (_playerData.IsHaveCharacterModel(_characterModel) || _dialog.Count == 0)
+        if (_playerData.IsOpenCharacterModel(_characterModel) || _dialog.Count == 0)
         {
             _characterAnimController.Disable();
             gameObject.SetActive(false);
@@ -75,8 +75,9 @@ public class CharacterDialog : MonoInitialize, IInteractPanelObject, IAnimContro
         if (_dialog != null)
             yield return StartCoroutine(_uiManager.DialogPanel.ShowDialog(_dialog));
 
-        if (!_playerData.IsHaveCharacterModel(_characterModel))
+        if (!_playerData.IsOpenCharacterModel(_characterModel))
         {
+            _playerData.AddCharacter(_characterModel, );
             PlayerCharacterController character = _mainAnimControllerPool.CreatePlayerCharacterController(_characterModel, _characterAnimController);
             CharacterAnimController characterAnimController = character.EnableView();
             if (characterAnimController != _characterAnimController)
@@ -85,7 +86,7 @@ public class CharacterDialog : MonoInitialize, IInteractPanelObject, IAnimContro
             _playerData.AddCharacter(character);
             SendData();
         }
-   }
+    }
 
     public bool IsNeedShowPanel()
     {

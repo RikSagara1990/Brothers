@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Linq;
+using System.Numerics;
 using Cysharp.Threading.Tasks;
 using GoldenBoy.FileLogger;
 using Newtonsoft.Json.Linq;
@@ -18,6 +18,7 @@ public class PlayerData : IInitializeObject, ISendChildDataObject, ILoadingDataO
 
     public Dictionary<ResourcesEnum, PlayerResource> _currentResources = new();
     private Dictionary<string, PlayerCharacterController> _uidCharacterPairs = new();
+    private HashSet<CharacterModel> _availableCharacterModels = new();
     private bool _isLoadedData;
     private MainCharacterControllerPool _mainCharacterPool;
     private DiContainer _container;
@@ -125,18 +126,18 @@ public class PlayerData : IInitializeObject, ISendChildDataObject, ILoadingDataO
         return 0;
     }
 
-    private void AddCharacter(CharacterModel characterModel)
+    private void AddCharacter(CharacterModel characterModel, string uid)
     {
-        if (_uidCharacterPairs.ContainsKey(characterModel.UID))
-        {
-            FileLogger.LogError($"PlayerData already have character with uid {characterModel.UID}");
-            return;
-        }
+        if (string.IsNullOrEmpty(uid))
+            uid = characterModel.UID + _uidCharacterPairs.Keys.Count;
 
-        PlayerCharacterController characterController = _mainCharacterPool.CreatePlayerCharacterController(characterModel);
+        if (_uidCharacterPairs.ContainsKey(uid))
+            return;
+
+        PlayerCharacterController characterController = _mainCharacterPool.CreatePlayerCharacterController(characterModel, uid);
+        if (!_availableCharacterModels.Contains(characterModel))
+            _availableCharacterModels.Add(characterModel);
         _uidCharacterPairs.Add(characterController.CharacterModel.UID, characterController);
-        // CharacterAnimController characterAnimController = characterController.EnableView();
-        // characterAnimController.TeleportToPosition(_settlementController.GetRandomPositionInBounds());
 
         if (_serviceRegistry.Has<SettlementController>())
             _serviceRegistry.Get<SettlementController>().SetCharacterAsSettlement(characterController);
@@ -151,6 +152,9 @@ public class PlayerData : IInitializeObject, ISendChildDataObject, ILoadingDataO
             return;
         }
 
+        if (!_availableCharacterModels.Contains(playerCharacterController.CharacterModel))
+            _availableCharacterModels.Add(playerCharacterController.CharacterModel);
+
         _uidCharacterPairs.Add(playerCharacterController.CharacterModel.UID, playerCharacterController);
         if (_serviceRegistry.Has<SettlementController>())
             _serviceRegistry.Get<SettlementController>().SetCharacterAsSettlement(playerCharacterController);
@@ -158,7 +162,7 @@ public class PlayerData : IInitializeObject, ISendChildDataObject, ILoadingDataO
             UnityEngine.Debug.LogError("character not have settlement!", playerCharacterController.CharacterAnimController.gameObject);
     }
 
-    public bool IsHaveCharacterModel(CharacterModel characterModel)
+    public bool IsOpenCharacterModel(CharacterModel characterModel)
     {
         return _uidCharacterPairs.ContainsKey(characterModel.UID);
     }
@@ -251,16 +255,18 @@ public class PlayerData : IInitializeObject, ISendChildDataObject, ILoadingDataO
             {
                 foreach (var prop in charactersObj.Properties())
                 {
+                    JObject characterData = prop.Value as JObject;
                     string characterUid = prop.Name;
                     PlayerCharacterController character = GetCharacter(characterUid);
                     if (character == null)
                     {
-                        CharacterModel model = GameModelManager.GetModel<CharacterModel>(characterUid);
-                        AddCharacter(model);
+                        string modelUid = characterData["model"].Value<string>();
+                        CharacterModel model = GameModelManager.GetModel<CharacterModel>(modelUid);
+                        AddCharacter(model, characterUid);
                         character = GetCharacter(characterUid);
                     }
                     if (character != null)
-                        character.LoadData(prop.Value as JObject);
+                        character.LoadData(characterData);
                 }
             }
         }

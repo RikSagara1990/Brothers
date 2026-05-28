@@ -89,7 +89,7 @@ public class MainCharacterControllerPool : MonoBehaviour
         item.gameObject.SetActive(false);
     }
 
-    public PlayerCharacterController CreatePlayerCharacterController(CharacterModel characterModel, CharacterAnimController characterAnimController = null)
+    public PlayerCharacterController CreatePlayerCharacterController(CharacterModel characterModel, string uid, CharacterAnimController characterAnimController = null)
     {
         if (characterAnimController == null)
             characterAnimController = GetFreeCharacterAnimController();

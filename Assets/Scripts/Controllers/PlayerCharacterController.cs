@@ -7,12 +7,14 @@ using Zenject;
 public class PlayerCharacterController : CharacterBaseController, ITaskRunner, IDisposable, ILoadingDataObject
 {
     public override bool IsPlayerCharacter => true;
+    public override string UID => _uid;
     private BuildingController _currentBuilding;
     private Dictionary<Profession, int> _professionLevels = new Dictionary<Profession, int>();
     //todo need remove and take it from experience for replication's optimization
     private Dictionary<Profession, int> _professionExperience = new Dictionary<Profession, int>();
     private PlayerData _playerData;
     private LoadSceneManager _loadSceneManager;
+    private string _uid;
     public bool IsFree => _currentBuilding == null && _task == null && SquadController == null;
     public BuildingController CurrentBuilding => _currentBuilding;
     protected DataManager _dataManager;
@@ -27,19 +29,17 @@ public class PlayerCharacterController : CharacterBaseController, ITaskRunner, I
         LoadSceneManager loadSceneManager,
         DataManager dataManager,
         WorldObjectRegistrationManager worldObjectRegistrationManager,
-        ServiceRegistry serviceRegistry)
+        ServiceRegistry serviceRegistry, 
+        string uid)
     {
         _loadSceneManager = loadSceneManager;
         _playerData = playerData;
         _dataManager = dataManager;
+        _uid = uid;
         _worldObjectRegistrationManager = worldObjectRegistrationManager;
         _serviceRegistry = serviceRegistry;
         _loadSceneManager.StartedUnloadScene += (sceneName) => HideView();
         _worldObjectRegistrationManager.RegistrationObject(this);
-        _dataManager.SubscribeSerializeObject(this);
-        JObject data = _dataManager.LoadData(this);
-
-        LoadData(data);
     }
 
     public void Dispose()

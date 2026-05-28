@@ -20,7 +20,8 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadPanel
     [SerializeField] protected Transform _panelPosition;
     [SerializeField] protected Transform _selectedPosition;
     public Dictionary<int, CharacterBaseController> SlotsCharacters = new();
-    private Dictionary<CharacterBaseController, int> _characterUidToSlotIndex = new();
+    private Dictionary<CharacterBaseController, int> _characterToSlotIndex = new();
+    private Dictionary<string, int> _characterUidToSlotIndex = new();
     public bool IsInitialize => _isInitialized;
     public bool IsActive => _active;
     public bool IsEmpty => SlotsCharacters.Count == 0;
@@ -350,7 +351,8 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadPanel
 
         int currentslotIndex = character.SquadSlot;
         SlotsCharacters.Remove(currentslotIndex);
-        _characterUidToSlotIndex.Remove(character);
+        _characterToSlotIndex.Remove(character);
+        _characterUidToSlotIndex.Remove(character.UID);
         character.ChangeHealthEvent -= (value) => UpdateStats();
         UpdateSquad();
         UpdateStats();
@@ -368,7 +370,8 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadPanel
 
             SlotsCharacters[slot].RemoveSquad();
             SlotsCharacters.Remove(slot);
-            _characterUidToSlotIndex.Remove(SlotsCharacters[slot]);
+            _characterToSlotIndex.Remove(SlotsCharacters[slot]);
+            _characterUidToSlotIndex.Remove(character.UID);
         }
 
         if (character != null)
@@ -379,7 +382,8 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadPanel
             SlotsCharacters.Add(slot, character);
             character.SetSquad(slot, this);
             character.ChangeHealthEvent += (value) => UpdateStats();
-            _characterUidToSlotIndex.Add(character, slot);
+            _characterToSlotIndex.Add(character, slot);
+            _characterUidToSlotIndex.Add(character.UID, slot);
         }
 
         UpdateSquad();
@@ -564,6 +568,15 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadPanel
         if (SlotsCharacters.ContainsKey(index))
         {
             return SlotsCharacters[index];
+        }
+        return null;
+    }
+
+    public CharacterBaseController GetCharacterByUid(string uid)
+    {
+        if (_characterUidToSlotIndex.ContainsKey(uid))
+        {
+            return SlotsCharacters[_characterUidToSlotIndex[uid]];
         }
         return null;
     }

@@ -307,9 +307,13 @@ public class DataManager
         TaskType taskType = (TaskType)Enum.Parse<TaskType>(taskData["type"]?.Value<string>());
         if (taskType == TaskType.AutoAttackTask)
         {
-            //     BattleData battleData = BattleData.FromJson(taskData["battleData"] as JObject);
-            //     JObject PlayerData = allData["PlayerData"] as JObject;
-            //     JObject charactersData = PlayerData["characters"] as JObject;
+                BattleData battleData = BattleData.FromJson(taskData["battleData"] as JObject);
+                JObject PlayerData = allData["PlayerData"] as JObject;
+                JObject charactersData = PlayerData["characters"] as JObject;
+                for (int i = 0; i < battleData.battleSteps.Count; i++)
+                {
+                    
+                }
         }
         else if (taskType == TaskType.BuildTask)
         {
@@ -399,7 +403,6 @@ public class DataManager
 
         }
     }
-
 
     private void AddPlayerResources(JObject allData, ResourcesEnum resourceType, int resourceCount)
     {
