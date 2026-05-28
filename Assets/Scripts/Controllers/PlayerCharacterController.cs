@@ -19,18 +19,21 @@ public class PlayerCharacterController : CharacterBaseController, ITaskRunner, I
     protected WorldObjectRegistrationManager _worldObjectRegistrationManager;
     protected ITask _task;
     private bool _isDisposed = false;
+    private ServiceRegistry _serviceRegistry;
 
     [Inject]
     public void Construct(
         PlayerData playerData,
         LoadSceneManager loadSceneManager,
         DataManager dataManager,
-        WorldObjectRegistrationManager worldObjectRegistrationManager)
+        WorldObjectRegistrationManager worldObjectRegistrationManager,
+        ServiceRegistry serviceRegistry)
     {
         _loadSceneManager = loadSceneManager;
         _playerData = playerData;
         _dataManager = dataManager;
         _worldObjectRegistrationManager = worldObjectRegistrationManager;
+        _serviceRegistry = serviceRegistry;
         _loadSceneManager.StartedUnloadScene += (sceneName) => HideView();
         _worldObjectRegistrationManager.RegistrationObject(this);
         _dataManager.SubscribeSerializeObject(this);
@@ -101,27 +104,34 @@ public class PlayerCharacterController : CharacterBaseController, ITaskRunner, I
         }
     }
 
+    private bool TryToGetSettlementController()
+    {
+        _settlementController = _serviceRegistry.Get<SettlementController>();
+        return _settlementController != null;
+    }
+
     public void SetWorkerInBuilding(BuildingController buildingController = null)
     {
         if (_currentBuilding != null)
         {
             CharacterAnimController animController = EnableView();
             animController.TeleportToPosition(GetPosition());
-            _settlementController.GetRandomPathInBound(this);
+            if (TryToGetSettlementController())
+                _settlementController.GetRandomPathInBound(this);
+
+            _currentBuilding = buildingController;
+
+            if (buildingController == null)
+                return;
+
+
+            if (buildingController.GetCurrentWorker != this)
+                buildingController.SetWorker(this);
+
+            List<Vector3> pathPoints = _managerTerrainGrid.GetPathOnVectors(base.GetPosition(), buildingController.GetExitPosition, true);
+            CharacterAnimController characterAnimController = EnableView();
+            characterAnimController.SetPath(pathPoints, false, () => DisableView());
         }
-
-        _currentBuilding = buildingController;
-
-        if (buildingController == null)
-            return;
-
-
-        if (buildingController.GetCurrentWorker != this)
-            buildingController.SetWorker(this);
-
-        List<Vector3> pathPoints = _managerTerrainGrid.GetPathOnVectors(base.GetPosition(), buildingController.GetExitPosition, true);
-        CharacterAnimController characterAnimController = EnableView();
-        characterAnimController.SetPath(pathPoints, false, () => DisableView());
     }
 
     #region ITaskRunner
@@ -166,7 +176,7 @@ public class PlayerCharacterController : CharacterBaseController, ITaskRunner, I
 
     public void SetTask(ITask task)
     {
-        if (_settlementController)
+        if (TryToGetSettlementController())
             _settlementController.RemoveCharacterAsSettlement(this);
 
         if (task == null)
@@ -188,7 +198,7 @@ public class PlayerCharacterController : CharacterBaseController, ITaskRunner, I
         }
         else
         {
-            if (_settlementController)
+            if (TryToGetSettlementController())
                 _settlementController.SetCharacterAsSettlement(this);
         }
     }

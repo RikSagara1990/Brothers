@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using Cysharp.Threading.Tasks;
 using GoldenBoy.FileLogger;
@@ -137,7 +138,8 @@ public class PlayerData : IInitializeObject, ISendChildDataObject, ILoadingDataO
         // CharacterAnimController characterAnimController = characterController.EnableView();
         // characterAnimController.TeleportToPosition(_settlementController.GetRandomPositionInBounds());
 
-        // _settlementController.SetCharacterAsSettlement(characterController);
+        if (_serviceRegistry.Has<SettlementController>())
+            _serviceRegistry.Get<SettlementController>().SetCharacterAsSettlement(characterController);
     }
 
     public void AddCharacter(PlayerCharacterController playerCharacterController)
@@ -152,6 +154,8 @@ public class PlayerData : IInitializeObject, ISendChildDataObject, ILoadingDataO
         _uidCharacterPairs.Add(playerCharacterController.CharacterModel.UID, playerCharacterController);
         if (_serviceRegistry.Has<SettlementController>())
             _serviceRegistry.Get<SettlementController>().SetCharacterAsSettlement(playerCharacterController);
+        else
+            UnityEngine.Debug.LogError("character not have settlement!", playerCharacterController.CharacterAnimController.gameObject);
     }
 
     public bool IsHaveCharacterModel(CharacterModel characterModel)
