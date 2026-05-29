@@ -231,6 +231,18 @@ public class PlayerSquadController : SquadController, IInteractPanelObject, ISen
         return "PlayerSquad" + _playerData.Squads.IndexOf(this);
     }
 
+    public override void RemoveCharacter(CharacterBaseController character)
+    {
+        base.RemoveCharacter(character);
+        SendData();
+    }
+
+    public override void SetCharacter(int slot, CharacterBaseController character = null)
+    {
+        base.SetCharacter(slot, character);
+        SendData();
+    }
+
     #region ILoadingDataObject
     public override void LoadData(JObject data)
     {
@@ -245,7 +257,7 @@ public class PlayerSquadController : SquadController, IInteractPanelObject, ISen
             {
                 string characterUid = data[i.ToString()].Value<string>();
                 PlayerCharacterController character = _playerData.GetCharacter(characterUid);
-                SetCharacter(i, character);
+                base.SetCharacter(i, character);
             }
         }
 
@@ -271,7 +283,7 @@ public class PlayerSquadController : SquadController, IInteractPanelObject, ISen
             SlotsCharacters.TryGetValue(i, out CharacterBaseController character);
             SerializationUtility.CheckAndAddDelta(_data, delta, i.ToString(), character?.UID);
 
-            if (_data[i.ToString()] == null && character == null)
+            if ((_data == null ||_data[i.ToString()] == null) && character == null)
                 continue;
         }
 

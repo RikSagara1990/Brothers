@@ -77,15 +77,10 @@ public class CharacterDialog : MonoInitialize, IInteractPanelObject, IAnimContro
 
         if (!_playerData.IsOpenCharacterModel(_characterModel))
         {
-            _playerData.AddCharacter(_characterModel, );
-            PlayerCharacterController character = _mainAnimControllerPool.CreatePlayerCharacterController(_characterModel, _characterAnimController);
-            CharacterAnimController characterAnimController = character.EnableView();
-            if (characterAnimController != _characterAnimController)
-                characterAnimController.TeleportToPosition(transform.position);
-
-            _playerData.AddCharacter(character);
+            _playerData.AddCharacter(_characterModel, null, _characterAnimController.transform.position);
             SendData();
         }
+        _characterAnimController.Disable();
     }
 
     public bool IsNeedShowPanel()
@@ -117,6 +112,7 @@ public class CharacterDialog : MonoInitialize, IInteractPanelObject, IAnimContro
     {
         JObject data = new JObject();
         data["level"] = 1;
+        data["model"] = _characterModel.UID;
         _playerData.SendData(this, data);
     }
     #endregion ISendDataObject

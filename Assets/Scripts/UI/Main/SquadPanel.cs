@@ -67,7 +67,10 @@ public class SquadPanel : MonoBehaviour
 
     private void UpdateHealth()
     {
-        _healthImage.fillAmount = _squadController.Health / _squadController.MaxHealth;
+        if (_squadController.MaxHealth < 1)
+            _healthImage.fillAmount = 0;
+        else
+            _healthImage.fillAmount = _squadController.Health / _squadController.MaxHealth;
     }
 
     private void UpdateStateIcon(Sprite icon)

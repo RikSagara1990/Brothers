@@ -126,10 +126,10 @@ public class PlayerData : IInitializeObject, ISendChildDataObject, ILoadingDataO
         return 0;
     }
 
-    private void AddCharacter(CharacterModel characterModel, string uid)
+    public void AddCharacter(CharacterModel characterModel, string uid = null, UnityEngine.Vector3 position = default)
     {
         if (string.IsNullOrEmpty(uid))
-            uid = characterModel.UID + _uidCharacterPairs.Keys.Count;
+            uid = characterModel.UID + "_" +_uidCharacterPairs.Keys.Count;
 
         if (_uidCharacterPairs.ContainsKey(uid))
             return;
@@ -137,7 +137,12 @@ public class PlayerData : IInitializeObject, ISendChildDataObject, ILoadingDataO
         PlayerCharacterController characterController = _mainCharacterPool.CreatePlayerCharacterController(characterModel, uid);
         if (!_availableCharacterModels.Contains(characterModel))
             _availableCharacterModels.Add(characterModel);
-        _uidCharacterPairs.Add(characterController.CharacterModel.UID, characterController);
+        _uidCharacterPairs.Add(characterController.UID, characterController);
+        if (position == default && _serviceRegistry.Has<SettlementController>())
+            position = _serviceRegistry.Get<SettlementController>().GetRandomPositionInBounds();
+
+        if (position != default)
+            characterController.SetPositionWithRotation(position);
 
         if (_serviceRegistry.Has<SettlementController>())
             _serviceRegistry.Get<SettlementController>().SetCharacterAsSettlement(characterController);
@@ -145,7 +150,7 @@ public class PlayerData : IInitializeObject, ISendChildDataObject, ILoadingDataO
 
     public void AddCharacter(PlayerCharacterController playerCharacterController)
     {
-        if (_uidCharacterPairs.ContainsKey(playerCharacterController.CharacterModel.UID))
+        if (_uidCharacterPairs.ContainsKey(playerCharacterController.UID))
         {
             FileLogger.LogError($"PlayerData already have character with uid {playerCharacterController.CharacterModel.UID}");
             playerCharacterController.DisableView();
@@ -155,7 +160,7 @@ public class PlayerData : IInitializeObject, ISendChildDataObject, ILoadingDataO
         if (!_availableCharacterModels.Contains(playerCharacterController.CharacterModel))
             _availableCharacterModels.Add(playerCharacterController.CharacterModel);
 
-        _uidCharacterPairs.Add(playerCharacterController.CharacterModel.UID, playerCharacterController);
+        _uidCharacterPairs.Add(playerCharacterController.UID, playerCharacterController);
         if (_serviceRegistry.Has<SettlementController>())
             _serviceRegistry.Get<SettlementController>().SetCharacterAsSettlement(playerCharacterController);
         else
@@ -213,7 +218,7 @@ public class PlayerData : IInitializeObject, ISendChildDataObject, ILoadingDataO
     {
         JObject dataWrapUid = new JObject() { [sendDataObject.UID] = data };
         JObject dataWrap = new JObject();
-        if (sendDataObject is PlayerCharacterController)
+        if (sendDataObject is PlayerSquadController)
             dataWrap["squads"] = dataWrapUid;
         else if (sendDataObject is BuildingComponent || sendDataObject is BuildingController)
             dataWrap["buildings"] = dataWrapUid;

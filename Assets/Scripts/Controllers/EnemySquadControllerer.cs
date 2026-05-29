@@ -81,9 +81,8 @@ public class EnemySquadControllerer : SquadController
         string uids = "";
         foreach (KeyValuePair<int, CharacterBaseController> slotCharacter in SlotsCharacters)
         {
-            uids += $"{slotCharacter.Key}:{slotCharacter.Value.UID},";
+            uids += $"{slotCharacter.Key}:{slotCharacter.Value.CharacterModel.UID}_{slotCharacter.Value.Level},";
         }
-        uids += $"Position:{GetGridPosition()}";
         return uids;
     }
 

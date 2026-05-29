@@ -95,7 +95,7 @@ public class MainCharacterControllerPool : MonoBehaviour
             characterAnimController = GetFreeCharacterAnimController();
 
         PlayerCharacterController playerCharacter = _container.Instantiate<PlayerCharacterController>(
-               new object[] { characterModel, characterAnimController });
+               new object[] { characterModel, characterAnimController, uid});
 
         return playerCharacter;
     }

@@ -105,7 +105,14 @@ public class DataManager
         {
             ["PlayerData"] = new JObject
             {
-                ["characters"] = new JObject { ["CommonHero1"] = new JObject { ["level"] = 1 } }
+                ["characters"] = new JObject
+                {
+                    ["CommonHero1_0"] = new JObject
+                    {
+                        ["level"] = 1,
+                        ["model"] = "CommonHero1"
+                    }
+                }
             },
             ["WorldObjects"] = new JObject
             {
@@ -307,13 +314,13 @@ public class DataManager
         TaskType taskType = (TaskType)Enum.Parse<TaskType>(taskData["type"]?.Value<string>());
         if (taskType == TaskType.AutoAttackTask)
         {
-                BattleData battleData = BattleData.FromJson(taskData["battleData"] as JObject);
-                JObject PlayerData = allData["PlayerData"] as JObject;
-                JObject charactersData = PlayerData["characters"] as JObject;
-                for (int i = 0; i < battleData.battleSteps.Count; i++)
-                {
-                    
-                }
+            BattleData battleData = BattleData.FromJson(taskData["battleData"] as JObject);
+            JObject PlayerData = allData["PlayerData"] as JObject;
+            JObject charactersData = PlayerData["characters"] as JObject;
+            for (int i = 0; i < battleData.battleSteps.Count; i++)
+            {
+
+            }
         }
         else if (taskType == TaskType.BuildTask)
         {

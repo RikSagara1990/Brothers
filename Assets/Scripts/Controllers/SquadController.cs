@@ -344,7 +344,7 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadPanel
             SetCharacterViews();
     }
 
-    public void RemoveCharacter(CharacterBaseController character)
+    public virtual void RemoveCharacter(CharacterBaseController character)
     {
         if (!SlotsCharacters.ContainsValue(character))
             return;
@@ -361,7 +361,7 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadPanel
             character.RemoveSquad();
     }
 
-    public void SetCharacter(int slot, CharacterBaseController character = null)
+    public virtual void SetCharacter(int slot, CharacterBaseController character = null)
     {
         if (SlotsCharacters.ContainsKey(slot))
         {
