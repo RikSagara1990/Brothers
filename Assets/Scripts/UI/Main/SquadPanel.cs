@@ -37,7 +37,7 @@ public class SquadPanel : MonoBehaviour
             if (_cameraManager.IsShowPosition(_squadController.transform.position))
                 _uiManager.SquadChoosePanel.Show(squad);
             else
-                _cameraManager.ShowPosition(_squadController.transform.position);
+                _cameraManager.ShowPosition(_squadController.GetPosition());
         });
     }
 

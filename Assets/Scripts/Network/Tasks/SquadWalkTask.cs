@@ -8,7 +8,7 @@ public class SquadWalkTask<TSquad> : Task<(List<Vector3> path, TSquad squadContr
     where TSquad : SquadController
 {
     public override string UID => $"{GetTaskType}_{_toPath.Path[^1].x}:{_toPath.Path[^1].z}";
-    public override TaskType GetTaskType => TaskType.QueueTask;
+    public override TaskType GetTaskType => TaskType.SquadWalkTask;
     protected TSquad _squadController;
     protected PathTrack _toPath;
     protected UIManager _uiManager;

@@ -102,7 +102,7 @@ public class SettlementController : MonoInitialize
         FileLogger.Log($"Set character as settlement", gameObject);
         foreach (PlayerCharacterController character in _playerData.GetCharacters)
         {
-            if (character.CurrentBuilding != null)
+            if (character.CurrentBuilding != null || (character.SquadController && character.SquadController.IsActive))
                 continue;
             CharacterAnimController characterAnimController = character.EnableView();
             characterAnimController.TeleportToPosition(GetRandomPositionInBounds());

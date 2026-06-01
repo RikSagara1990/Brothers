@@ -79,7 +79,9 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadPanel
 
     public override async UniTask Initialize()
     {
+        Debug.LogError("Initialize squad", this);
         await UniTask.WaitWhile(() => !_worldObjectRegistrationManager.IsInitialized);
+        _managerTerrainGrid.Initialized += UpdatePositionByGrid;
         _worldObjectRegistrationManager.RegistrationObject(this);
     }
 
@@ -174,6 +176,7 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadPanel
     protected void OnDestroy()
     {
         _worldObjectRegistrationManager.UnregistrationObject(this);
+        _managerTerrainGrid.Initialized -= UpdatePositionByGrid;
     }
 
     public abstract string GetUID();
@@ -212,6 +215,20 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadPanel
         Vector3 directionToNext = (vector3 - viewPosition).normalized;
         float angle = Vector3.Angle(currentForward, directionToNext);
         return angle == 0;
+    }
+
+    private void UpdatePositionByGrid()
+    {
+        if (!_worldObjectRegistrationManager.IsInitialized)
+        {
+            Debug.LogError($"!IsInitialized", this);
+            return;
+        }
+
+        Vector3 onGridPos = _managerTerrainGrid.Vector3ToTerrainPos(GetPosition());
+        SetPositionWithRotation(onGridPos);
+        UpdateCharactersPositions();
+        Debug.LogError($"UpdatePositionByGrid", this);
     }
 
     public void SetPositionWithRotation(Vector3 vector3)
@@ -451,15 +468,19 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadPanel
         if (_isNeedUpdateCharactersPosition)
         {
             _isNeedUpdateCharactersPosition = false;
-            foreach (CharacterAnimController characterLocalPos in _controllerSquadPosPairs.Keys)
-            {
-                if (_controllerSquadPosPairs[characterLocalPos].IsNeedToUpdatePosition)
-                {
-                    UpdateCharacterPosition(characterLocalPos);
-                    if (_controllerSquadPosPairs[characterLocalPos].IsNeedToUpdatePosition)
-                        _isNeedUpdateCharactersPosition = true;
-                }
+            UpdateCharactersPositions();
+        }
+    }
 
+    private void UpdateCharactersPositions(bool checkNeedToUpdate = true)
+    {
+        foreach (CharacterAnimController characterLocalPos in _controllerSquadPosPairs.Keys)
+        {
+            if (!checkNeedToUpdate || _controllerSquadPosPairs[characterLocalPos].IsNeedToUpdatePosition)
+            {
+                UpdateCharacterPosition(characterLocalPos);
+                if (_controllerSquadPosPairs[characterLocalPos].IsNeedToUpdatePosition)
+                    _isNeedUpdateCharactersPosition = true;
             }
         }
     }

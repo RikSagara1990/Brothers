@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using Cysharp.Threading.Tasks;
 using GoldenBoy.FileLogger;
 using Newtonsoft.Json.Linq;
@@ -191,6 +190,6 @@ public class WorldObjectRegistrationManager : ILoadingDataObject, IInitializeObj
         }
 
         _initialized = true;
-        FileLogger.Log("Finished Loading wolrd object data");
+        FileLogger.Log("Finished Loading world object data");
     }
 }

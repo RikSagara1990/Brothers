@@ -138,14 +138,19 @@ public class PlayerSquadController : SquadController, IInteractPanelObject, ISen
     {
         if (_serviceRegistry.Has<SettlementController>())
         {
-            CharacterBridgehead bridgehead = _serviceRegistry.Get<SettlementController>().characterBridgehead;
+            SettlementController settlementController = _serviceRegistry.Get<SettlementController>();
+            CharacterBridgehead bridgehead = settlementController.characterBridgehead;
             foreach (KeyValuePair<int, CharacterBaseController> slotCharacter in SlotsCharacters)
             {
+                settlementController.RemoveCharacterAsSettlement(slotCharacter.Value);
                 bridgehead.RemoveCharacter(slotCharacter.Value);
                 slotCharacter.Value.SetSquad(slotCharacter.Key, this);
+                Debug.LogError($"Show in squad character : {slotCharacter.Value.UID}", slotCharacter.Value.CharacterAnimController);
             }
 
             _isOnBridgehead = false;
+            if (_task == null)
+                ChangeStateEvent?.Invoke(_uiManager.OutsideIcon);
         }
 
         base.ShowView(positionTr);
@@ -264,10 +269,11 @@ public class PlayerSquadController : SquadController, IInteractPanelObject, ISen
         if (data["position"] != null)
         {
             JArray posArray = data["position"] as JArray;
-            Vector3 finishPos = new Vector3(posArray["position"][0].Value<float>(), 0, posArray["position"][1].Value<float>());
-            Vector3 onGridPos = _managerTerrainGrid.Vector3ToTerrainPos(finishPos);
+            Vector3 finishPos = new Vector3(posArray[0].Value<float>(), 0, posArray[1].Value<float>());
+            if(_managerTerrainGrid.IsInitialized)
+                finishPos = _managerTerrainGrid.Vector3ToTerrainPos(finishPos);
             ShowView();
-            SetPositionWithRotation(onGridPos);
+            SetPositionWithRotation(finishPos);
         }
 
         base.LoadData(data);
@@ -283,7 +289,7 @@ public class PlayerSquadController : SquadController, IInteractPanelObject, ISen
             SlotsCharacters.TryGetValue(i, out CharacterBaseController character);
             SerializationUtility.CheckAndAddDelta(_data, delta, i.ToString(), character?.UID);
 
-            if ((_data == null ||_data[i.ToString()] == null) && character == null)
+            if ((_data == null || _data[i.ToString()] == null) && character == null)
                 continue;
         }
 

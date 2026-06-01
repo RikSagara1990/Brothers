@@ -90,6 +90,7 @@ public class ManagerTerrainGrid : MonoBehaviour
     public bool IsInitialized => _isInizialized;
     public Vector2 NodeSize => _currentTerrainGrid.NodeSize;
     public event Action<HashSet<RuntimeNodeData>> UpdateRuntimeNodeData;
+    public event Action Initialized;
     [SerializeField] private NodeView _nodeViewPrefab;
     [SerializeField] private List<NodeView> _nodeViewPool = new();
     [SerializeField] private TerrainGrid _currentTerrainGrid;
@@ -365,10 +366,11 @@ public class ManagerTerrainGrid : MonoBehaviour
         }
 
         LoadRuntimeNodes(terrainGrid, addInCurrentRuntimeNodes);
-        await UniTask.WaitUntil(() => _isInizialized);
+        await UniTask.WaitWhile(() => !_isInizialized);
+        Initialized?.Invoke();
     }
 
-    public void LoadRuntimeNodes(TerrainGrid terrainGrid, bool addInCurrentRuntimeNodes = true)
+    private void LoadRuntimeNodes(TerrainGrid terrainGrid, bool addInCurrentRuntimeNodes = true)
     {
         _isInizialized = false;
         if (addInCurrentRuntimeNodes == false)

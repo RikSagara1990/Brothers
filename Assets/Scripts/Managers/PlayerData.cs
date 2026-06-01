@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Numerics;
 using Cysharp.Threading.Tasks;
 using GoldenBoy.FileLogger;
 using Newtonsoft.Json.Linq;
@@ -129,7 +128,7 @@ public class PlayerData : IInitializeObject, ISendChildDataObject, ILoadingDataO
     public void AddCharacter(CharacterModel characterModel, string uid = null, UnityEngine.Vector3 position = default)
     {
         if (string.IsNullOrEmpty(uid))
-            uid = characterModel.UID + "_" +_uidCharacterPairs.Keys.Count;
+            uid = characterModel.UID + "_" + _uidCharacterPairs.Keys.Count;
 
         if (_uidCharacterPairs.ContainsKey(uid))
             return;

@@ -392,6 +392,8 @@ public class DataManager
             string squadUid = taskData["runner"].Value<string>();
             JObject playerData = allData["PlayerData"] as JObject;
             JObject squads = playerData["squads"] as JObject;
+            if (squads[squadUid] == null)
+                return;
             JObject squadData = squads[squadUid] as JObject;
             squadData["position"].Remove();
         }
@@ -400,6 +402,8 @@ public class DataManager
             string squadUid = taskData["runner"].Value<string>();
             JObject playerData = allData["PlayerData"] as JObject;
             JObject squads = playerData["squads"] as JObject;
+            if (squads[squadUid] == null)
+                return;
             JObject squadData = squads[squadUid] as JObject;
             JObject path = taskData["path"] as JObject;
             JArray finishPosArray = path["toPos"] as JArray;
