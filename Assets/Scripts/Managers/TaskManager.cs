@@ -105,7 +105,6 @@ public class TaskManager : MonoBehaviour, ILoadingDataObject, IInitializeObject,
             FileLogger.LogError("There is not loggic for scene without SettlementController");
             return null;
         }
-        SettlementController settlementController = _serviceRegistry.Get<SettlementController>();
         SquadReturnTask task = _container.Instantiate<SquadReturnTask>();
         task.Initialize((path, squadController, null));
         FileLogger.Log($"Create task : {task.GetLogInfo()}");

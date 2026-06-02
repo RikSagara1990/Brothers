@@ -55,6 +55,22 @@ public class SceneDependencies : MonoBehaviour
         FileLogger.Log($"Finished initializing scene dependencies on scene: {this.gameObject.scene.name}", gameObject);
     }
 
+    public void AddDependency(MonoInitialize initializeObject)
+    {
+        if (_initializeMonoObjects.Contains(initializeObject))
+            return;
+
+        _initializeMonoObjects.Add(initializeObject);
+    }
+
+    public void AddDependency(GameObject initializeObject)
+    {
+        if (_initializeObjects.Contains(initializeObject))
+            return;
+
+        _initializeObjects.Add(initializeObject);
+    }
+
     private void OnDestroy()
     {
         _destroyed = true;

@@ -300,8 +300,9 @@ public class SettlementController : MonoInitialize
         return towmComponent.GetBuildingController.GetExitPosition;
     }
 
-    public void GetRandomPathInBound(CharacterBaseController character)
+    public void GetRandomPathInBound(CharacterBaseController character, int findPathCount = 0)
     {
+        findPathCount++;
         Debug.Log("GetRandomPathInBound");
         List<Vector3> path = new();
         int pathLenght = Random.Range(3, 5);
@@ -324,10 +325,27 @@ public class SettlementController : MonoInitialize
 
             if (newPath == null || newPath.Count == 0)
             {
-                GetRandomPathInBound(character);
-                return;
-            }
+                if (i > 1)
+                {
+                    path.RemoveRange(i + 1, path.Count - 1);
+                }
+                else
+                {
+                    if (findPathCount > 10)
+                    {
+                        string pathLog = "";
+                        foreach (Vector3 point in path)
+                        {
+                            pathLog += $", {point}";
+                        }
+                        FileLogger.LogError($"Not found path to {pathLog} in Settlement bound", character.CharacterAnimController.gameObject);
+                        return;
+                    }
 
+                    GetRandomPathInBound(character, findPathCount);
+                    return;
+                }
+            }
 
             gridPath.Add(new());
             for (int y = 0; y < newPath.Count; y++)

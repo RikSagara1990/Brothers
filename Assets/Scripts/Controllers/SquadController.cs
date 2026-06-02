@@ -79,7 +79,6 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadPanel
 
     public override async UniTask Initialize()
     {
-        Debug.LogError("Initialize squad", this);
         await UniTask.WaitWhile(() => !_worldObjectRegistrationManager.IsInitialized);
         _managerTerrainGrid.Initialized += UpdatePositionByGrid;
         _worldObjectRegistrationManager.RegistrationObject(this);
@@ -226,9 +225,8 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadPanel
         }
 
         Vector3 onGridPos = _managerTerrainGrid.Vector3ToTerrainPos(GetPosition());
-        SetPositionWithRotation(onGridPos);
+        transform.position = onGridPos;
         UpdateCharactersPositions();
-        Debug.LogError($"UpdatePositionByGrid", this);
     }
 
     public void SetPositionWithRotation(Vector3 vector3)

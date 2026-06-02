@@ -27875,9 +27875,9 @@ RectTransform:
   - {fileID: 1469400545}
   m_Father: {fileID: 1497228974}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 2320.7869, y: -627.5}
+  m_AnchorMin: {x: 1, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchoredPosition: {x: -80.7, y: -87.5}
   m_SizeDelta: {x: 148, y: 157}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &435708696
@@ -27899,7 +27899,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
@@ -30422,9 +30422,9 @@ RectTransform:
   - {fileID: 1618063775}
   m_Father: {fileID: 1497228974}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 2320.7869, y: -981.5}
+  m_AnchorMin: {x: 1, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchoredPosition: {x: -80.7, y: -441.5}
   m_SizeDelta: {x: 148, y: 157}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &485070179
@@ -30446,7 +30446,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
@@ -38111,9 +38111,9 @@ RectTransform:
   - {fileID: 1961413879}
   m_Father: {fileID: 1497228974}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 2320.7869, y: -804.5}
+  m_AnchorMin: {x: 1, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchoredPosition: {x: -80.7, y: -264.5}
   m_SizeDelta: {x: 148, y: 157}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &620371353
@@ -109693,11 +109693,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1737566855}
   m_CullTransparentMesh: 1
---- !u!224 &1739068696 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 2369470815824576285, guid: ca1febd09545e5c4197109abc6a91d2e, type: 3}
-  m_PrefabInstance: {fileID: 389389289003471229}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1740229767
 GameObject:
   m_ObjectHideFlags: 0
@@ -128324,10 +128319,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 8681573883666295924, guid: ca1febd09545e5c4197109abc6a91d2e, type: 3}
-      propertyPath: _healthPanel
-      value: 
-      objectReference: {fileID: 1739068696}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

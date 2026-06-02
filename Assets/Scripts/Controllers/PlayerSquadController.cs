@@ -15,7 +15,6 @@ public class PlayerSquadController : SquadController, IInteractPanelObject, ISen
     private TaskManager _taskManager;
     private bool _isOnBridgehead = true;
     private ServiceRegistry _serviceRegistry;
-    private LoadSceneManager _loadSceneManager;
     private PlayerData _playerData;
     private JObject _data;
 
@@ -23,12 +22,10 @@ public class PlayerSquadController : SquadController, IInteractPanelObject, ISen
     public void Construct(
         TaskManager taskManager,
         ServiceRegistry serviceRegistry,
-        LoadSceneManager loadSceneManager,
         PlayerData playerData)
     {
         _taskManager = taskManager;
         _serviceRegistry = serviceRegistry;
-        _loadSceneManager = loadSceneManager;
         _playerData = playerData;
     }
 
@@ -108,6 +105,10 @@ public class PlayerSquadController : SquadController, IInteractPanelObject, ISen
             {
                 _squadPanel = squadPanel;
                 _squadPanel.Initialize(this);
+                if (_task != null)
+                    ChangeStateEvent?.Invoke(_task.GetIcon());
+                else
+                    ChangeStateEvent?.Invoke(_isOnBridgehead ? _uiManager.HomeIcon : _uiManager.OutsideIcon);
                 return;
             }
         }
@@ -145,12 +146,9 @@ public class PlayerSquadController : SquadController, IInteractPanelObject, ISen
                 settlementController.RemoveCharacterAsSettlement(slotCharacter.Value);
                 bridgehead.RemoveCharacter(slotCharacter.Value);
                 slotCharacter.Value.SetSquad(slotCharacter.Key, this);
-                Debug.LogError($"Show in squad character : {slotCharacter.Value.UID}", slotCharacter.Value.CharacterAnimController);
             }
 
             _isOnBridgehead = false;
-            if (_task == null)
-                ChangeStateEvent?.Invoke(_uiManager.OutsideIcon);
         }
 
         base.ShowView(positionTr);
@@ -270,10 +268,12 @@ public class PlayerSquadController : SquadController, IInteractPanelObject, ISen
         {
             JArray posArray = data["position"] as JArray;
             Vector3 finishPos = new Vector3(posArray[0].Value<float>(), 0, posArray[1].Value<float>());
-            if(_managerTerrainGrid.IsInitialized)
+            if (_managerTerrainGrid.IsInitialized)
                 finishPos = _managerTerrainGrid.Vector3ToTerrainPos(finishPos);
             ShowView();
-            SetPositionWithRotation(finishPos);
+            transform.position = finishPos;
+            _isOnBridgehead = false;
+            ChangeStateEvent?.Invoke(_uiManager.OutsideIcon);
         }
 
         base.LoadData(data);

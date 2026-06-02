@@ -495,6 +495,11 @@ public class ManagerTerrainGrid : MonoBehaviour
 
     public List<RuntimeNodeData> GetPathOnNodes(Vector3 fromPosition, Vector3 toPosition, float maxHeightMoving = 0)
     {
+        if (!_isInizialized)
+        {
+            FileLogger.LogError($"Try to get path when ManagerTerrainGrid is not initialized!");
+            return null;
+        }
         Vector2Int fromGridPos = Vector3ToGridPos(fromPosition);
         Vector2Int toGridPos = Vector3ToGridPos(toPosition);
 

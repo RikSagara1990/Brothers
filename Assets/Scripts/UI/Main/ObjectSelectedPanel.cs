@@ -56,7 +56,7 @@ public class ObjectSelectedPanel : MonoBehaviour
         List<SelectablePanelButtonData> buttonDatas = _selectableObject.GetSelectableButtonData();
         if (buttonDatas == null)
             return;
-            
+
         for (int i = 0; i < _buttons.Count; i++)
         {
             if (i < buttonDatas.Count)
@@ -85,6 +85,8 @@ public class ObjectSelectedPanel : MonoBehaviour
 
     private void SetPanelPosition()
     {
+        if (_selectableObject == null)
+            return;
         Vector3 screenPosition = Camera.main.WorldToScreenPoint(_selectableObject.GetSelectablePanelPosition());
         transform.position = screenPosition;
     }

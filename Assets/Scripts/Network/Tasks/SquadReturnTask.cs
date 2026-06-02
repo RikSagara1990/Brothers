@@ -11,17 +11,18 @@ public class SquadReturnTask : SquadWalkTask<PlayerSquadController>
 
     [Inject]
     public void Construct(
-    CharacterBridgehead characterBridgehead)
+    ServiceRegistry serviceRegistry)
     {
-        _characterBridgehead = characterBridgehead;
+        SettlementController settlementController = serviceRegistry.Get<SettlementController>();
+        _characterBridgehead = settlementController.characterBridgehead;
     }
-
 
     public override void Initialize((List<Vector3> path, PlayerSquadController squadController, DateTime? startTime) parameter)
     {
         _playerSquadController = parameter.squadController;
+        _squadController = _playerSquadController;
         _squadController.transform.position = parameter.path[0];
-        
+
         base.Initialize(parameter);
     }
 

@@ -164,6 +164,15 @@ public class LoadSceneManager : MonoBehaviour, IInitializable
         _battleSceneDependencies = battleSceneDependencies;
     }
 
+    public SceneDependencies GetSceneDependencies()
+    {
+        if (_battleSceneDependencies)
+            return _battleSceneDependencies;
+        if (_sceneDependencies)
+            return _sceneDependencies;
+        return null;
+    }
+
     private async UniTask UnloadSceneAsync(Scene scene)
     {
         if (scene == _uiManager.gameObject.scene || scene.name == _persistentSceneName)

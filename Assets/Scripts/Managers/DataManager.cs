@@ -394,8 +394,9 @@ public class DataManager
             JObject squads = playerData["squads"] as JObject;
             if (squads[squadUid] == null)
                 return;
-            JObject squadData = squads[squadUid] as JObject;
-            squadData["position"].Remove();
+            JToken squadData = squads[squadUid];
+            JToken positionToken = squadData["position"];
+            positionToken?.Parent?.Remove();
         }
         else if (taskType == TaskType.SquadWalkTask)
         {
