@@ -208,12 +208,12 @@ public class AutoAttackTask : Task<(DateTime StartTime, SquadController attackin
         if (_jobject != null)
             return _jobject;
 
-        JObject json = new JObject();
+        JObject json = base.ToJson();
 
-        json["type"] = GetTaskType.ToString();
-        json["scene"] = _attackingSquad.gameObject.scene.name;
+        // json["type"] = GetTaskType.ToString();
+        // json["scene"] = _attackingSquad.gameObject.scene.name;
         json["battleData"] = _battleData.ToJson();
-        json["finishTime"] = GetFinishTime().ToUnixTimestamp();
+        // json["finishTime"] = GetFinishTime().ToUnixTimestamp();
 
         return json;
     }

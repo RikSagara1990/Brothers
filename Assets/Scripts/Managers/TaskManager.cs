@@ -235,6 +235,9 @@ public class TaskManager : MonoBehaviour, ILoadingDataObject, IInitializeObject,
             case TaskType.TrainTask:
                 task = _container.Instantiate<TrainTask>();
                 break;
+            case TaskType.SquadReturnTask:
+                task = _container.Instantiate<SquadReturnTask>();
+                break;
             default:
                 FileLogger.LogError($"Can't create task with type {taskType}");
                 break;

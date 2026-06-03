@@ -12,6 +12,7 @@ public class CharacterDialog : MonoInitialize, IInteractPanelObject, IAnimContro
     [SerializeField] private CharacterModel _characterModel;
     [SerializeField] private List<CharacterTalk> _dialog;
 
+    private string _gotCharacterUid;
     private UIManager _uiManager;
     private PlayerData _playerData;
     private GameSettings _gameSettings;
@@ -77,7 +78,7 @@ public class CharacterDialog : MonoInitialize, IInteractPanelObject, IAnimContro
 
         if (!_playerData.IsOpenCharacterModel(_characterModel))
         {
-            _playerData.AddCharacter(_characterModel, null, _characterAnimController.transform.position);
+            _gotCharacterUid = _playerData.AddCharacter(_characterModel, null, _characterAnimController.transform.position);
             SendData();
         }
         _characterAnimController.Disable();
@@ -107,12 +108,14 @@ public class CharacterDialog : MonoInitialize, IInteractPanelObject, IAnimContro
     #endregion IInteractPanelObject
 
     #region ISendDataObject
-    public string UID => _characterModel.UID;
+    public string UID => _gotCharacterUid;
     public void SendData()
     {
-        JObject data = new JObject();
-        data["level"] = 1;
-        data["model"] = _characterModel.UID;
+        JObject data = new JObject
+        {
+            ["level"] = 1,
+            ["model"] = _characterModel.UID
+        };
         _playerData.SendData(this, data);
     }
     #endregion ISendDataObject

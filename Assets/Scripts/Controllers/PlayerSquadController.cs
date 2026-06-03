@@ -147,9 +147,8 @@ public class PlayerSquadController : SquadController, IInteractPanelObject, ISen
                 bridgehead.RemoveCharacter(slotCharacter.Value);
                 slotCharacter.Value.SetSquad(slotCharacter.Key, this);
             }
-
-            _isOnBridgehead = false;
         }
+        _isOnBridgehead = false;
 
         base.ShowView(positionTr);
     }
@@ -272,7 +271,6 @@ public class PlayerSquadController : SquadController, IInteractPanelObject, ISen
                 finishPos = _managerTerrainGrid.Vector3ToTerrainPos(finishPos);
             ShowView();
             transform.position = finishPos;
-            _isOnBridgehead = false;
             ChangeStateEvent?.Invoke(_uiManager.OutsideIcon);
         }
 

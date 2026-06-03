@@ -125,13 +125,14 @@ public class PlayerData : IInitializeObject, ISendChildDataObject, ILoadingDataO
         return 0;
     }
 
-    public void AddCharacter(CharacterModel characterModel, string uid = null, UnityEngine.Vector3 position = default)
+/// <returns>return character uid</returns>
+    public string AddCharacter(CharacterModel characterModel, string uid = null, UnityEngine.Vector3 position = default)
     {
         if (string.IsNullOrEmpty(uid))
             uid = characterModel.UID + "_" + _uidCharacterPairs.Keys.Count;
 
         if (_uidCharacterPairs.ContainsKey(uid))
-            return;
+            return uid;
 
         PlayerCharacterController characterController = _mainCharacterPool.CreatePlayerCharacterController(characterModel, uid);
         if (!_availableCharacterModels.Contains(characterModel))
@@ -145,6 +146,8 @@ public class PlayerData : IInitializeObject, ISendChildDataObject, ILoadingDataO
 
         if (_serviceRegistry.Has<SettlementController>())
             _serviceRegistry.Get<SettlementController>().SetCharacterAsSettlement(characterController);
+
+        return uid;
     }
 
     public void AddCharacter(PlayerCharacterController playerCharacterController)
@@ -168,7 +171,7 @@ public class PlayerData : IInitializeObject, ISendChildDataObject, ILoadingDataO
 
     public bool IsOpenCharacterModel(CharacterModel characterModel)
     {
-        return _uidCharacterPairs.ContainsKey(characterModel.UID);
+        return _availableCharacterModels.Contains(characterModel);
     }
 
     public PlayerCharacterController GetFreeCharacter(Profession profession = Profession.None)

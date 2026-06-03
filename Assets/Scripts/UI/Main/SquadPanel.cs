@@ -34,7 +34,7 @@ public class SquadPanel : MonoBehaviour
         UpdateHealth();
         _button.SetOnClick(() =>
         {
-            if (_cameraManager.IsShowPosition(_squadController.transform.position))
+            if (_cameraManager.IsShowPosition(_squadController.transform.position) || !_squadController.IsActive)
                 _uiManager.SquadChoosePanel.Show(squad);
             else
                 _cameraManager.ShowPosition(_squadController.GetPosition());

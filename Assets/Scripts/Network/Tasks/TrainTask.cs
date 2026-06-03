@@ -119,14 +119,14 @@ public class TrainTask : Task<(MilitaryYardComponent militaryYard, WarriorModel 
         if (_jobject != null)
             return _jobject;
 
-        JObject json = new JObject();
+        JObject json = base.ToJson();
 
-        json["type"] = GetTaskType.ToString();
+        //json["type"] = GetTaskType.ToString();
         json["buildingUid"] = _militaryYard.GetBuildingController.UID;
         json["warriorModel"] = _warriorModel.UID;
         json["count"] = _count;
-        json["scene"] = _militaryYard.gameObject.scene.name;
-        json["finishTime"] = GetFinishTime().ToUnixTimestamp();
+        //json["scene"] = _militaryYard.gameObject.scene.name;
+        //json["finishTime"] = GetFinishTime().ToUnixTimestamp();
 
         return json;
     }

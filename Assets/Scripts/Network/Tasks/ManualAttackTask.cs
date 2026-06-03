@@ -166,15 +166,15 @@ public class ManualAttackTask : Task<(List<Vector3> path, PlayerSquadController 
         if (_jobject != null)
             return _jobject;
 
-        JObject json = new JObject();
+        JObject json = base.ToJson();
 
-        json["type"] = GetTaskType.ToString();
-        json["scene"] = enemySquad.gameObject.scene.name;
+        // json["type"] = GetTaskType.ToString();
+        // json["scene"] = enemySquad.gameObject.scene.name;
         json["playerSquad"] = playerSquad.UID;
         json["enemySquad"] = enemySquad.UID;
         json["isAttack"] = IsAttack;
         json["path"] = _toPath.ToJson();
-        json["finishTime"] = GetFinishTime().ToUnixTimestamp();
+        // json["finishTime"] = GetFinishTime().ToUnixTimestamp();
 
         return json;
     }

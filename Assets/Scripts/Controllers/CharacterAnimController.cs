@@ -36,7 +36,7 @@ public class CharacterAnimController : MonoBehaviour
             FileLogger.LogWarning("Error disabling characterAnimController", gameObject);
     }
 
-    public void Disable()
+    private void UnSubscribeRunner()
     {
         SetAction(ActionType.None);
         StopMoving();
@@ -48,6 +48,11 @@ public class CharacterAnimController : MonoBehaviour
         }
 
         _mainAnimControllerPool.SetInFreeCharacterAnimControllers(this);
+    }
+
+    public void Disable()
+    {
+        UnSubscribeRunner();
         gameObject.SetActive(false);
     }
 

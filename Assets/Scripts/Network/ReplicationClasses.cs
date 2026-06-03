@@ -114,7 +114,7 @@ public class PathTrack : IGetLogInformation, IToJson, IFromJson
     private Vector3 GetPositionAtProgress(float progress)
     {
         if (Path == null || Path.Count == 0) return Vector3.zero;
-        if (progress >= 1f) return Path[Path.Count - 1];
+        if (progress >= 1f) return Path[^1];
         if (progress <= 0f) return Path[0];
 
         float prevProgress, segmentLocalProgress;

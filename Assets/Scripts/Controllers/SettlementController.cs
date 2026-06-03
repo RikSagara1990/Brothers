@@ -327,7 +327,7 @@ public class SettlementController : MonoInitialize
             {
                 if (i > 1)
                 {
-                    path.RemoveRange(i + 1, path.Count - 1);
+                    path.RemoveRange(i + 1, path.Count - (i + 1));
                 }
                 else
                 {

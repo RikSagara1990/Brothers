@@ -12,12 +12,14 @@ public abstract class Task<TParameter> : ITask, ISendDataObject, IToJson, ILoadi
     protected bool _isInitialized = false;
 
     protected TaskManager _taskManager;
+    private LoadSceneManager _loadSceneManager;
 
     [Inject]
     public void Construct(
-    TaskManager taskManager)
+    TaskManager taskManager, LoadSceneManager loadSceneManager)
     {
         _taskManager = taskManager;
+        _loadSceneManager = loadSceneManager;
     }
 
     public virtual void Initialize(TParameter parameter)
@@ -79,6 +81,16 @@ public abstract class Task<TParameter> : ITask, ISendDataObject, IToJson, ILoadi
     #endregion ISendDataObject
 
     #region IToJson
-    public abstract JObject ToJson();
+    public virtual JObject ToJson()
+    {
+        if (_jobject != null)
+            return _jobject;
+
+        JObject json = new JObject();
+        json["type"] = GetTaskType.ToString();
+        json["scene"] = _loadSceneManager.CurrentSceneName;
+        json["finishTime"] = GetFinishTime().ToUnixTimestamp();
+        return json;
+    }
     #endregion IToJson
 }

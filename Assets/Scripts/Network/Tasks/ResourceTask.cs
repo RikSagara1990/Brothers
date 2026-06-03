@@ -213,11 +213,11 @@ public class ResourceTask : Task<(List<Vector3> path, ITaskRunner worker, Resour
         if (_jobject != null)
             return _jobject;
 
-        JObject json = new JObject();
+        JObject json = base.ToJson();
 
-        json["type"] = GetTaskType.ToString();
+        // json["type"] = GetTaskType.ToString();
         json["runner"] = _runner.GetUID();
-        json["scene"] = _resource.gameObject.scene.name;
+        //json["scene"] = _resource.gameObject.scene.name;
         json["path"] = _toPath.ToJson();
         json["resourceUid"] = _resource.UID;
         if (_fromPath != null && _fromPath.Path.Count > 0)
@@ -225,7 +225,7 @@ public class ResourceTask : Task<(List<Vector3> path, ITaskRunner worker, Resour
             var exitPos = _fromPath.Path[^1];
             json["exitPos"] = new JArray { exitPos.x, exitPos.z };
         }
-        json["finishTime"] = GetFinishTime().ToUnixTimestamp();
+        //json["finishTime"] = GetFinishTime().ToUnixTimestamp();
 
         return json;
     }
