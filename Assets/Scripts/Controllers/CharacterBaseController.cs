@@ -142,6 +142,10 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
 
         List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(GetPosition(), position, true);
         CharacterAnimController characterAnimController = EnableView();
+        if (path == null)
+        {
+            FileLogger.LogError($"Not found the path from {GetPosition()} to {position}", characterAnimController.gameObject);
+        }
         characterAnimController.SetPath(path);
     }
 

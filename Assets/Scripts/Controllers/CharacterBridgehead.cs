@@ -16,14 +16,8 @@ public class CharacterBridgehead : MonoBehaviour
 
     public void SetCharacter(CharacterBaseController character)
     {
-        if (character == null)
+        if (character == null || _currentCharacterController.Contains(character))
             return;
-
-        if (_currentCharacterController.Contains(character))
-        {
-            character.DisableView();
-            return;
-        }
 
         _currentCharacterController.Add(character);
         character.ToMove(_characterPositions[_currentCharacterController.Count - 1].position);
