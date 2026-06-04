@@ -72,7 +72,7 @@ public class SquadWalkTask<TSquad> : Task<(List<Vector3> path, TSquad squadContr
     public override bool IsFinished()
     {
         DateTime currentTime = DateTime.UtcNow;
-        if (Vector3.Distance(_squadController.GetPosition(),_toPath.Path[^1]) < 0.01f)
+        if (Vector3.Distance(_squadController.GetPosition(),_toPath.Path[^1]) > 0.01f)
             return false;
         return currentTime >= _toPath.TimeStamp.FinishTime && !_squadController.IsHaveTask();
     }
@@ -94,10 +94,9 @@ public class SquadWalkTask<TSquad> : Task<(List<Vector3> path, TSquad squadContr
         if (IsFinished() || !_isInitialized)
             return;
 
-        if (!_toPath.IsFinished() || !IsFinished())
+        if (!_toPath.IsFinished())
         {
             _squadController.SetPositionWithRotation(_toPath.GetCurrentPosition());
-            return;
         }
         else if (_squadController.IsHaveTask())
         {
@@ -130,8 +129,6 @@ public class SquadWalkTask<TSquad> : Task<(List<Vector3> path, TSquad squadContr
             JObject pathData = data["path"] as JObject;
             _toPath = _taskManager.CreatePathTrack();
             _toPath.Initialize(pathData);
-            // long finishTimeUnix = data["finishTime"].Value<long>();
-            // _toPath.TimeStamp.FinishTime = finishTimeUnix.FromUnixTimestamp();
         }
 
         base.LoadData(data);

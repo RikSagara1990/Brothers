@@ -19,7 +19,6 @@ public class CharacterBridgehead : MonoBehaviour
         if (character == null)
             return;
 
-
         if (_currentCharacterController.Contains(character))
         {
             character.DisableView();

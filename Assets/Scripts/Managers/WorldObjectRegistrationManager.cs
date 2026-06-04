@@ -51,6 +51,10 @@ public class WorldObjectRegistrationManager : ILoadingDataObject, IInitializeObj
                 if (_squadByUid.TryGetValue(uidObject, out SquadController squadControllerer))
                     return squadControllerer as T;
                 break;
+            case nameof(PlayerSquadController):
+                if (_squadByUid.TryGetValue(uidObject, out SquadController playerSquadControllerer))
+                    return playerSquadControllerer as T;
+                break;
             case nameof(ResourceObject):
                 if (_resourceByUid.TryGetValue(uidObject, out ResourceObject resource))
                     return resource as T;
@@ -136,6 +140,10 @@ public class WorldObjectRegistrationManager : ILoadingDataObject, IInitializeObj
             case BuildingComponent buildingComponent:
                 if (_buildingsByUid.ContainsKey(buildingComponent.UID))
                     _buildingsByUid.Remove(buildingComponent.UID);
+                break;
+            case PlayerSquadController playerSquadController:
+                if (_squadByUid.ContainsKey(playerSquadController.UID))
+                    _squadByUid.Remove(playerSquadController.UID);
                 break;
             case SquadController squadController:
                 if (_squadByUid.ContainsKey(squadController.UID))

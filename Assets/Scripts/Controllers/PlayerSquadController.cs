@@ -11,6 +11,7 @@ public class PlayerSquadController : SquadController, IInteractPanelObject, ISen
 {
     public event Action<Sprite> ChangeStateEvent;
     public override bool IsPlayerSquad => true;
+    public bool IsOnBridgehead => _isOnBridgehead;
     private SquadPanel _squadPanel;
     private TaskManager _taskManager;
     private bool _isOnBridgehead = true;

@@ -1,34 +1,46 @@
 using System;
 using System.Collections.Generic;
+using Newtonsoft.Json.Linq;
 using UnityEngine;
 using Zenject;
 
-public class SquadReturnTask : SquadWalkTask<PlayerSquadController>
+public class SquadReturnTask : SquadWalkTask<PlayerSquadController> 
 {
     public override TaskType GetTaskType => TaskType.SquadReturnTask;
+    private ServiceRegistry _serviceRegistry;
     private CharacterBridgehead _characterBridgehead;
-    private PlayerSquadController _playerSquadController;
 
     [Inject]
     public void Construct(
     ServiceRegistry serviceRegistry)
     {
-        SettlementController settlementController = serviceRegistry.Get<SettlementController>();
-        _characterBridgehead = settlementController.characterBridgehead;
+        _serviceRegistry = serviceRegistry;
+        TryToGetBridgehead();
     }
 
     public override void Initialize((List<Vector3> path, PlayerSquadController squadController, DateTime? startTime) parameter)
     {
-        _playerSquadController = parameter.squadController;
-        _squadController = _playerSquadController;
+        _squadController = parameter.squadController;
         _squadController.transform.position = parameter.path[0];
+        if (_characterBridgehead == null)
+            TryToGetBridgehead();
 
         base.Initialize(parameter);
     }
 
-    public override void StartTask()
+    private void TryToGetBridgehead()
     {
-        _squadController.SetTask(this);
+        SettlementController settlementController = _serviceRegistry.Get<SettlementController>();
+        if (settlementController)
+            _characterBridgehead = settlementController.characterBridgehead;
+    }
+
+    public override bool IsFinished()
+    {
+        if (!base.IsFinished())
+            return false;
+
+        return _squadController.IsOnBridgehead;
     }
 
     public override bool IsStartTask()
@@ -56,11 +68,24 @@ public class SquadReturnTask : SquadWalkTask<PlayerSquadController>
             _squadController.SetPositionWithRotation(_toPath.GetCurrentPosition());
             return;
         }
-        else if (_squadController.IsHaveTask())
+        else if (!_squadController.IsOnBridgehead)
         {
-            _squadController.transform.position = _characterBridgehead.transform.position;
-            _squadController.RemoveTask(this);
-            _playerSquadController.SetOnBridgehead();
+            if (_characterBridgehead == null)
+                TryToGetBridgehead();
+            if (_characterBridgehead)
+            {
+                _squadController.transform.position = _characterBridgehead.transform.position;
+                _squadController.SetOnBridgehead();
+                _squadController.RemoveTask(this);
+            }
         }
+    }
+
+    public override void LoadData(JObject data)
+    {
+        base.LoadData(data);
+
+        if (_characterBridgehead == null)
+            TryToGetBridgehead();
     }
 }
