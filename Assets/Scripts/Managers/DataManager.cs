@@ -6,6 +6,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using static GoldenBoy.Extensions;
 using UnityEngine;
+using Zenject;
 
 public class DataManager
 {
@@ -13,6 +14,13 @@ public class DataManager
     private Dictionary<string, ILoadingDataObject> _serializeObjectByUid = new Dictionary<string, ILoadingDataObject>();
     public bool IsInitialized => _isGotData;
     private bool _isGotData = false;
+    private GameSettings _gameSettings;
+
+    [Inject]
+    public void Construct(GameSettings gameSettings)
+    {
+        _gameSettings = gameSettings;
+    }
 
     public DataManager()
     {
@@ -317,9 +325,56 @@ public class DataManager
             BattleData battleData = BattleData.FromJson(taskData["battleData"] as JObject);
             JObject PlayerData = allData["PlayerData"] as JObject;
             JObject charactersData = PlayerData["characters"] as JObject;
+            int playerSquadindex = battleData.SquadControllersUIDs.FindIndex(x => x.Contains("PlayerSquad"));
+            Dictionary<string, int> playerCharactersHp = new();
             for (int i = 0; i < battleData.battleSteps.Count; i++)
             {
+                BattleStep step = battleData.battleSteps[i];
+                if (step.SquadTurnIndex == playerSquadindex)
+                    continue;
 
+                for (int x = 0; x < step.Actions.Count; x++)
+                {
+                    BattleAction battleAction = step.Actions[x];
+                    if (battleAction.SquadTargetIndex != playerSquadindex)
+                        continue;
+
+                    string targetCharacterUid = battleAction.CharacterTargetUid;
+                    if (charactersData[targetCharacterUid] == null)
+                        continue;
+
+
+                    if (!playerCharactersHp.ContainsKey(battleAction.CharacterTargetUid))
+                    {
+                        int currentHp = 0;
+                        if (charactersData[targetCharacterUid]["hp"] != null)
+                        {
+                            currentHp = charactersData[targetCharacterUid]["hp"].Value<int>();
+                        }
+                        else
+                        {
+                            string characterModelUid = charactersData[targetCharacterUid]["model"].Value<string>();
+                            CharacterModel characterModel = GameModelManager.GetModel<CharacterModel>(characterModelUid);
+                            int characterModelLevel = charactersData[targetCharacterUid]["level"].Value<int>();
+                            currentHp = _gameSettings.GetHeroHpStat(characterModel, characterModelLevel);
+                        }
+                        playerCharactersHp.Add(targetCharacterUid, currentHp);
+                    }
+                    playerCharactersHp[targetCharacterUid] -= battleAction.Value;
+                }
+
+            }
+            bool isPlayerWinner = false;
+            foreach (KeyValuePair<string, int> characterHp in playerCharactersHp)
+            {
+                charactersData[characterHp.Key]["hp"] = characterHp.Value;
+                if (characterHp.Value > 0)
+                    isPlayerWinner = true;
+            }
+            if (isPlayerWinner)
+            {
+                string enemySquadUid = battleData.SquadControllersUIDs.Find(x => !x.Contains("PlayerSquad"));
+                allData["WorldObjects"][enemySquadUid]["dead"] = true;
             }
         }
         else if (taskType == TaskType.BuildTask)
