@@ -25,7 +25,7 @@ public class ResourceTask : Task<(List<Vector3> path, ITaskRunner worker, Resour
         _worldObjectRegistrationManager = worldObjectRegistrationManager;
     }
 
-    public override void Initialize((List<Vector3> path, ITaskRunner worker, ResourceObject resource, List<Vector3> pathFrom) parameter)
+    public override void Initialize((List<Vector3> path, ITaskRunner worker, ResourceObject resource, List<Vector3> pathFrom) parameter, bool inTaskQueue = false)
     {
         _runner = parameter.worker;
         _resource = parameter.resource;
@@ -40,7 +40,7 @@ public class ResourceTask : Task<(List<Vector3> path, ITaskRunner worker, Resour
             _fromPath.Initialize(parameter.pathFrom, GameSettings.CharacterSpeed, _miningFinishTime);
         }
 
-        base.Initialize(parameter);
+        base.Initialize(parameter, inTaskQueue);
     }
 
     public override void StartTask()

@@ -18,14 +18,14 @@ public class SquadReturnTask : SquadWalkTask<PlayerSquadController>
         TryToGetBridgehead();
     }
 
-    public override void Initialize((List<Vector3> path, PlayerSquadController squadController, DateTime? startTime) parameter)
+    public override void Initialize((List<Vector3> path, PlayerSquadController squadController, DateTime? startTime) parameter, bool inTaskQueue = false)
     {
         _squadController = parameter.squadController;
         _squadController.transform.position = parameter.path[0];
         if (_characterBridgehead == null)
             TryToGetBridgehead();
 
-        base.Initialize(parameter);
+        base.Initialize(parameter, inTaskQueue);
     }
 
     private void TryToGetBridgehead()

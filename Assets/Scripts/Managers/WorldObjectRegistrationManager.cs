@@ -85,8 +85,8 @@ public class WorldObjectRegistrationManager : ILoadingDataObject, IInitializeObj
             case EnemySquadControllerer enemy:
                 if (!_squadByUid.ContainsKey(enemy.UID))
                     _squadByUid.Add(enemy.UID, enemy);
-                _objectDataByUid.TryGetValue(uidObject.UID, out JObject data);
-                enemy.LoadData(data);
+                // _objectDataByUid.TryGetValue(uidObject.UID, out JObject data);
+                // enemy.LoadData(data);
                 break;
             case PlayerSquadController playerSquad:
                 if (!_squadByUid.ContainsKey(playerSquad.UID))

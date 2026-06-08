@@ -15898,6 +15898,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 100874915207258283, guid: aaf09a99d197de34698b8b945bcb660c, type: 3}
+      propertyPath: Uid
+      value: EnemyTest
+      objectReference: {fileID: 0}
+    - target: {fileID: 100874915207258283, guid: aaf09a99d197de34698b8b945bcb660c, type: 3}
       propertyPath: slotsValue.Array.size
       value: 3
       objectReference: {fileID: 0}

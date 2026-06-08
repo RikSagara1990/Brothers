@@ -11,11 +11,11 @@ public class TaskQueue : Task<List<ITask>>
     private List<ITask> _queue;
     private int _currentIndex = -1;
 
-    public override void Initialize(List<ITask> queue)
+    public override void Initialize(List<ITask> queue, bool inTaskQueue = false)
     {
         _queue = queue;
 
-        base.Initialize(queue);
+        base.Initialize(queue, inTaskQueue);
     }
 
     private string GetUID()
@@ -112,21 +112,22 @@ public class TaskQueue : Task<List<ITask>>
     {
         _queue ??= new List<ITask>();
 
-        for (int i = 0; i < data.Count; i++)
+        JArray _queueData = data["queue"] as JArray;
+        for (int i = 0; i < _queueData.Count; i++)
         {
-            JObject taskData = data[i.ToString()] as JObject;
-            if (_queue.Count < i)
+            JObject taskData = _queueData[i] as JObject;
+            if (_queue.Count > i)
             {
-                TaskType taskType = Enum.Parse<TaskType>(data["taskType"].Value<string>());
+                if (_queue[i].IsLoadingData())
+                    _queue[i].LoadData(taskData);
+            }
+            else
+            {
+                TaskType taskType = Enum.Parse<TaskType>(taskData["type"].Value<string>());
                 ITask task = _taskManager.CreateTask(taskType);
                 task.SetData(taskData);
                 task.LoadData(taskData);
                 _queue.Add(task);
-            }
-            else
-            {
-                if (_queue[i].IsLoadingData())
-                    _queue[i].LoadData(taskData);
             }
         }
 
@@ -138,12 +139,12 @@ public class TaskQueue : Task<List<ITask>>
         if (_jobject != null)
             return _jobject;
 
-        JObject json = new JObject();
+        JObject json = base.ToJson();
+        JArray jArray = new JArray();
         for (int i = 0; i < _queue.Count; i++)
-        {
-            json[i] = _queue[i].ToJson();
-        }
+            jArray.Add(_queue[i].ToJson());
 
+        json["queue"] = jArray;
         return json;
     }
 }

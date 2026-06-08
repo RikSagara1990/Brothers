@@ -5,6 +5,7 @@ using UnityEngine;
 
 public class EnemySquadControllerer : SquadController
 {
+    [SerializeField] string Uid;
     [SerializeField] private List<CharacterValue> slotsValue = new();
     [SerializeField] private bool _autoBattle = true;
 
@@ -13,7 +14,6 @@ public class EnemySquadControllerer : SquadController
         if (_isInitialized)
             return;
 
-        await UniTask.WaitWhile(() => !_managerTerrainGrid.IsInitialized);
         await UniTask.WaitWhile(() => !_managerTerrainGrid.IsInitialized);
         transform.position = _managerTerrainGrid.Vector3ToTerrainPos(transform.position);
         JObject data = _worldObjectRegistrationManager.GetData(this);
@@ -78,6 +78,9 @@ public class EnemySquadControllerer : SquadController
 
     public override string GetUID()
     {
+        if (string.IsNullOrEmpty(Uid))
+            return Uid;
+            
         string uids = "";
         foreach (KeyValuePair<int, CharacterBaseController> slotCharacter in SlotsCharacters)
         {

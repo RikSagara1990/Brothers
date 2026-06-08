@@ -25,7 +25,7 @@ public class TrainTask : Task<(MilitaryYardComponent militaryYard, WarriorModel 
         _playerData = playerData;
     }
 
-    public override void Initialize((MilitaryYardComponent militaryYard, WarriorModel warriorModel, int count) parameter)
+    public override void Initialize((MilitaryYardComponent militaryYard, WarriorModel warriorModel, int count) parameter, bool inTaskQueue = false)
     {
         _militaryYard = parameter.militaryYard;
         _warriorModel = parameter.warriorModel;
@@ -36,7 +36,7 @@ public class TrainTask : Task<(MilitaryYardComponent militaryYard, WarriorModel 
         _tampStamp.FinishTime = _tampStamp.StartTime.AddSeconds(durationBySeconds);
         _militaryYard.GetBuildingController.SetTask(this);
 
-        base.Initialize(parameter);
+        base.Initialize(parameter, inTaskQueue);
     }
     public override string GetLogInfo()
     {

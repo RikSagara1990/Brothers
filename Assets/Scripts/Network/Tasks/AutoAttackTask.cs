@@ -30,7 +30,7 @@ public class AutoAttackTask : Task<(DateTime StartTime, SquadController attackin
         _worldObjectRegistrationManager = worldObjectRegistrationManager;
     }
 
-    public override void Initialize((DateTime StartTime, SquadController attackingSquad, SquadController defendingSquad) parameter)
+    public override void Initialize((DateTime StartTime, SquadController attackingSquad, SquadController defendingSquad) parameter, bool inTaskQueue = false)
     {
         _attackingSquad = parameter.attackingSquad;
         _defendingSquad = parameter.defendingSquad;
@@ -40,7 +40,7 @@ public class AutoAttackTask : Task<(DateTime StartTime, SquadController attackin
         double fightDuraction = _battleData.battleSteps.Count * GameSettings.AttackTimeInSecond;
         _timeStamp.FinishTime = _timeStamp.StartTime.AddSeconds(fightDuraction);
 
-        base.Initialize(parameter);
+        base.Initialize(parameter, inTaskQueue);
     }
 
     public override Sprite GetIcon()
@@ -209,11 +209,7 @@ public class AutoAttackTask : Task<(DateTime StartTime, SquadController attackin
             return _jobject;
 
         JObject json = base.ToJson();
-
-        // json["type"] = GetTaskType.ToString();
-        // json["scene"] = _attackingSquad.gameObject.scene.name;
         json["battleData"] = _battleData.ToJson();
-        // json["finishTime"] = GetFinishTime().ToUnixTimestamp();
 
         return json;
     }

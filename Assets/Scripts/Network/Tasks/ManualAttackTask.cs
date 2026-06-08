@@ -28,7 +28,7 @@ public class ManualAttackTask : Task<(List<Vector3> path, PlayerSquadController 
         _loadSceneManager = loadSceneManager;
     }
 
-    public override void Initialize((List<Vector3> path, PlayerSquadController playerSquad, SquadController enemySquad, bool attack) parameters)
+    public override void Initialize((List<Vector3> path, PlayerSquadController playerSquad, SquadController enemySquad, bool attack) parameters, bool inTaskQueue = false)
     {
         this.playerSquad = parameters.playerSquad;
         this.enemySquad = parameters.enemySquad;
@@ -36,7 +36,7 @@ public class ManualAttackTask : Task<(List<Vector3> path, PlayerSquadController 
         _toPath = _taskManager.CreatePathTrack();
         _toPath.Initialize(parameters.path, GameSettings.CharacterSpeed);
 
-        base.Initialize(parameters);
+        base.Initialize(parameters, inTaskQueue);
     }
 
     public override DateTime GetFinishTime()

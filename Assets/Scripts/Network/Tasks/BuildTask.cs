@@ -29,7 +29,7 @@ public class BuildTask : Task<(List<Vector3> path, ITaskRunner worker, BuildingC
         _playerData = playerData;
     }
 
-    public override void Initialize((List<Vector3> path, ITaskRunner worker, BuildingController buildingController, int level) parameter)
+    public override void Initialize((List<Vector3> path, ITaskRunner worker, BuildingController buildingController, int level) parameter, bool inTaskQueue = false)
     {
         _runner = parameter.worker;
         _level = parameter.level;
@@ -40,7 +40,7 @@ public class BuildTask : Task<(List<Vector3> path, ITaskRunner worker, BuildingC
         _playerData.RemoveResource(_buildingController.GetPurchaseCost());
         _buildingController.SetTask(this);
 
-        base.Initialize(parameter);
+        base.Initialize(parameter, inTaskQueue);
     }
 
     public override string GetLogInfo()

@@ -75,10 +75,10 @@ public class TaskManager : MonoBehaviour, ILoadingDataObject, IInitializeObject,
     {
         List<ITask> taskList = new();
         SquadWalkTask<SquadController> squadWalkTask = _container.Instantiate<SquadWalkTask<SquadController>>();
-        squadWalkTask.Initialize((path, attackingSquad, null));
+        squadWalkTask.Initialize((path, attackingSquad, null), true);
         taskList.Add(squadWalkTask);
         AutoAttackTask attackTask = _container.Instantiate<AutoAttackTask>();
-        attackTask.Initialize((squadWalkTask.GetFinishTime(), attackingSquad, defendingSquad));
+        attackTask.Initialize((squadWalkTask.GetFinishTime(), attackingSquad, defendingSquad), true);
         taskList.Add(attackTask);
         if (!_serviceRegistry.Has<SettlementController>())
         {
@@ -88,7 +88,7 @@ public class TaskManager : MonoBehaviour, ILoadingDataObject, IInitializeObject,
         SettlementController settlementController = _serviceRegistry.Get<SettlementController>();
         List<Vector3> returnPath = _managerTerrainGrid.GetPathOnVectors(path[path.Count - 1], settlementController.characterBridgehead.transform.position, false);
         SquadReturnTask squadReturnTask = _container.Instantiate<SquadReturnTask>();
-        squadReturnTask.Initialize((returnPath, attackingSquad, attackTask.GetFinishTime()));
+        squadReturnTask.Initialize((returnPath, attackingSquad, attackTask.GetFinishTime()), true);
         taskList.Add(squadReturnTask);
 
         TaskQueue taskQueue = _container.Instantiate<TaskQueue>();
@@ -115,7 +115,7 @@ public class TaskManager : MonoBehaviour, ILoadingDataObject, IInitializeObject,
     public SquadWalkTask<SquadController> CreateSquadWalkTask(List<Vector3> path, SquadController squadController)
     {
         SquadWalkTask<SquadController> task = _container.Instantiate<SquadWalkTask<SquadController>>();
-        task.Initialize((path, squadController, null));
+        task.Initialize((path, squadController, null), false);
         FileLogger.Log($"Create task : {task.GetLogInfo()}");
         AddTask(task);
         return task;
@@ -237,6 +237,9 @@ public class TaskManager : MonoBehaviour, ILoadingDataObject, IInitializeObject,
                 break;
             case TaskType.SquadReturnTask:
                 task = _container.Instantiate<SquadReturnTask>();
+                break;
+            case TaskType.QueueTask:
+                task = _container.Instantiate<TaskQueue>();
                 break;
             default:
                 FileLogger.LogError($"Can't create task with type {taskType}");

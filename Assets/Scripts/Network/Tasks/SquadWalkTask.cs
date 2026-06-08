@@ -24,7 +24,7 @@ public class SquadWalkTask<TSquad> : Task<(List<Vector3> path, TSquad squadContr
         _worldObjectRegistrationManager = worldObjectRegistrationManager;
     }
 
-    public override void Initialize((List<Vector3> path, TSquad squadController, DateTime? startTime) parameter)
+    public override void Initialize((List<Vector3> path, TSquad squadController, DateTime? startTime) parameter, bool inTaskQueue)
     {
         _squadController = parameter.squadController;
         _toPath = _taskManager.CreatePathTrack();
@@ -32,7 +32,7 @@ public class SquadWalkTask<TSquad> : Task<(List<Vector3> path, TSquad squadContr
         if (!parameter.squadController.IsActive)
             parameter.squadController.ShowView();
 
-        base.Initialize(parameter);
+        base.Initialize(parameter, inTaskQueue);
     }
 
     public override string GetLogInfo()
@@ -71,10 +71,18 @@ public class SquadWalkTask<TSquad> : Task<(List<Vector3> path, TSquad squadContr
 
     public override bool IsFinished()
     {
-        DateTime currentTime = DateTime.UtcNow;
-        if (Vector3.Distance(_squadController.GetPosition(),_toPath.Path[^1]) > 0.01f)
+        if (!_toPath.IsFinished() || !IsFinishedPath())
             return false;
-        return currentTime >= _toPath.TimeStamp.FinishTime && !_squadController.IsHaveTask();
+
+        return !_squadController.IsHaveTask();
+    }
+
+    public bool IsFinishedPath()
+    {
+        float distance = Vector3.Distance(_squadController.GetPosition(), _toPath.Path[^1]);
+        if (distance > 0.01f)
+            return false;
+        return _toPath.IsFinished();
     }
 
     public override DateTime GetFinishTime()
@@ -91,16 +99,17 @@ public class SquadWalkTask<TSquad> : Task<(List<Vector3> path, TSquad squadContr
     {
         base.UpdateTask();
 
-        if (IsFinished() || !_isInitialized)
+        if (!_isInitialized)
             return;
 
-        if (!_toPath.IsFinished())
+        if (!IsFinishedPath())
         {
             _squadController.SetPositionWithRotation(_toPath.GetCurrentPosition());
         }
-        else if (_squadController.IsHaveTask())
+        else
         {
-            _squadController.RemoveTask(this);
+            if (_squadController.IsHaveTask())
+                _squadController.RemoveTask(this);
         }
     }
 
@@ -145,7 +154,6 @@ public class SquadWalkTask<TSquad> : Task<(List<Vector3> path, TSquad squadContr
         json["runner"] = _squadController.GetUID();
         // json["scene"] = _squadController.gameObject.scene.name;
         json["path"] = _toPath.ToJson();
-        json["finishTime"] = GetFinishTime().ToUnixTimestamp();
 
         return json;
     }

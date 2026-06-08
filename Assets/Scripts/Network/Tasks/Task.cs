@@ -10,6 +10,7 @@ public abstract class Task<TParameter> : ITask, ISendDataObject, IToJson, ILoadi
     public bool IsLoadingData() => _isInitialized;
     protected JObject _jobject;
     protected bool _isInitialized = false;
+    private bool _isInTaskQueue;
 
     protected TaskManager _taskManager;
     private LoadSceneManager _loadSceneManager;
@@ -22,9 +23,11 @@ public abstract class Task<TParameter> : ITask, ISendDataObject, IToJson, ILoadi
         _loadSceneManager = loadSceneManager;
     }
 
-    public virtual void Initialize(TParameter parameter)
+    public virtual void Initialize(TParameter parameter, bool inTaskQueue = false)
     {
-        SendData();
+        _isInTaskQueue = inTaskQueue;
+        if(!_isInTaskQueue)
+            SendData();
         _isInitialized = true;
     }
 
@@ -72,7 +75,7 @@ public abstract class Task<TParameter> : ITask, ISendDataObject, IToJson, ILoadi
     #region ISendDataObject
     public void SendData()
     {
-        if (_jobject != null)
+        if (_jobject != null || _isInTaskQueue)
             return;
 
         _jobject = ToJson();
