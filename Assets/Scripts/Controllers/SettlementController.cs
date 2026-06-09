@@ -342,6 +342,12 @@ public class SettlementController : MonoInitialize
             }
 
             gridPath.Add(new());
+            if (newPath == null)
+            {
+                Debug.LogError("not found the path!");
+                continue;
+            }
+
             for (int y = 0; y < newPath.Count; y++)
             {
                 if (y != newPath.Count - 1)

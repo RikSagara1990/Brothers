@@ -141,18 +141,18 @@ public class MainControllerPool : MonoBehaviour
             characterAnimController = GetFreeCharacterAnimController();
 
         PlayerCharacterController playerCharacter = _container.Instantiate<PlayerCharacterController>(
-               new object[] { characterModel, characterAnimController, uid });
+               new object[] { characterModel, characterAnimController, uid});
 
         return playerCharacter;
     }
 
-    public CharacterBaseController CreateCharacterController(CharacterModel workerModel, CharacterAnimController characterAnimController = null)
+    public CharacterBaseController CreateCharacterController(CharacterModel workerModel, string uid, CharacterAnimController characterAnimController = null)
     {
         if (characterAnimController == null)
             characterAnimController = GetFreeCharacterAnimController();
 
         CharacterBaseController character = _container.Instantiate<CharacterBaseController>(
-               new object[] { workerModel, characterAnimController });
+               new object[] { workerModel, characterAnimController, uid});
 
         return character;
     }

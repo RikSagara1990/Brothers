@@ -14,7 +14,6 @@ public class PlayerCharacterController : CharacterBaseController, ITaskRunner, I
     private Dictionary<Profession, int> _professionExperience = new Dictionary<Profession, int>();
     private PlayerData _playerData;
     private LoadSceneManager _loadSceneManager;
-    private string _uid;
     public bool IsFree => _currentBuilding == null && _task == null && SquadController == null;
     public BuildingController CurrentBuilding => _currentBuilding;
     protected DataManager _dataManager;
@@ -29,13 +28,20 @@ public class PlayerCharacterController : CharacterBaseController, ITaskRunner, I
         LoadSceneManager loadSceneManager,
         DataManager dataManager,
         WorldObjectRegistrationManager worldObjectRegistrationManager,
-        ServiceRegistry serviceRegistry, 
-        string uid)
+        ServiceRegistry serviceRegistry
+        //for CharacterBaseController
+        // CharacterModel model,
+        // CharacterAnimController characterAnimController,
+        // string uid,
+        // MainControllerPool mainAnimControllerPool,
+        // ManagerTerrainGrid managerTerrainGrid,
+        // GameSettings gameSettings)
+    )
     {
+        //base.Construct(model, characterAnimController, uid, mainAnimControllerPool, managerTerrainGrid, gameSettings);
         _loadSceneManager = loadSceneManager;
         _playerData = playerData;
         _dataManager = dataManager;
-        _uid = uid;
         _worldObjectRegistrationManager = worldObjectRegistrationManager;
         _serviceRegistry = serviceRegistry;
         _loadSceneManager.StartedUnloadScene += (sceneName) => HideView();

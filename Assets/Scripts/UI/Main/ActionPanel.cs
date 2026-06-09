@@ -122,7 +122,8 @@ public class ActionPanel : MonoBehaviour
             }
         }
 
-        pathToPosition.RemoveRange(pathToPosition.Count - 6, 5);
+        int removeCount = 6;
+        pathToPosition.RemoveRange(pathToPosition.Count - removeCount, removeCount);
         List<Vector3> path = _managerTerrainGrid.RuntimeNodeDataListToWorldPosList(pathToPosition, false);
 
         //add loots

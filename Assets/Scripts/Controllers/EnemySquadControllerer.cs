@@ -28,7 +28,8 @@ public class EnemySquadControllerer : SquadController
         {
             if (slotsValue[i].Model != null && slotsValue[i].Level != 0)
             {
-                CharacterBaseController heroController = _mainAnimControllerPool.CreateCharacterController(slotsValue[i].Model);
+                string characterUid = $"{slotsValue[i].Model.UID}_{i}";
+                CharacterBaseController heroController = _mainAnimControllerPool.CreateCharacterController(slotsValue[i].Model, characterUid);
                 heroController.SetLevel(slotsValue[i].Level);
                 slotsCharactersPair.Add(i, heroController);
             }
@@ -78,9 +79,9 @@ public class EnemySquadControllerer : SquadController
 
     public override string GetUID()
     {
-        if (string.IsNullOrEmpty(Uid))
+        if (!string.IsNullOrEmpty(Uid))
             return Uid;
-            
+
         string uids = "";
         foreach (KeyValuePair<int, CharacterBaseController> slotCharacter in SlotsCharacters)
         {
@@ -110,11 +111,11 @@ public class EnemySquadControllerer : SquadController
                     if (data[i.ToString()] != null)
                     {
                         JObject slotData = data[i.ToString()] as JObject;
-                        string characterUid = slotData["Uid"].Value<string>();
+                        string modelUid = slotData["model"].Value<string>();
                         int characterLevel = slotData["lv"].Value<int>();
-                        CharacterModel model = GameModelManager.GetModel<CharacterModel>(characterUid);
-
-                        CharacterBaseController heroController = _mainAnimControllerPool.CreateCharacterController(model);
+                        CharacterModel model = GameModelManager.GetModel<CharacterModel>(modelUid);
+                        string characterUid = $"{modelUid}_{i}";
+                        CharacterBaseController heroController = _mainAnimControllerPool.CreateCharacterController(model, characterUid);
                         heroController.SetLevel(characterLevel);
                         slotsCharactersPair.Add(i, heroController);
 

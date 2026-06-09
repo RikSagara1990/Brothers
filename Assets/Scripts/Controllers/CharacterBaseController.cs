@@ -12,7 +12,7 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
     public CharacterAnimController CharacterAnimController;
     public TypeBySquadTurn TypeBySquadTurn => _model.GetTypeBySquadTurn();
     public CharacterModel CharacterModel => _model;
-    public virtual string UID => CharacterModel.UID + _squadController?.UID;
+    public virtual string UID => _uid;
     public int Level => _level;
     public int GetAttack => _attack;
     public int GetDef => _def;
@@ -28,15 +28,18 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
     protected ManagerTerrainGrid _managerTerrainGrid;
     protected GameSettings _gameSettings;
     protected CharacterModel _model;
+    protected string _uid;
     private int _attack, _def, _hp, _maxHp;
     private SquadController _squadController;
     private int _squadSlot;
+
 
 
     [Inject]
     public void Construct(
         CharacterModel model,
         CharacterAnimController characterAnimController,
+        string uid,
         MainControllerPool mainAnimControllerPool,
         ManagerTerrainGrid managerTerrainGrid,
         GameSettings gameSettings)
@@ -49,6 +52,7 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
         _mainAnimControllerPool = mainAnimControllerPool;
         _managerTerrainGrid = managerTerrainGrid;
         _gameSettings = gameSettings;
+        _uid = uid;
 
         _model = model;
         UpdateStats();
