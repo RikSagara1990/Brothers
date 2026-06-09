@@ -46551,16 +46551,8 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4913477493871551619, guid: 700c6c931a1f3ae4a99e838ac7a8a36a, type: 3}
       propertyPath: m_Name
-      value: MainAnimControllerPool
+      value: MainControllerPool
       objectReference: {fileID: 0}
-    - target: {fileID: 5319095116107955798, guid: 700c6c931a1f3ae4a99e838ac7a8a36a, type: 3}
-      propertyPath: _squadControllersPrefab
-      value: 
-      objectReference: {fileID: 100874915207258283, guid: aaf09a99d197de34698b8b945bcb660c, type: 3}
-    - target: {fileID: 5319095116107955798, guid: 700c6c931a1f3ae4a99e838ac7a8a36a, type: 3}
-      propertyPath: _playerSquadControllersPrefab
-      value: 
-      objectReference: {fileID: 5556508893953446920, guid: ec09ce0c6fb41df4e98ad3f54042dbd5, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

@@ -14,7 +14,7 @@ public class CharacterAnimController : MonoBehaviour
     private bool _isMoving;
     protected ActionType _showingAction = ActionType.None;
     protected CharacterModel _characterModel;
-    private MainCharacterControllerPool _mainAnimControllerPool;
+    private MainControllerPool _mainAnimControllerPool;
     private string _currentViewName;
     private Coroutine _movingCoroutine;
     public bool IsHaveMovingCoroutine => _movingCoroutine != null;
@@ -24,7 +24,7 @@ public class CharacterAnimController : MonoBehaviour
     private GameObject _runnerGO;
 
     [Inject]
-    public void Construct(MainCharacterControllerPool mainAnimControllerPool, ManagerTerrainGrid managerTerrainGrid)
+    public void Construct(MainControllerPool mainAnimControllerPool, ManagerTerrainGrid managerTerrainGrid)
     {
         _mainAnimControllerPool = mainAnimControllerPool;
         _managerTerrainGrid = managerTerrainGrid;

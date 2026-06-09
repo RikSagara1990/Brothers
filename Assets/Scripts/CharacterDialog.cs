@@ -16,10 +16,10 @@ public class CharacterDialog : MonoInitialize, IInteractPanelObject, IAnimContro
     private UIManager _uiManager;
     private PlayerData _playerData;
     private GameSettings _gameSettings;
-    private MainCharacterControllerPool _mainAnimControllerPool;
+    private MainControllerPool _mainAnimControllerPool;
 
     [Inject]
-    public void Construct(MainCharacterControllerPool mainAnimControllerPool, PlayerData playerData, UIManager uiManager, GameSettings gameSettings)
+    public void Construct(MainControllerPool mainAnimControllerPool, PlayerData playerData, UIManager uiManager, GameSettings gameSettings)
     {
         _mainAnimControllerPool = mainAnimControllerPool;
         _uiManager = uiManager;

@@ -19,7 +19,7 @@ public class PlayerData : IInitializeObject, ISendChildDataObject, ILoadingDataO
     private Dictionary<string, PlayerCharacterController> _uidCharacterPairs = new();
     private HashSet<CharacterModel> _availableCharacterModels = new();
     private bool _isLoadedData;
-    private MainCharacterControllerPool _mainCharacterPool;
+    private MainControllerPool _mainCharacterPool;
     private DiContainer _container;
     private ServiceRegistry _serviceRegistry;
     private DataManager _dataManager;
@@ -27,7 +27,7 @@ public class PlayerData : IInitializeObject, ISendChildDataObject, ILoadingDataO
     [Inject]
     public void Construct(
         DiContainer container,
-        MainCharacterControllerPool mainAnimControllerPool,
+        MainControllerPool mainAnimControllerPool,
         ServiceRegistry serviceRegistry,
         DataManager dataManager)
     {

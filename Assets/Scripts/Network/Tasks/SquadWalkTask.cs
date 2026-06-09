@@ -13,15 +13,18 @@ public class SquadWalkTask<TSquad> : Task<(List<Vector3> path, TSquad squadContr
     protected PathTrack _toPath;
     protected UIManager _uiManager;
     private WorldObjectRegistrationManager _worldObjectRegistrationManager;
+    private MainControllerPool _mainControllerPool;
 
 
     [Inject]
     public void Construct(
         UIManager uiManager,
-        WorldObjectRegistrationManager worldObjectRegistrationManager)
+        WorldObjectRegistrationManager worldObjectRegistrationManager,
+        MainControllerPool mainControllerPool)
     {
         _uiManager = uiManager;
         _worldObjectRegistrationManager = worldObjectRegistrationManager;
+        _mainControllerPool = mainControllerPool;
     }
 
     public override void Initialize((List<Vector3> path, TSquad squadController, DateTime? startTime) parameter, bool inTaskQueue)
@@ -45,6 +48,7 @@ public class SquadWalkTask<TSquad> : Task<(List<Vector3> path, TSquad squadContr
         base.StartTask();
 
         _squadController.SetTask(this);
+        _mainControllerPool.SetPathLine(_toPath.Path);
     }
 
     public override bool IsStartTask()
@@ -109,7 +113,10 @@ public class SquadWalkTask<TSquad> : Task<(List<Vector3> path, TSquad squadContr
         else
         {
             if (_squadController.IsHaveTask())
+            {
                 _squadController.RemoveTask(this);
+                _mainControllerPool.DisablePathLine(_toPath.Path);
+            }
         }
     }
 

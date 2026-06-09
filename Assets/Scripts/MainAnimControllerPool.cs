@@ -1,18 +1,22 @@
 using System.Collections.Generic;
 using System.Linq;
+using GoldenBoy.FileLogger;
 using UnityEngine;
 using Zenject;
 
-public class MainCharacterControllerPool : MonoBehaviour
+public class MainControllerPool : MonoBehaviour
 {
     [SerializeField] private CharacterAnimController _characterAnimControllersPrefab;
     [SerializeField] private Transform _freeControllersParent;
     [SerializeField] private Transform _busyControllersParent;
     [SerializeField] private SquadController _squadControllersPrefab;
+    [SerializeField] private LineRenderer _pathLinePrefab;
     [SerializeField] private PlayerSquadController _playerSquadControllersPrefab;
     private HashSet<CharacterAnimController> _freeCharacterAnimControllersPool = new();
     private HashSet<SquadController> _freeSquadControllersPool;
     private HashSet<SquadController> _squadControllersPool;
+    private Dictionary<List<Vector3>, LineRenderer> _busyPathLinePool = new();
+    private HashSet<LineRenderer> _freePathLinePool = new();
 
     private DiContainer _container;
 
@@ -68,6 +72,48 @@ public class MainCharacterControllerPool : MonoBehaviour
         ReturnToPool(squadController, _squadControllersPool);
     }
 
+    public void DisablePathLine(List<Vector3> path)
+    {
+        if (!_busyPathLinePool.ContainsKey(path))
+            return;
+
+        LineRenderer lineRenderer = _busyPathLinePool[path];
+        _freePathLinePool.Add(lineRenderer);
+        lineRenderer.gameObject.SetActive(false);
+    }
+
+    public void SetPathLine(List<Vector3> path)
+    {
+        if (_busyPathLinePool.ContainsKey(path))
+            return;
+
+        LineRenderer lineRenderer;
+        if (_freePathLinePool.Count > 0)
+        {
+            lineRenderer = _freePathLinePool.First();
+            _freePathLinePool.Remove(lineRenderer);
+        }
+        else
+        {
+            lineRenderer = Instantiate(_pathLinePrefab, transform);
+        }
+        SetLineRendererPositions(lineRenderer, path);
+    }
+
+    private void SetLineRendererPositions(LineRenderer lineRenderer, List<Vector3> path)
+    {
+        if (lineRenderer == null)
+        {
+            FileLogger.LogError("LineRenderer не найден!");
+            return;
+        }
+
+        lineRenderer.positionCount = path.Count;
+        lineRenderer.SetPositions(path.ToArray());
+        _busyPathLinePool.Add(path, lineRenderer);
+        lineRenderer.gameObject.SetActive(true);
+    }
+
     private T GetObjectFromPool<T>(HashSet<T> pool, T prefab) where T : MonoBehaviour
     {
         if (pool.Count > 0)
@@ -95,7 +141,7 @@ public class MainCharacterControllerPool : MonoBehaviour
             characterAnimController = GetFreeCharacterAnimController();
 
         PlayerCharacterController playerCharacter = _container.Instantiate<PlayerCharacterController>(
-               new object[] { characterModel, characterAnimController, uid});
+               new object[] { characterModel, characterAnimController, uid });
 
         return playerCharacter;
     }

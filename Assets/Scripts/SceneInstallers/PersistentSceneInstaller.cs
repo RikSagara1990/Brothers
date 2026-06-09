@@ -10,7 +10,7 @@ public class PersistentSceneInstaller : BaseSceneInstaller
     [SerializeField] private CameraManager _cameraManager;
     [SerializeField] private LoadSceneManager _loadSceneManager;
     [SerializeField] private ManagerTerrainGrid _managerTerrainGrid;
-    [SerializeField] private MainCharacterControllerPool _mainAnimControllerPool;
+    [SerializeField] private MainControllerPool _mainAnimControllerPool;
     //[SerializeField] private WorldObjectRegistrationManager _worldObjectRegistrationManager;
 
 

@@ -60,14 +60,14 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadPanel
     protected bool _isMoving;
     protected ITask _task;
     protected UIManager _uiManager;
-    protected MainCharacterControllerPool _mainAnimControllerPool;
+    protected MainControllerPool _mainAnimControllerPool;
     protected ManagerTerrainGrid _managerTerrainGrid;
     protected WorldObjectRegistrationManager _worldObjectRegistrationManager;
 
     [Inject]
     public void Construct(
     UIManager uiManager,
-    MainCharacterControllerPool mainAnimControllerPool,
+    MainControllerPool mainAnimControllerPool,
     ManagerTerrainGrid managerTerrainGrid,
     WorldObjectRegistrationManager worldObjectRegistrationManager)
     {
