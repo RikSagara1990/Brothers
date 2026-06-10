@@ -115,16 +115,29 @@ public class PlayerSquadController : SquadController, IInteractPanelObject, ISen
         }
     }
 
+    protected override void UpdateStats()
+    {
+        base.UpdateStats();
+
+        if (_currentHealth <= 0)
+        {
+            HideView();
+            SetOnBridgehead();
+        }
+    }
+
+
     public void SetOnBridgehead()
     {
         _isOnBridgehead = true;
-        //HideView();
+
         if (_serviceRegistry.Has<SettlementController>())
         {
             CharacterBridgehead bridgehead = _serviceRegistry.Get<SettlementController>().characterBridgehead;
             foreach (CharacterBaseController character in SlotsCharacters.Values)
             {
-                bridgehead.SetCharacter(character);
+                if (character.GetHp > 0)
+                    bridgehead.SetCharacter(character);
             }
         }
         ChangeStateEvent?.Invoke(_uiManager.HomeIcon);

@@ -80,16 +80,20 @@ public class TaskManager : MonoBehaviour, ILoadingDataObject, IInitializeObject,
         AutoAttackTask attackTask = _container.Instantiate<AutoAttackTask>();
         attackTask.Initialize((squadWalkTask.GetFinishTime(), attackingSquad, defendingSquad), true);
         taskList.Add(attackTask);
-        if (!_serviceRegistry.Has<SettlementController>())
+
+        if (attackTask.IsVictory)
         {
-            FileLogger.LogError("There is not loggic for scene without SettlementController");
-            return null;
+            if (!_serviceRegistry.Has<SettlementController>())
+            {
+                FileLogger.LogError("There is not loggic for scene without SettlementController");
+                return null;
+            }
+            SettlementController settlementController = _serviceRegistry.Get<SettlementController>();
+            List<Vector3> returnPath = _managerTerrainGrid.GetPathOnVectors(path[path.Count - 1], settlementController.characterBridgehead.transform.position, false);
+            SquadReturnTask squadReturnTask = _container.Instantiate<SquadReturnTask>();
+            squadReturnTask.Initialize((returnPath, attackingSquad, attackTask.GetFinishTime()), true);
+            taskList.Add(squadReturnTask);
         }
-        SettlementController settlementController = _serviceRegistry.Get<SettlementController>();
-        List<Vector3> returnPath = _managerTerrainGrid.GetPathOnVectors(path[path.Count - 1], settlementController.characterBridgehead.transform.position, false);
-        SquadReturnTask squadReturnTask = _container.Instantiate<SquadReturnTask>();
-        squadReturnTask.Initialize((returnPath, attackingSquad, attackTask.GetFinishTime()), true);
-        taskList.Add(squadReturnTask);
 
         TaskQueue taskQueue = _container.Instantiate<TaskQueue>();
         taskQueue.Initialize(taskList);

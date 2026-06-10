@@ -8,6 +8,7 @@ public class AutoAttackTask : Task<(DateTime StartTime, SquadController attackin
 {
     public override string UID => GetTaskType.ToString() + "_" + _attackingSquad.GetGridPosition();
     public override TaskType GetTaskType => TaskType.AutoAttackTask;
+    public bool IsVictory;
     private SquadController _attackingSquad;
     private SquadController _defendingSquad;
     private TimeStamp _timeStamp;
@@ -37,6 +38,7 @@ public class AutoAttackTask : Task<(DateTime StartTime, SquadController attackin
         _timeStamp = new();
         _timeStamp.StartTime = parameter.StartTime;
         _battleData = _gameSettings.CalculateBattle(parameter.attackingSquad, parameter.defendingSquad);
+        IsVictory = _battleData.battleSteps[_battleData.battleSteps.Count-1].SquadTurnIndex == 0;
         double fightDuraction = _battleData.battleSteps.Count * GameSettings.AttackTimeInSecond;
         _timeStamp.FinishTime = _timeStamp.StartTime.AddSeconds(fightDuraction);
 
@@ -138,10 +140,6 @@ public class AutoAttackTask : Task<(DateTime StartTime, SquadController attackin
     public override bool IsFinished()
     {
         return !_attackingSquad.IsInBattle && !_defendingSquad.IsInBattle && _currentDoneStep >= _battleData.battleSteps.Count - 1;
-        //return _currentStepIndex >= _battleData.battleSteps.Count;
-
-        // DateTime currentTime = DateTime.UtcNow;
-        // return currentTime >= _tampStamp.FinishTime;
     }
 
     public override DateTime GetFinishTime()

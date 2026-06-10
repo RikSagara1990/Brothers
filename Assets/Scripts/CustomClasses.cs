@@ -138,7 +138,7 @@ public class StringIntPairList
 #region BattleData
 public class BattleData : IToJson
 {
-    public List<string> SquadControllersUIDs = new();
+    public List<string> SquadControllersUIDs = new(); //attacking squad first
     public List<BattleStep> battleSteps = new();
     public JObject ToJson()
     {
