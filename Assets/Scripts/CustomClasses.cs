@@ -223,6 +223,7 @@ public class BattleAction
 public class BattleCharacterValue
 {
     public CharacterModel Model;
+    public string Uid;
     public int Attack;
     public int Health;
     public int MaxHealth;
@@ -230,6 +231,7 @@ public class BattleCharacterValue
 
     public BattleCharacterValue(CharacterModel model, int level, GameSettings gameSettings)
     {
+        //need to write getUid
         Model = model;
         Attack = gameSettings.GetHeroAttackStat(model, level);
         Health = gameSettings.GetHeroHpStat(model, level);
@@ -239,6 +241,7 @@ public class BattleCharacterValue
 
     public BattleCharacterValue(CharacterBaseController characterController)
     {
+        Uid = characterController.UID;
         Model = characterController.CharacterModel;
         Attack = characterController.GetAttack;
         Health = characterController.GetHp;
@@ -351,7 +354,7 @@ public class BattleSquadValue
             BattleCharacterValue battleCharacterValue =  BattleSlots[targetSlot];
             battleCharacterValue.Health += attackingCharacter.Attack;
             UpdateHealth();
-            BattleAction battleActiont = new() { SquadTargetIndex = BattleSquadIndex, CharacterTargetUid = battleCharacterValue.Model.UID, Value = currentChangeValue };
+            BattleAction battleActiont = new() { SquadTargetIndex = BattleSquadIndex, CharacterTargetUid = battleCharacterValue.Uid, Value = currentChangeValue };
             battleStep.Actions.Add(battleActiont);
         }
         else
@@ -362,7 +365,7 @@ public class BattleSquadValue
             if (battleCharacterValue.Health <= 0)
                 target.BattleSlots.Remove(targetSlot);
             target.UpdateHealth();
-            BattleAction battleActiont = new() { SquadTargetIndex = target.BattleSquadIndex, CharacterTargetUid = battleCharacterValue.Model.UID, Value = currentChangeValue };
+            BattleAction battleActiont = new() { SquadTargetIndex = target.BattleSquadIndex, CharacterTargetUid = battleCharacterValue.Uid, Value = currentChangeValue };
             battleStep.Actions.Add(battleActiont);
         }
         return battleStep;

@@ -157,8 +157,10 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadPanel
                 Vector3 oldPos = _controllerSquadPosPairs[key].LocalPosition;
                 Vector3 newPos = new Vector3(-oldPos.x, oldPos.y, oldPos.z);
                 _controllerSquadPosPairs[key].LocalPosition = newPos;
+                _controllerSquadPosPairs[key].IsNeedToUpdatePosition = true;
             }
         }
+        UpdateCharactersPositions(false, direction);
     }
     public virtual void HideView()
     {
@@ -470,13 +472,13 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadPanel
         }
     }
 
-    private void UpdateCharactersPositions(bool checkNeedToUpdate = true)
+    private void UpdateCharactersPositions(bool checkNeedToUpdate = true, Vector3 direction = default)
     {
         foreach (CharacterAnimController characterLocalPos in _controllerSquadPosPairs.Keys)
         {
             if (!checkNeedToUpdate || _controllerSquadPosPairs[characterLocalPos].IsNeedToUpdatePosition)
             {
-                UpdateCharacterPosition(characterLocalPos);
+                UpdateCharacterPosition(characterLocalPos, direction);
                 if (_controllerSquadPosPairs[characterLocalPos].IsNeedToUpdatePosition)
                     _isNeedUpdateCharactersPosition = true;
             }
@@ -503,7 +505,7 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadPanel
             _uiManager.ClickEffectSetPosition(_selectedPosition.position);
     }
 
-    private void UpdateCharacterPosition(CharacterAnimController characterAnimController)
+    private void UpdateCharacterPosition(CharacterAnimController characterAnimController, Vector3 direction = default)
     {
         Vector3 currentPosition = characterAnimController.transform.position;
         Vector3 targetPosition = GetCharacterPosition(characterAnimController);
@@ -529,7 +531,8 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadPanel
             return;
         }
 
-        Vector3 direction = (targetPosition - currentPosition).normalized;
+        if (direction == default)
+            direction = (targetPosition - currentPosition).normalized;
         characterAnimController.LookTo(direction);
 
         if (distance > teleportThreshold)

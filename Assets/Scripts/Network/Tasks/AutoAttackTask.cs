@@ -61,6 +61,8 @@ public class AutoAttackTask : Task<(DateTime StartTime, SquadController attackin
             return;
 
         SetSquadsRotation();
+        _attackingSquad.SetTask(this);
+        _defendingSquad.SetTask(this);
         _attackingSquad.StartBattle();
         _defendingSquad.StartBattle();
         FileLogger.Log($"StartBattle : {_timeStamp.StartTime}", _attackingSquad.gameObject);
@@ -113,11 +115,12 @@ public class AutoAttackTask : Task<(DateTime StartTime, SquadController attackin
                 character?.ChangeHealth(action.Value);
             }
 
-
             if (_currentDoneStep >= _battleData.battleSteps.Count - 1)
             {
                 _attackingSquad.FinishBattle();
                 _defendingSquad.FinishBattle();
+                _attackingSquad.RemoveTask(this);
+                _defendingSquad.RemoveTask(this);
                 FileLogger.Log($"Finish battle : {_timeStamp.StartTime}", _attackingSquad.gameObject);
                 return;
             }

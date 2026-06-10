@@ -135,15 +135,17 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
 
     public int GetHeroHpStat(CharacterModel model, int level)
     {
-        float rareMultiply = GetHeroRareMultiply(model, level);
+        if (level < 2)
+            return model.GetBaseHp;
 
+        float rareMultiply = GetHeroRareMultiply(model, level);
         float classCoefficient = 0f;
         if (model.GetClass == CharacterClass.Tank)
             classCoefficient = heroTankDefHpCoefficient;
         else if (model.GetClass == CharacterClass.Support)
             classCoefficient = heroSupportHPDefCoefficient;
 
-        return (int)(model.GetBaseHp * (rareMultiply + classCoefficient));
+        return (int)(model.GetBaseHp  + (model.GetBaseHp * (rareMultiply + classCoefficient)));
     }
 
     public static List<KeyValuePair<WarriorModel, int>> CalculateWarriorViewCount(List<KeyValuePair<WarriorModel, int>> currentWarriorsSlot, int countForOneObject)
