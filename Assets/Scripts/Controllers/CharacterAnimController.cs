@@ -154,6 +154,12 @@ public class CharacterAnimController : MonoBehaviour
         if (_showingAction == actionType)
             return;
 
+        if (actionType == ActionType.Hit || actionType == ActionType.Dead)
+        {
+            _currentAnimator.SetTrigger(actionType.ToString());
+            return;
+        }
+
         if (_showingAction != ActionType.None)
         {
             if (_showingAction == ActionType.Attack)
