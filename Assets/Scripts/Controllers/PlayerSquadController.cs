@@ -34,7 +34,10 @@ public class PlayerSquadController : SquadController, IInteractPanelObject, ISen
     public override void RemoveTask(ITask task)
     {
         base.RemoveTask(task);
-        ChangeStateEvent?.Invoke(_uiManager.OutsideIcon);
+        if (IsOnBridgehead)
+            ChangeStateEvent?.Invoke(_uiManager.HomeIcon);
+        else
+            ChangeStateEvent?.Invoke(_uiManager.OutsideIcon);
     }
 
     public override Vector3 GetPosition()
@@ -106,10 +109,7 @@ public class PlayerSquadController : SquadController, IInteractPanelObject, ISen
             {
                 _squadPanel = squadPanel;
                 _squadPanel.Initialize(this);
-                if (_task != null)
-                    ChangeStateEvent?.Invoke(_task.GetIcon());
-                else
-                    ChangeStateEvent?.Invoke(_isOnBridgehead ? _uiManager.HomeIcon : _uiManager.OutsideIcon);
+                ChangeStateEvent?.Invoke(GetPanelIcon());
                 return;
             }
         }
@@ -126,6 +126,23 @@ public class PlayerSquadController : SquadController, IInteractPanelObject, ISen
         }
     }
 
+    public override void SetPositionWithRotation(Vector3 vector3)
+    {
+        if (IsOnBridgehead)
+        {
+            if (_serviceRegistry.Has<SettlementController>())
+            {
+                CharacterBridgehead bridgehead = _serviceRegistry.Get<SettlementController>().characterBridgehead;
+                foreach (CharacterBaseController character in SlotsCharacters.Values)
+                {
+                    if (character.GetHp > 0)
+                        bridgehead.RemoveCharacter(character);
+                }
+            }
+            _isOnBridgehead = false;
+        }
+        base.SetPositionWithRotation(vector3);
+    }
 
     public void SetOnBridgehead()
     {
@@ -140,7 +157,7 @@ public class PlayerSquadController : SquadController, IInteractPanelObject, ISen
                     bridgehead.SetCharacter(character);
             }
         }
-        ChangeStateEvent?.Invoke(_uiManager.HomeIcon);
+        ChangeStateEvent?.Invoke(GetPanelIcon());
     }
 
     public override void HideView()
@@ -218,7 +235,11 @@ public class PlayerSquadController : SquadController, IInteractPanelObject, ISen
 
     public Sprite GetPanelIcon()
     {
-        return _uiManager.GetActionSprite(ActionType.Attack);
+        if (_task != null)
+            return _task.GetIcon();
+
+        return IsOnBridgehead ? _uiManager.HomeIcon : _uiManager.OutsideIcon;
+        //return _uiManager.GetActionSprite(ActionType.Attack);
     }
 
     public override void Interact()

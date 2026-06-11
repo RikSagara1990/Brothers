@@ -13,7 +13,7 @@ public class SquadWalkTask<TSquad> : Task<(List<Vector3> path, TSquad squadContr
     protected PathTrack _toPath;
     protected UIManager _uiManager;
     private WorldObjectRegistrationManager _worldObjectRegistrationManager;
-    private MainControllerPool _mainControllerPool;
+    protected MainControllerPool _mainControllerPool;
 
 
     [Inject]

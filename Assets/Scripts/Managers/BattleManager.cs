@@ -196,7 +196,7 @@ public class BattleManager : MonoBehaviour
         _manualAttackTask.battleData.battleSteps.Add(battleStep);
         FileLogger.Log($"Step {_manualAttackTask.battleData.battleSteps.Count}:");
         FileLogger.Log($"{currentCharacter.SquadController.transform.name} attacked {_targetCharacter.SquadController.transform.name}");
-        FileLogger.Log($"{currentCharacter.CharacterModel.GetUidName} attacked {_targetCharacter.CharacterModel.GetUidName} with damage {valueDamage}");
+        FileLogger.Log($"{currentCharacter.UID} attacked {_targetCharacter.UID} with damage {valueDamage}");
 
         string animationName = currentCharacter.CharacterModel.GetAttackType().ToString();
         animationName += ActionType.Attack.ToString();

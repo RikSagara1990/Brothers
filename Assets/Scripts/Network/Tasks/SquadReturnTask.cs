@@ -4,7 +4,7 @@ using Newtonsoft.Json.Linq;
 using UnityEngine;
 using Zenject;
 
-public class SquadReturnTask : SquadWalkTask<PlayerSquadController> 
+public class SquadReturnTask : SquadWalkTask<PlayerSquadController>
 {
     public override TaskType GetTaskType => TaskType.SquadReturnTask;
     private ServiceRegistry _serviceRegistry;
@@ -76,8 +76,9 @@ public class SquadReturnTask : SquadWalkTask<PlayerSquadController>
             {
                 _squadController.transform.position = _characterBridgehead.transform.position;
                 _squadController.SetOnBridgehead();
-                _squadController.RemoveTask(this);
             }
+            _squadController.RemoveTask(this);
+            _mainControllerPool.DisablePathLine(_toPath.Path);
         }
     }
 

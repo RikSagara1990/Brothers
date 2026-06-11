@@ -231,7 +231,7 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadPanel
         UpdateCharactersPositions();
     }
 
-    public void SetPositionWithRotation(Vector3 vector3)
+    public virtual void SetPositionWithRotation(Vector3 vector3)
     {
         if (!IsLookToVector(vector3))
         {
