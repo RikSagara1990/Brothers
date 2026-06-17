@@ -84,7 +84,7 @@ public class SquadWalkTask<TSquad> : Task<(List<Vector3> path, TSquad squadContr
     public bool IsFinishedPath()
     {
         float distance = Vector3.Distance(_squadController.GetPosition(), _toPath.Path[^1]);
-        if (distance > 0.01f)
+        if (distance > 0.1f)
             return false;
         return _toPath.IsFinished();
     }

@@ -15,15 +15,15 @@ public class SquadWorldPanel : WorldPanel
     [SerializeField] private List<Image> _icons;
     [SerializeField] private Button _startBattleButton;
 
-    private ISquadPanel _squadPanel;
+    private ISquadWorldPanel _squadPanel;
 
     public override void Initialize(IPanelObject panelObject)
     {
-        if (panelObject is ISquadPanel squadPanel)
+        if (panelObject is ISquadWorldPanel squadPanel)
             Initialize(squadPanel);
     }
 
-    private void Initialize(ISquadPanel squadPanel)
+    private void Initialize(ISquadWorldPanel squadPanel)
     {
         _squadPanel = squadPanel;
         _interactInvisibleButton = squadPanel;

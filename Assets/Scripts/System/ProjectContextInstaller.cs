@@ -11,7 +11,6 @@ public class ProjectContextInstaller : MonoInstaller
     //[SerializeField] private GameObject _managerTerrainGrid;
     public override void InstallBindings()
     {
-        Container.BindInterfacesAndSelfTo<DataManager>().AsSingle().NonLazy();
         if (_localizeConfig != null)
         {
             Container.Bind<LocalizeConfig>()
@@ -25,6 +24,7 @@ public class ProjectContextInstaller : MonoInstaller
                      .FromInstance(_gameSettings)
                      .AsSingle();
         }
+        Container.BindInterfacesAndSelfTo<DataManager>().AsSingle().NonLazy();
         Container.Bind<ServiceRegistry>().AsSingle();
         Container.BindInterfacesAndSelfTo<WorldObjectRegistrationManager>().AsSingle().NonLazy();
         //Container.Bind<TaskManager>().FromComponentInNewPrefab(_taskManager).AsSingle().NonLazy();

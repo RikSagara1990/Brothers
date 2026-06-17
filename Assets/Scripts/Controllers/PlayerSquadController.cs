@@ -146,34 +146,26 @@ public class PlayerSquadController : SquadController, IInteractPanelObject, ISen
 
     public void SetOnBridgehead()
     {
-        _isOnBridgehead = true;
-
-        if (_serviceRegistry.Has<SettlementController>())
-        {
-            CharacterBridgehead bridgehead = _serviceRegistry.Get<SettlementController>().characterBridgehead;
-            foreach (CharacterBaseController character in SlotsCharacters.Values)
-            {
-                if (character.GetHp > 0)
-                    bridgehead.SetCharacter(character);
-            }
-        }
-        ChangeStateEvent?.Invoke(GetPanelIcon());
-    }
-
-    public override void HideView()
-    {
-        base.HideView();
-
         if (_serviceRegistry.Has<SettlementController>())
         {
             CharacterBridgehead bridgehead = _serviceRegistry.Get<SettlementController>().characterBridgehead;
             foreach (CharacterBaseController character in SlotsCharacters.Values)
             {
                 if (character.GetHp < 1)
+                {
+                    if(character.CharacterAnimController != null)
+                    character.CharacterAnimController.Disable();
                     continue;
+                }
+
                 bridgehead.SetCharacter(character);
             }
+            _controllerSquadPosPairs.Clear();
         }
+        _isOnBridgehead = true;
+
+        HideView();
+        ChangeStateEvent?.Invoke(GetPanelIcon());
     }
 
     public override void ShowView(Transform positionTr = null)

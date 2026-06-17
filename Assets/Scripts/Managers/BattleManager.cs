@@ -228,7 +228,7 @@ public class BattleManager : MonoBehaviour
 
             if (_targetCharacter.SquadController.Health <= 0)
             {
-                //_battleUiManager.ShowEndBattlePanel(_manualAttackTask);
+                _battleUiManager.ShowEndBattlePanel(_manualAttackTask);
                 return;
             }
         }

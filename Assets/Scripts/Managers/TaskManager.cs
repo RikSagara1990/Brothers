@@ -74,11 +74,16 @@ public class TaskManager : MonoBehaviour, ILoadingDataObject, IInitializeObject,
     public TaskQueue CreateTaskQueue(PlayerSquadController attackingSquad, SquadController defendingSquad, List<Vector3> path)
     {
         List<ITask> taskList = new();
-        SquadWalkTask<SquadController> squadWalkTask = _container.Instantiate<SquadWalkTask<SquadController>>();
-        squadWalkTask.Initialize((path, attackingSquad, null), true);
-        taskList.Add(squadWalkTask);
+        DateTime startAttackTime = DateTime.UtcNow;
+        if (path.Count > 2)
+        {
+            SquadWalkTask<SquadController> squadWalkTask = _container.Instantiate<SquadWalkTask<SquadController>>();
+            squadWalkTask.Initialize((path, attackingSquad, null), true);
+            taskList.Add(squadWalkTask);
+            startAttackTime = squadWalkTask.GetFinishTime();
+        }
         AutoAttackTask attackTask = _container.Instantiate<AutoAttackTask>();
-        attackTask.Initialize((squadWalkTask.GetFinishTime(), attackingSquad, defendingSquad), true);
+        attackTask.Initialize((startAttackTime, attackingSquad, defendingSquad), true);
         taskList.Add(attackTask);
 
         if (attackTask.IsVictory)

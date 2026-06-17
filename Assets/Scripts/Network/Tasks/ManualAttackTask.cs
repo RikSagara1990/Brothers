@@ -41,7 +41,10 @@ public class ManualAttackTask : Task<(List<Vector3> path, PlayerSquadController 
 
     public override DateTime GetFinishTime()
     {
-        return _toPath.TimeStamp.FinishTime;
+        if (battleData == null)
+            return DateTime.UtcNow.AddYears(1);
+        else
+            return DateTime.UtcNow;
     }
 
     public override Sprite GetIcon()
@@ -168,13 +171,10 @@ public class ManualAttackTask : Task<(List<Vector3> path, PlayerSquadController 
 
         JObject json = base.ToJson();
 
-        // json["type"] = GetTaskType.ToString();
-        // json["scene"] = enemySquad.gameObject.scene.name;
         json["playerSquad"] = playerSquad.UID;
         json["enemySquad"] = enemySquad.UID;
         json["isAttack"] = IsAttack;
         json["path"] = _toPath.ToJson();
-        // json["finishTime"] = GetFinishTime().ToUnixTimestamp();
 
         return json;
     }

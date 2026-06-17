@@ -20,10 +20,7 @@ public class DataManager
     public void Construct(GameSettings gameSettings)
     {
         _gameSettings = gameSettings;
-    }
 
-    public DataManager()
-    {
         if (_isGotData)
             return;
 
@@ -360,21 +357,33 @@ public class DataManager
                         }
                         playerCharactersHp.Add(targetCharacterUid, currentHp);
                     }
-                    playerCharactersHp[targetCharacterUid] -= battleAction.Value;
+                    playerCharactersHp[targetCharacterUid] += battleAction.Value;
                 }
 
             }
             bool isPlayerWinner = false;
             foreach (KeyValuePair<string, int> characterHp in playerCharactersHp)
             {
-                charactersData[characterHp.Key]["hp"] = characterHp.Value;
+                charactersData[characterHp.Key]["hp"] = characterHp.Value < 0 ? 0 : characterHp.Value;
                 if (characterHp.Value > 0)
                     isPlayerWinner = true;
             }
             if (isPlayerWinner)
             {
                 string enemySquadUid = battleData.SquadControllersUIDs.Find(x => !x.Contains("PlayerSquad"));
+                if (allData["WorldObjects"][enemySquadUid] == null)
+                    allData["WorldObjects"][enemySquadUid] = new JObject();
                 allData["WorldObjects"][enemySquadUid]["dead"] = true;
+            }
+            else
+            {
+                JObject squads = PlayerData["squads"] as JObject;
+                string playerSquadUid = battleData.SquadControllersUIDs[playerSquadindex];
+                if (squads[playerSquadUid] == null)
+                    return;
+                JToken squadData = squads[playerSquadUid];
+                JToken positionToken = squadData["position"];
+                positionToken?.Parent?.Remove();
             }
         }
         else if (taskType == TaskType.BuildTask)
@@ -412,11 +421,11 @@ public class DataManager
         }
         else if (taskType == TaskType.QueueTask)
         {
-            JObject queueObject = new JObject();
-            for (int i = 0; i < queueObject.Count; i++)
+            JArray _queueData = taskData["queue"] as JArray;
+            for (int i = 0; i < _queueData.Count; i++)
             {
-                JObject queueTaskData = queueObject[i.ToString()] as JObject;
-                FinishTask(queueTaskData, taskData);
+                JObject queueTaskData = _queueData[i] as JObject;
+                FinishTask(allData, queueTaskData);
             }
         }
         else if (taskType == TaskType.ResourceTask)

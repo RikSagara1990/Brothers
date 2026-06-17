@@ -70,7 +70,7 @@ public interface IInvisibleUpdatingPosButton : IInteractInvisibleButton
     public bool IsNeedToUpdatePosition();
 }
 
-public interface ISquadPanel : IInvisibleUpdatingPosButton
+public interface ISquadWorldPanel : IInvisibleUpdatingPosButton
 {
     public List<Sprite> GetSquadIcon();
     public Vector3 GetHealthPanelPosition();

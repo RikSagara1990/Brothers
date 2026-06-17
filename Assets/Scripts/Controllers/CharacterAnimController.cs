@@ -151,7 +151,7 @@ public class CharacterAnimController : MonoBehaviour
 
     public virtual void SetAction(ActionType actionType)
     {
-        if (_showingAction == actionType)
+        if (_showingAction == actionType || _currentAnimator == null || !gameObject.activeSelf)
             return;
 
         if (actionType == ActionType.Hit || actionType == ActionType.Dead)
@@ -208,7 +208,6 @@ public class CharacterAnimController : MonoBehaviour
     public void SetPath(List<Vector3> path, bool loop = false, UnityAction afterAction = null)
     {
         StopMoving();
-
         _movingCoroutine = StartCoroutine(PathAnimation(new() { path }, loop, false, afterAction));
     }
 

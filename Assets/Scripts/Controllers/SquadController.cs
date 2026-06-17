@@ -7,7 +7,7 @@ using Zenject;
 using Newtonsoft.Json.Linq;
 using Cysharp.Threading.Tasks;
 
-public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadPanel, ILoadingDataObject
+public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadWorldPanel, ILoadingDataObject
 {
     public class CharacterPosValue
     {
@@ -49,7 +49,7 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadPanel
     public bool IsInBattle => _isInBattle;
     public string UID => GetUID();
 
-    private Dictionary<CharacterAnimController, CharacterPosValue> _controllerSquadPosPairs = new();
+    protected Dictionary<CharacterAnimController, CharacterPosValue> _controllerSquadPosPairs = new();
     private bool _isNeedUpdateCharactersPosition;
     private int _maxHealth;
     protected int _currentHealth;
@@ -162,7 +162,7 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadPanel
         }
         UpdateCharactersPositions(false, direction);
     }
-    public virtual void HideView()
+    public void HideView()
     {
         foreach (CharacterAnimController characterAnimController in _controllerSquadPosPairs.Keys)
         {
@@ -233,6 +233,9 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadPanel
 
     public virtual void SetPositionWithRotation(Vector3 vector3)
     {
+        if (!IsActive)
+            ShowView();
+
         if (!IsLookToVector(vector3))
         {
             Vector3 direction = (vector3 - transform.position).normalized;
@@ -259,7 +262,7 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadPanel
 
     #endregion ITaskRunner
 
-    #region ISquadPanel
+    #region ISquadWorldPanel
 
     public bool IsNeedToUpdateSelectedPanelPosition()
     {
@@ -345,7 +348,7 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadPanel
 
     public virtual WorldPanelType Type => WorldPanelType.Squad;
 
-    #endregion ISquadPanel
+    #endregion ISquadWorldPanel
     public virtual void Create(Dictionary<int, CharacterBaseController> slotsCharactersPair)
     {
         foreach (KeyValuePair<int, CharacterBaseController> slotCharacter in slotsCharactersPair)
