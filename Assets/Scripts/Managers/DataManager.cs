@@ -317,7 +317,7 @@ public class DataManager
     private void FinishTask(JObject allData, JObject taskData)
     {
         TaskType taskType = (TaskType)Enum.Parse<TaskType>(taskData["type"]?.Value<string>());
-        if (taskType == TaskType.AutoAttackTask)
+        if (taskType == TaskType.AutoAttackTask || taskType == TaskType.ManualAttackTask)
         {
             BattleData battleData = BattleData.FromJson(taskData["battleData"] as JObject);
             JObject PlayerData = allData["PlayerData"] as JObject;
@@ -414,10 +414,6 @@ public class DataManager
                         BuildingData["extractTime"] = taskData["finishTime"];
                 }
             }
-        }
-        else if (taskType == TaskType.ManualAttackTask)
-        {
-
         }
         else if (taskType == TaskType.QueueTask)
         {

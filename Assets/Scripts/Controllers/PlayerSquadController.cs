@@ -177,6 +177,7 @@ public class PlayerSquadController : SquadController, IInteractPanelObject, ISen
             foreach (KeyValuePair<int, CharacterBaseController> slotCharacter in SlotsCharacters)
             {
                 settlementController.RemoveCharacterAsSettlement(slotCharacter.Value);
+                slotCharacter.Value.StopMoving();
                 bridgehead.RemoveCharacter(slotCharacter.Value);
                 slotCharacter.Value.SetSquad(slotCharacter.Key, this);
             }

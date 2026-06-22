@@ -16,6 +16,7 @@ public class ManualAttackTask : Task<(List<Vector3> path, PlayerSquadController 
     private UIManager _uiManager;
     private WorldObjectRegistrationManager _worldObjectRegistrationManager;
     private LoadSceneManager _loadSceneManager;
+    private SquadController _squadMoving => IsAttack ? playerSquad : enemySquad;
 
     [Inject]
     public void Construct(
@@ -99,6 +100,14 @@ public class ManualAttackTask : Task<(List<Vector3> path, PlayerSquadController 
         enemySquad.SetTask(this);
     }
 
+    public bool IsFinishedPath()
+    {
+        float distance = Vector3.Distance(_squadMoving.GetPosition(), _toPath.Path[^1]);
+        if (distance > 0.1f)
+            return false;
+        return _toPath.IsFinished();
+    }
+
     public override void UpdateTask()
     {
         base.UpdateTask();
@@ -106,12 +115,9 @@ public class ManualAttackTask : Task<(List<Vector3> path, PlayerSquadController 
         if (IsFinished())
             return;
 
-        if (!_toPath.IsFinished())
+        if (!_toPath.IsFinished() || !IsFinishedPath())
         {
-            if (IsAttack)
-                playerSquad.SetPositionWithRotation(_toPath.GetCurrentPosition());
-            else
-                enemySquad.SetPositionWithRotation(_toPath.GetCurrentPosition());
+            _squadMoving.SetPositionWithRotation(_toPath.GetCurrentPosition());
             return;
         }
 
@@ -128,6 +134,7 @@ public class ManualAttackTask : Task<(List<Vector3> path, PlayerSquadController 
             enemySquad.RemoveTask(this);
             playerSquad.FinishBattle();
             enemySquad.FinishBattle();
+            SendData();
         }
     }
 
@@ -167,7 +174,11 @@ public class ManualAttackTask : Task<(List<Vector3> path, PlayerSquadController 
     public override JObject ToJson()
     {
         if (_jobject != null)
+        {
+            if (battleData != null && _jobject["battleData"] == null)
+                _jobject["battleData"] = battleData.ToJson();
             return _jobject;
+        }
 
         JObject json = base.ToJson();
 

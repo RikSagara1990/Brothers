@@ -133,7 +133,8 @@ public class SettlementController : MonoInitialize
     {
         if (character.SquadController != null)
         {
-            SetCharacterInBridgehead(character, silent);
+            if (!character.SquadController.IsHaveTask())
+                SetCharacterInBridgehead(character, silent);
             return;
         }
 

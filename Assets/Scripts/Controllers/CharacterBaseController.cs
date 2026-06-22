@@ -153,6 +153,14 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
         characterAnimController.SetPath(path);
     }
 
+    public void StopMoving()
+    {
+        if (!CharacterAnimController)
+            return;
+            
+        CharacterAnimController.StopMoving();
+    }
+
     public void ChangeHealth(int value)
     {
         _hp += value;

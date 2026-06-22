@@ -250,6 +250,9 @@ public class TaskManager : MonoBehaviour, ILoadingDataObject, IInitializeObject,
             case TaskType.QueueTask:
                 task = _container.Instantiate<TaskQueue>();
                 break;
+            case TaskType.ManualAttackTask:
+                task = _container.Instantiate<ManualAttackTask>();
+                break;
             default:
                 FileLogger.LogError($"Can't create task with type {taskType}");
                 break;
