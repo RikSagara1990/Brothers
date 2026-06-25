@@ -37,7 +37,6 @@ public class TaskManager : MonoBehaviour, ILoadingDataObject, IInitializeObject,
         _dataManager = dataManager;
         _loadSceneManager.StartedUnloadScene += DeinitializationTask;
         _loadSceneManager.OnLoadingComplete += InitializationTask;
-        Initialize().Forget();
     }
 
     public async UniTask Initialize()

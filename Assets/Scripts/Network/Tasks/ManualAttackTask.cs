@@ -36,7 +36,7 @@ public class ManualAttackTask : Task<(List<Vector3> path, PlayerSquadController 
         IsAttack = parameters.attack;
         _toPath = _taskManager.CreatePathTrack();
         _toPath.Initialize(parameters.path, GameSettings.CharacterSpeed);
-
+        
         base.Initialize(parameters, inTaskQueue);
     }
 
@@ -78,7 +78,7 @@ public class ManualAttackTask : Task<(List<Vector3> path, PlayerSquadController 
 
     public override bool IsFinished()
     {
-        return battleData != null;
+        return battleData != null && !playerSquad.IsHaveTask(this);
     }
 
     public override bool IsNeedToUpdateTimerPanel()
@@ -130,11 +130,17 @@ public class ManualAttackTask : Task<(List<Vector3> path, PlayerSquadController 
         }
         else
         {
-            playerSquad.RemoveTask(this);
-            enemySquad.RemoveTask(this);
             playerSquad.FinishBattle();
-            enemySquad.FinishBattle();
-            SendData();
+            playerSquad.RemoveTask(this);
+            if (playerSquad.Health < 1)
+                playerSquad.SetOnBridgehead();
+                
+            if (enemySquad)
+            {
+                enemySquad.RemoveTask(this);
+                enemySquad.FinishBattle();
+            }
+            ParceData();
         }
     }
 
@@ -144,6 +150,22 @@ public class ManualAttackTask : Task<(List<Vector3> path, PlayerSquadController 
             enemySquad = null;
 
         base.UnloadingData();
+    }
+
+    private void ParceData()
+    {
+        if (battleData == null)
+            return;
+
+        bool isPlayerWinner = playerSquad.Health > 1 && battleData.battleSteps[^1].CharacterTurnUid != "leave";
+        if (isPlayerWinner)
+            enemySquad.HideView();
+        else if (playerSquad.Health < 1)
+            playerSquad.SetOnBridgehead();
+        else if (battleData.battleSteps[^1].CharacterTurnUid != "leave")
+            playerSquad.ToReturn();
+
+        SendData();
     }
 
     public override void LoadData(JObject data)
@@ -160,7 +182,7 @@ public class ManualAttackTask : Task<(List<Vector3> path, PlayerSquadController 
             enemySquad = _worldObjectRegistrationManager.GetObject<SquadController>(_enemySquadSquadUid);
         }
         if (IsAttack == false)
-            IsAttack = data["finishTime"].Value<bool>();
+            IsAttack = data["isAttack"].Value<bool>();
         if (_toPath == null)
         {
             JObject pathData = data["path"] as JObject;

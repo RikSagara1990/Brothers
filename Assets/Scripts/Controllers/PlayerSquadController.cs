@@ -187,7 +187,7 @@ public class PlayerSquadController : SquadController, IInteractPanelObject, ISen
         base.ShowView(positionTr);
     }
 
-    private void ToReturn()
+    public void ToReturn()
     {
         if (IsHaveTask() && _task.GetTaskType == TaskType.SquadReturnTask)
             return;

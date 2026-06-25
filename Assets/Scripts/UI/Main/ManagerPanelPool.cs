@@ -142,7 +142,7 @@ public class ManagerPanelPool : MonoBehaviour
 
     private bool IsPanelInCameraView(IPanelObject panelObject)
     {
-        Vector3 viewportPos = Camera.main.WorldToViewportPoint(panelObject.GetPanelPosition());
+        Vector3 viewportPos = _cameraManager.Camera.WorldToViewportPoint(panelObject.GetPanelPosition());
         return viewportPos.x >= 0 && viewportPos.x <= 1 &&
                              viewportPos.y >= 0 && viewportPos.y <= 1 &&
                              viewportPos.z > 0;
