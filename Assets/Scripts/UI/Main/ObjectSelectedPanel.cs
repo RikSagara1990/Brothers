@@ -6,7 +6,6 @@ using Zenject;
 
 public class ObjectSelectedPanel : MonoBehaviour
 {
-    [SerializeField] HorizontalLayoutGroup _horizonLayoutGroup;
     [SerializeField] List<Button> _buttons;
     [SerializeField] List<Image> _buttonIcons;
     private ISelectableObject _selectableObject;

@@ -14820,8 +14820,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 50, y: -30}
-  m_SizeDelta: {x: 60, y: 60}
+  m_AnchoredPosition: {x: 20.800003, y: 4.5999985}
+  m_SizeDelta: {x: 107.5, y: 103.5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &189045336
 MonoBehaviour:
@@ -14900,14 +14900,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0.5176471}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 565551d2158ea1445b22af9ac6b9284b, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -24242,7 +24242,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 5.7, y: 0}
   m_SizeDelta: {x: 50, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &375783269
@@ -27176,6 +27176,10 @@ PrefabInstance:
       value: SquadPanel (2)
       objectReference: {fileID: 0}
     - target: {fileID: 1691653904592874162, guid: ca1febd09545e5c4197109abc6a91d2e, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3717133652718738301, guid: ca1febd09545e5c4197109abc6a91d2e, type: 3}
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
@@ -51361,8 +51365,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 250, y: -30}
-  m_SizeDelta: {x: 60, y: 60}
+  m_AnchoredPosition: {x: 263.7, y: -5.2}
+  m_SizeDelta: {x: 97, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &870697764
 MonoBehaviour:
@@ -51441,14 +51445,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0.5176471}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 5942985b43bb07c4aae4429d3cfbb076, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -59823,7 +59827,6 @@ GameObject:
   - component: {fileID: 1022341565}
   - component: {fileID: 1022341568}
   - component: {fileID: 1022341567}
-  - component: {fileID: 1022341566}
   m_Layer: 5
   m_Name: ObjectSelectedPanel
   m_TagString: Untagged
@@ -59843,8 +59846,8 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 189045335}
   - {fileID: 1413289195}
+  - {fileID: 189045335}
   - {fileID: 870697763}
   m_Father: {fileID: 4814992}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -59853,32 +59856,6 @@ RectTransform:
   m_AnchoredPosition: {x: -481.52798, y: -411.00586}
   m_SizeDelta: {x: 300, y: 60}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &1022341566
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1022341564}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 30649d3a9faa99c48a7b1166b86bf2a0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_Padding:
-    m_Left: 0
-    m_Right: 0
-    m_Top: 0
-    m_Bottom: 0
-  m_ChildAlignment: 4
-  m_Spacing: 40
-  m_ChildForceExpandWidth: 0
-  m_ChildForceExpandHeight: 0
-  m_ChildControlWidth: 0
-  m_ChildControlHeight: 0
-  m_ChildScaleWidth: 0
-  m_ChildScaleHeight: 0
-  m_ReverseArrangement: 0
 --- !u!114 &1022341567
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -59891,14 +59868,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9084e10f5ffb1eb4298340165f22dac9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _horizonLayoutGroup: {fileID: 1022341566}
   _buttons:
-  - {fileID: 189045336}
   - {fileID: 1413289196}
+  - {fileID: 189045336}
   - {fileID: 870697764}
   _buttonIcons:
-  - {fileID: 375783269}
   - {fileID: 1538098726}
+  - {fileID: 375783269}
   - {fileID: 1216430951}
 --- !u!222 &1022341568
 CanvasRenderer:
@@ -69718,7 +69694,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 5, y: 8.3}
   m_SizeDelta: {x: 50, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1216430951
@@ -88784,7 +88760,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 150, y: -30}
-  m_SizeDelta: {x: 60, y: 60}
+  m_SizeDelta: {x: 111, y: 76}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1413289196
 MonoBehaviour:
@@ -88863,14 +88839,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0.5176471}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 1dfca9188feb62d468f84f6e67f72070, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -94931,7 +94907,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 1.4, y: 0}
   m_SizeDelta: {x: 50, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1538098726
@@ -107385,6 +107361,10 @@ PrefabInstance:
     - target: {fileID: 2477779118546954887, guid: 9525f494001635a4ba17293ae64c09c6, type: 3}
       propertyPath: m_Name
       value: ObjectPanel
+      objectReference: {fileID: 0}
+    - target: {fileID: 2477779118546954887, guid: 9525f494001635a4ba17293ae64c09c6, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8033189758083308111, guid: 9525f494001635a4ba17293ae64c09c6, type: 3}
       propertyPath: m_Pivot.x
