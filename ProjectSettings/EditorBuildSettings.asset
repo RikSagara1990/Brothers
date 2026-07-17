@@ -12,6 +12,9 @@ EditorBuildSettings:
     path: Assets/Scenes/LocalMap.unity
     guid: 27430a8b5da013d4daf13686fbb2fbe3
   - enabled: 1
+    path: Assets/Scenes/PersistentScene.unity
+    guid: b820fb36a46c71e45bec2f47bf6fb61a
+  - enabled: 1
     path: Assets/Scenes/LocalMapOnly.unity
     guid: c8cdcad7321f47e4aa11f085dc41fdbd
   - enabled: 1

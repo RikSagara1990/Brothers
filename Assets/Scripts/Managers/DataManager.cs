@@ -80,10 +80,6 @@ public class DataManager
 
         _uidData.Clear();
 
-        // JObject jplayerData = allData["PlayerData"] as JObject;
-        // if (_serializeObjectByUid.TryGetValue("PlayerData", out var playerData))
-        //     playerData.LoadData(jplayerData);
-
         foreach (var prop in allData.Properties())
         {
             string uid = prop.Name;
