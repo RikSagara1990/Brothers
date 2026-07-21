@@ -38,8 +38,8 @@ public class ResourceQuest : Quest
             ResourceObject resourceObject = _wordObjectRegistrationManager.GetObject<ResourceObject>(condition);
             if (resourceObject != null)
             {
-                _cameraManager.ShowPosition(resourceObject.GetPosition());
-                _uiManager.Hint.Show(resourceObject);
+                _cameraManager.ShowPosition(resourceObject.transform.position);
+                _uiManager.Hint.Show(resourceObject.GetSelectablePanelPosition());
             }
         }
     }

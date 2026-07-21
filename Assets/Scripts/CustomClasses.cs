@@ -104,6 +104,7 @@ public class CharacterTalk
 public class SelectablePanelButtonData
 {
     public Sprite Icon;
+    public string Text;
     public Action Action;
 }
 

@@ -3,11 +3,13 @@ using static GoldenBoy.Extensions;
 using UnityEngine;
 using UnityEngine.UI;
 using Zenject;
+using TMPro;
 
 public class ObjectSelectedPanel : MonoBehaviour
 {
     [SerializeField] List<Button> _buttons;
     [SerializeField] List<Image> _buttonIcons;
+    [SerializeField] List<TextMeshProUGUI> _buttonTexts;
     private ISelectableObject _selectableObject;
     private CameraManager _cameraManager;
 
@@ -68,6 +70,7 @@ public class ObjectSelectedPanel : MonoBehaviour
                     StartCoroutine(InvokeWithPause(() => Hide()));
                 });
                 _buttonIcons[i].sprite = buttonData.Icon;
+                _buttonTexts[i].text = buttonData.Text ?? null;
             }
             else
             {

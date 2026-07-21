@@ -125,7 +125,7 @@ public class PlayerData : IInitializeObject, ISendChildDataObject, ILoadingDataO
         return 0;
     }
 
-/// <returns>return character uid</returns>
+    /// <returns>return character uid</returns>
     public string AddCharacter(CharacterModel characterModel, string uid = null, UnityEngine.Vector3 position = default)
     {
         if (string.IsNullOrEmpty(uid))
@@ -226,6 +226,8 @@ public class PlayerData : IInitializeObject, ISendChildDataObject, ILoadingDataO
             dataWrap["buildings"] = dataWrapUid;
         else if (sendDataObject is CharacterDialog)
             dataWrap["characters"] = dataWrapUid;
+        else if (sendDataObject is ResourceObject)
+            dataWrap["tookResources"] = dataWrapUid;
 
         _dataManager.SendData(this, dataWrap);
     }

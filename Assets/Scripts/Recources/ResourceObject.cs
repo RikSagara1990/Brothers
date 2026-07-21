@@ -5,8 +5,9 @@ using UnityEngine;
 using Zenject;
 using Newtonsoft.Json.Linq;
 using System;
+using System.Collections.Generic;
 
-public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPanelObject, IUidObject, IInitializeObject, ILoadingDataObject
+public class ResourceObject : CustomOccupieNode, ISelectableObject, IUidObject, IInitializeObject, ILoadingDataObject, IInteractableObject, ISendDataObject
 {
     [SerializeField] public string _uid;
     [SerializeField] Transform _workerPosition;
@@ -109,9 +110,10 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
         _resourceTask = null;
         _managerTerrainGrid.SetActiveOccupiedNodeObject(this, false);
         gameObject.SetActive(false);
-        _uiManager.ObjectPanelPool.RemovePanelObject(this);
+        //_uiManager.ObjectPanelPool.RemovePanelObject(this);
         _wordObjectRegistrationManager.SetEventInRegistredObject(this, QuestAction.Extracted);
         FileLogger.Log($"Extract Resource {Type} Count : {ResourceCount} in ObjectOnNode {gameObject.name}", gameObject);
+        SendData();
     }
 
     public bool IsExtracted()
@@ -119,23 +121,27 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
         return !gameObject.activeSelf;
     }
 
-    public void SetTask(ResourceTask resourceTask)
-    {
-        _resourceTask = resourceTask;
-        if (_resourceTask != null)
-            _uiManager.ObjectPanelPool.AddPanelObject(this);
-    }
+    // public void SetTask(ResourceTask resourceTask)
+    // {
+    //     _resourceTask = resourceTask;
+    //     if (_resourceTask != null)
+    //         _uiManager.ObjectPanelPool.AddPanelObject(this);
+    // }
 
     #region IInteractableObject
     public void Interact()
     {
-        FileLogger.Log($"Interact ObjectOnNode {gameObject.name}", gameObject);
-        if (_resourceTask != null)
-            return;
+        // FileLogger.Log($"Interact ObjectOnNode {gameObject.name}", gameObject);
+        // Extract();
+        // return;
+        // if (_resourceTask != null)
+        //     return;
 
-        _resourceTask = _taskManager.CreateResourceTask(this);
-        if (_resourceTask != null)
-            _uiManager.ObjectPanelPool.AddPanelObject(this);
+        // _resourceTask = _taskManager.CreateResourceTask(this);
+        // if (_resourceTask != null)
+        //     _uiManager.ObjectPanelPool.AddPanelObject(this);
+
+        _uiManager.ObjectSelectedPanel.Show(this);
     }
 
     #endregion
@@ -156,52 +162,70 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
     {
         return false;
     }
-    #endregion
+    #endregion CustomOccupieNode
 
-    #region ITimerPanelObject
-    public bool IsNeedShowPanel()
+    #region ISelectableObject
+    public bool IsNeedToUpdateSelectedPanelPosition()
     {
-        return _resourceTask != null;
+        return false;
+    }
+    public List<SelectablePanelButtonData> GetSelectableButtonData()
+    {
+        if (IsExtracted())
+            return null;
+
+        List<SelectablePanelButtonData> buttonDatas = new();
+        buttonDatas.Add(new SelectablePanelButtonData
+        {
+            Icon = _uiManager.GetResourceSprite(Type),
+            Text = _resourceCount.ToString(),
+            Action = () => Extract()
+        });
+        return buttonDatas;
     }
 
-    public Vector3 GetPanelPosition()
-    {
-        return transform.position + PanelOffset;
-    }
-
-    public Vector3 GetPosition()
+    public Vector3 GetSelectablePanelPosition()
     {
         return transform.position;
     }
 
-    public bool IsActive => gameObject.activeSelf;
-    public bool IsNeedToUpdate()
-    {
-        return _resourceTask.IsNeedToUpdateTimerPanel();
-    }
+    // public bool IsActive => gameObject.activeSelf;
+    // public bool IsNeedToUpdate()
+    // {
+    //     return _resourceTask.IsNeedToUpdateTimerPanel();
+    // }
 
-    public void GetUpdateValue(out float progress, out string remainingTime)
-    {
-        progress = 0;
-        remainingTime = "";
-        if (_resourceTask == null)
-            return;
+    // public void GetUpdateValue(out float progress, out string remainingTime)
+    // {
+    //     progress = 0;
+    //     remainingTime = "";
+    //     if (_resourceTask == null)
+    //         return;
 
-        progress = _resourceTask.GetProgress();
-        int remainingTimeInSecond = (int)_resourceTask.GetRemainingTimeInSecond();
-        remainingTime = remainingTimeInSecond.ToTimeString();
-    }
+    //     progress = _resourceTask.GetProgress();
+    //     int remainingTimeInSecond = (int)_resourceTask.GetRemainingTimeInSecond();
+    //     remainingTime = remainingTimeInSecond.ToTimeString();
+    // }
 
     public string GetInitializeLabel()
     {
         return ResourceCount.ToCompactString();
     }
 
-    public Sprite GetPanelIcon()
+    // public Sprite GetPanelIcon()
+    // {
+    //     return _uiManager.GetResourceSprite(Type);
+    // }
+    public void ToSelectObject()
     {
-        return _uiManager.GetResourceSprite(Type);
+        _uiManager.ClickEffectSetPosition(transform.position);
+        _uiManager.ClickEffectSetActive(true);
     }
-    #endregion ITimerPanelObject
+    public void UnselectObject()
+    {
+        _uiManager.ClickEffectSetActive(false);
+    }
+    #endregion ISelectableObject
     #region ILoadingDataObject
     public void LoadData(JObject data)
     {
@@ -228,4 +252,17 @@ public class ResourceObject : CustomOccupieNode, IInteractableObject, ITimerPane
         _isInitialized = true;
     }
     #endregion ILoadingDataObject
+
+    #region ISendDataObject
+    public void SendData()
+    {
+        JObject deltaData = new JObject();
+        deltaData["uid"] = _uid;
+        deltaData["count"] = _resourceCount;
+        deltaData["type"] = _type.ToString();
+
+        if (deltaData.HasValues)
+            _playerData.SendData(this, deltaData);
+    }
+    #endregion ISendDataObject
 }

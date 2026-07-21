@@ -185,7 +185,7 @@ public class ResourceTask : Task<(List<Vector3> path, ITaskRunner worker, Resour
         {
             string resourceUid = data["resourceUid"].Value<string>();
             _resource = _worldObjectRegistrationManager.GetObject<ResourceObject>(resourceUid);
-            _resource.SetTask(this);
+            // _resource.SetTask(this);
         }
         if (_toPath == null)
         {

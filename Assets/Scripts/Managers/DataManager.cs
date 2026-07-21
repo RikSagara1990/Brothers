@@ -77,6 +77,7 @@ public class DataManager
         string json = File.ReadAllText(filePath);
         JObject allData = JObject.Parse(json);
         CheckDoneTasks(allData);
+        ParceData(allData);
 
         _uidData.Clear();
 
@@ -306,6 +307,32 @@ public class DataManager
             foreach (string taskKey in taskKeysForDeleted)
                 tasksObj.Remove(taskKey);
 
+            GetData(allData, false);
+        }
+    }
+
+    private void ParceData(JObject allData)
+    {
+        JObject playerData = allData["PlayerData"] as JObject;
+        if (playerData["tookResources"] != null)
+        {
+            JObject WorldData = allData["WorldObjects"] as JObject;
+            JObject spawnResources = WorldData["spawnResources"] as JObject;
+            JObject tookResources = allData["PlayerData"]["tookResources"] as JObject;
+            foreach (var tookResourcePair in tookResources)
+            {
+                JObject tookResource = tookResourcePair.Value as JObject;
+                string resourceUid = tookResource["uid"]?.Value<string>();
+                spawnResources.Remove(resourceUid);
+                string resourceType = tookResource["type"]?.Value<string>();
+                if (Enum.TryParse<ResourcesEnum>(resourceType, out ResourcesEnum type))
+                {
+                    int resourceCount = tookResource["count"].Value<int>();
+                    if (resourceCount > 0)
+                        AddPlayerResources(allData, type, resourceCount);
+                }
+            }
+            playerData.Remove("tookResources");
             GetData(allData, false);
         }
     }
