@@ -4,12 +4,10 @@ using Newtonsoft.Json.Linq;
 using UnityEngine;
 using Zenject;
 
-public class BuildTask : Task<(List<Vector3> path, ITaskRunner worker, BuildingController buildingController, int level)>
+public class BuildTask : Task<(BuildingController buildingController, int level)>
 {
     public override string UID => GetTaskType.ToString() + "_" + _buildingController.UID;
     public override TaskType GetTaskType => TaskType.BuildTask;
-    private PathTrack _toPath;
-    private ITaskRunner _runner;
     private BuildingController _buildingController;
     private DateTime _finishTime;
     private int _level;
@@ -29,14 +27,11 @@ public class BuildTask : Task<(List<Vector3> path, ITaskRunner worker, BuildingC
         _playerData = playerData;
     }
 
-    public override void Initialize((List<Vector3> path, ITaskRunner worker, BuildingController buildingController, int level) parameter, bool inTaskQueue = false)
+    public override void Initialize((BuildingController buildingController, int level) parameter, bool inTaskQueue = false)
     {
-        _runner = parameter.worker;
         _level = parameter.level;
         _buildingController = parameter.buildingController;
-        _toPath = _taskManager.CreatePathTrack();
-        _toPath.Initialize(parameter.path, GameSettings.CharacterSpeed);
-        _finishTime = _toPath.TimeStamp.FinishTime.AddSeconds(_buildingController.GetUpdateTime());
+        _finishTime = DateTime.UtcNow.AddSeconds(_buildingController.GetUpdateTime());
         _playerData.RemoveResource(_buildingController.GetPurchaseCost());
         _buildingController.SetTask(this);
 
@@ -45,14 +40,7 @@ public class BuildTask : Task<(List<Vector3> path, ITaskRunner worker, BuildingC
 
     public override string GetLogInfo()
     {
-        return $"Build Building: {_buildingController.UID}, Runner: {_runner.GetUID()}, ToPath: {_toPath.GetLogInfo()}. ";
-    }
-
-    public override void StartTask()
-    {
-        base.StartTask();
-
-        _runner.SetTask(this);
+        return $"Build Building: {_buildingController.UID}. ";
     }
 
     public override void UnloadingData()
@@ -63,7 +51,7 @@ public class BuildTask : Task<(List<Vector3> path, ITaskRunner worker, BuildingC
 
     public override bool IsStartTask()
     {
-        return _runner.IsHaveTask(this);
+        return true;
     }
 
     public override float GetProgress()
@@ -71,8 +59,8 @@ public class BuildTask : Task<(List<Vector3> path, ITaskRunner worker, BuildingC
         if (IsFinished()) return 1f;
 
         DateTime currentTime = DateTime.UtcNow;
-        TimeSpan totalTime = _finishTime - _toPath.TimeStamp.FinishTime;
-        TimeSpan elapsedTime = currentTime - _toPath.TimeStamp.FinishTime;
+        TimeSpan totalTime = TimeSpan.FromSeconds(_buildingController.GetUpdateTime());
+        TimeSpan elapsedTime = currentTime - _finishTime;
 
         return Mathf.Clamp01((float)(elapsedTime.TotalSeconds / totalTime.TotalSeconds));
     }
@@ -96,7 +84,7 @@ public class BuildTask : Task<(List<Vector3> path, ITaskRunner worker, BuildingC
 
     public override bool IsNeedToUpdateTimerPanel()
     {
-        return _toPath.IsFinished() && !IsFinished();
+        return !IsFinished();
     }
 
     public override void UpdateTask()
@@ -106,28 +94,15 @@ public class BuildTask : Task<(List<Vector3> path, ITaskRunner worker, BuildingC
         if (IsFinished() || !_isInitialized)
             return;
 
-        if (!_toPath.IsFinished())
+        if (!IsFinishedBuild())
         {
-            _runner.SetPositionWithRotation(_toPath.GetCurrentPosition());
-            return;
-        }
-        else if (!IsFinishedBuild())
-        {
-            if (_runner.GetPosition() != _toPath.Path[^1])
-                _runner.SetPositionWithRotation(_toPath.Path[^1]);
-            if (!_runner.IsLookToVector(_buildingController.transform.position))
-                _runner.LookTo(_buildingController.transform.position);
-                
-            _runner.SetAction(ActionType.Building);
             _buildingController.StartUpdate();
             return;
         }
-        else if (_runner.IsHaveTask())
+        else
         {
             _buildingController.SetLevel(_level);
             _buildingController.RemoveTask(this);
-            _runner.SetAction(ActionType.None);
-            _runner.RemoveTask(this);
         }
     }
     public override double GetRemainingTimeInSecond()
@@ -149,13 +124,8 @@ public class BuildTask : Task<(List<Vector3> path, ITaskRunner worker, BuildingC
 
         JObject json = base.ToJson();
 
-        json["runner"] = _runner.GetUID();
-        // json["type"] = GetTaskType.ToString();
         json["buildingUid"] = _buildingController.UID;
         json["level"] = _level;
-        // json["scene"] = _buildingController.gameObject.scene.name;
-        json["path"] = _toPath.ToJson();
-        // json["finishTime"] = GetFinishTime().ToUnixTimestamp();
 
         return json;
     }
@@ -164,11 +134,6 @@ public class BuildTask : Task<(List<Vector3> path, ITaskRunner worker, BuildingC
     #region ILoadingDataObject
     public override void LoadData(JObject data)
     {
-        if (_runner == null)
-        {
-            string runnerUid = data["runner"].Value<string>();
-            _runner = _worldObjectRegistrationManager.GetObject<PlayerCharacterController>(runnerUid);
-        }
         if (_buildingController == null)
         {
             string buildingUid = data["buildingUid"].Value<string>();
@@ -179,15 +144,9 @@ public class BuildTask : Task<(List<Vector3> path, ITaskRunner worker, BuildingC
         {
             _level = _buildingController.GetCurrentLevel + 1;
         }
-        if (_toPath == null)
-        {
-            JObject pathData = data["path"] as JObject;
-            _toPath = _taskManager.CreatePathTrack();
-            _toPath.Initialize(pathData);
-        }
         if (_finishTime == default)
         {
-            _finishTime = _toPath.TimeStamp.FinishTime.AddSeconds(_buildingController.GetUpdateTime());
+            _finishTime = data["finishTime"].Value<long>().FromUnixTimestamp();
         }
 
         base.LoadData(data);

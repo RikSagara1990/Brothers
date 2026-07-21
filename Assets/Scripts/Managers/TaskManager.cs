@@ -181,33 +181,8 @@ public class TaskManager : MonoBehaviour, ILoadingDataObject, IInitializeObject,
 
     public BuildTask CreateBuildingTask(BuildingController buildingController, int level)
     {
-        if (!_serviceRegistry.Has<SettlementController>())
-        {
-            FileLogger.LogError("There is not loggic for scene without SettlementController");
-            return null;
-        }
-        SettlementController settlementController = _serviceRegistry.Get<SettlementController>();
-        PlayerCharacterController workerController = settlementController.GetBuildingController("ImprovementBuilding_Town").GetCurrentWorker;
-
-        if (workerController == null || workerController.IsHaveTask())
-            workerController = _playerData.GetFreeCharacter();
-
-        if (workerController == null)
-        {
-            FileLogger.Log($"You haven't free workers");
-            _uiManager.CharactersPanel.Show(_playerData.GetCharacters);
-            return null;
-        }
-        Vector3 startPos = workerController.GetPosition();
-        Vector3 toPos = buildingController.GetExitPosition;
-        List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(startPos, toPos, true);
-        if (path == null)
-        {
-            FileLogger.LogError($"You can't go to {buildingController.name}", buildingController.gameObject);
-            return null;
-        }
         BuildTask task = _container.Instantiate<BuildTask>();
-        task.Initialize((path, workerController, buildingController, level));
+        task.Initialize((buildingController, level));
 
         FileLogger.Log($"Create task : {task.GetLogInfo()}");
         AddTask(task);
