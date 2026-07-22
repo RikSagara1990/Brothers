@@ -101,19 +101,6 @@ public class LoadSceneManager : MonoBehaviour, IInitializable
         FileLogger.Log($"Finish loading scene: {_combatSceneName}", gameObject);
     }
 
-    // public async UniTask EndCombatAsync(CombatResult result)
-    // {
-    //     // Выгружаем сцену боя
-    //     await UnloadSceneAsync(_combatScene);
-
-    //     // Возвращаем мир
-    //     _worldScene = await LoadSceneAdditiveAsync(worldSceneName);
-
-    //     // Обрабатываем результат боя
-    //     var worldManager = Container.Resolve<WorldManager>();
-    //     worldManager.OnCombatEnded(result);
-    // }
-
     private async UniTask LoadSceneAdditiveAsync(string sceneName, bool ShowLoading = true)
     {
         if (_currentScene.name == sceneName)

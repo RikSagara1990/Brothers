@@ -54,7 +54,6 @@ public class EnemySquadControllerer : SquadController
             {
                 Icon = _uiManager.GetActionSprite(ActionType.Attack),
                 Action = () => _uiManager.ActionPanel.Show(this)
-                //Action = () =>_uiManager.SquadChoosePanel.Show(this)
             });
         }
         return buttonDatas;

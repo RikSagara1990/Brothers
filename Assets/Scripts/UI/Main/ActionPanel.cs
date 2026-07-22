@@ -38,6 +38,7 @@ public class ActionPanel : MonoBehaviour
     private PlayerSquadController _playerSquadController;
     private ServiceRegistry _serviceRegistry;
     private CameraManager _cameraManager;
+    private LoadSceneManager _loadSceneManager;
 
     [Inject]
     public void Construct(
@@ -46,7 +47,8 @@ public class ActionPanel : MonoBehaviour
         PlayerData playerData,
         ManagerTerrainGrid managerTerrainGrid,
         ServiceRegistry serviceRegistry,
-        CameraManager cameraManager)
+        CameraManager cameraManager,
+        LoadSceneManager loadSceneManager)
     {
         _taskManager = taskManager;
         _uiManager = uiManager;
@@ -54,6 +56,7 @@ public class ActionPanel : MonoBehaviour
         _managerTerrainGrid = managerTerrainGrid;
         _serviceRegistry = serviceRegistry;
         _cameraManager = cameraManager;
+        _loadSceneManager = loadSceneManager;
     }
     public void Show(Vector3 position)
     {
@@ -136,7 +139,12 @@ public class ActionPanel : MonoBehaviour
             if (_autoBattleToggle.isOn)
                 _taskManager.CreateTaskQueue(_playerSquadController, enemySquadController, path);
             else
-                _taskManager.CreateManualAttackTask(_playerSquadController, enemySquadController, path, true);
+            {
+                if (_loadSceneManager.CurrentSceneName == "LocalMapOnly")
+                    _taskManager.CreateManualAttackTask(_playerSquadController, enemySquadController, null, true);
+                else
+                    _taskManager.CreateManualAttackTask(_playerSquadController, enemySquadController, path, true);
+            }
 
             Close();
         });

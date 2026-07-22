@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 using Zenject;
@@ -13,6 +14,7 @@ public class ManualAttackTask : Task<(List<Vector3> path, PlayerSquadController 
     public BattleData battleData;
     protected PathTrack _toPath;
     public bool IsAttack = true;
+    public bool IsImmediateStart => _toPath == null;
     private UIManager _uiManager;
     private WorldObjectRegistrationManager _worldObjectRegistrationManager;
     private LoadSceneManager _loadSceneManager;
@@ -34,9 +36,12 @@ public class ManualAttackTask : Task<(List<Vector3> path, PlayerSquadController 
         this.playerSquad = parameters.playerSquad;
         this.enemySquad = parameters.enemySquad;
         IsAttack = parameters.attack;
-        _toPath = _taskManager.CreatePathTrack();
-        _toPath.Initialize(parameters.path, GameSettings.CharacterSpeed);
-        
+        if (parameters.path != null)
+        {
+            _toPath = _taskManager.CreatePathTrack();
+            _toPath.Initialize(parameters.path, GameSettings.CharacterSpeed);
+        }
+
         base.Initialize(parameters, inTaskQueue);
     }
 
@@ -63,6 +68,9 @@ public class ManualAttackTask : Task<(List<Vector3> path, PlayerSquadController 
 
     public override float GetProgress()
     {
+        if (_toPath == null)
+            return 1f;
+
         DateTime currentTime = DateTime.UtcNow;
         TimeSpan totalTime = _toPath.TimeStamp.Duration;
         TimeSpan elapsedTime = currentTime - _toPath.TimeStamp.FinishTime;
@@ -72,6 +80,9 @@ public class ManualAttackTask : Task<(List<Vector3> path, PlayerSquadController 
 
     public override double GetRemainingTimeInSecond()
     {
+        if (_toPath == null)
+            return 0f;
+
         TimeSpan remaining = _toPath.TimeStamp.FinishTime - DateTime.UtcNow;
         return Math.Max(0, remaining.TotalSeconds);
     }
@@ -83,6 +94,9 @@ public class ManualAttackTask : Task<(List<Vector3> path, PlayerSquadController 
 
     public override bool IsNeedToUpdateTimerPanel()
     {
+        if (_toPath == null)
+            return false;
+
         DateTime currentTime = DateTime.UtcNow;
         return currentTime >= _toPath.TimeStamp.FinishTime;
     }
@@ -102,6 +116,8 @@ public class ManualAttackTask : Task<(List<Vector3> path, PlayerSquadController 
 
     public bool IsFinishedPath()
     {
+        if (_toPath == null)
+            return true;
         float distance = Vector3.Distance(_squadMoving.GetPosition(), _toPath.Path[^1]);
         if (distance > 0.1f)
             return false;
@@ -115,7 +131,7 @@ public class ManualAttackTask : Task<(List<Vector3> path, PlayerSquadController 
         if (IsFinished())
             return;
 
-        if (!_toPath.IsFinished() || !IsFinishedPath())
+        if (_toPath != null && (!_toPath.IsFinished() || !IsFinishedPath()))
         {
             _squadMoving.SetPositionWithRotation(_toPath.GetCurrentPosition());
             return;
@@ -123,6 +139,12 @@ public class ManualAttackTask : Task<(List<Vector3> path, PlayerSquadController 
 
         if (battleData == null)
         {
+            if (_toPath == null)
+            {
+                _loadSceneManager.StartCombatAsync(this).Forget();
+                return;
+            }
+
             if (!playerSquad.IsInBattle)
                 playerSquad.StartBattle();
             if (!enemySquad.IsInBattle)
@@ -134,7 +156,7 @@ public class ManualAttackTask : Task<(List<Vector3> path, PlayerSquadController 
             playerSquad.RemoveTask(this);
             if (playerSquad.Health < 1)
                 playerSquad.SetOnBridgehead();
-                
+
             if (enemySquad)
             {
                 enemySquad.RemoveTask(this);
@@ -207,7 +229,8 @@ public class ManualAttackTask : Task<(List<Vector3> path, PlayerSquadController 
         json["playerSquad"] = playerSquad.UID;
         json["enemySquad"] = enemySquad.UID;
         json["isAttack"] = IsAttack;
-        json["path"] = _toPath.ToJson();
+        if (json["path"] != null)
+            json["path"] = _toPath.ToJson();
 
         return json;
     }
