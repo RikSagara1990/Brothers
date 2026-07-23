@@ -74471,7 +74471,7 @@ MonoBehaviour:
   BuildUpdatePanel: {fileID: 1198844844}
   SquadChoosePanel: {fileID: 1456053795}
   LoadingPanel: {fileID: 274056391}
-  Hint: {fileID: 8107883409310813071}
+  Hint: {fileID: 1767091404}
 --- !u!1 &1317504481
 GameObject:
   m_ObjectHideFlags: 0
@@ -111723,13 +111723,14 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1767091403}
+  - component: {fileID: 1767091404}
   m_Layer: 5
-  m_Name: HintParent
+  m_Name: Hint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1767091403
 Transform:
   m_ObjectHideFlags: 0
@@ -111746,6 +111747,24 @@ Transform:
   - {fileID: 4439903261641849670}
   m_Father: {fileID: 1762222811}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1767091404
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1767091402}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 821c4058229ba404cb539f8fdb329467, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  rectTransform: {fileID: 4439903261641849670}
+  jumpHeight: 100
+  _yOffset: 50
+  _startAnimationWithOnEnable: 0
+  _animationDuration: 0
+  _speed: 0.5
 --- !u!1 &1768161209
 GameObject:
   m_ObjectHideFlags: 0
@@ -129735,7 +129754,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0.5176471}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -129762,32 +129781,13 @@ GameObject:
   - component: {fileID: 4439903261641849670}
   - component: {fileID: 1250721665454829482}
   - component: {fileID: 6565617359404934483}
-  - component: {fileID: 8107883409310813071}
   m_Layer: 5
-  m_Name: Hint
+  m_Name: Yoyo
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
---- !u!114 &8107883409310813071
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8107883409310813070}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 821c4058229ba404cb539f8fdb329467, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  rectTransform: {fileID: 4439903261641849670}
-  jumpHeight: 50
-  _yOffset: 50
-  _startAnimationWithOnEnable: 0
-  _animationDuration: 0
-  _speed: 0.5
+  m_IsActive: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

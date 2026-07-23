@@ -54,7 +54,7 @@ public class BuildingQuest : Quest
         if (_buildingController.GetCurrentLevel >= 1)
         {
             _cameraManager.ShowPosition(_buildingController.GetPosition());
-            _uiManager.Hint.Show(_buildingController);
+            _uiManager.Hint.Show(_buildingController as IPanelObject);
         }
         else
         {

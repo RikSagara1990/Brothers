@@ -4,6 +4,7 @@ using Zenject;
 public class Hint : YoyoAnimation
 {
     private IPanelObject _panelObject;
+    private ISelectableObject _selectableObject;
     private Vector3 _targetPos;
     private CameraManager _cameraManager;
 
@@ -17,20 +18,40 @@ public class Hint : YoyoAnimation
 
     public void Show(IPanelObject panelObject)
     {
+        ClearValue();
         _panelObject = panelObject;
-        gameObject.SetActive(true);
-        UpdatePosition();
-        ShowJumpingAnimation();
+        Show();
+        _cameraManager.MovedCamera += UpdatePosition;
+    }
+
+    public void Show(ISelectableObject selectableObject)
+    {
+        ClearValue();
+        _selectableObject = selectableObject;
+        Show();
         _cameraManager.MovedCamera += UpdatePosition;
     }
 
     public void Show(Vector3 uiPosition)
     {
-        _panelObject = null;
-        gameObject.SetActive(true);
+        ClearValue();
         _targetPos = uiPosition;
+        Show();
+    }
+
+    private void Show()
+    {
+        gameObject.SetActive(true);
         UpdatePosition();
         ShowJumpingAnimation();
+    }
+
+    private void ClearValue()
+    {
+        _selectableObject = null;
+        _panelObject = null;
+        if (gameObject.activeSelf)
+            Hide();
     }
 
     private void UpdatePosition()
@@ -38,9 +59,12 @@ public class Hint : YoyoAnimation
         if (_panelObject != null)
             _targetPos = Camera.main.WorldToScreenPoint(_panelObject.GetPanelPosition());
 
+        if (_selectableObject != null)
+            _targetPos = Camera.main.WorldToScreenPoint(_selectableObject.GetSelectablePanelPosition());
+
         Vector3 panelPosition = _targetPos;
         panelPosition.y += _yOffset;
-        transform.parent.position = _targetPos;
+        transform.position = _targetPos;
     }
 
     protected override void Hide()

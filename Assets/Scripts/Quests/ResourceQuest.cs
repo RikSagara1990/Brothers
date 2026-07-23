@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Diagnostics;
+using UnityEngine;
 
 public class ResourceQuest : Quest
 {
@@ -39,7 +41,7 @@ public class ResourceQuest : Quest
             if (resourceObject != null)
             {
                 _cameraManager.ShowPosition(resourceObject.transform.position);
-                _uiManager.Hint.Show(resourceObject.GetSelectablePanelPosition());
+                _uiManager.Hint.Show(resourceObject);
             }
         }
     }

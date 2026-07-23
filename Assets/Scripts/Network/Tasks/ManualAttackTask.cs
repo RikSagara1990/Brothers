@@ -205,7 +205,7 @@ public class ManualAttackTask : Task<(List<Vector3> path, PlayerSquadController 
         }
         if (IsAttack == false)
             IsAttack = data["isAttack"].Value<bool>();
-        if (_toPath == null)
+        if (_toPath == null && data["path"] != null)
         {
             JObject pathData = data["path"] as JObject;
             _toPath = _taskManager.CreatePathTrack();
