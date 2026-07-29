@@ -85,8 +85,6 @@ public class WorldObjectRegistrationManager : ILoadingDataObject, IInitializeObj
             case EnemySquadControllerer enemy:
                 if (!_squadByUid.ContainsKey(enemy.UID))
                     _squadByUid.Add(enemy.UID, enemy);
-                // _objectDataByUid.TryGetValue(uidObject.UID, out JObject data);
-                // enemy.LoadData(data);
                 break;
             case PlayerSquadController playerSquad:
                 if (!_squadByUid.ContainsKey(playerSquad.UID))
@@ -155,6 +153,12 @@ public class WorldObjectRegistrationManager : ILoadingDataObject, IInitializeObj
     public JObject GetData(IUidObject uidObject)
     {
         _objectDataByUid.TryGetValue(uidObject.UID, out JObject data);
+        return data;
+    }
+
+    public JObject GetData(string uid)
+    {
+        _objectDataByUid.TryGetValue(uid, out JObject data);
         return data;
     }
 

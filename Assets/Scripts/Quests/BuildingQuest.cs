@@ -1,5 +1,5 @@
 using GoldenBoy.FileLogger;
-using Zenject;
+using Newtonsoft.Json.Linq;
 
 public class BuildingQuest : Quest
 {
@@ -23,8 +23,12 @@ public class BuildingQuest : Quest
         {
             FileLogger.LogError($"Failed to parse required level from quest: {questModel.UID}");
         }
-
         base.Initialize(questModel);
+    }
+
+    protected override void CheckConditionsAfterInitialize()
+    {
+        IsCompleted();
     }
 
     public override void CheckConditions(string uidObject, QuestAction questAction)
@@ -34,11 +38,23 @@ public class BuildingQuest : Quest
     }
     public override bool IsCompleted()
     {
-        if (!_serviceRegistry.Has<SettlementController>())
-            return false;
-        if (!_buildingController)
-            _buildingController = _serviceRegistry.Get<SettlementController>().GetBuildingController(_buildingUid);
-        return _buildingController.GetCurrentLevel >= _requiredLevel;
+        if (_serviceRegistry.Has<SettlementController>())
+        {
+            if (!_buildingController)
+                _buildingController = _serviceRegistry.Get<SettlementController>().GetBuildingController(_buildingUid);
+            return _buildingController.GetCurrentLevel >= _requiredLevel;
+        }
+        else
+        {
+            _playerData.UidBuildingDataPairs.TryGetValue(_buildingUid, out JObject buildingData);
+            if (buildingData != null && buildingData.TryGetValue("level", out var token))
+            {
+                int level = token.Value<int>();
+                return level >= _requiredLevel;
+            }
+        }
+        return false;
+
     }
 
     public override void ShowHint()

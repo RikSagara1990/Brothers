@@ -126,6 +126,12 @@ public class DataManager
                         ["resourceCount"] = 1000,
                         ["type"] = ResourcesEnum.food.ToString()
                     },
+                    ["SpawnFood2"] = new JObject
+                    {
+                        ["miningTime"] = 10,
+                        ["resourceCount"] = 1000,
+                        ["type"] = ResourcesEnum.food.ToString()
+                    },
                     ["SpawnWood2"] = new JObject
                     {
                         ["miningTime"] = 10,

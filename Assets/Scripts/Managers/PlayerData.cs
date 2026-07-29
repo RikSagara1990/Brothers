@@ -23,18 +23,24 @@ public class PlayerData : IInitializeObject, ISendChildDataObject, ILoadingDataO
     private DiContainer _container;
     private ServiceRegistry _serviceRegistry;
     private DataManager _dataManager;
+    private QuestManager _questManager;
+    private WorldObjectRegistrationManager _worldObjectRegistrationManager;
 
     [Inject]
     public void Construct(
         DiContainer container,
         MainControllerPool mainAnimControllerPool,
         ServiceRegistry serviceRegistry,
-        DataManager dataManager)
+        DataManager dataManager,
+        QuestManager questManager,
+        WorldObjectRegistrationManager worldObjectRegistrationManager)
     {
         _container = container;
         _mainCharacterPool = mainAnimControllerPool;
         _serviceRegistry = serviceRegistry;
         _dataManager = dataManager;
+        _questManager = questManager;
+        _worldObjectRegistrationManager = worldObjectRegistrationManager;
         Initialize().Forget();
     }
 
@@ -45,6 +51,7 @@ public class PlayerData : IInitializeObject, ISendChildDataObject, ILoadingDataO
             Squads.Add(_mainCharacterPool.GetFreePlayerSquadController());
 
         await UniTask.WaitWhile(() => !_dataManager.IsInitialized);
+        await UniTask.WaitWhile(() => !_worldObjectRegistrationManager.IsInitialized);
         Subscribe();
         await UniTask.WaitWhile(() => !_isLoadedData);
         FileLogger.Log("Initialized PlayerData");
@@ -228,6 +235,8 @@ public class PlayerData : IInitializeObject, ISendChildDataObject, ILoadingDataO
             dataWrap["characters"] = dataWrapUid;
         else if (sendDataObject is ResourceObject)
             dataWrap["tookResources"] = dataWrapUid;
+        else if (sendDataObject is QuestManager)
+            dataWrap = dataWrapUid;
 
         _dataManager.SendData(this, dataWrap);
     }
@@ -292,6 +301,12 @@ public class PlayerData : IInitializeObject, ISendChildDataObject, ILoadingDataO
                 }
             }
         }
+
+        FileLogger.Log("Loading quests data");
+        if (data.TryGetValue(_questManager.UID, out var questsToken))
+            _questManager.LoadData(questsToken as JObject);
+        else
+            _questManager.LoadData(null);
 
         _isLoadedData = true;
         FileLogger.Log("Finished loading PlayerData");

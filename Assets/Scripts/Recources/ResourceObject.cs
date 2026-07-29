@@ -257,7 +257,7 @@ public class ResourceObject : CustomOccupieNode, ISelectableObject, IUidObject, 
     public void SendData()
     {
         JObject deltaData = new JObject();
-        deltaData["uid"] = _uid;
+        // deltaData["uid"] = _uid;
         deltaData["count"] = _resourceCount;
         deltaData["type"] = _type.ToString();
 

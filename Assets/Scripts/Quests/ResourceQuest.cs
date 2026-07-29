@@ -1,6 +1,5 @@
 using System.Collections.Generic;
-using System.Diagnostics;
-using UnityEngine;
+using Newtonsoft.Json.Linq;
 
 public class ResourceQuest : Quest
 {
@@ -9,6 +8,27 @@ public class ResourceQuest : Quest
     {
         _conditions = new HashSet<string>(questModel.Conditions);
         base.Initialize(questModel);
+    }
+
+    protected override void CheckConditionsAfterInitialize()
+    {
+        List<string> disabledResourcesUid = new();
+        foreach (string resourceUid in _conditions)
+        {
+            ResourceObject resourceObject = _wordObjectRegistrationManager.GetObject<ResourceObject>(resourceUid);
+            if (resourceObject != null && resourceObject.IsExtracted())
+            {
+                disabledResourcesUid.Add(resourceUid);
+            }
+            else
+            {
+                JObject resourceData = _wordObjectRegistrationManager.GetData(resourceUid);
+                if (resourceData == null)
+                    disabledResourcesUid.Add(resourceUid);
+            }
+        }
+        foreach (string disabledResourceUid in disabledResourcesUid)
+            _conditions.Remove(disabledResourceUid);
     }
 
     public override void CheckConditions(string uidObject, QuestAction questAction)

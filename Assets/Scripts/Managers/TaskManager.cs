@@ -299,7 +299,7 @@ public class TaskManager : MonoBehaviour, ILoadingDataObject, IInitializeObject,
         _dataManager.SendData(this, data);
     }
 
-    #region MonoLoadingDataObject
+    #region ILoadingDataObject
     public string UID => GameSettings.TasksUid;
 
     public void LoadData(JObject data)
@@ -333,5 +333,5 @@ public class TaskManager : MonoBehaviour, ILoadingDataObject, IInitializeObject,
         FileLogger.Log("Loaded task data");
     }
 
-    #endregion MonoLoadingDataObject
+    #endregion ILoadingDataObject
 }

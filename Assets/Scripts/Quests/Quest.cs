@@ -4,13 +4,14 @@ using Zenject;
 public abstract class Quest
 {
     public QuestModel QuestModel => _questModel;
+    public string UID => _questModel.UID;
     protected QuestManager _questManager;
     protected QuestModel _questModel;
     protected WorldObjectRegistrationManager _wordObjectRegistrationManager;
     protected UIManager _uiManager;
     protected CameraManager _cameraManager;
     protected ServiceRegistry _serviceRegistry;
-    private PlayerData _playerData;
+    protected PlayerData _playerData;
 
     private bool _isTakeAward = false;
 
@@ -36,8 +37,11 @@ public abstract class Quest
 
     protected virtual void Initialize(QuestModel questModel)
     {
+        CheckConditionsAfterInitialize();
         Subscribe();
     }
+
+    protected abstract void CheckConditionsAfterInitialize();
 
     public virtual void CheckConditions(string uidObject, QuestAction questAction)
     {
@@ -55,6 +59,11 @@ public abstract class Quest
     public bool IsTakeAward()
     {
         return _isTakeAward;
+    }
+
+    public void SetFinished()
+    {
+        _isTakeAward = true;
     }
 
     public void TakeAward()
