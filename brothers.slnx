@@ -6,10 +6,12 @@
   <Project Path="Zenject-UnitTests-Editor.csproj" />
   <Project Path="Zenject-Editor.csproj" />
   <Project Path="Zenject-IntegrationTests.csproj" />
+  <Project Path="NakamaEditor.csproj" />
   <Project Path="GSFUAssembly.csproj" />
   <Project Path="Assembly-CSharp-firstpass.csproj" />
   <Project Path="Zenject-TestFramework.csproj" />
   <Project Path="Assembly-CSharp-Editor.csproj" />
   <Project Path="Zenject-PoolMonitor-Editor.csproj" />
   <Project Path="TinyJSON.csproj" />
+  <Project Path="NakamaRuntime.csproj" />
 </Solution>

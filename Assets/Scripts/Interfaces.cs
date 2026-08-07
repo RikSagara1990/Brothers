@@ -159,3 +159,11 @@ public interface IFromJson
 {
     public void FromJson(JObject data);
 }
+
+public interface IAuthProvider
+{
+    AuthProviderType ProviderType { get; }
+    bool IsAvailable { get; }
+    UniTask<AuthResult> SignIn();
+    UniTask SignOut();
+}

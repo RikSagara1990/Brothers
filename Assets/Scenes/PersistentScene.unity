@@ -19933,6 +19933,7 @@ GameObject:
   m_Component:
   - component: {fileID: 271284057}
   - component: {fileID: 271284059}
+  - component: {fileID: 271284060}
   - component: {fileID: 271284058}
   m_Layer: 5
   m_Name: AutorizationPanel
@@ -20003,6 +20004,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 271284056}
   m_CullTransparentMesh: 1
+--- !u!114 &271284060
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 271284056}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 161cdd94ab0ea444fb5cbd8a401ff11a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  IsAutorizated: 0
 --- !u!1 &271543662
 GameObject:
   m_ObjectHideFlags: 0
@@ -74471,6 +74485,7 @@ MonoBehaviour:
   BuildUpdatePanel: {fileID: 1198844844}
   SquadChoosePanel: {fileID: 1456053795}
   LoadingPanel: {fileID: 274056391}
+  AutorizationPanel: {fileID: 271284060}
   Hint: {fileID: 1767091404}
 --- !u!1 &1317504481
 GameObject:

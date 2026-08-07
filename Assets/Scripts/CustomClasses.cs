@@ -382,6 +382,46 @@ public class BattleSquadValue
 
 #endregion BattleData
 
+public enum AuthProviderType
+{
+    None = 0,
+
+    Device = 1,
+
+    Google = 10,
+
+    Apple = 20,
+
+    Yandex = 30,
+
+    Guest = 40,
+
+    Steam = 50,
+
+    Facebook = 60,
+}
+
+public class AuthResult
+{
+    public AuthProviderType Provider;
+    /// <summary>
+    /// OpenID Connect ID Token (Google, Apple)
+    /// </summary>
+    public string IdToken;
+    /// <summary>
+    /// OAuth Access Token
+    /// </summary>
+    public string AccessToken;
+    /// <summary>
+    /// Refresh Token 
+    /// </summary>
+    public string RefreshToken;
+    public string ExternalUserId;
+    public string Email;
+    public string DisplayName;
+    public string AvatarUrl;
+}
+
 
 
 
