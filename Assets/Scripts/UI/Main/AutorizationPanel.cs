@@ -1,8 +1,11 @@
+using GoldenBoy;
 using UnityEngine;
+using UnityEngine.UI;
 using Zenject;
 
 public class AutorizationPanel : MonoBehaviour
 {
+    [SerializeField] Button _googleButton;
     public bool IsAutorizated = false;
     private ClientManager _clientManager;
     private AuthManager _authManager;
@@ -17,14 +20,21 @@ public class AutorizationPanel : MonoBehaviour
 
     public void Show()
     {
-        SingIn();
+        gameObject.SetActive(true);
+        _googleButton.SetOnClick(() => SingIn(AuthProviderType.Google));
     }
 
 
-    private async void SingIn()
+    private async void SingIn(AuthProviderType type)
     {
-        await _authManager.SignIn(AuthProviderType.Device);
+        Close();
+        await _authManager.SignIn(type);
         IsAutorizated = true;
+    }
+
+    private void Close()
+    {
+        gameObject.SetActive(false);
     }
 
     // public async void LoginWithGoogle()

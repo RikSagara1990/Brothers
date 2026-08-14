@@ -9,6 +9,7 @@ namespace GoldenBoy.FileLogger
 {
     public static class FileLogger
     {
+        public static event Action<string> LastLog;
         private static string m_logPath;
         private static CancellationTokenSource m_cts;
         private static readonly ConcurrentQueue<string> m_logQueue = new ConcurrentQueue<string>();

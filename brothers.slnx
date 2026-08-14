@@ -6,6 +6,8 @@
   <Project Path="Zenject-UnitTests-Editor.csproj" />
   <Project Path="Zenject-Editor.csproj" />
   <Project Path="Zenject-IntegrationTests.csproj" />
+  <Project Path="Google.Play.Games.Editor.csproj" />
+  <Project Path="Google.Play.Games.csproj" />
   <Project Path="NakamaEditor.csproj" />
   <Project Path="GSFUAssembly.csproj" />
   <Project Path="Assembly-CSharp-firstpass.csproj" />

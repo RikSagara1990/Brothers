@@ -36,11 +36,11 @@ public class LoadSceneManager : MonoBehaviour, IInitializable
         await UniTask.WaitUntil(() => _uiManager != null);
         await UniTask.WaitWhile(() => _sceneDependencies == null);
 
-        _uiManager.LoadingPanel.Show();
-        await _sceneDependencies.Initialize();
-
         _uiManager.AutorizationPanel.Show();
         await UniTask.WaitWhile(() => _uiManager.AutorizationPanel.IsAutorizated != true);
+        
+        _uiManager.LoadingPanel.Show();
+        await _sceneDependencies.Initialize();
 
         OnLoadingProgress?.Invoke(0.1f);
         LoadWorldScene().Forget();

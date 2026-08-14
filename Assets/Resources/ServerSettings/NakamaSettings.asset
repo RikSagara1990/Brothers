@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ff0f3831da2179a4781a1b5bdb730f46, type: 3}
   m_Name: NakamaSettings
   m_EditorClassIdentifier: 
-  _serverAddress: 127.0.0.1
+  _serverAddress: 188.243.101.31
   _port: 7350
   _serverKey: defaultkey
   _useSSL: 0

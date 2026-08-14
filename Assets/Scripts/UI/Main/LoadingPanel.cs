@@ -1,4 +1,6 @@
 using System;
+using GoldenBoy.FileLogger;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Zenject;
@@ -6,6 +8,7 @@ using Zenject;
 public class LoadingPanel : MonoBehaviour
 {
     [SerializeField] Image _progressIcon;
+    [SerializeField] TextMeshProUGUI _log;
     private UIManager _uiManager;
     private LoadSceneManager _loadSceneManager;
 
@@ -23,6 +26,7 @@ public class LoadingPanel : MonoBehaviour
         _progressIcon.fillAmount = 0f;
 
         _loadSceneManager.OnLoadingProgress += UpdateProgress;
+        FileLogger.LastLog += ShowLog;
         _loadSceneManager.OnLoadingComplete += _ => Close();
     }
 
@@ -31,12 +35,18 @@ public class LoadingPanel : MonoBehaviour
         _progressIcon.fillAmount = progress;
     }
 
+    private void ShowLog(string log)
+    {
+        _log.text = log;
+    }
+
     private void Close()
     {
         gameObject.SetActive(false);
         _uiManager.ClosePanel(transform);
 
         _loadSceneManager.OnLoadingProgress -= UpdateProgress;
+        FileLogger.LastLog -= ShowLog;
         _loadSceneManager.OnLoadingComplete -= _ => Close();
     }
 }
