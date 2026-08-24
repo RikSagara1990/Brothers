@@ -10,11 +10,14 @@ public class BattleManager : MonoBehaviour
     [SerializeField] private List<BattleCharacterAnimation> _characterAnimControllersSquad1;
     [SerializeField] private List<BattleCharacterAnimation> _characterAnimControllersSquad2;
     [SerializeField] Camera _battleCamera;
+    [SerializeField] Material _backgroundMaterial;
 
     public SquadController LeftSideSquad;
     private ManualAttackTask _manualAttackTask;
     private BattleUiManager _battleUiManager;
-    private List<CharacterBaseController> charactersLine = new List<CharacterBaseController>();
+    private List<CharacterBaseController> _charactersLine = new List<CharacterBaseController>();
+    private Dictionary<Vector2Int, CharacterBattleSlot> _leftSlotsDictionary = new();
+    private Dictionary<Vector2Int, CharacterBattleSlot> _rightSlotsDictionary = new();
     private int _currentTurnIndex = 0;
     private CharacterBaseController _targetCharacter;
     private CameraManager _cameraManager;
@@ -22,6 +25,13 @@ public class BattleManager : MonoBehaviour
     private InputManager _inputManager;
     private bool _skipTurn;
     private Action<string> _startBattleHandler;
+
+    public class CharacterBattleSlot
+    {
+        public BattleSlot BattleSlot;
+        public CharacterBaseController CharacterController;
+        public BattleCharacterAnimation CharacterAnimation;
+    }
 
     [Inject]
     public void Construct(
@@ -39,27 +49,75 @@ public class BattleManager : MonoBehaviour
     public void InitializeBattle(ManualAttackTask manualAttackTask)
     {
         _manualAttackTask = manualAttackTask;
-        LeftSideSquad = UnityEngine.Random.Range(0, 1) == 0 ? manualAttackTask.playerSquad : manualAttackTask.enemySquad;
-        SetCharacterAnimControllers(LeftSideSquad, _characterAnimControllersSquad1);
-        SetCharacterAnimControllers(LeftSideSquad == manualAttackTask.playerSquad ? manualAttackTask.enemySquad : manualAttackTask.playerSquad, _characterAnimControllersSquad2);
+        LoadBattleGrid(manualAttackTask.battleSceneUid);
+        //LeftSideSquad = UnityEngine.Random.Range(0, 1) == 0 ? manualAttackTask.playerSquad : manualAttackTask.enemySquad;
+        LeftSideSquad = manualAttackTask.playerSquad;
+        SetCharacterAnimControllers(LeftSideSquad, _leftSlotsDictionary);
+        SetCharacterAnimControllers(LeftSideSquad == manualAttackTask.playerSquad ? manualAttackTask.enemySquad : manualAttackTask.playerSquad, _rightSlotsDictionary);
         SetLine();
         _startBattleHandler = (sceneName) => StartBattle();
         _loadSceneManager.OnLoadingComplete += _startBattleHandler;
+
     }
 
-    private void SetCharacterAnimControllers(SquadController squad, List<BattleCharacterAnimation> animControllers)
+    private void LoadBattleGrid(string battleGrindUid)
     {
-        for (int i = 0; i < animControllers.Count; i++)
+        BattleGridModel battleGridModel = Resources.Load<BattleGridModel>($"{BattleGridModel.PathToResources}/{battleGrindUid}");
+        if (battleGridModel == null)
+            return;
+
+        _backgroundMaterial.SetTexture("_BaseMap", battleGridModel.Background);
+        for (int i = 0; i < _characterAnimControllersSquad1.Count; i++)
         {
+            BattleCharacterAnimation characterAnimation = _characterAnimControllersSquad1[i];
+            BattleSlot battleSlot = battleGridModel.SlotLeft[i];
+            SetBattleSlot(battleSlot, characterAnimation, _leftSlotsDictionary);
+        }
+        for (int i = 0; i < _characterAnimControllersSquad2.Count; i++)
+        {
+            BattleCharacterAnimation characterAnimation = _characterAnimControllersSquad2[i];
+            BattleSlot battleSlot = battleGridModel.SlotRight[i];
+            SetBattleSlot(battleSlot, characterAnimation, _rightSlotsDictionary);
+        }
+    }
+
+    private void SetBattleSlot(BattleSlot battleSlot, BattleCharacterAnimation characterAnimation, Dictionary<Vector2Int, CharacterBattleSlot> slotDictionaty)
+    {
+        CharacterBattleSlot characterBattleSlot = new()
+        {
+            BattleSlot = battleSlot,
+            CharacterAnimation = characterAnimation
+        };
+        slotDictionaty.Add(battleSlot.GridPosition, characterBattleSlot);
+        characterAnimation.transform.position = battleSlot.Position;
+    }
+
+    private void SetCharacterAnimControllers(SquadController squad, Dictionary<Vector2Int, CharacterBattleSlot> slotDictionaty)
+    {
+        List<CharacterBattleSlot> slots = new();
+        foreach (CharacterBattleSlot slot in slotDictionaty.Values)
+        {
+            int index = (slot.BattleSlot.GridPosition.x * 3) + slot.BattleSlot.GridPosition.y;
+            if (slots.Count > index)
+                slots.Insert(slot.BattleSlot.GridPosition.y, slot);
+            else
+                slots.Add(slot);
+        }
+
+        for (int i = 0; i < slots.Count; i++)
+        {
+            BattleCharacterAnimation battleCharacterAnimation = slots[i].CharacterAnimation ;
             if (squad.SlotsCharacters.ContainsKey(i))
             {
-                animControllers[i].Initialize(squad.SlotsCharacters[i].CharacterModel, squad.SlotsCharacters[i]);
-                squad.SlotsCharacters[i].CharacterAnimController = animControllers[i];
-                _battleUiManager.InitializeCharacterBattlePanels(squad.SlotsCharacters[i]);
+                CharacterBaseController characterBaseController = squad.SlotsCharacters[i];
+                battleCharacterAnimation.Initialize(characterBaseController.CharacterModel, characterBaseController);
+                characterBaseController.CharacterAnimController = battleCharacterAnimation;
+                _battleUiManager.InitializeCharacterBattlePanels(characterBaseController);
+                slots[i].CharacterController = characterBaseController;
             }
             else
             {
-                animControllers[i].Disable();
+                battleCharacterAnimation.Disable();
             }
         }
     }
@@ -104,7 +162,7 @@ public class BattleManager : MonoBehaviour
 
     private void SetLine()
     {
-        charactersLine.Clear();
+        _charactersLine.Clear();
 
         List<CharacterBaseController> attackCharacters = new();
         SquadController attackSquad = _manualAttackTask.IsAttack ? _manualAttackTask.playerSquad : _manualAttackTask.enemySquad;
@@ -127,10 +185,10 @@ public class BattleManager : MonoBehaviour
         while (attackCharacters.Count > 0 && defenceCharacters.Count > 0)
         {
             int characterInd = UnityEngine.Random.Range(0, attackCharacters.Count - 1);
-            charactersLine.Add(attackCharacters[characterInd]);
+            _charactersLine.Add(attackCharacters[characterInd]);
             attackCharacters.RemoveAt(characterInd);
             characterInd = UnityEngine.Random.Range(0, defenceCharacters.Count - 1);
-            charactersLine.Add(defenceCharacters[characterInd]);
+            _charactersLine.Add(defenceCharacters[characterInd]);
             defenceCharacters.RemoveAt(characterInd);
         }
 
@@ -139,20 +197,20 @@ public class BattleManager : MonoBehaviour
             List<CharacterBaseController> lostCharacters = attackCharacters.Count > 0 ? attackCharacters : defenceCharacters;
             while (lostCharacters.Count > 0)
             {
-                charactersLine.Insert(UnityEngine.Random.Range(2, attackCharacters.Count + 1), lostCharacters[0]);
+                _charactersLine.Insert(UnityEngine.Random.Range(2, attackCharacters.Count + 1), lostCharacters[0]);
                 lostCharacters.RemoveAt(0);
             }
         }
 
-        _battleUiManager.LinePanel.SetLine(charactersLine);
+        _battleUiManager.LinePanel.SetLine(_charactersLine);
     }
 
     public void SkipTurn()
     {
-        CharacterBaseController characterBaseController = charactersLine[_currentTurnIndex];
-        charactersLine.Remove(characterBaseController);
-        charactersLine.Add(characterBaseController);
-        _battleUiManager.LinePanel.UpdatePositions(charactersLine);
+        CharacterBaseController characterBaseController = _charactersLine[_currentTurnIndex];
+        _charactersLine.Remove(characterBaseController);
+        _charactersLine.Add(characterBaseController);
+        _battleUiManager.LinePanel.UpdatePositions(_charactersLine);
         _skipTurn = true;
     }
 
@@ -161,10 +219,10 @@ public class BattleManager : MonoBehaviour
         if (_manualAttackTask.battleData.battleSteps.Count == 0)
             await UniTask.WaitForSeconds(1);
 
-        if (_currentTurnIndex > charactersLine.Count - 1)
+        if (_currentTurnIndex > _charactersLine.Count - 1)
             _currentTurnIndex = 0;
 
-        CharacterBaseController currentCharacter = charactersLine[_currentTurnIndex];
+        CharacterBaseController currentCharacter = _charactersLine[_currentTurnIndex];
         List<CharacterBaseController> targetCharacters = GetPossibleTargetSlotsByClass(currentCharacter);
         _battleUiManager.LinePanel.SetHighlight(targetCharacters);
         _battleUiManager.ShowCharacterPanel(currentCharacter);
@@ -242,9 +300,9 @@ public class BattleManager : MonoBehaviour
         if (_targetCharacter.GetHp <= 0)
         {
             _battleUiManager.LinePanel.Remove(_targetCharacter);
-            if (charactersLine.IndexOf(_targetCharacter) < _currentTurnIndex)
+            if (_charactersLine.IndexOf(_targetCharacter) < _currentTurnIndex)
                 _currentTurnIndex--;
-            charactersLine.Remove(_targetCharacter);
+            _charactersLine.Remove(_targetCharacter);
 
             if (_targetCharacter.SquadController.Health <= 0)
             {
@@ -261,7 +319,7 @@ public class BattleManager : MonoBehaviour
 
     public void Leave()
     {
-        CharacterBaseController currentCharacter = charactersLine[_currentTurnIndex];
+        CharacterBaseController currentCharacter = _charactersLine[_currentTurnIndex];
         BattleStep battleStep = new()
         {
             SquadTurnIndex = currentCharacter.SquadController.IsPlayerSquad && _manualAttackTask.IsAttack ? 0 : 1,
@@ -275,8 +333,13 @@ public class BattleManager : MonoBehaviour
     {
         List<CharacterBaseController> targetCharacters = new();
         CharacterClass characterClass = currentCharacter.CharacterModel.GetClass;
-        SquadController targetSquad = currentCharacter.IsPlayerCharacter && characterClass != CharacterClass.Support ? _manualAttackTask.enemySquad : _manualAttackTask.playerSquad;
-        if (characterClass == CharacterClass.None || characterClass == CharacterClass.Tank)
+        SquadController targetSquad;
+        if (characterClass is CharacterClass.Support or CharacterClass.Healer)
+            targetSquad = currentCharacter.IsPlayerCharacter ? _manualAttackTask.playerSquad : _manualAttackTask.enemySquad;
+        else
+            targetSquad = currentCharacter.IsPlayerCharacter ? _manualAttackTask.enemySquad : _manualAttackTask.playerSquad;
+
+        if (characterClass is CharacterClass.None or CharacterClass.Tank)
         {
             for (int i = 0; i < 3; i++)
             {
@@ -291,7 +354,7 @@ public class BattleManager : MonoBehaviour
                 }
             }
         }
-        else if (characterClass == CharacterClass.Ranged)
+        else if (characterClass is CharacterClass.Berserk or CharacterClass.Sniper or CharacterClass.Shooter or CharacterClass.OffensiveMage or CharacterClass.ControlMage)
         {
             for (int i = 0; i < 6; i++)
             {
@@ -299,7 +362,7 @@ public class BattleManager : MonoBehaviour
                     targetCharacters.Add(targetSquad.SlotsCharacters[i]);
             }
         }
-        else if (characterClass == CharacterClass.Support)
+        else if (characterClass is CharacterClass.Support or CharacterClass.Healer)
         {
             for (int i = 0; i < 6; i++)
             {

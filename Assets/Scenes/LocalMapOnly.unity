@@ -15902,6 +15902,14 @@ PrefabInstance:
       value: EnemyTest
       objectReference: {fileID: 0}
     - target: {fileID: 100874915207258283, guid: aaf09a99d197de34698b8b945bcb660c, type: 3}
+      propertyPath: _battleSceneUid
+      value: BattleScene1
+      objectReference: {fileID: 0}
+    - target: {fileID: 100874915207258283, guid: aaf09a99d197de34698b8b945bcb660c, type: 3}
+      propertyPath: _battleGridModel
+      value: 
+      objectReference: {fileID: 11400000, guid: 76c9663cf4846be4486f3818db37bc2d, type: 2}
+    - target: {fileID: 100874915207258283, guid: aaf09a99d197de34698b8b945bcb660c, type: 3}
       propertyPath: slotsValue.Array.size
       value: 3
       objectReference: {fileID: 0}

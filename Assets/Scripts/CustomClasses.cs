@@ -22,7 +22,7 @@ public enum State
 
 public enum CharacterClass
 {
-    None, Tank, Ranged, Support
+    None, Tank, Berserk, Sniper, Shooter, OffensiveMage, ControlMage, Healer, Support
 }
 
 public enum Profession
@@ -73,6 +73,11 @@ public enum QuestAction
 public enum TaskType
 {
     ResourceTask, BuildTask, TrainTask, ManualAttackTask, QueueTask, SquadWalkTask, SquadReturnTask, AutoAttackTask
+}
+
+public enum SlotType
+{
+    Front, Back
 }
 
 [Serializable]
@@ -134,6 +139,14 @@ public class StringIntPair
 public class StringIntPairList
 {
     public List<StringIntPair> List = new List<StringIntPair>();
+}
+
+[Serializable]
+public class BattleSlot
+{
+    public Vector2Int GridPosition;
+    public SlotType SlotType;
+    public Vector3 Position;
 }
 
 #region BattleData
@@ -277,10 +290,10 @@ public class BattleSquadValue
         UpdateHealth();
     }
 
-    public List<int> GetPossibleTargetSlotsByClass(CharacterClass attackClass)
+    public List<int> GetPossibleTargetSlotsForAutoAttack(CharacterClass attackClass)
     {
         List<int> targetSlotsIndex = new();
-        if (attackClass == CharacterClass.None || attackClass == CharacterClass.Tank)
+        if (attackClass is CharacterClass.None or CharacterClass.Tank)
         {
             for (int i = 0; i < 3; i++)
             {
@@ -295,7 +308,7 @@ public class BattleSquadValue
                 }
             }
         }
-        else if (attackClass == CharacterClass.Ranged)
+        else if (attackClass is CharacterClass.Berserk or CharacterClass.Sniper or CharacterClass.Shooter or CharacterClass.OffensiveMage or CharacterClass.ControlMage)
         {
             for (int i = 0; i < 6; i++)
             {
@@ -303,7 +316,7 @@ public class BattleSquadValue
                     targetSlotsIndex.Add(i);
             }
         }
-        else if (attackClass == CharacterClass.Support)
+        else if (attackClass is CharacterClass.Support or CharacterClass.Healer)
         {
             for (int i = 0; i < 6; i++)
             {
@@ -323,13 +336,13 @@ public class BattleSquadValue
 
         BattleCharacterValue attackingCharacter = BattleSlots[slotTurn];
         List<int> possibleTargetSlotsIndexList;
-        if (attackingCharacter.Model.GetClass == CharacterClass.Support)
+        if (attackingCharacter.Model.GetClass is CharacterClass.Support or CharacterClass.Healer)
         {
-            possibleTargetSlotsIndexList = GetPossibleTargetSlotsByClass(attackingCharacter.Model.GetClass);
+            possibleTargetSlotsIndexList = GetPossibleTargetSlotsForAutoAttack(attackingCharacter.Model.GetClass);
         }
         else
         {
-            possibleTargetSlotsIndexList = target.GetPossibleTargetSlotsByClass(attackingCharacter.Model.GetClass);
+            possibleTargetSlotsIndexList = target.GetPossibleTargetSlotsForAutoAttack(attackingCharacter.Model.GetClass);
         }
 
         if (possibleTargetSlotsIndexList.Count == 0)
@@ -338,7 +351,7 @@ public class BattleSquadValue
         int targetSlot = -1;
         int currentChangeValue = 0;
         BattleStep battleStep = new BattleStep() { SquadTurnIndex = BattleSquadIndex, CharacterTurnUid = attackingCharacter.Uid };
-        if (attackingCharacter.Model.GetClass == CharacterClass.Support)
+        if (attackingCharacter.Model.GetClass is CharacterClass.Support or CharacterClass.Healer)
         {
             foreach (int targetSlotIndex in possibleTargetSlotsIndexList)
             {

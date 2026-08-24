@@ -5,7 +5,7 @@ using Newtonsoft.Json.Linq;
 using UnityEngine;
 using Zenject;
 
-public class ManualAttackTask : Task<(List<Vector3> path, PlayerSquadController playerSquad, SquadController enemySquad, bool attack)>
+public class ManualAttackTask : Task<(List<Vector3> path, PlayerSquadController playerSquad, SquadController enemySquad, string battleScene, bool attack)>
 {
     public override string UID => GetTaskType.ToString() + "_" + enemySquad.GetGridPosition();
     public override TaskType GetTaskType => TaskType.ManualAttackTask;
@@ -15,10 +15,12 @@ public class ManualAttackTask : Task<(List<Vector3> path, PlayerSquadController 
     protected PathTrack _toPath;
     public bool IsAttack = true;
     public bool IsImmediateStart => _toPath == null;
+    public string battleSceneUid;
     private UIManager _uiManager;
     private WorldObjectRegistrationManager _worldObjectRegistrationManager;
     private LoadSceneManager _loadSceneManager;
     private SquadController _squadMoving => IsAttack ? playerSquad : enemySquad;
+
 
     [Inject]
     public void Construct(
@@ -31,10 +33,11 @@ public class ManualAttackTask : Task<(List<Vector3> path, PlayerSquadController 
         _loadSceneManager = loadSceneManager;
     }
 
-    public override void Initialize((List<Vector3> path, PlayerSquadController playerSquad, SquadController enemySquad, bool attack) parameters, bool inTaskQueue = false)
+    public override void Initialize((List<Vector3> path, PlayerSquadController playerSquad, SquadController enemySquad, string battleScene, bool attack) parameters, bool inTaskQueue = false)
     {
         this.playerSquad = parameters.playerSquad;
         this.enemySquad = parameters.enemySquad;
+        this.battleSceneUid = parameters.battleScene;
         IsAttack = parameters.attack;
         if (parameters.path != null)
         {
@@ -192,6 +195,8 @@ public class ManualAttackTask : Task<(List<Vector3> path, PlayerSquadController 
 
     public override void LoadData(JObject data)
     {
+        if (string.IsNullOrEmpty(battleSceneUid))
+            battleSceneUid = data["scene"].Value<string>();
         if (playerSquad == null)
         {
             string playerSquadUid = data["playerSquad"].Value<string>();
@@ -226,6 +231,7 @@ public class ManualAttackTask : Task<(List<Vector3> path, PlayerSquadController 
 
         JObject json = base.ToJson();
 
+        json["scene"] = battleSceneUid;
         json["playerSquad"] = playerSquad.UID;
         json["enemySquad"] = enemySquad.UID;
         json["isAttack"] = IsAttack;

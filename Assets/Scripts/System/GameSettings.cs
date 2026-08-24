@@ -83,19 +83,6 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
         return (int)Math.Round(soldiers);
     }
 
-    public int GetSquadCount(CharacterModel model, HeroController heroController)
-    {
-        int classBonus = 0;
-        if (model.GetClass == CharacterClass.Tank)
-            classBonus = heroTankBonus;
-        else if (model.GetClass == CharacterClass.Support)
-            classBonus = heroSupportBonus;
-        else if (model.GetClass == CharacterClass.Ranged)
-            classBonus = heroRangedBonus;
-
-        return 100;
-    }
-
     private float GetHeroRareMultiply(CharacterModel model, int level)
     {
         switch (model.GetRareType)
@@ -114,7 +101,7 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
         float rareMultiply = GetHeroRareMultiply(model, level);
 
         float classCoefficient = 0f;
-        if (model.GetClass == CharacterClass.Ranged)
+        if (model.GetClass is CharacterClass.Shooter or CharacterClass.Sniper)
             classCoefficient = heroRangerAtkCoefficient;
 
         return (int)(model.GetBaseAttack * (rareMultiply + classCoefficient)) + model.GetBaseAttack;

@@ -61,10 +61,10 @@ public class TaskManager : MonoBehaviour, ILoadingDataObject, IInitializeObject,
         _dataManager.UnsubscribeSerializeObject(this);
     }
 
-    public ManualAttackTask CreateManualAttackTask(PlayerSquadController playerSquadController, SquadController enemySquad, List<Vector3> path, bool attack = true)
+    public ManualAttackTask CreateManualAttackTask(PlayerSquadController playerSquadController, EnemySquadControllerer enemySquad, List<Vector3> path, bool attack = true)
     {
         ManualAttackTask task = _container.Instantiate<ManualAttackTask>();
-        task.Initialize((path, playerSquadController, enemySquad, attack));
+        task.Initialize((path, playerSquadController, enemySquad, enemySquad.BattleScene, attack));
         FileLogger.Log($"Create task : {task.GetLogInfo()}");
         AddTask(task);
         return task;

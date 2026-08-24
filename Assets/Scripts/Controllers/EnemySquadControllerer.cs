@@ -8,6 +8,9 @@ public class EnemySquadControllerer : SquadController
     [SerializeField] string Uid;
     [SerializeField] private List<CharacterValue> slotsValue = new();
     [SerializeField] private bool _autoBattle = true;
+    [SerializeField] private string _battleSceneUid;
+
+    public string BattleScene => _battleSceneUid;
 
     public override async UniTask Initialize()
     {

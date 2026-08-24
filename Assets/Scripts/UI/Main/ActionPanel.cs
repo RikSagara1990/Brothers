@@ -89,7 +89,7 @@ public class ActionPanel : MonoBehaviour
         });
     }
 
-    public void Show(SquadController enemySquadController)
+    public void Show(EnemySquadControllerer enemySquadController)
     {
         enemySquadController.ToSelectObject();
         _uiManager.SetOpenedPanel(transform);
