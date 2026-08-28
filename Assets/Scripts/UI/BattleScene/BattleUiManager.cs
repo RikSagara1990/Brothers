@@ -47,7 +47,7 @@ public class BattleUiManager : MonoBehaviour
         foreach (CharacterBattlePanel characterBattlePanel in _characterBattlePanels)
             characterBattlePanel.gameObject.SetActive(false);
 
-        _actionButton.SetOnClick(() => _battleManager.SetTargetCharacter(_selectedCharacter));
+        _actionButton.SetOnClick(() => _battleManager.SelectedCharacter());
         _skipButton.SetOnClick(() => _battleManager.SkipTurn());
         _leaveButton.SetOnClick(() => _battleManager.Leave());
         DisableTargetCharacterButton();
@@ -59,7 +59,7 @@ public class BattleUiManager : MonoBehaviour
         characterBattlePanel.Initialize(characterBaseController);
         _characterBattlePanelByCharacter.Add(characterBaseController, characterBattlePanel);
     }
-    public void SetActiveHightLightCharacters(List<CharacterBaseController> characterBaseControllers, bool active)
+    public void SetActiveHightLightCharactersInPanel(HashSet<CharacterBaseController> characterBaseControllers, bool active)
     {
         foreach (CharacterBaseController characterBaseController in characterBaseControllers)
         {
@@ -68,7 +68,7 @@ public class BattleUiManager : MonoBehaviour
         }
     }
 
-    public void SetActiveButtonCharacters(List<CharacterBaseController> characterBaseControllers, bool active)
+    public void SetActiveButtonCharacters(HashSet<CharacterBaseController> characterBaseControllers, bool active)
     {
         foreach (CharacterBaseController characterBaseController in characterBaseControllers)
         {
@@ -86,7 +86,10 @@ public class BattleUiManager : MonoBehaviour
     public void SelectTargetCharacter(CharacterBaseController characterBaseController)
     {
         ShowCharacterPanel(characterBaseController);
+        LinePanel.SetSelected(_selectedCharacter, false);
         _selectedCharacter = characterBaseController;
+        _battleManager.SelectTarget(characterBaseController);
+        LinePanel.SetSelected(characterBaseController, true);
         EnableCharacterButton();
         _targetCharacterHint.transform.position = _characterBattlePanelByCharacter[characterBaseController].GetUpPosition();
         _targetCharacterHint.gameObject.SetActive(true);

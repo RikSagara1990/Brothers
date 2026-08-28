@@ -320,7 +320,7 @@ public class PlayerSquadController : SquadController, IInteractPanelObject, ISen
     public void SendData()
     {
         JObject delta = new JObject();
-        for (int i = 0; i < 5; i++)
+        for (int i = 0; i < 6; i++)
         {
             SlotsCharacters.TryGetValue(i, out CharacterBaseController character);
             SerializationUtility.CheckAndAddDelta(_data, delta, i.ToString(), character?.UID);

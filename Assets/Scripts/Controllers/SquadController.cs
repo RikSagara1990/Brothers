@@ -388,10 +388,10 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadWorld
             if (SlotsCharacters[slot] == character)
                 return;
 
-            SlotsCharacters[slot].RemoveSquad();
-            SlotsCharacters.Remove(slot);
             _characterToSlotIndex.Remove(SlotsCharacters[slot]);
             _characterUidToSlotIndex.Remove(character.UID);
+            SlotsCharacters[slot].RemoveSquad();
+            SlotsCharacters.Remove(slot);
         }
 
         if (character != null)

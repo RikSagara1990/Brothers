@@ -12917,6 +12917,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: BattleAnimController2
       objectReference: {fileID: 0}
+    - target: {fileID: 8611686930138261781, guid: f385ecad152954446b29f38572088c6c, type: 3}
+      propertyPath: _originalMaterial
+      value: 
+      objectReference: {fileID: 2100000, guid: efcf5a1db45cd1642904f1e1782e7759, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -22314,6 +22318,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2086467005}
     m_Modifications:
+    - target: {fileID: 433606699307834385, guid: f385ecad152954446b29f38572088c6c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 59ffcf04e01c2794abad3180123218da, type: 2}
     - target: {fileID: 1027399753433785692, guid: f385ecad152954446b29f38572088c6c, type: 3}
       propertyPath: m_LocalPosition.x
       value: 22.549988

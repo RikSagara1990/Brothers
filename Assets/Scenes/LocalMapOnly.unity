@@ -7614,7 +7614,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _characterAnimController: {fileID: 1783263546}
-  _characterModel: {fileID: 11400000, guid: 35d785666f3ebd945a213dea99188050, type: 2}
+  _characterModel: {fileID: 11400000, guid: 96b7427689f918944898a0891401d12d, type: 2}
   _dialog:
   - UidCharacter: WorkerCommon1
     UidTexts:
@@ -15911,7 +15911,7 @@ PrefabInstance:
       objectReference: {fileID: 11400000, guid: 76c9663cf4846be4486f3818db37bc2d, type: 2}
     - target: {fileID: 100874915207258283, guid: aaf09a99d197de34698b8b945bcb660c, type: 3}
       propertyPath: slotsValue.Array.size
-      value: 3
+      value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 100874915207258283, guid: aaf09a99d197de34698b8b945bcb660c, type: 3}
       propertyPath: slotsValue.Array.data[0].Level
@@ -15935,6 +15935,30 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 100874915207258283, guid: aaf09a99d197de34698b8b945bcb660c, type: 3}
       propertyPath: slotsValue.Array.data[2].Model
+      value: 
+      objectReference: {fileID: 11400000, guid: 315a14767517eb9478471b0710af26a5, type: 2}
+    - target: {fileID: 100874915207258283, guid: aaf09a99d197de34698b8b945bcb660c, type: 3}
+      propertyPath: slotsValue.Array.data[3].Level
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 100874915207258283, guid: aaf09a99d197de34698b8b945bcb660c, type: 3}
+      propertyPath: slotsValue.Array.data[3].Model
+      value: 
+      objectReference: {fileID: 11400000, guid: 315a14767517eb9478471b0710af26a5, type: 2}
+    - target: {fileID: 100874915207258283, guid: aaf09a99d197de34698b8b945bcb660c, type: 3}
+      propertyPath: slotsValue.Array.data[4].Level
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 100874915207258283, guid: aaf09a99d197de34698b8b945bcb660c, type: 3}
+      propertyPath: slotsValue.Array.data[4].Model
+      value: 
+      objectReference: {fileID: 11400000, guid: 315a14767517eb9478471b0710af26a5, type: 2}
+    - target: {fileID: 100874915207258283, guid: aaf09a99d197de34698b8b945bcb660c, type: 3}
+      propertyPath: slotsValue.Array.data[5].Level
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 100874915207258283, guid: aaf09a99d197de34698b8b945bcb660c, type: 3}
+      propertyPath: slotsValue.Array.data[5].Model
       value: 
       objectReference: {fileID: 11400000, guid: 315a14767517eb9478471b0710af26a5, type: 2}
     - target: {fileID: 168745002453052644, guid: aaf09a99d197de34698b8b945bcb660c, type: 3}

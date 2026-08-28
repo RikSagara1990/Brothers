@@ -18,6 +18,11 @@ public static class SerializationUtility
     {
         if (oldData != null && oldData.TryGetValue(key, out var token))
         {
+            if (newValue == null)
+            {
+                delta.Remove(key);
+                return;
+            }
             if (!JToken.DeepEquals(token, JToken.FromObject(newValue)))
                 delta[key] = JToken.FromObject(newValue);
         }
@@ -25,6 +30,10 @@ public static class SerializationUtility
         {
             if (newValue != null)
                 delta[key] = JToken.FromObject(newValue);
+            else
+            {
+                delta.Remove(key);
+            }
         }
     }
 

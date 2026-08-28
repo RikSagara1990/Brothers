@@ -15,7 +15,7 @@ public class CharacterAnimController : MonoBehaviour
     protected ActionType _showingAction = ActionType.None;
     protected CharacterModel _characterModel;
     private MainControllerPool _mainAnimControllerPool;
-    private string _currentViewName;
+    protected string _currentViewName;
     private Coroutine _movingCoroutine;
     public bool IsHaveMovingCoroutine => _movingCoroutine != null;
     private Dictionary<string, float> _animationDurations = new Dictionary<string, float>();
@@ -99,7 +99,7 @@ public class CharacterAnimController : MonoBehaviour
         gameObject.SetActive(true);
     }
 
-    private void SetView()
+    protected virtual void SetView()
     {
         if (_currentViewName == _characterModel.UID)
             return;
