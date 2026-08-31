@@ -24,6 +24,12 @@ public class NakamaAuthService
             AuthProviderType.Google =>
                 await _clientManager.Client.AuthenticateGoogleAsync(token: authResult.IdToken, create: create),
 
+            AuthProviderType.Email =>
+                await _clientManager.Client.AuthenticateEmailAsync(
+                    email: authResult.Email,
+                    password: authResult.Password,
+                    create: create),
+
             AuthProviderType.Device =>
                 await _clientManager.Client.AuthenticateDeviceAsync(id: authResult.ExternalUserId, create: create),
 
@@ -53,6 +59,13 @@ public class NakamaAuthService
                     authResult.IdToken);
                 break;
 
+            case AuthProviderType.Email:
+                await _clientManager.Client.LinkEmailAsync(
+                    _clientManager.Session,
+                    authResult.Email,
+                    authResult.Password);
+                break;
+
             case AuthProviderType.Apple:
                 await _clientManager.Client.LinkAppleAsync(
                     _clientManager.Session,
@@ -75,7 +88,7 @@ public class NakamaAuthService
         }
     }
 
-    public async UniTask Unlink(AuthProviderType provider, string externalId = null)
+    public async UniTask Unlink(AuthProviderType provider, string externalId = null, string password = null)
     {
         if (_clientManager.Session == null)
             throw new InvalidOperationException("No active Nakama session.");
@@ -84,6 +97,13 @@ public class NakamaAuthService
         {
             case AuthProviderType.Google:
                 await _clientManager.Client.UnlinkGoogleAsync(_clientManager.Session, null);
+                break;
+
+            case AuthProviderType.Email:
+                await _clientManager.Client.UnlinkEmailAsync(
+                    _clientManager.Session,
+                    externalId,
+                    password);
                 break;
 
             case AuthProviderType.Apple:

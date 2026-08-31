@@ -401,6 +401,8 @@ public enum AuthProviderType
 
     Device = 1,
 
+    Email = 2,
+
     Google = 10,
 
     Apple = 20,
@@ -431,6 +433,10 @@ public class AuthResult
     public string RefreshToken;
     public string ExternalUserId;
     public string Email;
+    /// <summary>
+    /// Email provider password. Used only for Nakama email auth/link/unlink.
+    /// </summary>
+    public string Password;
     public string DisplayName;
     public string AvatarUrl;
 }

@@ -188,6 +188,9 @@ MonoBehaviour:
     - SquadChoosePanelLabelEnemySquad
     - SquadChoosePanelPlayerSquad
     - SquadChoosePanelEnemySquad
+    - ActionPanel_AutoBattle
+    - EmailLabel
+    - PasswordLabel
     values:
     - Iron Mine
     - Gold Mine
@@ -363,3 +366,6 @@ MonoBehaviour:
     - Inspection
     - Squad
     - Enemy
+    - Auto Battle
+    - Email
+    - Password

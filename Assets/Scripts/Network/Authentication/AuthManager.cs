@@ -62,6 +62,16 @@ public class AuthManager
         }
     }
 
+    public async UniTask SignInWithEmail(string email, string password)
+    {
+        if (!_providers.TryGetValue(AuthProviderType.Email, out var provider)
+            || provider is not EmailAuthProvider emailProvider)
+            throw new InvalidOperationException("Email provider is not registered.");
+
+        emailProvider.SetCredentials(email, password);
+        await SignIn(AuthProviderType.Email);
+    }
+
     public async UniTask SignOut(AuthProviderType providerType)
     {
         if (_providers.TryGetValue(providerType, out var provider))

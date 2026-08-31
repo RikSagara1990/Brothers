@@ -23,10 +23,30 @@ public class ClientManager
     private void InitializeClient()
     {
         string scheme = _serverSettings.UseSSL ? "https" : "http";
-        Client = new Client(scheme,_serverSettings.ServerAddress, _serverSettings.Port, _serverSettings.ServerKey);
+        Client = new Client(
+            scheme,
+            _serverSettings.ServerAddress,
+            _serverSettings.Port,
+            _serverSettings.ServerKey,
+            UnityWebRequestAdapter.Instance);
 
-        Client.Timeout = 15;
+        Client.Timeout = 30;
+#if UNITY_EDITOR
+        Client.Logger = new UnityLogger();
+#endif
         FileLogger.Log($"[Nakama] Client created. Address: {scheme}://{_serverSettings.ServerAddress}:{_serverSettings.Port}");
+        PingHealthcheck(scheme).Forget();
+    }
+
+    private async UniTaskVoid PingHealthcheck(string scheme)
+    {
+        var url = $"{scheme}://{_serverSettings.ServerAddress}:{_serverSettings.Port}/healthcheck";
+        using var request = UnityEngine.Networking.UnityWebRequest.Get(url);
+        request.timeout = 10;
+        request.useHttpContinue = false;
+        await request.SendWebRequest();
+        FileLogger.Log(
+            $"[Nakama] Healthcheck {url} result={request.result} code={request.responseCode} error={request.error}");
     }
 
     public void SetSession(ISession session)

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: NakamaSettings
   m_EditorClassIdentifier: 
   _serverAddress: 188.243.101.31
+  _localServer: 1
   _port: 7350
   _serverKey: defaultkey
   _useSSL: 0

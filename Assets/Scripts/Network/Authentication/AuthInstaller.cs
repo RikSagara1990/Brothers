@@ -14,6 +14,7 @@ public class AuthInstaller : MonoInstaller
 
         Container.Bind<IAuthProvider>().To<DeviceAuthProvider>().AsSingle();
         Container.Bind<IAuthProvider>().To<GooglePlayGamesAuthProvider>().AsSingle();
+        Container.Bind<IAuthProvider>().To<EmailAuthProvider>().AsSingle();
     }
 }
 

@@ -1,11 +1,21 @@
 using GoldenBoy;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Zenject;
 
 public class AutorizationPanel : MonoBehaviour
 {
+    [Header("Buttons panel")]
+    [SerializeField] GameObject _buttonsPanel;
     [SerializeField] Button _googleButton;
+    [SerializeField] Button _emailButton;
+    [Header("Email panel")]
+    [SerializeField] GameObject _emailPanel;
+    [SerializeField] TMP_InputField _emailInput;
+    [SerializeField] TMP_InputField _passwordInput;
+    [SerializeField] Button _enterInEmail;
+    [SerializeField] Button _closeEmailPanelButton;
     public bool IsAutorizated = false;
     private ClientManager _clientManager;
     private AuthManager _authManager;
@@ -22,6 +32,17 @@ public class AutorizationPanel : MonoBehaviour
     {
         gameObject.SetActive(true);
         _googleButton.SetOnClick(() => SingIn(AuthProviderType.Google));
+        _emailButton.SetOnClick(() =>
+        {
+            _buttonsPanel.SetActive(false);
+            _emailPanel.SetActive(true);
+        });
+        _closeEmailPanelButton.SetOnClick(() =>
+        {
+            _emailPanel.SetActive(false);
+            _buttonsPanel.SetActive(true);
+        });
+        _enterInEmail.SetOnClick(SignInEmail);
     }
 
 
@@ -30,6 +51,30 @@ public class AutorizationPanel : MonoBehaviour
         Close();
         await _authManager.SignIn(type);
         IsAutorizated = true;
+    }
+
+    private async void SignInEmail()
+    {
+        var email = _emailInput != null ? _emailInput.text : null;
+        var password = _passwordInput != null ? _passwordInput.text : null;
+
+        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrEmpty(password))
+        {
+            Debug.LogWarning("[EmailAuth] Email and password are required.");
+            return;
+        }
+
+        try
+        {
+            Close();
+            await _authManager.SignInWithEmail(email, password);
+            IsAutorizated = true;
+        }
+        catch (System.Exception ex)
+        {
+            Debug.LogError($"[EmailAuth] {ex.Message}");
+            Show();
+        }
     }
 
     private void Close()
