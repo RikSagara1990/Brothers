@@ -13,16 +13,19 @@ public class AuthManager
     public event Action OnSignOut;
     private readonly ClientManager _clientManager;
     private readonly NakamaAuthService _nakamaAuthService;
+    private DataManager _dataManager;
 
 
     [Inject]
     public AuthManager(
         List<IAuthProvider> providers,
         ClientManager clientManager,
-        NakamaAuthService nakamaAuthService)
+        NakamaAuthService nakamaAuthService,
+        DataManager dataManager)
     {
         _clientManager = clientManager;
         _nakamaAuthService = nakamaAuthService;
+        _dataManager = dataManager;
 
         _providers = new Dictionary<AuthProviderType, IAuthProvider>();
 
@@ -52,6 +55,7 @@ public class AuthManager
             var session = await _nakamaAuthService.Authenticate(authResult);
 
             _clientManager.SetSession(session);
+            await _dataManager.LoadFromNakamaAsync();
 
             OnSignInCompleted?.Invoke(providerType);
         }

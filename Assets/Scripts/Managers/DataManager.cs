@@ -7,6 +7,9 @@ using Newtonsoft.Json.Linq;
 using static GoldenBoy.Extensions;
 using UnityEngine;
 using Zenject;
+using Cysharp.Threading.Tasks;
+using Nakama;
+using System.Linq;
 
 public class DataManager
 {
@@ -15,16 +18,18 @@ public class DataManager
     public bool IsInitialized => _isGotData;
     private bool _isGotData = false;
     private GameSettings _gameSettings;
+    private ClientManager _clientManager;
 
     [Inject]
-    public void Construct(GameSettings gameSettings)
+    public void Construct(GameSettings gameSettings, ClientManager clientManager)
     {
         _gameSettings = gameSettings;
+        _clientManager = clientManager;
 
         if (_isGotData)
             return;
 
-        LoadDataFromFile();
+        //LoadDataFromFile();
     }
 
     public void SendData(IUidObject serializeObject, JObject newData)
@@ -66,113 +71,144 @@ public class DataManager
             _serializeObjectByUid.Remove(serializeObject.UID);
     }
 
-    private void LoadDataFromFile()
+    // private void LoadDataFromFile()
+    // {
+    //     FileLogger.Log($"Loadling data");
+    //     string filePath = Path.Combine(Application.persistentDataPath, "game_data.json");
+
+    //     if (!File.Exists(filePath))
+    //         CreateDefaultData();
+
+    //     string json = File.ReadAllText(filePath);
+    //     JObject allData = JObject.Parse(json);
+    //     CheckDoneTasks(allData);
+    //     ParceData(allData);
+
+    //     _uidData.Clear();
+
+    //     foreach (var prop in allData.Properties())
+    //     {
+    //         string uid = prop.Name;
+
+    //         JObject data = prop.Value as JObject;
+
+    //         if (data != null)
+    //         {
+    //             _uidData[uid] = data;
+    //             if (_serializeObjectByUid.TryGetValue(uid, out var serializeObject))
+    //             {
+    //                 serializeObject.LoadData(data);
+    //             }
+    //         }
+    //     }
+
+    //     _isGotData = true;
+    //     FileLogger.Log($"Finished Loadling data");
+    // }
+
+    public async UniTask LoadFromNakamaAsync()
     {
-        FileLogger.Log($"Loadling data");
-        string filePath = Path.Combine(Application.persistentDataPath, "game_data.json");
+        var session = _clientManager.Session;
+        var client = _clientManager.Client;
 
-        if (!File.Exists(filePath))
-            CreateDefaultData();
+        var result = await client.ReadStorageObjectsAsync(session, new IApiReadStorageObjectId[]
+        {
+        new StorageObjectId
+        {
+            Collection = "save",
+            Key = "game_data",
+            UserId = session.UserId
+        }
+        });
 
-        string json = File.ReadAllText(filePath);
+        var storageObject = result.Objects.FirstOrDefault();
+        if (storageObject == null)
+        {
+            FileLogger.LogError("Nakama: save/game_data not found");
+            return;
+        }
+
+        var json = storageObject.Value;
         JObject allData = JObject.Parse(json);
+
         CheckDoneTasks(allData);
         ParceData(allData);
 
-        _uidData.Clear();
-
-        foreach (var prop in allData.Properties())
-        {
-            string uid = prop.Name;
-
-            JObject data = prop.Value as JObject;
-
-            if (data != null)
-            {
-                _uidData[uid] = data;
-                if (_serializeObjectByUid.TryGetValue(uid, out var serializeObject))
-                {
-                    serializeObject.LoadData(data);
-                }
-            }
-        }
-
         _isGotData = true;
-        FileLogger.Log($"Finished Loadling data");
     }
 
-    private void CreateDefaultData()
-    {
-        JObject defaultData = new JObject
-        {
-            ["PlayerData"] = new JObject
-            {
-                ["characters"] = new JObject
-                {
-                    ["CommonHero1_0"] = new JObject
-                    {
-                        ["level"] = 1,
-                        ["model"] = "CommonHero1"
-                    }
-                }
-            },
-            ["WorldObjects"] = new JObject
-            {
-                ["spawnResources"] = new JObject
-                {
-                    ["SpawnFood1"] = new JObject
-                    {
-                        ["miningTime"] = 10,
-                        ["resourceCount"] = 1000,
-                        ["type"] = ResourcesEnum.food.ToString()
-                    },
-                    ["SpawnFood2"] = new JObject
-                    {
-                        ["miningTime"] = 10,
-                        ["resourceCount"] = 1000,
-                        ["type"] = ResourcesEnum.food.ToString()
-                    },
-                    ["SpawnWood2"] = new JObject
-                    {
-                        ["miningTime"] = 10,
-                        ["resourceCount"] = 1000,
-                        ["type"] = ResourcesEnum.food.ToString()
-                    },
-                    ["SpawnStone3"] = new JObject
-                    {
-                        ["miningTime"] = 10,
-                        ["resourceCount"] = 1000,
-                        ["type"] = ResourcesEnum.food.ToString()
-                    },
-                    ["SpawnStone4"] = new JObject
-                    {
-                        ["miningTime"] = 10,
-                        ["resourceCount"] = 1000,
-                        ["type"] = ResourcesEnum.food.ToString()
-                    },
-                    ["SpawnCooper1"] = new JObject
-                    {
-                        ["miningTime"] = 10,
-                        ["resourceCount"] = 1000,
-                        ["type"] = ResourcesEnum.copper.ToString()
-                    },
-                    ["SpawnCooper2"] = new JObject
-                    {
-                        ["miningTime"] = 10,
-                        ["resourceCount"] = 1000,
-                        ["type"] = ResourcesEnum.copper.ToString()
-                    },
-                    ["SpawnWood1"] = new JObject
-                    {
-                        ["miningTime"] = 10,
-                        ["resourceCount"] = 1500,
-                        ["type"] = ResourcesEnum.wood.ToString()
-                    }
-                }
-            }
-        };
-        GetData(defaultData);
-    }
+    // private void CreateDefaultData()
+    // {
+    //     JObject defaultData = new JObject
+    //     {
+    //         ["PlayerData"] = new JObject
+    //         {
+    //             ["characters"] = new JObject
+    //             {
+    //                 ["CommonHero1_0"] = new JObject
+    //                 {
+    //                     ["level"] = 1,
+    //                     ["model"] = "CommonHero1"
+    //                 }
+    //             }
+    //         },
+    //         ["WorldObjects"] = new JObject
+    //         {
+    //             ["spawnResources"] = new JObject
+    //             {
+    //                 ["SpawnFood1"] = new JObject
+    //                 {
+    //                     ["miningTime"] = 10,
+    //                     ["resourceCount"] = 1000,
+    //                     ["type"] = ResourcesEnum.food.ToString()
+    //                 },
+    //                 ["SpawnFood2"] = new JObject
+    //                 {
+    //                     ["miningTime"] = 10,
+    //                     ["resourceCount"] = 1000,
+    //                     ["type"] = ResourcesEnum.food.ToString()
+    //                 },
+    //                 ["SpawnWood2"] = new JObject
+    //                 {
+    //                     ["miningTime"] = 10,
+    //                     ["resourceCount"] = 1000,
+    //                     ["type"] = ResourcesEnum.food.ToString()
+    //                 },
+    //                 ["SpawnStone3"] = new JObject
+    //                 {
+    //                     ["miningTime"] = 10,
+    //                     ["resourceCount"] = 1000,
+    //                     ["type"] = ResourcesEnum.food.ToString()
+    //                 },
+    //                 ["SpawnStone4"] = new JObject
+    //                 {
+    //                     ["miningTime"] = 10,
+    //                     ["resourceCount"] = 1000,
+    //                     ["type"] = ResourcesEnum.food.ToString()
+    //                 },
+    //                 ["SpawnCooper1"] = new JObject
+    //                 {
+    //                     ["miningTime"] = 10,
+    //                     ["resourceCount"] = 1000,
+    //                     ["type"] = ResourcesEnum.copper.ToString()
+    //                 },
+    //                 ["SpawnCooper2"] = new JObject
+    //                 {
+    //                     ["miningTime"] = 10,
+    //                     ["resourceCount"] = 1000,
+    //                     ["type"] = ResourcesEnum.copper.ToString()
+    //                 },
+    //                 ["SpawnWood1"] = new JObject
+    //                 {
+    //                     ["miningTime"] = 10,
+    //                     ["resourceCount"] = 1500,
+    //                     ["type"] = ResourcesEnum.wood.ToString()
+    //                 }
+    //             }
+    //         }
+    //     };
+    //     GetData(defaultData);
+    // }
 
     /// <summary>
     /// Teample saving in local
