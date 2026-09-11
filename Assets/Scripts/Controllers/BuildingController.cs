@@ -417,5 +417,7 @@ public class BuildingController : MonoInitialize, IPurchasePanelObject, ITimerPa
         if (deltaData.HasValues)
             _playerData.SendData(this, deltaData);
     }
+
+    public SendDataKey GetDataKey() => SendDataKey.buildings;
     #endregion ISendDataObject
 }

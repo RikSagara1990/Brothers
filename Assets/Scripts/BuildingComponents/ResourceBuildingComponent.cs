@@ -203,5 +203,7 @@ public class ResourceBuildingComponent : BuildingComponent, ICustomInteractPanel
         if (delta.HasValues)
             _playerData.SendData(this, delta);
     }
+
+    public SendDataKey GetDataKey() => SendDataKey.buildings;
     #endregion ISendDataObject
 }

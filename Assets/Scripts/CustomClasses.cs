@@ -75,6 +75,11 @@ public enum TaskType
     ResourceTask, BuildTask, TrainTask, ManualAttackTask, QueueTask, SquadWalkTask, SquadReturnTask, AutoAttackTask
 }
 
+public enum SendDataKey
+{
+    none, squads, buildings, characters, tookResources, task
+}
+
 public enum SlotType
 {
     Front, Back

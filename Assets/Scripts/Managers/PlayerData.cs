@@ -227,18 +227,12 @@ public class PlayerData : IInitializeObject, ISendChildDataObject, ILoadingDataO
     {
         JObject dataWrapUid = new JObject() { [sendDataObject.UID] = data };
         JObject dataWrap = new JObject();
-        if (sendDataObject is PlayerSquadController)
-            dataWrap["squads"] = dataWrapUid;
-        else if (sendDataObject is BuildingComponent || sendDataObject is BuildingController)
-            dataWrap["buildings"] = dataWrapUid;
-        else if (sendDataObject is CharacterDialog)
-            dataWrap["characters"] = dataWrapUid;
-        else if (sendDataObject is ResourceObject)
-            dataWrap["tookResources"] = dataWrapUid;
-        else if (sendDataObject is QuestManager)
+        if (sendDataObject.GetDataKey() == SendDataKey.none)
             dataWrap = dataWrapUid;
+        else
+            dataWrap[sendDataObject.GetDataKey().ToString()] = dataWrapUid;
 
-        _dataManager.SendData(this, dataWrap);
+        _dataManager.SendData(this, dataWrap, sendDataObject.GetDataKey());
     }
 
     #region MonoLoadingDataObject

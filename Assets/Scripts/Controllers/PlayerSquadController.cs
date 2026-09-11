@@ -332,5 +332,7 @@ public class PlayerSquadController : SquadController, IInteractPanelObject, ISen
         if (delta.HasValues)
             _playerData.SendData(this, delta);
     }
+
+    public SendDataKey GetDataKey() => SendDataKey.squads;
     #endregion ISendDataObject
 }

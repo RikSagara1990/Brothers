@@ -118,5 +118,7 @@ public class CharacterDialog : MonoInitialize, IInteractPanelObject, IAnimContro
         };
         _playerData.SendData(this, data);
     }
+
+    public SendDataKey GetDataKey() => SendDataKey.characters;
     #endregion ISendDataObject
 }

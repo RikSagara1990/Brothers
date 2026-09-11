@@ -143,6 +143,7 @@ public interface ILoadingDataObject : IUidObject
 public interface ISendDataObject : IUidObject
 {
     public void SendData();
+    public SendDataKey GetDataKey();
 }
 
 public interface ISendChildDataObject : IUidObject

@@ -32,7 +32,7 @@ public class DataManager
         //LoadDataFromFile();
     }
 
-    public void SendData(IUidObject serializeObject, JObject newData)
+    public void SendData(IUidObject serializeObject, JObject newData, SendDataKey sendDataKey)
     {
         if (serializeObject == null || newData == null)
             return;
@@ -41,7 +41,8 @@ public class DataManager
         {
             [serializeObject.UID] = newData
         };
-        GetData(uidData);
+
+        SendDataToServer(uidData, true, sendDataKey).Forget();
 
         //local merge data
         if (!_uidData.ContainsKey(serializeObject.UID))
@@ -131,10 +132,25 @@ public class DataManager
         var json = storageObject.Value;
         JObject allData = JObject.Parse(json);
 
-        CheckDoneTasks(allData);
-        ParceData(allData);
+        await CheckDoneTasks(allData);
+        foreach (var prop in allData.Properties())
+        {
+            string uid = prop.Name;
+
+            JObject data = prop.Value as JObject;
+
+            if (data != null)
+            {
+                _uidData[uid] = data;
+                if (_serializeObjectByUid.TryGetValue(uid, out var serializeObject))
+                {
+                    serializeObject.LoadData(data);
+                }
+            }
+        }
 
         _isGotData = true;
+        FileLogger.Log($"Finished Loadling data");
     }
 
     // private void CreateDefaultData()
@@ -210,33 +226,48 @@ public class DataManager
     //     GetData(defaultData);
     // }
 
-    /// <summary>
-    /// Teample saving in local
-    /// </summary>
-    private void GetData(JObject packedData, bool mergeWithExisting = true)
+
+    private async UniTask SendDataToServer(JObject packedData, bool mergeWithExisting = true, SendDataKey sendDataKey = SendDataKey.none)
     {
-        string filePath = Path.Combine(Application.persistentDataPath, "game_data.json");
-
-        JObject existingData = new JObject();
-        if (File.Exists(filePath))
+        var payload = new JObject
         {
-            string existingJson = File.ReadAllText(filePath);
-            existingData = JObject.Parse(existingJson);
-        }
-
-        if (mergeWithExisting)
-        {
-            PreprocessIncomingData(existingData, packedData);
-            MergeDeep(existingData, packedData);
-        }
-        else
-        {
-            existingData = packedData;
-        }
-
-        string json = existingData.ToString(Formatting.Indented);
-        File.WriteAllText(filePath, json);
+            ["packedData"] = packedData,
+            ["mergeWithExisting"] = mergeWithExisting
+        };
+        var session = _clientManager.Session;
+        if (session == null)
+            FileLogger.LogError("Session is disable!");
+        var client = _clientManager.Client;
+        string id = sendDataKey == SendDataKey.tookResources ? "extract_resource":"save_game_data";
+        var rpc = await client.RpcAsync(session, "save_game_data", payload.ToString(Formatting.None));
     }
+    // / <summary>
+    // / Teample saving in local
+    // / </summary>
+    // private void GetData(JObject packedData, bool mergeWithExisting = true)
+    // {
+    //     string filePath = Path.Combine(Application.persistentDataPath, "game_data.json");
+
+    //     JObject existingData = new JObject();
+    //     if (File.Exists(filePath))
+    //     {
+    //         string existingJson = File.ReadAllText(filePath);
+    //         existingData = JObject.Parse(existingJson);
+    //     }
+
+    //     if (mergeWithExisting)
+    //     {
+    //         PreprocessIncomingData(existingData, packedData);
+    //         MergeDeep(existingData, packedData);
+    //     }
+    //     else
+    //     {
+    //         existingData = packedData;
+    //     }
+
+    //     string json = existingData.ToString(Formatting.Indented);
+    //     File.WriteAllText(filePath, json);
+    // }
 
     private void PreprocessIncomingData(JObject existing, JObject incoming)
     {
@@ -322,7 +353,7 @@ public class DataManager
         }
     }
 
-    private void CheckDoneTasks(JObject allData)
+    private async UniTask CheckDoneTasks(JObject allData)  //todo - need movet to server
     {
         JObject tasksObj = allData["tasks"] as JObject;
         if (tasksObj == null) return;
@@ -349,35 +380,35 @@ public class DataManager
             foreach (string taskKey in taskKeysForDeleted)
                 tasksObj.Remove(taskKey);
 
-            GetData(allData, false);
+            await SendDataToServer(allData, mergeWithExisting: false);
         }
     }
 
-    private void ParceData(JObject allData)
-    {
-        JObject playerData = allData["PlayerData"] as JObject;
-        if (playerData["tookResources"] != null)
-        {
-            JObject WorldData = allData["WorldObjects"] as JObject;
-            JObject spawnResources = WorldData["spawnResources"] as JObject;
-            JObject tookResources = allData["PlayerData"]["tookResources"] as JObject;
-            foreach (var tookResourcePair in tookResources)
-            {
-                JObject tookResource = tookResourcePair.Value as JObject;
-                string resourceUid = tookResource["uid"]?.Value<string>();
-                spawnResources.Remove(resourceUid);
-                string resourceType = tookResource["type"]?.Value<string>();
-                if (Enum.TryParse<ResourcesEnum>(resourceType, out ResourcesEnum type))
-                {
-                    int resourceCount = tookResource["count"].Value<int>();
-                    if (resourceCount > 0)
-                        AddPlayerResources(allData, type, resourceCount);
-                }
-            }
-            playerData.Remove("tookResources");
-            GetData(allData, false);
-        }
-    }
+    // private void ParceData(JObject allData)  //Moved to server
+    // {
+    //     JObject playerData = allData["PlayerData"] as JObject;
+    //     if (playerData["tookResources"] != null)
+    //     {
+    //         JObject WorldData = allData["WorldObjects"] as JObject;
+    //         JObject spawnResources = WorldData["spawnResources"] as JObject;
+    //         JObject tookResources = allData["PlayerData"]["tookResources"] as JObject;
+    //         foreach (var tookResourcePair in tookResources)
+    //         {
+    //             JObject tookResource = tookResourcePair.Value as JObject;
+    //             string resourceUid = tookResource["uid"]?.Value<string>();
+    //             spawnResources.Remove(resourceUid);
+    //             string resourceType = tookResource["type"]?.Value<string>();
+    //             if (Enum.TryParse<ResourcesEnum>(resourceType, out ResourcesEnum type))
+    //             {
+    //                 int resourceCount = tookResource["count"].Value<int>();
+    //                 if (resourceCount > 0)
+    //                     AddPlayerResources(allData, type, resourceCount);
+    //             }
+    //         }
+    //         playerData.Remove("tookResources");
+    //         GetData(allData, mergeWithExisting: false);
+    //     }
+    // }
 
     private void FinishTask(JObject allData, JObject taskData)
     {

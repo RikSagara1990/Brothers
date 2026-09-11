@@ -123,6 +123,8 @@ public class QuestManager : IInitializeObject, ISendDataObject, ILoadingDataObje
         if (deltaData.HasValues)
             _playerData.SendData(this, deltaData);
     }
+
+    public SendDataKey GetDataKey() => SendDataKey.none;
     #endregion ISendDataObject
     #region ILoadingDataObject
 

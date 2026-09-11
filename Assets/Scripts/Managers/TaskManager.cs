@@ -296,7 +296,7 @@ public class TaskManager : MonoBehaviour, ILoadingDataObject, IInitializeObject,
 
         JObject data = new JObject { [task.UID] = taskData };
 
-        _dataManager.SendData(this, data);
+        _dataManager.SendData(this, data, task.GetDataKey());
     }
 
     #region ILoadingDataObject

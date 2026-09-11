@@ -13,6 +13,7 @@ public abstract class Task<TParameter> : ITask, ISendDataObject, IToJson, ILoadi
     private bool _isInTaskQueue;
 
     protected TaskManager _taskManager;
+    protected PlayerData _playerData;
     private LoadSceneManager _loadSceneManager;
 
     [Inject]
@@ -81,6 +82,8 @@ public abstract class Task<TParameter> : ITask, ISendDataObject, IToJson, ILoadi
         _jobject = ToJson();
         _taskManager.SendData(this, _jobject);
     }
+
+    public SendDataKey GetDataKey() => SendDataKey.task;
     #endregion ISendDataObject
 
     #region IToJson
