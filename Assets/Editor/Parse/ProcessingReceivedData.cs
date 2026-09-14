@@ -26,7 +26,7 @@ public static class ProcessingReceivedData
             if (tableRaw.Count == 0)
                 Debug.LogError($"Parse error: {objTypeNames[i]} sheet is empty!");
 
-            if (objTypeNames[i] == "Buldings")
+            if (objTypeNames[i] == "Buildings")
             {
                 BuildingModel.ParseData(tableRaw);
                 continue;
