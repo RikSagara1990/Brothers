@@ -16,7 +16,7 @@ MonoBehaviour:
   _uidName: EpicHero5_Name
   _icon: {fileID: 21300000, guid: 84358aeef04295a49a56a630868a1b3c, type: 3}
   _rare: 2
-  _class: 3
+  _class: 8
   _baseAttack: 75
   _baseDef: 55
   _baseHp: 1400

@@ -46,6 +46,11 @@ public static class ProcessingReceivedData
                 QuestModel.ParseData(tableRaw);
                 continue;
             }
+            else if (string.Equals(objTypeNames[i], "constants", System.StringComparison.OrdinalIgnoreCase))
+            {
+                GameConstants.ParseData(tableRaw);
+                continue;
+            }
 
             if (table.Count == 0)
                 continue;

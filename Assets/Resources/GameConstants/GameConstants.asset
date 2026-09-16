@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05d1bd799f1ddf6439b5edd41d7ef055, type: 3}
+  m_Name: GameConstants
+  m_EditorClassIdentifier: 
+  _maxBuildingsLevel: 25
+  _heroCommonMultiply: 0.0175
+  _heroRareMultiply: 0.05
+  _heroEpicMultiply: 0.03
+  _heroTankDefHpCoefficient: 0.75
+  _heroRangerAtkCoefficient: 0.75
+  _heroSupportHpDefCoefficient: 0.5
+  _characterSpeed: 9
+  _squadCharacterSpeedMultiplier: 0.1
+  _squadWarriorViewCountForSlot: 5
+  _squadLineXDistance: 5
+  _squadLineZDistance: 5
+  _maxBaseProfessionExperience: 50
+  _maxWorkerEpicModifier: 1.6
+  _maxWorkerRareModifier: 1.3
+  _maxWorkerCommonModifier: 1
+  _buildingResourceUpdateTime: 1
+  _attackTimeInSecond: 2
+  _professionProductMultiply: 0.5

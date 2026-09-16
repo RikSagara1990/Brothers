@@ -546,7 +546,7 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadWorld
         }
         else if (distance > accelerationThreshold)
         {
-            float accelerationFactor = Mathf.Clamp(distance * GameSettings.SquadSpeedMultiplier, 2f, 10f);
+            float accelerationFactor = Mathf.Clamp(distance * GameSettings.SquadCharacterSpeedMultiplier, 2f, 10f);
             float effectiveSpeed = GameSettings.CharacterSpeed * accelerationFactor;
 
             float t = effectiveSpeed * Time.fixedDeltaTime / distance;

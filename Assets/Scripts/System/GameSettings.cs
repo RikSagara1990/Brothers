@@ -13,10 +13,6 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
     public Material BuildingStandartMat;
     public Sprite buildingIcon;
     public Sprite addCharacterIcon;
-    [SerializeField] private int squadHeroMultiplyCount = 10;
-    [SerializeField] private int heroTankBonus = 50;
-    [SerializeField] private int heroRangedBonus = 25;
-    [SerializeField] private int heroSupportBonus = 10;
     [SerializeField] private float heroCommonMultiply = 0.0175f;
     [SerializeField] private float heroRareMultiply = 0.05f;
     [SerializeField] private float heroEpicMultiply = 0.03f;
@@ -25,18 +21,16 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
     [SerializeField] private float heroSupportHPDefCoefficient = 0.5f;
     [SerializeField] private int battleSurvivorsRate = 20;
     public static float CharacterSpeed = 9;
-    public static float SquadSpeedMultiplier = 0.1f;
-    public static int SquadHeroCount = 3;
+    public static float SquadCharacterSpeedMultiplier = 0.1f;
     public static int SquadWarriorViewCountForSlot = 5;
     public const float SquadLineXDistance = 5f;
     public const float SquadLineZDistance = 5f;
     public const float TalkPause = 0.1f;
-    public const int BaseProfessionExpirience = 50;
-    public const float WorkerEpicModifier = 1.6f;
-    public const float WorkerRareModifier = 1.3f;
-    public const float WorkerCommonModifier = 1f;
+    public const int MaxBaseProfessionExpirience = 50;
+    public const float MaxWorkerEpicModifier = 1.6f;
+    public const float MaxWorkerRareModifier = 1.3f;
+    public const float MaxWorkerCommonModifier = 1f;
     public const float BuildingResourceUpdateTIme = 1f;
-    public const int MaxWarriorsCount = 100000;
     public const float AttackTimeInSecond = 2f;
     public const float ProfessionProductMultiply = 0.5f;
     public const string TasksUid = "tasks";
@@ -57,17 +51,17 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
         switch (rare)
         {
             case RareType.epic:
-                workerRareModifier = WorkerEpicModifier;
+                workerRareModifier = MaxWorkerEpicModifier;
                 break;
             case RareType.rare:
-                workerRareModifier = WorkerRareModifier;
+                workerRareModifier = MaxWorkerRareModifier;
                 break;
             default:
-                workerRareModifier = WorkerCommonModifier;
+                workerRareModifier = MaxWorkerCommonModifier;
                 break;
         }
 
-        return (int)(BaseProfessionExpirience * Mathf.Pow(level, 1.8f) * workerRareModifier);
+        return (int)(MaxBaseProfessionExpirience * Mathf.Pow(level, 1.8f) * workerRareModifier);
     }
 
     public int GetMaxTrainTroops(int baseCount, int buildingLv)

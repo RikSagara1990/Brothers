@@ -271,6 +271,33 @@ namespace GoldenBoy
             return totalSeconds;
         }
 
+        public static int ToInt(object value)
+        {
+            return Mathf.RoundToInt(ToFloat(value));
+        }
+
+        public static float ToFloat(object value)
+        {
+            switch (value)
+            {
+                case null:
+                    return 0f;
+                case float f:
+                    return f;
+                case double d:
+                    return (float)d;
+                case int i:
+                    return i;
+                case long l:
+                    return l;
+                default:
+                    if (float.TryParse(value.ToString(), System.Globalization.NumberStyles.Float,
+                            System.Globalization.CultureInfo.InvariantCulture, out float parsed))
+                        return parsed;
+                    throw new FormatException($"cannot parse number from '{value}'");
+            }
+        }
+
         public static Dictionary<TEnum, int> StringToDictionaryEnumCount<TEnum>(string inputString) where TEnum : struct, Enum
         {
             var result = new Dictionary<TEnum, int>();
