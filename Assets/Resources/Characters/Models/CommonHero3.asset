@@ -16,7 +16,7 @@ MonoBehaviour:
   _uidName: CommonHero3_Name
   _icon: {fileID: 21300000, guid: 059f66d4440bd5743b39ee7385519b9f, type: 3}
   _rare: 0
-  _class: 8
+  _class: 3
   _baseAttack: 45
   _baseDef: 25
   _baseHp: 350

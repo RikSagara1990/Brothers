@@ -31,3 +31,4 @@ MonoBehaviour:
   _buildingResourceUpdateTime: 1
   _attackTimeInSecond: 2
   _professionProductMultiply: 0.5
+  _buildingResourceLevelMultiply: 1.25

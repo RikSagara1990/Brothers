@@ -8,32 +8,40 @@ using Zenject;
 [CreateAssetMenu(fileName = "GameSettings", menuName = "Installers/GameSettings")]
 public class GameSettings : ScriptableObjectInstaller<GameSettings>
 {
-    public int MaxBuildingLv = 25;
     public Material BuildingPreviewMat;
     public Material BuildingStandartMat;
     public Sprite buildingIcon;
     public Sprite addCharacterIcon;
-    [SerializeField] private float heroCommonMultiply = 0.0175f;
-    [SerializeField] private float heroRareMultiply = 0.05f;
-    [SerializeField] private float heroEpicMultiply = 0.03f;
-    [SerializeField] private float heroTankDefHpCoefficient = 0.75f;
-    [SerializeField] private float heroRangerAtkCoefficient = 0.75f;
-    [SerializeField] private float heroSupportHPDefCoefficient = 0.5f;
     [SerializeField] private int battleSurvivorsRate = 20;
-    public static float CharacterSpeed = 9;
-    public static float SquadCharacterSpeedMultiplier = 0.1f;
-    public static int SquadWarriorViewCountForSlot = 5;
-    public const float SquadLineXDistance = 5f;
-    public const float SquadLineZDistance = 5f;
     public const float TalkPause = 0.1f;
-    public const int MaxBaseProfessionExpirience = 50;
-    public const float MaxWorkerEpicModifier = 1.6f;
-    public const float MaxWorkerRareModifier = 1.3f;
-    public const float MaxWorkerCommonModifier = 1f;
-    public const float BuildingResourceUpdateTIme = 1f;
-    public const float AttackTimeInSecond = 2f;
-    public const float ProfessionProductMultiply = 0.5f;
     public const string TasksUid = "tasks";
+
+    private static GameConstants _constants;
+
+    public static GameConstants Constants
+    {
+        get
+        {
+            if (_constants == null)
+                _constants = Resources.Load<GameConstants>($"{GameConstants.PathToResources}/{GameConstants.AssetName}");
+            return _constants;
+        }
+    }
+
+    public int MaxBuildingLv => Constants != null ? Constants.MaxBuildingsLevel : 25;
+    public static float CharacterSpeed => Constants != null ? Constants.CharacterSpeed : 9f;
+    public static float SquadCharacterSpeedMultiplier => Constants != null ? Constants.SquadCharacterSpeedMultiplier : 0.1f;
+    public static int SquadWarriorViewCountForSlot => Constants != null ? Constants.SquadWarriorViewCountForSlot : 5;
+    public static float SquadLineXDistance => Constants != null ? Constants.SquadLineXDistance : 5f;
+    public static float SquadLineZDistance => Constants != null ? Constants.SquadLineZDistance : 5f;
+    public static int MaxBaseProfessionExpirience => Constants != null ? Constants.MaxBaseProfessionExperience : 50;
+    public static float MaxWorkerEpicModifier => Constants != null ? Constants.MaxWorkerEpicModifier : 1.6f;
+    public static float MaxWorkerRareModifier => Constants != null ? Constants.MaxWorkerRareModifier : 1.3f;
+    public static float MaxWorkerCommonModifier => Constants != null ? Constants.MaxWorkerCommonModifier : 1f;
+    public static float BuildingResourceUpdateTIme => Constants != null ? Constants.BuildingResourceUpdateTime : 1f;
+    public static float AttackTimeInSecond => Constants != null ? Constants.AttackTimeInSecond : 2f;
+    public static float ProfessionProductMultiply => Constants != null ? Constants.ProfessionProductMultiply : 0.5f;
+    public static float BuildingResourceLevelMultiply => Constants != null ? Constants.BuildingResourceLevelMultiply : 1.25f;
 
     public int CalculateBuildingTime(int constructionTime, int buildingLevel)
     {
@@ -82,11 +90,11 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
         switch (model.GetRareType)
         {
             case RareType.rare:
-                return heroRareMultiply * level;
+                return (Constants != null ? Constants.HeroRareMultiply : 0.05f) * level;
             case RareType.epic:
-                return heroEpicMultiply * level;
+                return (Constants != null ? Constants.HeroEpicMultiply : 0.03f) * level;
             default:
-                return heroCommonMultiply * level;
+                return (Constants != null ? Constants.HeroCommonMultiply : 0.0175f) * level;
         }
     }
 
@@ -96,7 +104,7 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
 
         float classCoefficient = 0f;
         if (model.GetClass is CharacterClass.Shooter or CharacterClass.Sniper)
-            classCoefficient = heroRangerAtkCoefficient;
+            classCoefficient = Constants != null ? Constants.HeroRangerAtkCoefficient : 0.75f;
 
         return (int)(model.GetBaseAttack * (rareMultiply + classCoefficient)) + model.GetBaseAttack;
     }
@@ -107,9 +115,9 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
 
         float classCoefficient = 0f;
         if (model.GetClass == CharacterClass.Tank)
-            classCoefficient = heroTankDefHpCoefficient;
+            classCoefficient = Constants != null ? Constants.HeroTankDefHpCoefficient : 0.75f;
         else if (model.GetClass == CharacterClass.Support)
-            classCoefficient = heroSupportHPDefCoefficient;
+            classCoefficient = Constants != null ? Constants.HeroSupportHpDefCoefficient : 0.5f;
 
         return (int)(model.GetBaseDef * (rareMultiply + classCoefficient));
     }
@@ -122,9 +130,9 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
         float rareMultiply = GetHeroRareMultiply(model, level);
         float classCoefficient = 0f;
         if (model.GetClass == CharacterClass.Tank)
-            classCoefficient = heroTankDefHpCoefficient;
+            classCoefficient = Constants != null ? Constants.HeroTankDefHpCoefficient : 0.75f;
         else if (model.GetClass == CharacterClass.Support)
-            classCoefficient = heroSupportHPDefCoefficient;
+            classCoefficient = Constants != null ? Constants.HeroSupportHpDefCoefficient : 0.5f;
 
         return (int)(model.GetBaseHp  + (model.GetBaseHp * (rareMultiply + classCoefficient)));
     }
@@ -186,7 +194,7 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
 
     public static int CalculateIncreasedResourceExtraction(int baseCount, int buildingLevel)
     {
-        return (int)Math.Floor(baseCount * Math.Pow(1.25, buildingLevel - 1));
+        return (int)Math.Floor(baseCount * Math.Pow(BuildingResourceLevelMultiply, buildingLevel - 1));
     }
 
     public BattleData CalculateBattle(SquadController attackingSquad, SquadController defendingSquad)

@@ -29,6 +29,7 @@ public class GameConstants : ScriptableObject
     [SerializeField] private float _buildingResourceUpdateTime = 1f;
     [SerializeField] private float _attackTimeInSecond = 2f;
     [SerializeField] private float _professionProductMultiply = 0.5f;
+    [SerializeField] private float _buildingResourceLevelMultiply = 1.25f;
 
     public int MaxBuildingsLevel => _maxBuildingsLevel;
     public float HeroCommonMultiply => _heroCommonMultiply;
@@ -49,6 +50,7 @@ public class GameConstants : ScriptableObject
     public float BuildingResourceUpdateTime => _buildingResourceUpdateTime;
     public float AttackTimeInSecond => _attackTimeInSecond;
     public float ProfessionProductMultiply => _professionProductMultiply;
+    public float BuildingResourceLevelMultiply => _buildingResourceLevelMultiply;
 
     public static void ParseData(List<Dictionary<string, object>> data)
     {
@@ -154,6 +156,9 @@ public class GameConstants : ScriptableObject
                 break;
             case "ProfessionProductMultiply":
                 constants._professionProductMultiply = ToFloat(valueObj);
+                break;
+            case "BuildingResourceLevelMultiply":
+                constants._buildingResourceLevelMultiply = ToFloat(valueObj);
                 break;
             default:
                 Debug.LogWarning($"GameConstants: unknown Name '{name}'");
