@@ -132,7 +132,7 @@ public class DataManager
         var json = storageObject.Value;
         JObject allData = JObject.Parse(json);
 
-        await CheckDoneTasks(allData);
+        // await CheckDoneTasks(allData);
         foreach (var prop in allData.Properties())
         {
             string uid = prop.Name;
@@ -269,58 +269,58 @@ public class DataManager
     //     File.WriteAllText(filePath, json);
     // }
 
-    private void PreprocessIncomingData(JObject existing, JObject incoming)
-    {
-        TryToGetExtractResourceData(existing, incoming);
-    }
+    // private void PreprocessIncomingData(JObject existing, JObject incoming)
+    // {
+    //     TryToGetExtractResourceData(existing, incoming);
+    // }
 
-    private void TryToGetExtractResourceData(JObject existing, JObject incoming)
-    {
-        List<string> pathWrapsByExistBuildingsData = new() { "PlayerData", "buildings" };
-        if (incoming.GetJObjectByKeys(pathWrapsByExistBuildingsData, out JObject buildingsData))
-        {
-            foreach (var prop in buildingsData)
-            {
-                JObject buildingData = prop.Value as JObject;
-                if (buildingData["extractTime"] != null)
-                {
-                    long nextExtractedTime = buildingData["extractTime"].Value<long>();
-                    List<string> pathWrapsByExistBuildData = new() { "PlayerData", "buildings", prop.Key };
-                    if (existing.GetJObjectByKeys(pathWrapsByExistBuildData, out JObject currentBuildData))
-                    {
-                        long currentExtractedTime = currentBuildData["extractTime"].Value<long>();
-                        long longPastTime = nextExtractedTime - currentExtractedTime;
-                        BuildingModel buildingModel = GameModelManager.GetModel<BuildingModel>(prop.Key);
-                        TryStringToEnumCount<ResourcesEnum>(buildingModel.GetProduction, out ResourcesEnum resourcesType, out int count);
-                        int buildingLv = currentBuildData["level"].Value<int>();
-                        int productCountByBuildLv = GameSettings.CalculateIncreasedResourceExtraction(count, buildingLv);
-                        if (currentBuildData["worker"] != null)
-                        {
-                            int workerProfessionsLv = 0;
-                            string workerUid = currentBuildData["worker"].Value<string>();
-                            Profession workerProfession = buildingModel.GetWorkerProfession;
-                            List<string> pathWrapsByExistWorkerData = new() { "PlayerData", "characters", workerUid };
-                            if (existing.GetJObjectByKeys(pathWrapsByExistWorkerData, out JObject workerData))
-                            {
-                                if (workerData["professions"] != null && workerData["professions"][workerProfession.ToString()] != null)
-                                    workerProfessionsLv = workerData["professions"][workerProfession.ToString()].Value<int>();
-                            }
-                            if (workerProfessionsLv == 0)
-                            {
-                                CharacterModel model = GameModelManager.GetModel<CharacterModel>(currentBuildData["worker"].Value<string>());
-                                workerProfessionsLv = model.GetProfessionLevel(workerProfession);
-                            }
+    // private void TryToGetExtractResourceData(JObject existing, JObject incoming)
+    // {
+    //     List<string> pathWrapsByExistBuildingsData = new() { "PlayerData", "buildings" };
+    //     if (incoming.GetJObjectByKeys(pathWrapsByExistBuildingsData, out JObject buildingsData))
+    //     {
+    //         foreach (var prop in buildingsData)
+    //         {
+    //             JObject buildingData = prop.Value as JObject;
+    //             if (buildingData["extractTime"] != null)
+    //             {
+    //                 long nextExtractedTime = buildingData["extractTime"].Value<long>();
+    //                 List<string> pathWrapsByExistBuildData = new() { "PlayerData", "buildings", prop.Key };
+    //                 if (existing.GetJObjectByKeys(pathWrapsByExistBuildData, out JObject currentBuildData))
+    //                 {
+    //                     long currentExtractedTime = currentBuildData["extractTime"].Value<long>();
+    //                     long longPastTime = nextExtractedTime - currentExtractedTime;
+    //                     BuildingModel buildingModel = GameModelManager.GetModel<BuildingModel>(prop.Key);
+    //                     TryStringToEnumCount<ResourcesEnum>(buildingModel.GetProduction, out ResourcesEnum resourcesType, out int count);
+    //                     int buildingLv = currentBuildData["level"].Value<int>();
+    //                     int productCountByBuildLv = GameSettings.CalculateIncreasedResourceExtraction(count, buildingLv);
+    //                     if (currentBuildData["worker"] != null)
+    //                     {
+    //                         int workerProfessionsLv = 0;
+    //                         string workerUid = currentBuildData["worker"].Value<string>();
+    //                         Profession workerProfession = buildingModel.GetWorkerProfession;
+    //                         List<string> pathWrapsByExistWorkerData = new() { "PlayerData", "characters", workerUid };
+    //                         if (existing.GetJObjectByKeys(pathWrapsByExistWorkerData, out JObject workerData))
+    //                         {
+    //                             if (workerData["professions"] != null && workerData["professions"][workerProfession.ToString()] != null)
+    //                                 workerProfessionsLv = workerData["professions"][workerProfession.ToString()].Value<int>();
+    //                         }
+    //                         if (workerProfessionsLv == 0)
+    //                         {
+    //                             CharacterModel model = GameModelManager.GetModel<CharacterModel>(currentBuildData["worker"].Value<string>());
+    //                             workerProfessionsLv = model.GetProfessionLevel(workerProfession);
+    //                         }
 
-                            productCountByBuildLv = (int)(productCountByBuildLv + (workerProfessionsLv * GameSettings.ProfessionProductMultiply * productCountByBuildLv));
-                        }
-                        int productCountByTime = (int)(productCountByBuildLv * (longPastTime / buildingModel.GetProductionCost));
-                        AddPlayerResources(existing, resourcesType, productCountByTime);
-                    }
+    //                         productCountByBuildLv = (int)(productCountByBuildLv + (workerProfessionsLv * GameSettings.ProfessionProductMultiply * productCountByBuildLv));
+    //                     }
+    //                     int productCountByTime = (int)(productCountByBuildLv * (longPastTime / buildingModel.GetProductionCost));
+    //                     AddPlayerResources(existing, resourcesType, productCountByTime);
+    //                 }
 
-                }
-            }
-        }
-    }
+    //             }
+    //         }
+    //     }
+    // }
 
     private void MergeDeep(JObject target, JObject source)
     {
@@ -353,6 +353,7 @@ public class DataManager
         }
     }
 
+    /* Moved to Nakama server/src/tasks.ts
     private async UniTask CheckDoneTasks(JObject allData)  //todo - need movet to server
     {
         JObject tasksObj = allData["tasks"] as JObject;
@@ -383,6 +384,7 @@ public class DataManager
             await SendDataToServer(allData, mergeWithExisting: false);
         }
     }
+    */
 
     // private void ParceData(JObject allData)  //Moved to server
     // {
@@ -410,6 +412,7 @@ public class DataManager
     //     }
     // }
 
+    /* Moved to Nakama server/src/tasks.ts
     private void FinishTask(JObject allData, JObject taskData)
     {
         TaskType taskType = (TaskType)Enum.Parse<TaskType>(taskData["type"]?.Value<string>());
@@ -571,6 +574,7 @@ public class DataManager
 
         }
     }
+    */
 
     private void AddPlayerResources(JObject allData, ResourcesEnum resourceType, int resourceCount)
     {
