@@ -16,6 +16,7 @@ public class AutorizationPanel : MonoBehaviour
     [SerializeField] TMP_InputField _passwordInput;
     [SerializeField] Button _enterInEmail;
     [SerializeField] Button _closeEmailPanelButton;
+    [SerializeField] Toggle _rememberToggle;
     public bool IsAutorizated = false;
     private ClientManager _clientManager;
     private AuthManager _authManager;
@@ -31,6 +32,7 @@ public class AutorizationPanel : MonoBehaviour
     public void Show()
     {
         gameObject.SetActive(true);
+        LoadRememberedCredentials();
         _googleButton.SetOnClick(() => SingIn(AuthProviderType.Google));
         _emailButton.SetOnClick(() =>
         {
@@ -68,6 +70,7 @@ public class AutorizationPanel : MonoBehaviour
         {
             Close();
             await _authManager.SignInWithEmail(email, password);
+            RememberCredentials(email, password);
             IsAutorizated = true;
         }
         catch (System.Exception ex)
@@ -80,6 +83,27 @@ public class AutorizationPanel : MonoBehaviour
     private void Close()
     {
         gameObject.SetActive(false);
+    }
+
+    private void LoadRememberedCredentials()
+    {
+        if (!EmailCredentialsStore.TryLoad(out var email, out var password))
+            return;
+
+        if (_emailInput != null)
+            _emailInput.text = email;
+        if (_passwordInput != null)
+            _passwordInput.text = password;
+        if (_rememberToggle != null)
+            _rememberToggle.isOn = true;
+    }
+
+    private void RememberCredentials(string email, string password)
+    {
+        if (_rememberToggle != null && _rememberToggle.isOn)
+            EmailCredentialsStore.Save(email, password);
+        else
+            EmailCredentialsStore.Clear();
     }
 
     // public async void LoginWithGoogle()

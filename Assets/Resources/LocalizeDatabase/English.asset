@@ -191,6 +191,7 @@ MonoBehaviour:
     - ActionPanel_AutoBattle
     - EmailLabel
     - PasswordLabel
+    - RememberAutorizationToggle
     values:
     - Iron Mine
     - Gold Mine
@@ -369,3 +370,4 @@ MonoBehaviour:
     - Auto Battle
     - Email
     - Password
+    - Remember
