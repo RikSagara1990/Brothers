@@ -20,19 +20,23 @@ public class BattleUiManager : MonoBehaviour
     [SerializeField] private Image _leftCharPanelImage;
     [SerializeField] private TextMeshProUGUI _leftCharPanelLv;
     [SerializeField] private Image _leftCharPanelHp;
+    [SerializeField][Range(0f, 1f)] public float _leftCharPanelHpStartValue = 0f;
+    [SerializeField][Range(0f, 1f)] public float _leftCharPanelHpEndValue = 1f;
     [SerializeField] private Image _leftCharPanelMana;
-    [SerializeField] private List<Image> _leftCharPanelBackgrounds;
+    [SerializeField][Range(0f, 1f)] public float _leftCharPanelManaStartValue = 0f;
+    [SerializeField][Range(0f, 1f)] public float _leftCharPanelManaEndValue = 1f;
     CharacterBaseController _leftCharPanelCharacter;
     [Header("Right character panel")]
     [SerializeField] private GameObject _rightCharPanelGm;
     [SerializeField] private Image _rightCharPanelImage;
     [SerializeField] private TextMeshProUGUI _rightCharPanelLv;
     [SerializeField] private Image _rightCharPanelHp;
+    [SerializeField][Range(0f, 1f)] public float _rightCharPanelHpStartValue = 0f;
+    [SerializeField][Range(0f, 1f)] public float _rightCharPanelHpEndValue = 1f;
     [SerializeField] private Image _rightCharPanelMana;
-    [SerializeField] private List<Image> _rightCharPanelBackgrounds;
+    [SerializeField][Range(0f, 1f)] public float _rightCharPanelManaStartValue = 0f;
+    [SerializeField][Range(0f, 1f)] public float _rightCharPanelManaEndValue = 1f;
     CharacterBaseController _rightCharPanelCharacter;
-    [Header("Options")]
-    [SerializeField] private Color _playerBackgroundColor, _enemyBackgroundColor;
 
     private CharacterBaseController _selectedCharacter;
     private Dictionary<CharacterBaseController, CharacterBattlePanel> _characterBattlePanelByCharacter = new Dictionary<CharacterBaseController, CharacterBattlePanel>();
@@ -79,6 +83,7 @@ public class BattleUiManager : MonoBehaviour
 
     public void ShowEndBattlePanel(ManualAttackTask manualAttackTask)
     {
+        LinePanel.UnsubscribePanels();
         HideCharacterPanels();
         _battleManager.FinishBattle();
     }
@@ -86,10 +91,9 @@ public class BattleUiManager : MonoBehaviour
     public void SelectTargetCharacter(CharacterBaseController characterBaseController)
     {
         ShowCharacterPanel(characterBaseController);
-        LinePanel.SetSelected(_selectedCharacter, false);
+        LinePanel.SetTarget(characterBaseController); 
         _selectedCharacter = characterBaseController;
         _battleManager.SelectTarget(characterBaseController);
-        LinePanel.SetSelected(characterBaseController, true);
         EnableCharacterButton();
         _targetCharacterHint.transform.position = _characterBattlePanelByCharacter[characterBaseController].GetUpPosition();
         _targetCharacterHint.gameObject.SetActive(true);
@@ -128,12 +132,10 @@ public class BattleUiManager : MonoBehaviour
             _rightCharPanelLv.text = characterBaseController.Level.ToString();
             _rightCharPanelMana.fillAmount = 0;
             if (_rightCharPanelCharacter != null)
-                _rightCharPanelCharacter.ChangeHealthEvent -= (health) => UpdateHealth(_rightCharPanelHp, _rightCharPanelCharacter);
+                _rightCharPanelCharacter.ChangeHealthEvent -= (health) => UpdateHealth(_rightCharPanelHp, _rightCharPanelHpStartValue, _rightCharPanelHpEndValue, _rightCharPanelCharacter);
             _rightCharPanelCharacter = characterBaseController;
-            _rightCharPanelCharacter.ChangeHealthEvent += (health) => UpdateHealth(_rightCharPanelHp, characterBaseController);
-            UpdateHealth(_rightCharPanelHp, characterBaseController);
-            foreach (Image background in _rightCharPanelBackgrounds)
-                background.color = characterBaseController.IsPlayerCharacter ? _playerBackgroundColor : _enemyBackgroundColor;
+            _rightCharPanelCharacter.ChangeHealthEvent += (health) => UpdateHealth(_rightCharPanelHp, _rightCharPanelHpStartValue, _rightCharPanelHpEndValue, characterBaseController);
+            UpdateHealth(_rightCharPanelHp, _rightCharPanelHpStartValue, _rightCharPanelHpEndValue, characterBaseController);
         }
         else
         {
@@ -142,12 +144,10 @@ public class BattleUiManager : MonoBehaviour
             _leftCharPanelLv.text = characterBaseController.Level.ToString();
             _leftCharPanelMana.fillAmount = 0;
             if (_leftCharPanelCharacter != null)
-                _leftCharPanelCharacter.ChangeHealthEvent -= (health) => UpdateHealth(_leftCharPanelHp, _leftCharPanelCharacter);
+                _leftCharPanelCharacter.ChangeHealthEvent -= (health) => UpdateHealth(_leftCharPanelHp, _leftCharPanelHpStartValue, _leftCharPanelHpEndValue, _leftCharPanelCharacter);
             _leftCharPanelCharacter = characterBaseController;
-            _leftCharPanelCharacter.ChangeHealthEvent += (health) => UpdateHealth(_leftCharPanelHp, characterBaseController);
-            UpdateHealth(_leftCharPanelHp, characterBaseController);
-            foreach (Image background in _leftCharPanelBackgrounds)
-                background.color = characterBaseController.IsPlayerCharacter ? _playerBackgroundColor : _enemyBackgroundColor;
+            _leftCharPanelCharacter.ChangeHealthEvent += (health) => UpdateHealth(_leftCharPanelHp, _leftCharPanelHpStartValue, _leftCharPanelHpEndValue, characterBaseController);
+            UpdateHealth(_leftCharPanelHp, _leftCharPanelHpStartValue, _leftCharPanelHpEndValue, characterBaseController);
         }
     }
 
@@ -155,19 +155,21 @@ public class BattleUiManager : MonoBehaviour
     {
         if (_rightCharPanelCharacter != null)
         {
-            _rightCharPanelCharacter.ChangeHealthEvent -= (health) => UpdateHealth(_rightCharPanelHp, _rightCharPanelCharacter);
+            _rightCharPanelCharacter.ChangeHealthEvent -= (health) => UpdateHealth(_rightCharPanelHp, _rightCharPanelHpStartValue, _rightCharPanelHpEndValue, _rightCharPanelCharacter);
             _rightCharPanelCharacter = null;
         }
 
         if (_leftCharPanelCharacter != null)
         {
-            _leftCharPanelCharacter.ChangeHealthEvent -= (health) => UpdateHealth(_leftCharPanelHp, _leftCharPanelCharacter);
+            _leftCharPanelCharacter.ChangeHealthEvent -= (health) => UpdateHealth(_leftCharPanelHp, _leftCharPanelHpStartValue, _leftCharPanelHpEndValue, _leftCharPanelCharacter);
             _leftCharPanelCharacter = null;
         }
     }
 
-    private void UpdateHealth(Image hpImage, CharacterBaseController characterBaseController)
+    private void UpdateHealth(Image hpImage, float minValue, float maxValue, CharacterBaseController characterBaseController)
     {
-        hpImage.fillAmount = (float)characterBaseController.GetHp / characterBaseController.GetMaxHp;
+        float rangeValue = maxValue - minValue;
+        float percentValue = (float)characterBaseController.GetHp / characterBaseController.GetMaxHp;
+        hpImage.fillAmount = minValue + (rangeValue * percentValue);
     }
 }

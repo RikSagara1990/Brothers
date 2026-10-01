@@ -76,6 +76,8 @@ namespace GoldenBoy.FileLogger
             else
                 Debug.Log(message);
 
+            ShowText(message, Color.white);
+
             if (_isInitialized)
             {
                 string htmlCode = LogToHtmlCode(message, LogType.Log);
@@ -90,6 +92,8 @@ namespace GoldenBoy.FileLogger
             else
                 Debug.LogWarning(warning);
 
+            ShowText(warning, Color.yellow);
+
             if (_isInitialized)
             {
                 string htmlCode = LogToHtmlCode(warning, LogType.Warning);
@@ -103,6 +107,8 @@ namespace GoldenBoy.FileLogger
                 Debug.LogError(error, gameObject);
             else
                 Debug.LogError(error);
+
+            ShowText(error, Color.red);
 
             if (_isInitialized)
             {
@@ -136,6 +142,15 @@ namespace GoldenBoy.FileLogger
             m_cts?.Dispose();
             Flush().Forget();
             _isInitialized = false;
+        }
+
+        private static void ShowText(string text, Color color)
+        {
+            if (LastLog == null)
+                return;
+
+            string hex = UnityEngine.ColorUtility.ToHtmlStringRGBA(color);
+            LastLog.Invoke($"<color=#{hex}>{text}</color>");
         }
     }
 }

@@ -19,7 +19,6 @@ public class BattleManager : MonoBehaviour
     private List<CharacterBaseController> _charactersLine = new List<CharacterBaseController>();
     private Dictionary<Vector2Int, CharacterBattleSlot> _leftSlotsDictionary = new();
     private Dictionary<Vector2Int, CharacterBattleSlot> _rightSlotsDictionary = new();
-    private int _currentTurnIndex = 0;
     private CharacterBaseController _targetCharacter, _currentCharacter;
     private bool _selectedCharacter;
     private CameraManager _cameraManager;
@@ -209,10 +208,6 @@ public class BattleManager : MonoBehaviour
 
     public void SkipTurn()
     {
-        CharacterBaseController characterBaseController = _charactersLine[_currentTurnIndex];
-        _charactersLine.Remove(characterBaseController);
-        _charactersLine.Add(characterBaseController);
-        _battleUiManager.LinePanel.UpdatePositions(_charactersLine);
         _skipTurn = true;
     }
 
@@ -221,25 +216,19 @@ public class BattleManager : MonoBehaviour
         if (_manualAttackTask.battleData.battleSteps.Count == 0)
             await UniTask.WaitForSeconds(1);
 
-        if (_currentTurnIndex > _charactersLine.Count - 1)
-            _currentTurnIndex = 0;
-
-        _currentCharacter = _charactersLine[_currentTurnIndex];
-
+        _currentCharacter = _charactersLine[0];
 
         _battleUiManager.ShowCharacterPanel(_currentCharacter);
-        _battleUiManager.LinePanel.SetSelected(_currentCharacter, true);
         SetHightlightCharacter(_currentCharacter);
 
         //find possible targets
-        HashSet<CharacterBaseController> targetCharacters = GetPossibleTargetSlotsByClass(_currentCharacter);
-        if (targetCharacters.Count > 0)
+        HashSet<CharacterBaseController> possibleTargetCharacters = GetPossibleTargetSlotsByClass(_currentCharacter);
+        if (possibleTargetCharacters.Count > 0)
         {
-            _targetCharacter = targetCharacters.First();
-            //_battleUiManager.LinePanel.SetHighlight(targetCharacters);
+            _targetCharacter = possibleTargetCharacters.First();
             _battleUiManager.ShowCharacterPanel(_targetCharacter);
-            _battleUiManager.LinePanel.SetSelected(_targetCharacter, true);
-            SetHightlightCharacters(targetCharacters);
+            _battleUiManager.LinePanel.SetTarget(_targetCharacter);
+            SetHightlightCharacters(possibleTargetCharacters);
         }
 
         _selectedCharacter = false;
@@ -247,20 +236,19 @@ public class BattleManager : MonoBehaviour
         if (_currentCharacter.IsPlayerCharacter)
         {
             _battleUiManager.SetCurrentCharacterHint(_currentCharacter);
-            //_battleUiManager.SetActiveHightLightCharactersInPanel(targetCharacters, true);
             if (_targetCharacter != null)
             {
-                _battleUiManager.SetActiveButtonCharacters(targetCharacters, true);
+                _battleUiManager.SetActiveButtonCharacters(possibleTargetCharacters, true);
                 _battleUiManager.SelectTargetCharacter(_targetCharacter);
             }
 
             await UniTask.WaitUntil(() => _selectedCharacter || _skipTurn);
 
             _battleUiManager.DisableCurrentCharacterHint();
-            if (targetCharacters.Count > 0)
+            if (possibleTargetCharacters.Count > 0)
             {
-                _battleUiManager.SetActiveHightLightCharactersInPanel(targetCharacters, false);
-                _battleUiManager.SetActiveButtonCharacters(targetCharacters, false);
+                _battleUiManager.SetActiveHightLightCharactersInPanel(possibleTargetCharacters, false);
+                _battleUiManager.SetActiveButtonCharacters(possibleTargetCharacters, false);
             }
 
             _battleUiManager.DisableTargetCharacterButton();
@@ -268,22 +256,22 @@ public class BattleManager : MonoBehaviour
             if (_skipTurn)
             {
                 _skipTurn = false;
-                await UniTask.WaitForSeconds(1);
+                await SetCharacterIntheEndOfLine(_currentCharacter);
                 StartNextTurn().Forget();
                 return;
             }
         }
         else
         {
-            if (targetCharacters.Count <= 0)
+            if (possibleTargetCharacters.Count <= 0)
             {
-                _skipTurn = false;
-                await UniTask.WaitForSeconds(1);
+                await SetCharacterIntheEndOfLine(_currentCharacter);
                 StartNextTurn().Forget();
                 return;
             }
         }
-
+        
+        _battleUiManager.LinePanel.SetTarget(null);
         _battleUiManager.ShowCharacterPanel(_targetCharacter);
         Dictionary<CharacterBaseController, int> characterDamageDictionaty = GetCharactersWithDamage();
         BattleStep battleStep = new()
@@ -309,7 +297,6 @@ public class BattleManager : MonoBehaviour
         {
             FileLogger.Log($"{_currentCharacter.UID} attacked {item.CharacterTargetUid} with damage {item.Value}");
         }
-        //todo here
 
         string animationName = _currentCharacter.CharacterModel.GetAttackType().ToString();
         animationName += ActionType.Attack.ToString();
@@ -337,10 +324,8 @@ public class BattleManager : MonoBehaviour
 
         if (_targetCharacter.GetHp <= 0)
         {
-            _battleUiManager.LinePanel.Remove(_targetCharacter);
-            if (_charactersLine.IndexOf(_targetCharacter) < _currentTurnIndex)
-                _currentTurnIndex--;
             _charactersLine.Remove(_targetCharacter);
+            await _battleUiManager.LinePanel.Remove(_targetCharacter);
 
             if (_targetCharacter.SquadController.Health <= 0)
             {
@@ -349,10 +334,19 @@ public class BattleManager : MonoBehaviour
             }
         }
 
-        await UniTask.WaitForSeconds(1);
-        _currentTurnIndex++;
+        await SetCharacterIntheEndOfLine(_currentCharacter);
 
         StartNextTurn().Forget();
+    }
+
+    private async UniTask SetCharacterIntheEndOfLine(CharacterBaseController characterBaseController)
+    {
+        if (!_charactersLine.Contains(characterBaseController))
+            return;
+
+        _charactersLine.Remove(characterBaseController);
+        _charactersLine.Add(characterBaseController);
+        await _battleUiManager.LinePanel.UpdatePositions(_charactersLine);
     }
 
     private Dictionary<CharacterBaseController, int> GetCharactersWithDamage()
@@ -411,7 +405,7 @@ public class BattleManager : MonoBehaviour
 
     public void Leave()
     {
-        CharacterBaseController currentCharacter = _charactersLine[_currentTurnIndex];
+        CharacterBaseController currentCharacter = _charactersLine[0];
         BattleStep battleStep = new()
         {
             SquadTurnIndex = currentCharacter.SquadController.IsPlayerSquad && _manualAttackTask.IsAttack ? 0 : 1,
@@ -441,7 +435,7 @@ public class BattleManager : MonoBehaviour
                 }
                 else
                 {
-                    if (CanTakeCharacterBySlot(targetSquad, i))
+                    if (CanTakeCharacterBySlot(targetSquad, i + 3))
                         targetCharacters.Add(targetSquad.SlotsCharacters[i + 3]);
                 }
             }

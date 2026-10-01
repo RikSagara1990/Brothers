@@ -1,59 +1,58 @@
 using static GoldenBoy.Extensions;
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
+using Cysharp.Threading.Tasks;
+using DG.Tweening;
 
 public class CharacterLinePanel : MonoBehaviour
 {
     public Image Icon;
-    public Image SelectedImage;
-    public GameObject Bookmark;
-    public Image BookmarkIcon;
-    public Image FrameIcon;
-    public Slider Slider;
+    public RectTransform Root;
+    public GameObject EnemyIconGm;
+    public Slider HpSlider;
+    public TextMeshProUGUI LvText;
     public Button Button;
-    public LocalizeText Label;
+    public GameObject TargetIconGm;
     public CharacterBaseController CharacterController;
-    public bool IsActive => Button.interactable;
+    public RectTransform RectTransform;
 
     public void Initialize(CharacterBaseController character = null, UnityEngine.Events.UnityAction clickAction = null)
     {
+        gameObject.SetActive(character != null);
         if (character == null)
-        {
-            Hide();
             return;
-        }
-        else
-        {
-            Show();
-        }
 
         CharacterController = character;
         Icon.sprite = character.CharacterModel.GetIcon;
-        SelectedImage.ChangeImageAlpha(0);
-
-        if (Label != null)
-            Label.SetUid($"#{character.CharacterModel.GetUidName} {CharacterController.Level} #ShortLevel");
-
-        SetBookmark();
-        SetHighlight(0, Color.white);
-        UpdateHpSlider(); CharacterController.ChangeHealthEvent += (hp) => UpdateHpSlider();
+        EnemyIconGm.SetActive(!character.IsPlayerCharacter);
+        LvText.text = character.Level.ToString();
+        CharacterController.ChangeHealthEvent += (hp) => UpdateHpSlider();
+        UpdateHpSlider();
+        SetActiveTargetMark(false);
 
         this.Button.SetOnClick(() =>
         {
             clickAction();
         });
     }
-    public void SetHighlight(float intensive, Color color)
-    {
-        if (SelectedImage.color != color)
-            SelectedImage.color = color;
 
-        SelectedImage.ChangeImageAlpha(intensive);
+    public async UniTask Hide()
+    {
+        Root.DOLocalMove(new Vector3(0f, 250f, 0f), 0.5f);
+        await UniTask.WaitForSeconds(0.5f);
     }
 
-    public void SetHighlight(float intensive)
+    public async UniTask Show()
     {
-        SelectedImage.ChangeImageAlpha(intensive);
+        RectTransform.sizeDelta = Root.sizeDelta;
+        Root.DOLocalMove(new Vector3(0f, 0f, 0f), 0.5f);
+        await UniTask.WaitForSeconds(0.5f);
+    }
+
+    public void SetActiveTargetMark(bool active)
+    {
+        TargetIconGm.SetActive(active);
     }
 
     public void OnDestroy()
@@ -64,34 +63,6 @@ public class CharacterLinePanel : MonoBehaviour
 
     public void UpdateHpSlider()
     {
-        Slider.value = CharacterController.GetHp / CharacterController.GetMaxHp;
-    }
-
-    private void SetBookmark()
-    {
-        if (CharacterController == null || !CharacterController.IsPlayerCharacter)
-        {
-            Bookmark.SetActive(false);
-            return;
-        }
-        else
-        {
-            Bookmark.SetActive(true);
-            BookmarkIcon.enabled = false;
-        }
-    }
-
-    public void Hide()
-    {
-        foreach (Transform child in transform)
-            child.gameObject.SetActive(false);
-        Button.interactable = false;
-    }
-
-    public void Show()
-    {
-        foreach (Transform child in transform)
-            child.gameObject.SetActive(true);
-        Button.interactable = true;
+        HpSlider.value = 1f - ((float)CharacterController.GetHp / (float)CharacterController.GetMaxHp);
     }
 }

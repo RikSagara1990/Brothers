@@ -24,6 +24,7 @@ public class LoadingPanel : MonoBehaviour
         gameObject.SetActive(true);
         _uiManager.SetOpenedPanel(transform);
         _progressIcon.fillAmount = 0f;
+        _log.text = "";
 
         _loadSceneManager.OnLoadingProgress += UpdateProgress;
         FileLogger.LastLog += ShowLog;
@@ -37,7 +38,7 @@ public class LoadingPanel : MonoBehaviour
 
     private void ShowLog(string log)
     {
-        _log.text = log;
+        _log.text = log + "<br>" + _log.text;
     }
 
     private void Close()
