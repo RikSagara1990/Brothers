@@ -55,8 +55,11 @@ public class CharacterLinePanel : MonoBehaviour
         TargetIconGm.SetActive(active);
     }
 
-    public void OnDestroy()
+    public void OnDisable()
     {
+        if (CharacterController == null)
+            return;
+            
         CharacterController.ChangeHealthEvent -= (hp) => UpdateHpSlider();
         CharacterController = null;
     }

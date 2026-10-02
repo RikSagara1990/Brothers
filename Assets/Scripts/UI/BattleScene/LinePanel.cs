@@ -93,7 +93,7 @@ public class LinePanel : MonoBehaviour
         RectTransform panelRectTransform = characterLinePanel.RectTransform;
         panelRectTransform.DOSizeDelta(new Vector2(0, panelRectTransform.sizeDelta.y), 0.5f);
 
-        characterLinePanel.OnDestroy();
+        characterLinePanel.OnDisable();
         PanelsByCharacter.Remove(characterBaseController);
 
         await UpdateWidth();
@@ -105,7 +105,7 @@ public class LinePanel : MonoBehaviour
     {
         foreach (CharacterLinePanel characterLinePanel in PanelsByCharacter.Values)
         {
-            characterLinePanel.OnDestroy();
+            characterLinePanel.OnDisable();
         }
     }
 }

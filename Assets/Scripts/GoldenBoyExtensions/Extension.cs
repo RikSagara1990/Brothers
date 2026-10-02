@@ -535,6 +535,16 @@ namespace GoldenBoy
             action?.Invoke();
         }
 
+        public static float FloatToDecibels(this float value)
+        {
+            return Mathf.Log10(value) * 20;
+        }
+
+        public static float DecibelsToLinear(this float value)
+        {
+            return Mathf.Pow(10, value / 20f);
+        }
+
 
         public static class EditorMethodsWrapper
         {
