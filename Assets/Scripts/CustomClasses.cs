@@ -42,7 +42,7 @@ public enum GameState
 
 public enum ActionType
 {
-    None = 0, Move = 1, Pick = 2, Mining = 3, Attack = 4, Building = 5, SquadMovement = 6, Dead = 7, Hit = 8
+    None = 0, Move = 1, Pick = 2, Mining = 3, Attack = 4, Building = 5, SquadMovement = 6, Dead = 7, Hit = 8, Idle = 9
 }
 
 public enum BuildingType

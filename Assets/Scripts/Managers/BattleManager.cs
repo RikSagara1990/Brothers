@@ -9,7 +9,9 @@ using Zenject;
 public class BattleManager : MonoBehaviour
 {
     [SerializeField] private List<BattleCharacterAnimation> _characterAnimControllersSquad1;
+    [SerializeField] private List<BattleCharacterSpineAnimator> _characterAnimControllersSquadLeft;
     [SerializeField] private List<BattleCharacterAnimation> _characterAnimControllersSquad2;
+    [SerializeField] private List<BattleCharacterSpineAnimator> _characterAnimControllersSquadRight;
     [SerializeField] Camera _battleCamera;
     [SerializeField] Material _backgroundMaterial;
 
@@ -270,7 +272,7 @@ public class BattleManager : MonoBehaviour
                 return;
             }
         }
-        
+
         _battleUiManager.LinePanel.SetTarget(null);
         _battleUiManager.ShowCharacterPanel(_targetCharacter);
         Dictionary<CharacterBaseController, int> characterDamageDictionaty = GetCharactersWithDamage();

@@ -1,0 +1,29 @@
+Warrior1.png
+	size: 1036, 348
+	filter: Linear, Linear
+	scale: 1
+Голова
+	bounds: 2, 2, 76, 121
+	rotate: 90
+Кисть
+	bounds: 2, 80, 266, 186
+	rotate: 90
+Корпус
+	bounds: 353, 123, 213, 223
+Нога лев
+	bounds: 848, 11, 134, 186
+	rotate: 90
+Нога прав
+	bounds: 573, 34, 166, 159
+	rotate: 90
+Рука лев
+	bounds: 868, 147, 145, 199
+Рука прав
+	bounds: 353, 8, 113, 218
+	rotate: 90
+Таз
+	bounds: 568, 202, 298, 144
+Шлем
+	bounds: 734, 33, 112, 167
+Щит
+	bounds: 190, 42, 161, 304
