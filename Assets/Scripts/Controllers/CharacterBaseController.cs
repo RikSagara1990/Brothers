@@ -9,7 +9,7 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
 {
     [SerializeField] private int _level = 1;
     public Action<int> ChangeHealthEvent;
-    public CharacterAnimController CharacterAnimController;
+    public CharacterSpineAnimation CharacterAnimController;
     public TypeBySquadTurn TypeBySquadTurn => _model.GetTypeBySquadTurn();
     public CharacterModel CharacterModel => _model;
     public virtual string UID => _uid;
@@ -38,7 +38,7 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
     [Inject]
     public void Construct(
         CharacterModel model,
-        CharacterAnimController characterAnimController,
+        CharacterSpineAnimation characterAnimController,
         string uid,
         MainControllerPool mainAnimControllerPool,
         ManagerTerrainGrid managerTerrainGrid,
@@ -80,7 +80,7 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
         ChangeHealthEvent?.Invoke(0);
     }
 
-    public virtual CharacterAnimController EnableView()
+    public virtual CharacterSpineAnimation EnableView()
     {
         if (CharacterAnimController != null)
             return CharacterAnimController;
@@ -145,7 +145,7 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
             return;
 
         List<Vector3> path = _managerTerrainGrid.GetPathOnVectors(GetPosition(), position, true);
-        CharacterAnimController characterAnimController = EnableView();
+        CharacterSpineAnimation characterAnimController = EnableView();
         if (path == null)
         {
             FileLogger.LogError($"Not found the path from {GetPosition()} to {position}", characterAnimController.gameObject);
@@ -203,7 +203,7 @@ public class CharacterBaseController : IUidObject, IAnimControllerRunner
     }
 
     #region IAnimControllerRunner
-    public void ClearAnimController(CharacterAnimController characterAnimController)
+    public void ClearAnimController(CharacterSpineAnimation characterAnimController)
     {
         if (this.CharacterAnimController != characterAnimController)
             return;

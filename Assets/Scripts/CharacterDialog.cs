@@ -8,7 +8,7 @@ using Zenject;
 
 public class CharacterDialog : MonoInitialize, IInteractPanelObject, IAnimControllerRunner, ISendDataObject
 {
-    [SerializeField] private CharacterAnimController _characterAnimController;
+    [SerializeField] private CharacterSpineAnimation _characterAnimController;
     [SerializeField] private CharacterModel _characterModel;
     [SerializeField] private List<CharacterTalk> _dialog;
 
@@ -52,7 +52,7 @@ public class CharacterDialog : MonoInitialize, IInteractPanelObject, IAnimContro
     }
 
     #region IAnimControllerRunner
-    public void ClearAnimController(CharacterAnimController characterAnimController)
+    public void ClearAnimController(CharacterSpineAnimation characterAnimController)
     {
         if (_characterAnimController != characterAnimController)
             return;

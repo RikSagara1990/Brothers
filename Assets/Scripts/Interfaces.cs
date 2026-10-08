@@ -11,7 +11,7 @@ public interface IUidObject
 
 public interface IAnimControllerRunner
 {
-    public void ClearAnimController(CharacterAnimController characterAnimController);
+    public void ClearAnimController(CharacterSpineAnimation characterAnimController);
 }
 
 public interface ITaskRunner

@@ -104,7 +104,7 @@ public class SettlementController : MonoInitialize
         {
             if (character.CurrentBuilding != null || (character.SquadController && character.SquadController.IsActive))
                 continue;
-            CharacterAnimController characterAnimController = character.EnableView();
+            CharacterSpineAnimation characterAnimController = character.EnableView();
             characterAnimController.TeleportToPosition(GetRandomPositionInBounds());
             SetCharacterAsSettlement(character);
         }
@@ -143,7 +143,7 @@ public class SettlementController : MonoInitialize
 
     private void SetCharacterInBridgehead(CharacterBaseController character, bool silent)
     {
-        CharacterAnimController characterAnimController = character.EnableView();
+        CharacterSpineAnimation characterAnimController = character.EnableView();
         if (silent)
         {
             characterAnimController.transform.position = _managerTerrainGrid.Vector3ToTerrainPos(characterBridgehead.transform.position);
@@ -170,7 +170,7 @@ public class SettlementController : MonoInitialize
 
         _settlementViewResidents.Add(character);
         character.SetSettlement(this);
-        CharacterAnimController characterAnimController = character.EnableView();
+        CharacterSpineAnimation characterAnimController = character.EnableView();
 
         if (silent)
             characterAnimController.transform.position = GetRandomPositionInBounds();
@@ -192,14 +192,14 @@ public class SettlementController : MonoInitialize
             for (int i = 0; i < _characterMoveToSettlement.Count; i++)
             {
                 CharacterBaseController character = _characterMoveToSettlement[i];
-                CharacterAnimController characterAnimController = _characterMoveToSettlement[i].EnableView();
+                CharacterSpineAnimation characterAnimController = _characterMoveToSettlement[i].EnableView();
                 if (!characterAnimController.gameObject.activeSelf)
                 {
                     _characterMoveToSettlement.RemoveAt(i);
                     i--;
                     continue;
                 }
-                else if (!characterAnimController.IsHaveMovingCoroutine)
+                else if (!characterAnimController.IsHaveMovingTask)
                 {
                     _characterMoveToSettlement.RemoveAt(i);
                     i--;
@@ -210,14 +210,14 @@ public class SettlementController : MonoInitialize
             for (int i = 0; i < _characterMoveToBridgehead.Count; i++)
             {
                 CharacterBaseController character = _characterMoveToBridgehead[i];
-                CharacterAnimController characterAnimController = _characterMoveToBridgehead[i].EnableView();
+                CharacterSpineAnimation characterAnimController = _characterMoveToBridgehead[i].EnableView();
                 if (!characterAnimController.gameObject.activeSelf)
                 {
                     _characterMoveToBridgehead.RemoveAt(i);
                     i--;
                     continue;
                 }
-                else if (!characterAnimController.IsHaveMovingCoroutine)
+                else if (!characterAnimController.IsHaveMovingTask)
                 {
                     _characterMoveToBridgehead.RemoveAt(i);
                     characterBridgehead.SetCharacter(character);
@@ -235,10 +235,10 @@ public class SettlementController : MonoInitialize
             return;
 
         _settlementViewResidents.Remove(character);
-        CharacterAnimController characterAnimController = character.EnableView();
+        CharacterSpineAnimation characterAnimController = character.EnableView();
         if (_characterMoveToSettlement.Contains(character))
             _characterMoveToSettlement.Remove(character);
-        if (characterAnimController.IsHaveMovingCoroutine)
+        if (characterAnimController.IsHaveMovingTask)
             characterAnimController.StopMoving();
 
         if (_charactersPaths.ContainsKey(character))
@@ -305,7 +305,7 @@ public class SettlementController : MonoInitialize
             path.Add(GetRandomPositionInBounds());
 
         List<List<Vector3>> gridPath = new();
-        CharacterAnimController characterAnimController = character.EnableView();
+        CharacterSpineAnimation characterAnimController = character.EnableView();
 
         if (_charactersPaths.ContainsKey(character))
             _charactersPaths.Remove(character);
@@ -368,7 +368,7 @@ public class SettlementController : MonoInitialize
 
     private void GetPathToSettlement(CharacterBaseController character)
     {
-        CharacterAnimController characterAnimController = character.EnableView();
+        CharacterSpineAnimation characterAnimController = character.EnableView();
         List<Vector3> pathToSettlement = _managerTerrainGrid.GetPathOnVectors(characterAnimController.transform.position, GetRandomPositionInBounds(), true);
         characterAnimController.SetPath(pathToSettlement);
         _characterMoveToSettlement.Add(character);
@@ -391,7 +391,7 @@ public class SettlementController : MonoInitialize
 
     private IEnumerator WaitAvailablePosition(CharacterBaseController character)
     {
-        CharacterAnimController characterAnimController = character.EnableView();
+        CharacterSpineAnimation characterAnimController = character.EnableView();
         RuntimeNodeData runtimeNode = _managerTerrainGrid.GetRuntimeNodeDataByVector3(characterAnimController.transform.position);
         while (runtimeNode == null || !runtimeNode.IsWalkable)
         {

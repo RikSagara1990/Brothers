@@ -49,7 +49,7 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadWorld
     public bool IsInBattle => _isInBattle;
     public string UID => GetUID();
 
-    protected Dictionary<CharacterAnimController, CharacterPosValue> _controllerSquadPosPairs = new();
+    protected Dictionary<CharacterSpineAnimation, CharacterPosValue> _controllerSquadPosPairs = new();
     private bool _isNeedUpdateCharactersPosition;
     private int _maxHealth;
     protected int _currentHealth;
@@ -100,7 +100,7 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadWorld
     #region ITaskRunner
     public void SetAction(ActionType actionType)
     {
-        foreach (CharacterAnimController characterAnimController in _controllerSquadPosPairs.Keys)
+        foreach (CharacterSpineAnimation characterAnimController in _controllerSquadPosPairs.Keys)
         {
             if (actionType == ActionType.Dead)
             {
@@ -122,7 +122,7 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadWorld
         if (!SlotsCharacters.ContainsKey(slotIndex))
             return;
 
-        CharacterAnimController animController = SlotsCharacters[slotIndex].CharacterAnimController;
+        CharacterSpineAnimation animController = SlotsCharacters[slotIndex].CharacterAnimController;
         if (animController == null)
             return;
         StartCoroutine(InvokeWithTime(() => animController.SetAction(actionType), UnityEngine.Random.Range(0.2f, 0.6f)));
@@ -152,7 +152,7 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadWorld
         float angle = Quaternion.Angle(startRotation, targetRotation);
         if (angle > 90) //set mirror position;
         {
-            foreach (CharacterAnimController key in _controllerSquadPosPairs.Keys)
+            foreach (CharacterSpineAnimation key in _controllerSquadPosPairs.Keys)
             {
                 Vector3 oldPos = _controllerSquadPosPairs[key].LocalPosition;
                 Vector3 newPos = new Vector3(-oldPos.x, oldPos.y, oldPos.z);
@@ -164,7 +164,7 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadWorld
     }
     public void HideView()
     {
-        foreach (CharacterAnimController characterAnimController in _controllerSquadPosPairs.Keys)
+        foreach (CharacterSpineAnimation characterAnimController in _controllerSquadPosPairs.Keys)
         {
             characterAnimController.Disable();
         }
@@ -437,7 +437,7 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadWorld
                 {
                     CharacterBaseController character = SlotsCharacters[slotIndex];
                     Vector3 pos = new Vector3(charXStartPos + x * GameSettings.SquadLineXDistance, 0, y * -1 * GameSettings.SquadLineZDistance);
-                    CharacterAnimController animController = character.EnableView();
+                    CharacterSpineAnimation animController = character.EnableView();
                     if (_controllerSquadPosPairs.ContainsKey(animController))
                     {
                         FileLogger.LogError($"SquadController {this} already contains animController {animController}", gameObject);
@@ -452,7 +452,7 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadWorld
         _isNeedUpdateCharactersPosition = true;
     }
 
-    private Vector3 GetCharacterPosition(CharacterAnimController characterAnimController)
+    private Vector3 GetCharacterPosition(CharacterSpineAnimation characterAnimController)
     {
         if (!_controllerSquadPosPairs.ContainsKey(characterAnimController))
             return Vector3.zero;
@@ -477,7 +477,7 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadWorld
 
     private void UpdateCharactersPositions(bool checkNeedToUpdate = true, Vector3 direction = default)
     {
-        foreach (CharacterAnimController characterLocalPos in _controllerSquadPosPairs.Keys)
+        foreach (CharacterSpineAnimation characterLocalPos in _controllerSquadPosPairs.Keys)
         {
             if (!checkNeedToUpdate || _controllerSquadPosPairs[characterLocalPos].IsNeedToUpdatePosition)
             {
@@ -508,7 +508,7 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadWorld
             _uiManager.ClickEffectSetPosition(_selectedPosition.position);
     }
 
-    private void UpdateCharacterPosition(CharacterAnimController characterAnimController, Vector3 direction = default)
+    private void UpdateCharacterPosition(CharacterSpineAnimation characterAnimController, Vector3 direction = default)
     {
         Vector3 currentPosition = characterAnimController.transform.position;
         Vector3 targetPosition = GetCharacterPosition(characterAnimController);

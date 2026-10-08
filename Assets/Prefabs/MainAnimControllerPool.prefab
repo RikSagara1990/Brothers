@@ -78,7 +78,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 518fe757ba0a5ee41b169836a1327419, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainAnimControllerPool
-  _characterAnimControllersPrefab: {fileID: 4908463179914615273, guid: ce9d8842d1321b14680c8aab8285d95b, type: 3}
+  _characterAnimControllersPrefab: {fileID: 6739977892913466316, guid: 0db888515eceda64cb540cffee9d5165, type: 3}
   _freeControllersParent: {fileID: 4253735625936082106}
   _busyControllersParent: {fileID: 801685356027383951}
   _squadControllersPrefab: {fileID: 100874915207258283, guid: aaf09a99d197de34698b8b945bcb660c, type: 3}

@@ -120,7 +120,7 @@ public class PlayerCharacterController : CharacterBaseController, ITaskRunner, I
     {
         if (_currentBuilding != null)
         {
-            CharacterAnimController animController = EnableView();
+            CharacterSpineAnimation animController = EnableView();
             animController.TeleportToPosition(GetPosition());
             if (TryToGetSettlementController())
                 _settlementController.GetRandomPathInBound(this);
@@ -135,7 +135,7 @@ public class PlayerCharacterController : CharacterBaseController, ITaskRunner, I
                 buildingController.SetWorker(this);
 
             List<Vector3> pathPoints = _managerTerrainGrid.GetPathOnVectors(base.GetPosition(), buildingController.GetExitPosition, true);
-            CharacterAnimController characterAnimController = EnableView();
+            CharacterSpineAnimation characterAnimController = EnableView();
             characterAnimController.SetPath(pathPoints, false, () => DisableView());
         }
     }
@@ -143,7 +143,7 @@ public class PlayerCharacterController : CharacterBaseController, ITaskRunner, I
     #region ITaskRunner
     public void SetAction(ActionType actionType)
     {
-        if (CharacterAnimController.GetCurrentAnimation != actionType)
+        if (CharacterAnimController.GetCurrentAnimation() != actionType.ToString())
             CharacterAnimController.SetAction(actionType);
     }
 
@@ -226,7 +226,7 @@ public class PlayerCharacterController : CharacterBaseController, ITaskRunner, I
 
     public void SetPath(List<Vector3> pathPoints)
     {
-        CharacterAnimController characterAnimController = EnableView();
+        CharacterSpineAnimation characterAnimController = EnableView();
         characterAnimController.SetPath(pathPoints);
     }
     #endregion ITaskRunner

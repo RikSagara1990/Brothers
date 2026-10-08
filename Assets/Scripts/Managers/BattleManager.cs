@@ -8,9 +8,9 @@ using Zenject;
 
 public class BattleManager : MonoBehaviour
 {
-    [SerializeField] private List<BattleCharacterAnimation> _characterAnimControllersSquad1;
+    //[SerializeField] private List<BattleCharacterAnimation> _characterAnimControllersSquad1;
     [SerializeField] private List<BattleCharacterSpineAnimator> _characterAnimControllersSquadLeft;
-    [SerializeField] private List<BattleCharacterAnimation> _characterAnimControllersSquad2;
+    //[SerializeField] private List<BattleCharacterAnimation> _characterAnimControllersSquad2;
     [SerializeField] private List<BattleCharacterSpineAnimator> _characterAnimControllersSquadRight;
     [SerializeField] Camera _battleCamera;
     [SerializeField] Material _backgroundMaterial;
@@ -33,7 +33,7 @@ public class BattleManager : MonoBehaviour
     {
         public BattleSlot BattleSlot;
         public CharacterBaseController CharacterController;
-        public BattleCharacterAnimation CharacterAnimation;
+        public BattleCharacterSpineAnimator CharacterAnimation;
     }
 
     [Inject]
@@ -70,21 +70,21 @@ public class BattleManager : MonoBehaviour
             return;
 
         _backgroundMaterial.SetTexture("_BaseMap", battleGridModel.Background);
-        for (int i = 0; i < _characterAnimControllersSquad1.Count; i++)
+        for (int i = 0; i < _characterAnimControllersSquadLeft.Count; i++)
         {
-            BattleCharacterAnimation characterAnimation = _characterAnimControllersSquad1[i];
+            BattleCharacterSpineAnimator characterAnimation = _characterAnimControllersSquadLeft[i];
             BattleSlot battleSlot = battleGridModel.SlotLeft[i];
             SetBattleSlot(battleSlot, characterAnimation, _leftSlotsDictionary);
         }
-        for (int i = 0; i < _characterAnimControllersSquad2.Count; i++)
+        for (int i = 0; i < _characterAnimControllersSquadRight.Count; i++)
         {
-            BattleCharacterAnimation characterAnimation = _characterAnimControllersSquad2[i];
+            BattleCharacterSpineAnimator characterAnimation = _characterAnimControllersSquadRight[i];
             BattleSlot battleSlot = battleGridModel.SlotRight[i];
             SetBattleSlot(battleSlot, characterAnimation, _rightSlotsDictionary);
         }
     }
 
-    private void SetBattleSlot(BattleSlot battleSlot, BattleCharacterAnimation characterAnimation, Dictionary<Vector2Int, CharacterBattleSlot> slotDictionaty)
+    private void SetBattleSlot(BattleSlot battleSlot, BattleCharacterSpineAnimator characterAnimation, Dictionary<Vector2Int, CharacterBattleSlot> slotDictionaty)
     {
         CharacterBattleSlot characterBattleSlot = new()
         {
@@ -109,7 +109,7 @@ public class BattleManager : MonoBehaviour
 
         for (int i = 0; i < slots.Count; i++)
         {
-            BattleCharacterAnimation battleCharacterAnimation = slots[i].CharacterAnimation;
+            BattleCharacterSpineAnimator battleCharacterAnimation = slots[i].CharacterAnimation;
             if (squad.SlotsCharacters.ContainsKey(i))
             {
                 CharacterBaseController characterBaseController = squad.SlotsCharacters[i];
@@ -394,7 +394,7 @@ public class BattleManager : MonoBehaviour
         bool leftPanel = LeftSideSquad == characterBaseController.SquadController;
         Dictionary<Vector2Int, CharacterBattleSlot> characterBattleSlots = leftPanel ? _leftSlotsDictionary : _rightSlotsDictionary;
         foreach (CharacterBattleSlot battleSlot in characterBattleSlots.Values)
-            battleSlot.CharacterAnimation.SetFade(battleSlot.CharacterController != characterBaseController ? true : false);
+            battleSlot.CharacterAnimation.SetFade(battleSlot.CharacterController == characterBaseController ? true : false);
     }
 
     private void SetHightlightCharacters(HashSet<CharacterBaseController> characterBaseControllers)
@@ -402,7 +402,7 @@ public class BattleManager : MonoBehaviour
         bool leftPanel = LeftSideSquad == characterBaseControllers.First().SquadController;
         Dictionary<Vector2Int, CharacterBattleSlot> characterBattleSlots = leftPanel ? _leftSlotsDictionary : _rightSlotsDictionary;
         foreach (CharacterBattleSlot battleSlot in characterBattleSlots.Values)
-            battleSlot.CharacterAnimation.SetFade(characterBaseControllers.Contains(battleSlot.CharacterController) ? false : true);
+            battleSlot.CharacterAnimation.SetFade(characterBaseControllers.Contains(battleSlot.CharacterController) ? true : false);
     }
 
     public void Leave()

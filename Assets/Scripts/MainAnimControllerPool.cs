@@ -6,13 +6,13 @@ using Zenject;
 
 public class MainControllerPool : MonoBehaviour
 {
-    [SerializeField] private CharacterAnimController _characterAnimControllersPrefab;
+    [SerializeField] private CharacterSpineAnimation _characterAnimControllersPrefab;
     [SerializeField] private Transform _freeControllersParent;
     [SerializeField] private Transform _busyControllersParent;
     [SerializeField] private SquadController _squadControllersPrefab;
     [SerializeField] private LineRenderer _pathLinePrefab;
     [SerializeField] private PlayerSquadController _playerSquadControllersPrefab;
-    private HashSet<CharacterAnimController> _freeCharacterAnimControllersPool = new();
+    private HashSet<CharacterSpineAnimation> _freeCharacterAnimControllersPool = new();
     private HashSet<SquadController> _freeSquadControllersPool;
     private HashSet<SquadController> _squadControllersPool;
     private Dictionary<List<Vector3>, LineRenderer> _busyPathLinePool = new();
@@ -26,24 +26,24 @@ public class MainControllerPool : MonoBehaviour
         _container = container;
     }
 
-    public CharacterAnimController GetCharacterAnimController(CharacterModel characterModel, CharacterBaseController controller = null)
+    public CharacterSpineAnimation GetCharacterAnimController(CharacterModel characterModel, CharacterBaseController controller = null)
     {
-        CharacterAnimController characterViewController = GetFreeCharacterAnimController();
+        CharacterSpineAnimation characterViewController = GetFreeCharacterAnimController();
         characterViewController.Initialize(characterModel, controller);
         return characterViewController;
     }
 
-    private CharacterAnimController GetFreeCharacterAnimController()
+    private CharacterSpineAnimation GetFreeCharacterAnimController()
     {
         if (_freeCharacterAnimControllersPool.Count > 0)
         {
-            CharacterAnimController characterAnimController = _freeCharacterAnimControllersPool.First();
+            CharacterSpineAnimation characterAnimController = _freeCharacterAnimControllersPool.First();
             _freeCharacterAnimControllersPool.Remove(characterAnimController);
             characterAnimController.transform.SetParent(_busyControllersParent, false);
             return characterAnimController;
         }
 
-        CharacterAnimController newCharacterAnimController = _container.InstantiatePrefabForComponent<CharacterAnimController>(_characterAnimControllersPrefab, this.transform);
+        CharacterSpineAnimation newCharacterAnimController = _container.InstantiatePrefabForComponent<CharacterSpineAnimation>(_characterAnimControllersPrefab, this.transform);
         newCharacterAnimController.transform.SetParent(_busyControllersParent, false);
         return newCharacterAnimController;
     }
@@ -54,7 +54,7 @@ public class MainControllerPool : MonoBehaviour
         return newPlayerSquadController;
     }
 
-    public void SetInFreeCharacterAnimControllers(CharacterAnimController characterAnimController)
+    public void SetInFreeCharacterAnimControllers(CharacterSpineAnimation characterAnimController)
     {
         if (!_freeCharacterAnimControllersPool.Contains(characterAnimController))
             _freeCharacterAnimControllersPool.Add(characterAnimController);
@@ -135,7 +135,7 @@ public class MainControllerPool : MonoBehaviour
         item.gameObject.SetActive(false);
     }
 
-    public PlayerCharacterController CreatePlayerCharacterController(CharacterModel characterModel, string uid, CharacterAnimController characterAnimController = null)
+    public PlayerCharacterController CreatePlayerCharacterController(CharacterModel characterModel, string uid, CharacterSpineAnimation characterAnimController = null)
     {
         if (characterAnimController == null)
             characterAnimController = GetFreeCharacterAnimController();
@@ -146,7 +146,7 @@ public class MainControllerPool : MonoBehaviour
         return playerCharacter;
     }
 
-    public CharacterBaseController CreateCharacterController(CharacterModel workerModel, string uid, CharacterAnimController characterAnimController = null)
+    public CharacterBaseController CreateCharacterController(CharacterModel workerModel, string uid, CharacterSpineAnimation characterAnimController = null)
     {
         if (characterAnimController == null)
             characterAnimController = GetFreeCharacterAnimController();

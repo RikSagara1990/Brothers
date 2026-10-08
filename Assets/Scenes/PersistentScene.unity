@@ -47955,6 +47955,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: MainControllerPool
       objectReference: {fileID: 0}
+    - target: {fileID: 5319095116107955798, guid: 700c6c931a1f3ae4a99e838ac7a8a36a, type: 3}
+      propertyPath: _characterAnimControllersPrefab
+      value: 
+      objectReference: {fileID: 6739977892913466316, guid: 0db888515eceda64cb540cffee9d5165, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

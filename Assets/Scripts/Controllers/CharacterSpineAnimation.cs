@@ -15,10 +15,8 @@ public class CharacterSpineAnimation : MonoBehaviour
     public const string PathToResources = "Spine/Characters";
     [SerializeField] private SkeletonAnimation _skeletonAnimation;
     [SerializeField] private Transform _panelPosition;
-    public ActionType GetCurrentAnimation => _showingAction;
     private Vector3 _previousPosition;
     private bool _isMoving;
-    protected ActionType _showingAction = ActionType.None;
     protected CharacterModel _characterModel;
     private MainControllerPool _mainAnimControllerPool;
     protected string _currentViewName;
@@ -39,6 +37,7 @@ public class CharacterSpineAnimation : MonoBehaviour
 
     private void OnDisable()
     {
+        StopMoving();
         if (_currentControllerRunner != null || _characterModel != null)
             FileLogger.LogWarning("Error disabling characterAnimController", gameObject);
     }
@@ -50,11 +49,11 @@ public class CharacterSpineAnimation : MonoBehaviour
         _characterModel = null;
         if (_currentControllerRunner != null)
         {
-            //_currentControllerRunner.ClearAnimController(this);
+            _currentControllerRunner.ClearAnimController(this);
             _currentControllerRunner = null;
         }
 
-        //_mainAnimControllerPool.SetInFreeCharacterAnimControllers(this);
+        _mainAnimControllerPool.SetInFreeCharacterAnimControllers(this);
     }
 
     public void Disable()
@@ -70,8 +69,10 @@ public class CharacterSpineAnimation : MonoBehaviour
 
     private void CacheAnimationDurations()
     {
-        if (_skeletonAnimation == null) return;
+        if (_skeletonAnimation == null || _skeletonAnimation.skeletonDataAsset == null)
+            return;
 
+        _animationDurations.Clear();
         ExposedList<Spine.Animation> animations = _skeletonAnimation.Skeleton.Data.Animations;
 
         foreach (Spine.Animation animation in animations)
@@ -93,8 +94,8 @@ public class CharacterSpineAnimation : MonoBehaviour
         _characterModel = characterModel;
         if (!_skeletonAnimation)
             _skeletonAnimation = GetComponent<SkeletonAnimation>();
-        // if (_currentControllerRunner != null)
-        //     _currentControllerRunner.ClearAnimController(this);
+        if (_currentControllerRunner != null)
+            _currentControllerRunner.ClearAnimController(this);
         if (runner != null)
         {
             _currentControllerRunner = runner;
@@ -111,7 +112,7 @@ public class CharacterSpineAnimation : MonoBehaviour
         if (_currentViewName == _characterModel.UID)
             return;
 
-        if (_skeletonAnimation.skeletonDataAsset.name == _characterModel.UID)
+        if (_skeletonAnimation.skeletonDataAsset?.name == _characterModel.UID)
         {
             _currentViewName = _characterModel.UID;
             return;
@@ -127,18 +128,21 @@ public class CharacterSpineAnimation : MonoBehaviour
         }
 
         if (skeletonData == null)
-            skeletonData = Resources.Load<SkeletonDataAsset>($"{PathToResources}/Warrior1/Warrior1_SkeletonData");
+            skeletonData = Resources.Load<SkeletonDataAsset>($"{PathToResources}/CommonHero1/CommonHero1_SkeletonData");
 
         if (skeletonData == null)
         {
             _currentViewName = "";
-            FileLogger.LogError($"Critical: SkeletonData is NULL for {_characterModel.UID}", gameObject);
+            FileLogger.LogError($"Critical: SkeletonData not found for {_characterModel.UID}", gameObject);
             return;
         }
 
         _skeletonAnimation.AnimationState?.ClearTracks();
+        _skeletonAnimation.AnimationName = "";
         _skeletonAnimation.skeletonDataAsset = skeletonData;
         _skeletonAnimation.Initialize(true);
+        _skeletonAnimation.Skeleton.SetupPose();
+        CacheAnimationDurations();
 
         _currentViewName = _characterModel.UID;
     }
@@ -146,8 +150,7 @@ public class CharacterSpineAnimation : MonoBehaviour
     private void FixedUpdate()
     {
         UpdateMove();
-        if (gameObject.name != "BattleAnimController")
-            UpdateMovingParameters();
+        UpdateMovingParameters();
     }
 
     private void UpdateMove()
@@ -159,22 +162,38 @@ public class CharacterSpineAnimation : MonoBehaviour
 
     private void UpdateMovingParameters()
     {
-        if (!_skeletonAnimation || !gameObject.activeInHierarchy)
+        if (!_skeletonAnimation || !gameObject.activeInHierarchy || !string.IsNullOrEmpty(GetCurrentAnimation()))
             return;
 
         SetAction(_isMoving ? ActionType.Move : ActionType.Idle);
     }
 
+    public string GetCurrentAnimation()
+    {
+        if (_skeletonAnimation == null || _skeletonAnimation.skeletonDataAsset == null)
+            return null;
+            
+        TrackEntry entry = _skeletonAnimation.AnimationState.GetTrack(1);
+        if (entry != null && entry.Animation != null && !(entry.IsComplete && !entry.Loop))
+            return entry.Animation.Name;
+
+        return null;
+    }
+
 
     public void SetAction(ActionType actionType)
     {
-        if (_showingAction == actionType || _skeletonAnimation == null || !gameObject.activeSelf || _currentViewName == null)
+        if (GetCurrentAnimation() == actionType.ToString() || _skeletonAnimation == null || !gameObject.activeSelf || _currentViewName == null)
+            return;
+
+        string animationName = actionType.ToString();
+        if (!_animationDurations.ContainsKey(animationName))
             return;
 
         if (actionType != ActionType.None)
         {
             bool loop = actionType is ActionType.Move or ActionType.Idle;
-            _skeletonAnimation.AnimationState.SetAnimation(1, actionType.ToString(), loop);
+            _skeletonAnimation.AnimationState.SetAnimation(1, animationName, loop);
         }
     }
 
@@ -257,7 +276,6 @@ public class CharacterSpineAnimation : MonoBehaviour
         }
         catch (OperationCanceledException)
         {
-            // Движение отменили — ничего не делаем
         }
         finally
         {

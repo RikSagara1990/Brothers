@@ -91,7 +91,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 4d600a3548884e4c9fa92dd669997bb0, type: 2}
+  - {fileID: 2100000, guid: cbaec66ccfdb4c0285f4574b42745c34, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -135,8 +135,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   updateTiming: 1
   threadedAnimation: 2
-  animationName: Idle
-  loop: 1
+  animationName: 
+  loop: 0
   timeScale: 1
   unscaledTime: 0
   wasDeprecatedTransferred: 1
@@ -176,7 +176,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e075b9a3e08e2f74fbd651c858ab16ed, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  skeletonDataAsset: {fileID: 11400000, guid: 7d3196e09c3b47e1ac9aa86c09ca1a28, type: 2}
+  skeletonDataAsset: {fileID: 11400000, guid: 402304854bd84afda561fed71fee8b9c, type: 2}
   initialSkinName: 
   initialFlipX: 0
   initialFlipY: 0
