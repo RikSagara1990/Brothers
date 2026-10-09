@@ -1,18 +1,30 @@
+using System.Text.RegularExpressions;
 using Spine.Unity;
 using UnityEngine;
 
 public class BattleCharacterSpineAnimator : CharacterSpineAnimation
 {
     [SerializeField] private SkeletonRenderer _skeletonRenderer;
+    [SerializeField] private SkeletonRendererCustomMaterials _customMaterials;
+    private Material _originalMaterial, _outlineMaterial;
 
-    public void SetFade(bool active)
+    protected override void SetView()
     {
-        if (_skeletonRenderer.Skeleton == null)
+        base.SetView();
+
+        _originalMaterial = _skeletonAnimation.skeletonDataAsset.atlasAssets[0].PrimaryMaterial;
+        string viewName = _originalMaterial.name.Replace("_Material", "");
+        _outlineMaterial = Resources.Load<Material>($"{PathToResources}/{viewName}/{viewName}_Material_Outline");
+    }
+
+    public void SetOutline(bool active)
+    {
+        if (_originalMaterial == null || _outlineMaterial == null)
             return;
 
-        Color color = _skeletonRenderer.Skeleton.GetColor();
-        color.a = active? 1f : 0.8f;
-
-        _skeletonRenderer.Skeleton.SetColor(color);
+        if (active)
+            _skeletonRenderer.CustomMaterialOverride[_originalMaterial] = _outlineMaterial;
+        else
+            _skeletonRenderer.CustomMaterialOverride.Remove(_originalMaterial);
     }
 }

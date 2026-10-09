@@ -13,7 +13,7 @@ using Zenject;
 public class CharacterSpineAnimation : MonoBehaviour
 {
     public const string PathToResources = "Spine/Characters";
-    [SerializeField] private SkeletonAnimation _skeletonAnimation;
+    [SerializeField] protected SkeletonAnimation _skeletonAnimation;
     [SerializeField] private Transform _panelPosition;
     private Vector3 _previousPosition;
     private bool _isMoving;
@@ -172,7 +172,7 @@ public class CharacterSpineAnimation : MonoBehaviour
     {
         if (_skeletonAnimation == null || _skeletonAnimation.skeletonDataAsset == null)
             return null;
-            
+
         TrackEntry entry = _skeletonAnimation.AnimationState.GetTrack(1);
         if (entry != null && entry.Animation != null && !(entry.IsComplete && !entry.Loop))
             return entry.Animation.Name;

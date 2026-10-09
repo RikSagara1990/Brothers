@@ -412,6 +412,7 @@ MonoBehaviour:
   m_VerticalAlignment: 8192
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -480,9 +481,9 @@ RectTransform:
   - {fileID: 7542498}
   m_Father: {fileID: 2059746188}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 240.75, y: 0}
   m_SizeDelta: {x: 108.5, y: 187.5}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &61281812
@@ -1008,7 +1009,7 @@ GameObject:
   m_IsActive: 1
 --- !u!199 &107918366
 ParticleSystemRenderer:
-  serializedVersion: 6
+  serializedVersion: 7
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -1027,6 +1028,8 @@ ParticleSystemRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -1048,9 +1051,11 @@ ParticleSystemRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_RenderMode: 0
   m_MeshDistribution: 0
   m_SortMode: 0
@@ -1082,7 +1087,6 @@ ParticleSystemRenderer:
   m_MeshWeighting1: 1
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
-  m_MaskInteraction: 0
 --- !u!198 &107918367
 ParticleSystem:
   m_ObjectHideFlags: 0
@@ -6131,26 +6135,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2086467005}
     m_Modifications:
-    - target: {fileID: 1508336307437316759, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_Mesh
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 3461822904931100004, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: animationName
-      value: Attack
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: initialFlipX
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: initialFlipY
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: skeletonDataAsset
-      value: 
-      objectReference: {fileID: 11400000, guid: 0c9647c9043d489885912d6e8424dd74, type: 2}
     - target: {fileID: 6145653901250741224, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
       propertyPath: m_LocalPosition.x
       value: 22.540009
@@ -6195,18 +6179,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: BattleSpineAnimController5
       objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_CastShadows
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_StaticShadowCaster
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 242fcdbbdd2d4e348ce2284f5fbac601, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -6814,26 +6786,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2086467005}
     m_Modifications:
-    - target: {fileID: 1508336307437316759, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_Mesh
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 3461822904931100004, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: animationName
-      value: Attack
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: initialFlipX
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: initialFlipY
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: skeletonDataAsset
-      value: 
-      objectReference: {fileID: 11400000, guid: 0c9647c9043d489885912d6e8424dd74, type: 2}
     - target: {fileID: 6145653901250741224, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
       propertyPath: m_LocalPosition.x
       value: 24.470001
@@ -6878,18 +6830,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: BattleSpineAnimController6
       objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_CastShadows
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_StaticShadowCaster
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 242fcdbbdd2d4e348ce2284f5fbac601, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -7081,6 +7021,7 @@ MonoBehaviour:
   m_VerticalAlignment: 8192
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -7166,26 +7107,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1450493964}
     m_Modifications:
-    - target: {fileID: 1508336307437316759, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_Mesh
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 3461822904931100004, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: animationName
-      value: Attack
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: initialFlipX
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: initialFlipY
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: skeletonDataAsset
-      value: 
-      objectReference: {fileID: 11400000, guid: 0c9647c9043d489885912d6e8424dd74, type: 2}
     - target: {fileID: 6145653901250741224, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
       propertyPath: m_LocalPosition.x
       value: 28.080322
@@ -7230,18 +7151,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: BattleSpineAnimController1
       objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_CastShadows
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_StaticShadowCaster
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 242fcdbbdd2d4e348ce2284f5fbac601, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -7470,6 +7379,8 @@ MeshRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -7491,9 +7402,11 @@ MeshRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &310786974
 MeshFilter:
@@ -7615,9 +7528,9 @@ RectTransform:
   - {fileID: 336038056}
   m_Father: {fileID: 2059746188}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 566.25, y: 0}
   m_SizeDelta: {x: 108.5, y: 187.5}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &333091259
@@ -8783,6 +8696,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -9042,26 +8956,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1450493964}
     m_Modifications:
-    - target: {fileID: 1508336307437316759, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_Mesh
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 3461822904931100004, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: animationName
-      value: Attack
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: initialFlipX
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: initialFlipY
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: skeletonDataAsset
-      value: 
-      objectReference: {fileID: 11400000, guid: 0c9647c9043d489885912d6e8424dd74, type: 2}
     - target: {fileID: 6145653901250741224, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
       propertyPath: m_LocalPosition.x
       value: 31.730347
@@ -9106,18 +9000,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: BattleSpineAnimController5
       objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_CastShadows
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_StaticShadowCaster
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 242fcdbbdd2d4e348ce2284f5fbac601, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -9234,6 +9116,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -9292,7 +9175,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!20 &473238206
 Camera:
   m_ObjectHideFlags: 0
@@ -9396,7 +9279,6 @@ MonoBehaviour:
   m_ScreenCoordScaleBias: {x: 0, y: 0, z: 0, w: 0}
   m_RequiresDepthTexture: 0
   m_RequiresColorTexture: 0
-  m_Version: 2
   m_TaaSettings:
     m_Quality: 3
     m_FrameInfluence: 0.100000024
@@ -9404,6 +9286,7 @@ MonoBehaviour:
     m_MipBias: 0
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
+  m_Version: 2
 --- !u!1 &485878382
 GameObject:
   m_ObjectHideFlags: 0
@@ -9734,9 +9617,9 @@ RectTransform:
   - {fileID: 1084748716}
   m_Father: {fileID: 2059746188}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 457.75, y: 0}
   m_SizeDelta: {x: 108.5, y: 187.5}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &518694392
@@ -10565,6 +10448,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -10776,6 +10660,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -11022,7 +10907,7 @@ RectTransform:
   m_Father: {fileID: 1685525686}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -11147,26 +11032,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1450493964}
     m_Modifications:
-    - target: {fileID: 1508336307437316759, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_Mesh
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 3461822904931100004, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: animationName
-      value: Attack
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: initialFlipX
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: initialFlipY
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: skeletonDataAsset
-      value: 
-      objectReference: {fileID: 11400000, guid: 0c9647c9043d489885912d6e8424dd74, type: 2}
     - target: {fileID: 6145653901250741224, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
       propertyPath: m_LocalPosition.x
       value: 33.590332
@@ -11211,18 +11076,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: BattleSpineAnimController6
       objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_CastShadows
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_StaticShadowCaster
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 242fcdbbdd2d4e348ce2284f5fbac601, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -11398,7 +11251,7 @@ RectTransform:
   m_Father: {fileID: 862073245}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -11697,7 +11550,7 @@ RectTransform:
   m_Father: {fileID: 142043155}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -11774,9 +11627,9 @@ RectTransform:
   - {fileID: 235953409}
   m_Father: {fileID: 2059746188}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 1000.25, y: 0}
   m_SizeDelta: {x: 108.5, y: 187.5}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &832540459
@@ -11889,26 +11742,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1450493964}
     m_Modifications:
-    - target: {fileID: 1508336307437316759, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_Mesh
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 3461822904931100004, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: animationName
-      value: Attack
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: initialFlipX
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: initialFlipY
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: skeletonDataAsset
-      value: 
-      objectReference: {fileID: 11400000, guid: 0c9647c9043d489885912d6e8424dd74, type: 2}
     - target: {fileID: 6145653901250741224, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
       propertyPath: m_LocalPosition.x
       value: 29.91034
@@ -11953,18 +11786,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: BattleSpineAnimController2
       objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_CastShadows
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_StaticShadowCaster
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 242fcdbbdd2d4e348ce2284f5fbac601, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -12081,6 +11902,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -12193,9 +12015,9 @@ RectTransform:
   - {fileID: 485878383}
   m_Father: {fileID: 2059746188}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 674.75, y: 0}
   m_SizeDelta: {x: 108.5, y: 187.5}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &864335772
@@ -12674,6 +12496,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -12723,26 +12546,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2086467005}
     m_Modifications:
-    - target: {fileID: 1508336307437316759, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_Mesh
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 3461822904931100004, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: animationName
-      value: Attack
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: initialFlipX
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: initialFlipY
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: skeletonDataAsset
-      value: 
-      objectReference: {fileID: 11400000, guid: 0c9647c9043d489885912d6e8424dd74, type: 2}
     - target: {fileID: 6145653901250741224, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
       propertyPath: m_LocalPosition.x
       value: 24.399994
@@ -12787,18 +12590,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: BattleSpineAnimController2
       objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_CastShadows
+    - target: {fileID: 8045824158040074074, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
+      propertyPath: customSlotMaterials.Array.size
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_StaticShadowCaster
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 242fcdbbdd2d4e348ce2284f5fbac601, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -12930,9 +12725,9 @@ RectTransform:
   - {fileID: 576462363}
   m_Father: {fileID: 2059746188}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 891.75, y: 0}
   m_SizeDelta: {x: 108.5, y: 187.5}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &933210907
@@ -13145,7 +12940,7 @@ RectTransform:
   m_Father: {fileID: 784180889}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -13881,7 +13676,7 @@ RectTransform:
   m_Father: {fileID: 1432163602}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -13956,7 +13751,7 @@ RectTransform:
   m_Father: {fileID: 34444654}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -14130,9 +13925,9 @@ RectTransform:
   - {fileID: 1511494050}
   m_Father: {fileID: 2059746188}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 132.25, y: 0}
   m_SizeDelta: {x: 108.5, y: 187.5}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &1214703569
@@ -14719,7 +14514,7 @@ RectTransform:
   m_Father: {fileID: 110492395}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -14769,26 +14564,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1450493964}
     m_Modifications:
-    - target: {fileID: 1508336307437316759, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_Mesh
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 3461822904931100004, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: animationName
-      value: Attack
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: initialFlipX
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: initialFlipY
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: skeletonDataAsset
-      value: 
-      objectReference: {fileID: 11400000, guid: 0c9647c9043d489885912d6e8424dd74, type: 2}
     - target: {fileID: 6145653901250741224, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
       propertyPath: m_LocalPosition.x
       value: 31.730347
@@ -14833,18 +14608,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: BattleSpineAnimController3
       objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_CastShadows
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_StaticShadowCaster
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 242fcdbbdd2d4e348ce2284f5fbac601, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -15017,7 +14780,7 @@ RectTransform:
   m_Father: {fileID: 1862796481}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -15169,9 +14932,9 @@ RectTransform:
   - {fileID: 1817386142}
   m_Father: {fileID: 2059746188}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 349.25, y: 0}
   m_SizeDelta: {x: 108.5, y: 187.5}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &1382919233
@@ -15507,26 +15270,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1450493964}
     m_Modifications:
-    - target: {fileID: 1508336307437316759, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_Mesh
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 3461822904931100004, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: animationName
-      value: Attack
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: initialFlipX
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: initialFlipY
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: skeletonDataAsset
-      value: 
-      objectReference: {fileID: 11400000, guid: 0c9647c9043d489885912d6e8424dd74, type: 2}
     - target: {fileID: 6145653901250741224, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
       propertyPath: m_LocalPosition.x
       value: 29.91034
@@ -15571,18 +15314,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: BattleSpineAnimController4
       objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_CastShadows
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_StaticShadowCaster
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 242fcdbbdd2d4e348ce2284f5fbac601, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -15774,6 +15505,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -15848,7 +15580,7 @@ RectTransform:
   m_Father: {fileID: 277658761}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -16939,7 +16671,7 @@ RectTransform:
   m_Father: {fileID: 490656419}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -17016,9 +16748,9 @@ RectTransform:
   - {fileID: 74120864}
   m_Father: {fileID: 2059746188}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 783.25, y: 0}
   m_SizeDelta: {x: 108.5, y: 187.5}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &1719612214
@@ -17502,9 +17234,9 @@ RectTransform:
   - {fileID: 1782006569}
   m_Father: {fileID: 2059746188}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 1217.25, y: 0}
   m_SizeDelta: {x: 108.5, y: 187.5}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &1819443580
@@ -17846,9 +17578,9 @@ RectTransform:
   - {fileID: 1107994819}
   m_Father: {fileID: 2059746188}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 1325.75, y: 0}
   m_SizeDelta: {x: 108.5, y: 187.5}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &1844665926
@@ -18048,6 +17780,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -18208,26 +17941,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2086467005}
     m_Modifications:
-    - target: {fileID: 1508336307437316759, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_Mesh
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 3461822904931100004, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: animationName
-      value: Attack
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: initialFlipX
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: initialFlipY
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: skeletonDataAsset
-      value: 
-      objectReference: {fileID: 11400000, guid: 0c9647c9043d489885912d6e8424dd74, type: 2}
     - target: {fileID: 6145653901250741224, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
       propertyPath: m_LocalPosition.x
       value: 26.299988
@@ -18272,18 +17985,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: BattleSpineAnimController3
       objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_CastShadows
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_StaticShadowCaster
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 242fcdbbdd2d4e348ce2284f5fbac601, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -18413,7 +18114,7 @@ RectTransform:
   m_Father: {fileID: 406781694}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -18550,6 +18251,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -18686,6 +18388,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -18996,9 +18699,9 @@ RectTransform:
   - {fileID: 554727691}
   m_Father: {fileID: 2059746188}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 1108.75, y: 0}
   m_SizeDelta: {x: 108.5, y: 187.5}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &1930204569
@@ -19533,7 +19236,7 @@ RectTransform:
   m_Father: {fileID: 1791900586}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -19670,6 +19373,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -19794,26 +19498,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2086467005}
     m_Modifications:
-    - target: {fileID: 1508336307437316759, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_Mesh
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 3461822904931100004, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: animationName
-      value: Attack
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: initialFlipX
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: initialFlipY
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: skeletonDataAsset
-      value: 
-      objectReference: {fileID: 11400000, guid: 0c9647c9043d489885912d6e8424dd74, type: 2}
     - target: {fileID: 6145653901250741224, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
       propertyPath: m_LocalPosition.x
       value: 20.779999
@@ -19858,18 +19542,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: BattleSpineAnimController4
       objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_CastShadows
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_StaticShadowCaster
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 242fcdbbdd2d4e348ce2284f5fbac601, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -20775,6 +20447,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -21167,14 +20840,14 @@ Light:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2144018077}
   m_Enabled: 1
-  serializedVersion: 11
+  serializedVersion: 12
   m_Type: 1
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_Intensity: 1.44
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
-  m_CookieSize: 10
+  m_CookieSize2D: {x: 10, y: 10}
   m_Shadows:
     m_Type: 1
     m_Resolution: -1
@@ -21251,17 +20924,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Version: 3
   m_UsePipelineSettings: 1
   m_AdditionalLightsShadowResolutionTier: 2
-  m_LightLayerMask: 1
-  m_RenderingLayers: 1
   m_CustomShadowLayers: 0
-  m_ShadowLayerMask: 1
-  m_ShadowRenderingLayers: 1
   m_LightCookieSize: {x: 1, y: 1}
   m_LightCookieOffset: {x: 0, y: 0}
   m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1001 &128602240936819097
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -21270,26 +20949,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2086467005}
     m_Modifications:
-    - target: {fileID: 1508336307437316759, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_Mesh
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 3461822904931100004, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: animationName
-      value: Attack
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: initialFlipX
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: initialFlipY
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: skeletonDataAsset
-      value: 
-      objectReference: {fileID: 11400000, guid: 0c9647c9043d489885912d6e8424dd74, type: 2}
     - target: {fileID: 6145653901250741224, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
       propertyPath: m_LocalPosition.x
       value: 22.549988
@@ -21334,18 +20993,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: BattleSpineAnimController1
       objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_CastShadows
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: m_StaticShadowCaster
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 242fcdbbdd2d4e348ce2284f5fbac601, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

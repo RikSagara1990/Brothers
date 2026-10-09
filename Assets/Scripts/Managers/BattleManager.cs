@@ -394,7 +394,7 @@ public class BattleManager : MonoBehaviour
         bool leftPanel = LeftSideSquad == characterBaseController.SquadController;
         Dictionary<Vector2Int, CharacterBattleSlot> characterBattleSlots = leftPanel ? _leftSlotsDictionary : _rightSlotsDictionary;
         foreach (CharacterBattleSlot battleSlot in characterBattleSlots.Values)
-            battleSlot.CharacterAnimation.SetFade(battleSlot.CharacterController == characterBaseController ? true : false);
+            battleSlot.CharacterAnimation.SetOutline(battleSlot.CharacterController == characterBaseController ? true : false);
     }
 
     private void SetHightlightCharacters(HashSet<CharacterBaseController> characterBaseControllers)
@@ -402,7 +402,7 @@ public class BattleManager : MonoBehaviour
         bool leftPanel = LeftSideSquad == characterBaseControllers.First().SquadController;
         Dictionary<Vector2Int, CharacterBattleSlot> characterBattleSlots = leftPanel ? _leftSlotsDictionary : _rightSlotsDictionary;
         foreach (CharacterBattleSlot battleSlot in characterBattleSlots.Values)
-            battleSlot.CharacterAnimation.SetFade(characterBaseControllers.Contains(battleSlot.CharacterController) ? true : false);
+            battleSlot.CharacterAnimation.SetOutline(characterBaseControllers.Contains(battleSlot.CharacterController) ? true : false);
     }
 
     public void Leave()
