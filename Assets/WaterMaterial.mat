@@ -48,6 +48,7 @@ Material:
     - _QueueOffset: 0
     - _Scroll_speed: 0.08
     - _Time_offset: 0.23
+    - _XRMotionVectorsPass: 1
     - _wave_frequency: 3.5
     - _wave_thickness: 0.78
     m_Colors:

@@ -15,6 +15,7 @@ EditorBuildSettings:
     path: Assets/Scenes/BattleScene.unity
     guid: f19c9fda75903a340bf17ac9a453e67a
   m_configObjects:
+    com.unity.adaptivePerformance.basic.provider_settings: {fileID: 11400000, guid: 5740e9f41b05fcc49a5e341bfcdca07c, type: 2}
     com.unity.adaptiveperformance.google.android.provider_settings: {fileID: 11400000, guid: 4f25ea5d385a7e3469ca6c4913f7bb7f, type: 2}
     com.unity.adaptiveperformance.loader_settings: {fileID: 11400000, guid: e237d71c54eaae343b286ab95e3ae1d6, type: 2}
     com.unity.adaptiveperformance.simulator.provider_settings: {fileID: 11400000, guid: a6897e83e328be742aa07b7084e5e23b, type: 2}

@@ -179,7 +179,6 @@ public class ManagerTerrainGrid : MonoBehaviour
 
         if (Application.isPlaying)
         {
-            Debug.LogError("Application.isPlaying");
             for (int x = minVector.x; x <= maxVector.x; x++)
             {
                 for (int y = minVector.y; y < maxVector.y; y++)
@@ -213,7 +212,6 @@ public class ManagerTerrainGrid : MonoBehaviour
         }
         else
         {
-            Debug.LogError("Application.isNotPlaying");
             for (int x = minVector.x; x <= maxVector.x; x++)
             {
                 for (int y = minVector.y; y < maxVector.y; y++)
@@ -238,11 +236,11 @@ public class ManagerTerrainGrid : MonoBehaviour
                     }
                 }
             }
-
-            if (showOccupieGrid)
-                ShowOccipieGridInBound(bound);
         }
         IsShowGrid = true;
+        
+        if (showOccupieGrid)
+            ShowOccipieGridInBound(bound);
 #endif
     }
 
@@ -350,11 +348,12 @@ public class ManagerTerrainGrid : MonoBehaviour
 
     public async UniTask LoadRuntimeNodes(string name, bool addInCurrentRuntimeNodes)
     {
+        FileLogger.Log($"TerrainManager: Start loading {name} grid");
         if (string.IsNullOrEmpty(name))
             name = _loadSceneManager.CurrentSceneName;
 
-        if (_currentTerrainGrid != null && _currentTerrainGrid.name == name)
-            return;
+        // if (_currentTerrainGrid != null && _currentTerrainGrid.name == name)
+        //     return;   -- if set in editor when not to load runtimenodes!!
 
         SetNotInizialized();
         TerrainGrid terrainGrid = Resources.Load<TerrainGrid>($"{TerrainGrid.PathToResources}/{name}");
@@ -420,9 +419,9 @@ public class ManagerTerrainGrid : MonoBehaviour
 
     public Vector2Int Vector3ToGridPos(Vector3 position)
     {
-        if(_currentTerrainGrid == null)
+        if (_currentTerrainGrid == null)
             return Vector2Int.zero;
-            
+
         Vector2 positionInNodeSize = new Vector2(position.x / _currentTerrainGrid.NodeSize.x, position.z / _currentTerrainGrid.NodeSize.y);
         return new Vector2Int(Mathf.RoundToInt(positionInNodeSize.x), Mathf.RoundToInt(positionInNodeSize.y));
     }

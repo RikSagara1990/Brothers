@@ -50,7 +50,7 @@ Material:
     - _OutlineOpaqueAlpha: 1
     - _OutlineReferenceTexWidth: 707
     - _OutlineSmoothness: 1
-    - _OutlineWidth: 1.82
+    - _OutlineWidth: 8
     - _StencilComp: 8
     - _StencilRef: 1
     - _StraightAlphaInput: 1
