@@ -221,7 +221,7 @@ public class BattleManager : MonoBehaviour
         _currentCharacter = _charactersLine[0];
 
         _battleUiManager.ShowCharacterPanel(_currentCharacter);
-        SetHightlightCharacter(_currentCharacter);
+        SetHightlightCharacter(_currentCharacter, OutlineType.Current);
 
         //find possible targets
         HashSet<CharacterBaseController> possibleTargetCharacters = GetPossibleTargetSlotsByClass(_currentCharacter);
@@ -230,14 +230,14 @@ public class BattleManager : MonoBehaviour
             _targetCharacter = possibleTargetCharacters.First();
             _battleUiManager.ShowCharacterPanel(_targetCharacter);
             _battleUiManager.LinePanel.SetTarget(_targetCharacter);
-            SetHightlightCharacters(possibleTargetCharacters);
+            SetHightlightCharacters(possibleTargetCharacters, OutlineType.Simple);
+            SetHightlightCharacter(_targetCharacter, OutlineType.Select);
         }
 
         _selectedCharacter = false;
 
         if (_currentCharacter.IsPlayerCharacter)
         {
-            _battleUiManager.SetCurrentCharacterHint(_currentCharacter);
             if (_targetCharacter != null)
             {
                 _battleUiManager.SetActiveButtonCharacters(possibleTargetCharacters, true);
@@ -246,10 +246,8 @@ public class BattleManager : MonoBehaviour
 
             await UniTask.WaitUntil(() => _selectedCharacter || _skipTurn);
 
-            _battleUiManager.DisableCurrentCharacterHint();
             if (possibleTargetCharacters.Count > 0)
             {
-                _battleUiManager.SetActiveHightLightCharactersInPanel(possibleTargetCharacters, false);
                 _battleUiManager.SetActiveButtonCharacters(possibleTargetCharacters, false);
             }
 
@@ -259,21 +257,25 @@ public class BattleManager : MonoBehaviour
             {
                 _skipTurn = false;
                 await SetCharacterIntheEndOfLine(_currentCharacter);
+                ClearHightlightCharacters();
                 StartNextTurn().Forget();
                 return;
             }
         }
         else
         {
+            await UniTask.WaitForSeconds(1f);
             if (possibleTargetCharacters.Count <= 0)
             {
                 await SetCharacterIntheEndOfLine(_currentCharacter);
+                ClearHightlightCharacters();
                 StartNextTurn().Forget();
                 return;
             }
         }
 
         _battleUiManager.LinePanel.SetTarget(null);
+        ClearHightlightCharacters();
         _battleUiManager.ShowCharacterPanel(_targetCharacter);
         Dictionary<CharacterBaseController, int> characterDamageDictionaty = GetCharactersWithDamage();
         BattleStep battleStep = new()
@@ -389,20 +391,31 @@ public class BattleManager : MonoBehaviour
             return takeDamageCharacter;
     }
 
-    private void SetHightlightCharacter(CharacterBaseController characterBaseController)
+    private void SetHightlightCharacter(CharacterBaseController characterBaseController, OutlineType type)
     {
         bool leftPanel = LeftSideSquad == characterBaseController.SquadController;
         Dictionary<Vector2Int, CharacterBattleSlot> characterBattleSlots = leftPanel ? _leftSlotsDictionary : _rightSlotsDictionary;
         foreach (CharacterBattleSlot battleSlot in characterBattleSlots.Values)
-            battleSlot.CharacterAnimation.SetOutline(battleSlot.CharacterController == characterBaseController ? true : false);
+            if (battleSlot.CharacterController == characterBaseController)
+                battleSlot.CharacterAnimation.SetOutline(type);
     }
 
-    private void SetHightlightCharacters(HashSet<CharacterBaseController> characterBaseControllers)
+    private void SetHightlightCharacters(HashSet<CharacterBaseController> characterBaseControllers, OutlineType type)
     {
         bool leftPanel = LeftSideSquad == characterBaseControllers.First().SquadController;
         Dictionary<Vector2Int, CharacterBattleSlot> characterBattleSlots = leftPanel ? _leftSlotsDictionary : _rightSlotsDictionary;
         foreach (CharacterBattleSlot battleSlot in characterBattleSlots.Values)
-            battleSlot.CharacterAnimation.SetOutline(characterBaseControllers.Contains(battleSlot.CharacterController) ? true : false);
+            if (characterBaseControllers.Contains(battleSlot.CharacterController))
+                battleSlot.CharacterAnimation.SetOutline(type);
+    }
+
+    private void ClearHightlightCharacters()
+    {
+        foreach (CharacterBattleSlot battleSlot in _leftSlotsDictionary.Values)
+            battleSlot.CharacterAnimation.SetOutline(OutlineType.None);
+
+        foreach (CharacterBattleSlot battleSlot in _rightSlotsDictionary.Values)
+            battleSlot.CharacterAnimation.SetOutline(OutlineType.None);
     }
 
     public void Leave()
@@ -490,6 +503,8 @@ public class BattleManager : MonoBehaviour
 
     public void SelectTarget(CharacterBaseController targetCharacter)
     {
+        SetHightlightCharacter(_targetCharacter, OutlineType.Simple);
         _targetCharacter = targetCharacter;
+        SetHightlightCharacter(targetCharacter, OutlineType.Select);
     }
 }

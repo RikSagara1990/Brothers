@@ -238,7 +238,7 @@ public class ManagerTerrainGrid : MonoBehaviour
             }
         }
         IsShowGrid = true;
-        
+
         if (showOccupieGrid)
             ShowOccipieGridInBound(bound);
 #endif
@@ -348,14 +348,13 @@ public class ManagerTerrainGrid : MonoBehaviour
 
     public async UniTask LoadRuntimeNodes(string name, bool addInCurrentRuntimeNodes)
     {
-        FileLogger.Log($"TerrainManager: Start loading {name} grid");
         if (string.IsNullOrEmpty(name))
             name = _loadSceneManager.CurrentSceneName;
 
         // if (_currentTerrainGrid != null && _currentTerrainGrid.name == name)
         //     return;   -- if set in editor when not to load runtimenodes!!
 
-        SetNotInizialized();
+        FileLogger.Log($"TerrainManager: Start loading {name} grid");
         TerrainGrid terrainGrid = Resources.Load<TerrainGrid>($"{TerrainGrid.PathToResources}/{name}");
         if (!terrainGrid)
         {
@@ -363,6 +362,10 @@ public class ManagerTerrainGrid : MonoBehaviour
             _isInizialized = true;
             return;
         }
+        if (_currentTerrainGrid == terrainGrid && _isInizialized)
+            return;
+
+        SetNotInizialized();
 
         LoadRuntimeNodes(terrainGrid, addInCurrentRuntimeNodes);
         await UniTask.WaitWhile(() => !_isInizialized);

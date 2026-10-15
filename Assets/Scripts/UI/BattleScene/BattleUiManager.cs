@@ -11,9 +11,7 @@ public class BattleUiManager : MonoBehaviour
     public LinePanel LinePanel;
 
     [SerializeField] private GameObject _playerButtons;
-    [SerializeField] private GameObject _currentChatacterHint;
     [SerializeField] private Button _actionButton, _skipButton, _leaveButton;
-    [SerializeField] private YoyoAnimation _targetCharacterHint;
     [SerializeField] private List<CharacterBattlePanel> _characterBattlePanels;
     [Header("Left character panel")]
     [SerializeField] private GameObject _leftCharPanelGm;
@@ -95,8 +93,6 @@ public class BattleUiManager : MonoBehaviour
         _selectedCharacter = characterBaseController;
         _battleManager.SelectTarget(characterBaseController);
         EnableCharacterButton();
-        _targetCharacterHint.transform.position = _characterBattlePanelByCharacter[characterBaseController].GetUpPosition();
-        _targetCharacterHint.gameObject.SetActive(true);
     }
 
     private void EnableCharacterButton()
@@ -108,18 +104,6 @@ public class BattleUiManager : MonoBehaviour
     {
         _selectedCharacter = null;
         _playerButtons.SetActive(false);
-        _targetCharacterHint.gameObject.SetActive(false);
-    }
-
-    public void SetCurrentCharacterHint(CharacterBaseController characterBaseController)
-    {
-        _currentChatacterHint.transform.position = _characterBattlePanelByCharacter[characterBaseController].transform.position;
-        _currentChatacterHint.gameObject.SetActive(true);
-    }
-
-    public void DisableCurrentCharacterHint()
-    {
-        _currentChatacterHint.gameObject.SetActive(false);
     }
 
     public void ShowCharacterPanel(CharacterBaseController characterBaseController)

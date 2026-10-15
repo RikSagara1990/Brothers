@@ -31,6 +31,7 @@ public class CharacterBattlePanel : MonoBehaviour
         SetButtonActive(false);
         UpdateHealth(0);
         _characterBaseController.ChangeHealthEvent += UpdateHealth;
+        _healthImage.gameObject.SetActive(false);
         _button.SetOnClick(() => _battleUiManager.SelectTargetCharacter(characterBaseController));
     }
 
@@ -46,7 +47,7 @@ public class CharacterBattlePanel : MonoBehaviour
 
     private void UpdateHealth(int value)
     {
-        _healthImage.fillAmount = (float)_characterBaseController.GetHp / _characterBaseController.GetMaxHp;
+        //_healthImage.fillAmount = (float)_characterBaseController.GetHp / _characterBaseController.GetMaxHp;
         if(value != 0)
         {
             _attackValueText.text = value.ToString();
