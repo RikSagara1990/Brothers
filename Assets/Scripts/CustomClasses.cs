@@ -90,6 +90,11 @@ public enum SlotType
     Front, Back
 }
 
+public enum Side
+{
+    Left, Right
+}
+
 [Serializable]
 public class ImageWithText
 {

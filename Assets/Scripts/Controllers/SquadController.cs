@@ -438,6 +438,8 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadWorld
                     CharacterBaseController character = SlotsCharacters[slotIndex];
                     Vector3 pos = new Vector3(charXStartPos + x * GameSettings.SquadLineXDistance, 0, y * -1 * GameSettings.SquadLineZDistance);
                     CharacterSpineAnimation animController = character.EnableView();
+                    animController.transform.localEulerAngles = new Vector3(GameSettings.WorldObjectRotationX, 0f, 0f);
+                    Debug.LogError($"{animController} set rotation", animController);
                     if (_controllerSquadPosPairs.ContainsKey(animController))
                     {
                         FileLogger.LogError($"SquadController {this} already contains animController {animController}", gameObject);
@@ -515,8 +517,8 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadWorld
 
         if (currentPosition == targetPosition)
         {
-            if (characterAnimController.transform.localRotation != transform.localRotation)
-                characterAnimController.transform.localRotation = transform.localRotation;
+            // if (characterAnimController.transform.localRotation != transform.localRotation)
+            //     characterAnimController.transform.localRotation = transform.localRotation;
 
             _controllerSquadPosPairs[characterAnimController].IsNeedToUpdatePosition = false;
             return;
@@ -541,7 +543,7 @@ public abstract class SquadController : MonoInitialize, ITaskRunner, ISquadWorld
         if (distance > teleportThreshold)
         {
             characterAnimController.transform.position = targetPosition;
-            characterAnimController.transform.localRotation = transform.localRotation;
+            //characterAnimController.transform.localRotation = transform.localRotation;
             _controllerSquadPosPairs[characterAnimController].IsNeedToUpdatePosition = false;
         }
         else if (distance > accelerationThreshold)

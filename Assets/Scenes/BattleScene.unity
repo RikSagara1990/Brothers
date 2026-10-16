@@ -2213,6 +2213,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1450493964}
     m_Modifications:
+    - target: {fileID: 1508336307437316759, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
+      propertyPath: skeletonDataAsset
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 6145653901250741224, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
       propertyPath: m_LocalPosition.x
       value: 28.080322
@@ -2257,6 +2265,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: BattleSpineAnimController1
       objectReference: {fileID: 0}
+    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 704cc9dd2fb34800b06a80d49b24c3e2, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3985,6 +3997,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1450493964}
     m_Modifications:
+    - target: {fileID: 1508336307437316759, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
+      propertyPath: skeletonDataAsset
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 6145653901250741224, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
       propertyPath: m_LocalPosition.x
       value: 31.730347
@@ -4029,6 +4049,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: BattleSpineAnimController5
       objectReference: {fileID: 0}
+    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 704cc9dd2fb34800b06a80d49b24c3e2, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -6061,6 +6085,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1450493964}
     m_Modifications:
+    - target: {fileID: 1508336307437316759, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
+      propertyPath: skeletonDataAsset
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 6145653901250741224, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
       propertyPath: m_LocalPosition.x
       value: 33.590332
@@ -6105,6 +6137,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: BattleSpineAnimController6
       objectReference: {fileID: 0}
+    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 704cc9dd2fb34800b06a80d49b24c3e2, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -6771,6 +6807,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1450493964}
     m_Modifications:
+    - target: {fileID: 1508336307437316759, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
+      propertyPath: skeletonDataAsset
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 6145653901250741224, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
       propertyPath: m_LocalPosition.x
       value: 29.91034
@@ -6815,6 +6859,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: BattleSpineAnimController2
       objectReference: {fileID: 0}
+    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 704cc9dd2fb34800b06a80d49b24c3e2, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -9591,6 +9639,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1450493964}
     m_Modifications:
+    - target: {fileID: 1508336307437316759, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
+      propertyPath: skeletonDataAsset
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 6145653901250741224, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
       propertyPath: m_LocalPosition.x
       value: 31.730347
@@ -9635,6 +9691,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: BattleSpineAnimController3
       objectReference: {fileID: 0}
+    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 704cc9dd2fb34800b06a80d49b24c3e2, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -10297,6 +10357,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1450493964}
     m_Modifications:
+    - target: {fileID: 1508336307437316759, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 5389285198157441289, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
+      propertyPath: skeletonDataAsset
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 6145653901250741224, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
       propertyPath: m_LocalPosition.x
       value: 29.91034
@@ -10341,6 +10409,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: BattleSpineAnimController4
       objectReference: {fileID: 0}
+    - target: {fileID: 6918614237241863463, guid: 24bee7b93741f4e48aaec7a4334d12e7, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 704cc9dd2fb34800b06a80d49b24c3e2, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

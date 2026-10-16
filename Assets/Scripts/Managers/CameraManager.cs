@@ -56,13 +56,17 @@ public class CameraManager : MonoBehaviour
 
     public bool IsPointOnScreenMoveOffset(Vector2 point)
     {
-        if (point.x < _screenMoveOffset && point.x > 0)
+        if (point.x < 0 || point.x > Screen.width ||
+            point.y < 0 || point.y > Screen.height)
+            return false;
+
+        if (point.x < _screenMoveOffset)
             return true;
-        else if (point.x > Screen.width - _screenMoveOffset && point.x < Screen.width)
+        else if (point.x > Screen.width - _screenMoveOffset)
             return true;
-        else if (point.y < _screenMoveOffset && point.y > 0)
+        else if (point.y < _screenMoveOffset)
             return true;
-        else if (point.y > Screen.height - _screenMoveOffset && point.y < Screen.height)
+        else if (point.y > Screen.height - _screenMoveOffset)
             return true;
 
         return false;

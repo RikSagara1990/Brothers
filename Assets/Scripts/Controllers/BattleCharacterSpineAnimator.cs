@@ -5,7 +5,6 @@ using UnityEngine;
 public class BattleCharacterSpineAnimator : CharacterSpineAnimation
 {
     [SerializeField] private SkeletonRenderer _skeletonRenderer;
-    [SerializeField] private SkeletonRendererCustomMaterials _customMaterials;
     private Material _originalMaterial, _outlineMaterial, _selectMaterial, _currentMaterial;
 
     protected override void SetView()
@@ -17,6 +16,11 @@ public class BattleCharacterSpineAnimator : CharacterSpineAnimation
         _outlineMaterial = Resources.Load<Material>($"{PathToResources}/{viewName}/{viewName}_Material_Outline");
         _selectMaterial = Resources.Load<Material>($"{PathToResources}/{viewName}/{viewName}_Material_OutlineSelect");
         _currentMaterial = Resources.Load<Material>($"{PathToResources}/{viewName}/{viewName}_Material_OutlineCurrent");
+    }
+
+    public void SetSide(Side side)
+    {
+        _skeletonAnimation.Skeleton.ScaleX  = side == Side.Left ? 1f : -1f;
     }
 
     public void SetOutline(OutlineType type)

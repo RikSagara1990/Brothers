@@ -22,8 +22,8 @@ MonoBehaviour:
   _characterSpeed: 9
   _squadCharacterSpeedMultiplier: 0.1
   _squadWarriorViewCountForSlot: 5
-  _squadLineXDistance: 5
-  _squadLineZDistance: 5
+  _squadLineXDistance: 10
+  _squadLineZDistance: 10
   _maxBaseProfessionExperience: 50
   _maxWorkerEpicModifier: 1.6
   _maxWorkerRareModifier: 1.3
@@ -32,3 +32,4 @@ MonoBehaviour:
   _attackTimeInSecond: 2
   _professionProductMultiply: 0.5
   _buildingResourceLevelMultiply: 1.25
+  _worldObjectRotationX: 30

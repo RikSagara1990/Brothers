@@ -32,8 +32,8 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
     public static float CharacterSpeed => Constants != null ? Constants.CharacterSpeed : 9f;
     public static float SquadCharacterSpeedMultiplier => Constants != null ? Constants.SquadCharacterSpeedMultiplier : 0.1f;
     public static int SquadWarriorViewCountForSlot => Constants != null ? Constants.SquadWarriorViewCountForSlot : 5;
-    public static float SquadLineXDistance => Constants != null ? Constants.SquadLineXDistance : 5f;
-    public static float SquadLineZDistance => Constants != null ? Constants.SquadLineZDistance : 5f;
+    public static float SquadLineXDistance => Constants != null ? Constants.SquadLineXDistance : 10f;
+    public static float SquadLineZDistance => Constants != null ? Constants.SquadLineZDistance : 10f;
     public static int MaxBaseProfessionExpirience => Constants != null ? Constants.MaxBaseProfessionExperience : 50;
     public static float MaxWorkerEpicModifier => Constants != null ? Constants.MaxWorkerEpicModifier : 1.6f;
     public static float MaxWorkerRareModifier => Constants != null ? Constants.MaxWorkerRareModifier : 1.3f;
@@ -42,6 +42,7 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
     public static float AttackTimeInSecond => Constants != null ? Constants.AttackTimeInSecond : 2f;
     public static float ProfessionProductMultiply => Constants != null ? Constants.ProfessionProductMultiply : 0.5f;
     public static float BuildingResourceLevelMultiply => Constants != null ? Constants.BuildingResourceLevelMultiply : 1.25f;
+    public static float WorldObjectRotationX => Constants != null ? Constants.WorldObjectRotationX : 30f;
 
     public int CalculateBuildingTime(int constructionTime, int buildingLevel)
     {
@@ -134,7 +135,7 @@ public class GameSettings : ScriptableObjectInstaller<GameSettings>
         else if (model.GetClass == CharacterClass.Support)
             classCoefficient = Constants != null ? Constants.HeroSupportHpDefCoefficient : 0.5f;
 
-        return (int)(model.GetBaseHp  + (model.GetBaseHp * (rareMultiply + classCoefficient)));
+        return (int)(model.GetBaseHp + (model.GetBaseHp * (rareMultiply + classCoefficient)));
     }
 
     public static List<KeyValuePair<WarriorModel, int>> CalculateWarriorViewCount(List<KeyValuePair<WarriorModel, int>> currentWarriorsSlot, int countForOneObject)

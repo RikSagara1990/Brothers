@@ -55,8 +55,8 @@ public class BattleManager : MonoBehaviour
         LoadBattleGrid(manualAttackTask.battleSceneUid);
         //LeftSideSquad = UnityEngine.Random.Range(0, 1) == 0 ? manualAttackTask.playerSquad : manualAttackTask.enemySquad;
         LeftSideSquad = manualAttackTask.playerSquad;
-        SetCharacterAnimControllers(LeftSideSquad, _leftSlotsDictionary);
-        SetCharacterAnimControllers(LeftSideSquad == manualAttackTask.playerSquad ? manualAttackTask.enemySquad : manualAttackTask.playerSquad, _rightSlotsDictionary);
+        SetCharacterAnimControllers(LeftSideSquad, Side.Left);
+        SetCharacterAnimControllers(LeftSideSquad == manualAttackTask.playerSquad ? manualAttackTask.enemySquad : manualAttackTask.playerSquad, Side.Right);
         SetLine();
         _startBattleHandler = (sceneName) => StartBattle();
         _loadSceneManager.OnLoadingComplete += _startBattleHandler;
@@ -95,8 +95,9 @@ public class BattleManager : MonoBehaviour
         characterAnimation.transform.position = battleSlot.Position;
     }
 
-    private void SetCharacterAnimControllers(SquadController squad, Dictionary<Vector2Int, CharacterBattleSlot> slotDictionaty)
+    private void SetCharacterAnimControllers(SquadController squad, Side side)
     {
+        Dictionary<Vector2Int, CharacterBattleSlot> slotDictionaty = side == Side.Left ? _leftSlotsDictionary : _rightSlotsDictionary;
         List<CharacterBattleSlot> slots = new();
         foreach (CharacterBattleSlot slot in slotDictionaty.Values)
         {
@@ -107,6 +108,7 @@ public class BattleManager : MonoBehaviour
                 slots.Add(slot);
         }
 
+
         for (int i = 0; i < slots.Count; i++)
         {
             BattleCharacterSpineAnimator battleCharacterAnimation = slots[i].CharacterAnimation;
@@ -114,6 +116,7 @@ public class BattleManager : MonoBehaviour
             {
                 CharacterBaseController characterBaseController = squad.SlotsCharacters[i];
                 battleCharacterAnimation.Initialize(characterBaseController.CharacterModel, characterBaseController);
+                battleCharacterAnimation.SetSide(side);
                 characterBaseController.CharacterAnimController = battleCharacterAnimation;
                 _battleUiManager.InitializeCharacterBattlePanels(characterBaseController);
                 slots[i].CharacterController = characterBaseController;

@@ -1,29 +1,48 @@
 CommonHero1.png
-	size: 1036, 348
+	size: 798, 531
 	filter: Linear, Linear
 	scale: 1
-Голова
-	bounds: 2, 2, 76, 121
+Arrow_side
+	bounds: 748, 181, 111, 38
 	rotate: 90
-Кисть
-	bounds: 2, 80, 266, 186
+Arrow_top
+	bounds: 748, 294, 48, 112
+Aventail
+	bounds: 449, 447, 114, 82
+Bag
+	bounds: 326, 223, 82, 77
+Belt
+	bounds: 2, 211, 318, 141
 	rotate: 90
-Корпус
-	bounds: 353, 123, 213, 223
-Нога лев
-	bounds: 848, 11, 134, 186
+Belt_tail
+	bounds: 602, 148, 144, 83
+Belt_top
+	bounds: 602, 58, 178, 88
+	offsets: 0, 0, 180, 88
+Face
+	bounds: 442, 236, 64, 134
 	rotate: 90
-Нога прав
-	bounds: 573, 34, 166, 159
+Hand_left
+	bounds: 578, 408, 121, 213
 	rotate: 90
-Рука лев
-	bounds: 868, 147, 145, 199
-Рука прав
-	bounds: 353, 8, 113, 218
+Hand_right
+	bounds: 326, 302, 121, 227
+Helmet
+	bounds: 449, 312, 99, 133
+Leg_left
+	bounds: 2, 18, 145, 191
+Leg_right
+	bounds: 434, 18, 166, 213
+Mustache_left
+	bounds: 410, 233, 67, 30
 	rotate: 90
-Таз
-	bounds: 568, 202, 298, 144
-Шлем
-	bounds: 734, 33, 112, 167
-Щит
-	bounds: 190, 42, 161, 304
+	offsets: 1, 0, 68, 30
+Mustache_right
+	bounds: 550, 414, 25, 31
+Shield
+	bounds: 145, 219, 179, 310
+Sword
+	bounds: 149, 2, 283, 215
+Torso
+	bounds: 578, 233, 173, 168
+	rotate: 90

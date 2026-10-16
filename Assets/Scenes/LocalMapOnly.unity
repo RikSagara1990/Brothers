@@ -9182,7 +9182,7 @@ Light:
   serializedVersion: 12
   m_Type: 1
   m_Color: {r: 0.9103774, g: 0.93312675, b: 1, a: 1}
-  m_Intensity: 10
+  m_Intensity: 7
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -9225,7 +9225,7 @@ Light:
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
   m_BounceIntensity: 1
-  m_ColorTemperature: 6524
+  m_ColorTemperature: 20000
   m_UseColorTemperature: 1
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
@@ -24559,35 +24559,19 @@ PrefabInstance:
       objectReference: {fileID: 11400000, guid: c9b68d7332919774682690e6b52aa6b5, type: 2}
     - target: {fileID: 5588888214972119790, guid: aaf09a99d197de34698b8b945bcb660c, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 255.9
+      value: 364.4
       objectReference: {fileID: 0}
     - target: {fileID: 5588888214972119790, guid: aaf09a99d197de34698b8b945bcb660c, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: 6.5
       objectReference: {fileID: 0}
     - target: {fileID: 5588888214972119790, guid: aaf09a99d197de34698b8b945bcb660c, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 198
-      objectReference: {fileID: 0}
-    - target: {fileID: 5588888214972119790, guid: aaf09a99d197de34698b8b945bcb660c, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5588888214972119790, guid: aaf09a99d197de34698b8b945bcb660c, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5588888214972119790, guid: aaf09a99d197de34698b8b945bcb660c, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5588888214972119790, guid: aaf09a99d197de34698b8b945bcb660c, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
+      value: 295.7
       objectReference: {fileID: 0}
     - target: {fileID: 5588888214972119790, guid: aaf09a99d197de34698b8b945bcb660c, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
+      value: 30
       objectReference: {fileID: 0}
     - target: {fileID: 5588888214972119790, guid: aaf09a99d197de34698b8b945bcb660c, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
