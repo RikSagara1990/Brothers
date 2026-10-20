@@ -16,39 +16,39 @@ MonoBehaviour:
   _slotsLeft:
   - GridPosition: {x: 0, y: 0}
     SlotType: 0
-    Position: {x: 26.29999, y: -17.00999, z: 733.05}
+    Position: {x: 24.183, y: -14.529, z: 732.7}
   - GridPosition: {x: 0, y: 1}
     SlotType: 0
-    Position: {x: 24.39999, y: -16.11, z: 733.05}
+    Position: {x: 22.397, y: -15.72, z: 732.6}
   - GridPosition: {x: 0, y: 2}
     SlotType: 0
-    Position: {x: 22.54999, y: -15.22, z: 733.05}
+    Position: {x: 20.719, y: -16.974, z: 732.5}
   - GridPosition: {x: 1, y: 0}
     SlotType: 1
-    Position: {x: 24.47, y: -17.96001, z: 732.46}
+    Position: {x: 20.659, y: -14.521, z: 732.8}
   - GridPosition: {x: 1, y: 1}
     SlotType: 1
-    Position: {x: 22.54001, y: -17.05, z: 732.46}
+    Position: {x: 22.429, y: -13.339, z: 732.9}
   - GridPosition: {x: 1, y: 2}
     SlotType: 1
-    Position: {x: 20.78, y: -16.25999, z: 732.46}
+    Position: {x: 24.119, y: -12.109, z: 733}
   _slotsRight:
   - GridPosition: {x: 0, y: 0}
     SlotType: 0
-    Position: {x: 31.73035, y: -14.42268, z: 731.5982}
+    Position: {x: 27.67, y: -14.57, z: 733}
   - GridPosition: {x: 0, y: 1}
     SlotType: 0
-    Position: {x: 29.91034, y: -13.38268, z: 731.5982}
+    Position: {x: 29.39, y: -13.33, z: 732.9}
   - GridPosition: {x: 0, y: 2}
     SlotType: 0
-    Position: {x: 28.08032, y: -12.46268, z: 731.5982}
+    Position: {x: 31.16, y: -12.11, z: 732.8}
   - GridPosition: {x: 1, y: 0}
     SlotType: 1
-    Position: {x: 33.59033, y: -13.38268, z: 732.5982}
+    Position: {x: 27.63, y: -16.96, z: 732.5}
   - GridPosition: {x: 1, y: 1}
     SlotType: 1
-    Position: {x: 31.73035, y: -12.43268, z: 732.5982}
+    Position: {x: 29.4, y: -15.71, z: 732.6}
   - GridPosition: {x: 1, y: 2}
     SlotType: 1
-    Position: {x: 29.91034, y: -11.46268, z: 732.5982}
-  _backGround: {fileID: 2800000, guid: c0bb25187f1a41d49a76bd3c226bb979, type: 3}
+    Position: {x: 31.16, y: -14.52, z: 732.7}
+  _backGround: {fileID: 2800000, guid: 4e83e03f00e7cc84988f9fca5cf0e5ac, type: 3}

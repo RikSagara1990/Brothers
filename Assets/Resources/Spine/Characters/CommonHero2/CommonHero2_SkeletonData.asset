@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: CommonHero2_SkeletonData
   m_EditorClassIdentifier: 
   atlasAssets:
-  - {fileID: 11400000, guid: 616e9db79ee64b7da54b66f94615cb12, type: 2}
+  - {fileID: 11400000, guid: 19fcbae000b242679846aba60916a4e7, type: 2}
   scale: 0.01
-  skeletonJSON: {fileID: 4900000, guid: 5b712d2a609d4a3492cb498bb78b07c7, type: 3}
+  skeletonJSON: {fileID: 4900000, guid: d62952115ecd40f8bd2e1b96852b10aa, type: 3}
   isUpgradingBlendModeMaterials: 0
   blendModeMaterials:
     requiresBlendModeMaterials: 0
